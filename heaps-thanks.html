@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>(function(){try{var u=new URL(location.href);if(!u.searchParams.get('apps')){var a=localStorage.getItem('heaps.apps');if(a){u.searchParams.set('apps',a);history.replaceState(null,'',u.toString())}}}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You&rsquo;re in! | heaps by Three Beau</title>
+<meta name="description" content="Thanks for picking heaps. Here's what happens next.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3A2140">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Ccircle cx='14' cy='27' r='11' fill='%23FF6B4A'/%3E%3Ccircle cx='34' cy='27' r='11' fill='%237BC6A4'/%3E%3Ccircle cx='24' cy='12.5' r='10' fill='%23FFF6E5' stroke='%233A2140' stroke-width='2.5'/%3E%3Cpath d='M24 7.5v5.5l3.5 2' stroke='%233A2140' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pl:#3A2140;--cr:#FFF6E5;--co:#FF6B4A;--sg:#7BC6A4;--yl:#FFD66B;--pk:#FFC4B5;--soft:#6E5A70}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cr);color:var(--pl);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:700;margin:0;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}a{color:inherit}
+:focus-visible{outline:3px solid #1F7AFF;outline-offset:3px}
+.top{padding:12px max(3vw,12px) 0}
+.top .bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--pl);color:var(--cr);border-radius:18px;padding:10px 14px 10px 16px;box-shadow:0 12px 30px rgba(58,33,64,.18)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--cr)}
+.logo svg{width:40px;height:34px;flex:none}
+.logo b{font:700 28px/1 Fredoka,sans-serif;letter-spacing:-.03em}
+.logo sup{font-size:10px;vertical-align:super}
+.help{font:600 14px/1.25 "Hanken Grotesk",sans-serif;text-align:right;opacity:.9}
+.help a{color:var(--yl);font-weight:700;text-decoration:none}
+
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:clamp(22px,5vw,56px) max(4vw,16px) 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(22px,4vw,54px);align-items:center}
+.hero h1{font-size:clamp(58px,9vw,112px);line-height:.95}
+.hero h1 em{font-style:normal;color:var(--co)}
+.hero .l{font-size:clamp(18px,2vw,21px);margin-top:18px;max-width:30em}
+.got{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.got span{display:inline-flex;align-items:center;gap:8px;font:600 16px/1 Fredoka,sans-serif;background:#fff;border:2.5px solid var(--pl);border-radius:99px;padding:9px 14px 9px 10px}
+.got i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--pl)}
+.cta{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.btn{font:700 19px/1 Fredoka,sans-serif;border:3px solid var(--pl);border-radius:99px;min-height:60px;padding:0 28px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn.go{background:var(--pl);color:#fff;box-shadow:5px 5px 0 var(--co)}
+.btn.go:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--co)}
+.cta small{font:600 15px/1.3 Fredoka,sans-serif;color:var(--soft)}
+
+.ticket{background:var(--yl);border:3px solid var(--pl);border-radius:28px;box-shadow:10px 10px 0 var(--pl);padding:clamp(20px,3vw,30px);transform:rotate(1.2deg)}
+.ticket small{display:block;font:600 15px/1.2 Fredoka,sans-serif;opacity:.8}
+.ticket b{display:block;font:700 clamp(30px,3.6vw,42px)/1.05 Fredoka,sans-serif;margin-top:6px}
+.ticket p{font-size:15.5px;margin-top:12px;line-height:1.45}
+.ticket .ph{display:flex;gap:10px;margin-top:18px}
+.ticket .ph span{flex:1;aspect-ratio:1;max-width:62px;border-radius:16px;border:2.5px solid var(--pl);background:#fff;display:grid;place-items:center}
+.ticket .ph svg{width:70%;height:70%}
+
+.sec{margin-top:clamp(44px,7vw,80px)}
+.sec>h2{font-size:clamp(36px,5vw,58px)}
+.sec>h2 em{font-style:normal;color:var(--co)}
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.steps li{background:#fff;border:3px solid var(--pl);border-radius:24px;padding:22px 22px 24px;display:grid;gap:10px;align-content:start}
+.steps .n{width:48px;height:48px;border-radius:50%;border:3px solid var(--pl);display:grid;place-items:center;font:700 22px/1 Fredoka,sans-serif}
+.steps h3{font-size:24px}
+.steps p{font-size:16px;line-height:1.5}
+.steps .d{font:600 14.5px/1.3 Fredoka,sans-serif;background:var(--cr);border-radius:12px;padding:8px 11px;justify-self:start}
+.os{display:grid;gap:8px;margin-top:4px}
+.os div{font-size:15px;line-height:1.45;background:var(--cr);border-radius:12px;padding:9px 12px}
+.os b{font-family:Fredoka,sans-serif}
+
+.mail{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;background:#fff;border:3px solid var(--pl);border-radius:24px;overflow:hidden}
+.mail li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:16px 22px;border-top:2px solid rgba(58,33,64,.1)}
+.mail li:first-child{border-top:0}
+.mail .w{font:700 15px/1.3 Fredoka,sans-serif;color:var(--soft);padding-top:2px}
+.mail b{font:700 18px/1.25 Fredoka,sans-serif;display:block}
+.mail span{font-size:15.5px;line-height:1.45;color:#4E3A52}
+.fine{margin-top:16px;font-size:15px;color:var(--soft);max-width:48em}
+.fine a{font-weight:700}
+
+footer{padding:26px max(3vw,12px) 32px;text-align:center;font-size:13.5px;color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-bottom:8px}
+footer a{font-weight:600}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.ticket{transform:rotate(0);max-width:520px}.steps{grid-template-columns:1fr}}
+@media(max-width:600px){.mail li{grid-template-columns:1fr;gap:4px;padding:14px 16px}.btn{width:100%;justify-content:center}.help{font-size:12.5px}}
+</style>
+<script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="heaps.html" aria-label="heaps home"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="14" cy="27" r="11" fill="#FF6B4A"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><b>heaps<sup>&trade;</sup></b></a>
+    <p class="help">Questions?<br><a href="mailto:hello@threebeau.com?subject=My%20heaps%20order">hello@threebeau.com</a></p>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1>You&rsquo;re <em>in!</em></h1>
+      <p class="l">Thanks for picking heaps. Your receipt is on its way. One quick, fun form and we start building your apps around your family.</p>
+      <div class="got" id="got" hidden></div>
+      <div class="cta">
+        <a class="btn go" id="toForm" href="heaps-intake.html">Start my quick form <span aria-hidden="true">&rarr;</span></a>
+        <small>About 5 minutes. Skip anything you like.</small>
+      </div>
+    </div>
+    <aside class="ticket" aria-label="When your apps arrive">
+      <small>Fill in the form today and your apps arrive by</small>
+      <b id="eta">3 business days from your form</b>
+      <p>We count business days from the day we get your form. The same link is in your email, so you can come back to it anytime.</p>
+      <div class="ph" aria-hidden="true">
+        <span style="background:#FDE3DC"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#E8553D"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/></svg></span>
+        <span style="background:#DCEFEA"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#2E8C7A"/><circle cx="34" cy="27" r="11" fill="#FFD66B"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/></svg></span>
+        <span style="background:#FDEBDB"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F28C38"/><circle cx="34" cy="27" r="11" fill="#2F6FB5"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/></svg></span>
+        <span style="background:#E1E8E3"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#D8592A"/><circle cx="34" cy="27" r="11" fill="#234A36"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/></svg></span>
+        <span style="background:#FBE6E0"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#E8957F"/><circle cx="34" cy="27" r="11" fill="#A8D5BA"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/></svg></span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="sec" aria-labelledby="nextH">
+    <h2 id="nextH">What happens <em>next</em></h2>
+    <ol class="steps">
+      <li><span class="n" style="background:#FFD66B">1</span><h3>Fill in the quick form</h3><p>Who&rsquo;s at the table, where you shop, what you&rsquo;re saving for. One short section per app. Skip anything you like.</p><span class="d">Today, about 5 minutes</span></li>
+      <li><span class="n" style="background:#7BC6A4">2</span><h3>Your apps arrive</h3><p>We set up your people, stores, meals and plans, then email one private link per app, plus your family code.</p><span class="d" id="eta2">Within 3 business days of your form</span></li>
+      <li><span class="n" style="background:#FFC4B5">3</span><h3>Add them to your home screen</h3><p>No app store, no downloads. Open your link on your phone, then:</p>
+        <div class="os"><div><b>iPhone:</b> in Safari, tap Share, then &ldquo;Add to Home Screen.&rdquo;</div><div><b>Android:</b> in Chrome, tap &#8942;, then &ldquo;Add to Home screen&rdquo; or &ldquo;Install app.&rdquo;</div></div></li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="mailH">
+    <h2 id="mailH">What to expect <em>by email</em></h2>
+    <ul class="mail">
+      <li><span class="w">Right now</span><div><b>Your payment receipt</b><span>From our payment processor, for your records.</span></div></li>
+      <li><span class="w">In a few minutes</span><div><b>&ldquo;You&rsquo;re in! One quick form&rdquo;</b><span>From hello@threebeau.com, with the link to your form. Same form as the button above.</span></div></li>
+      <li><span class="w">If life gets busy</span><div><b>A friendly nudge</b><span>If the form isn&rsquo;t in yet, we check in after a day and again after three. That&rsquo;s it.</span></div></li>
+      <li><span class="w">Within 3 business days of your form</span><div><b>&ldquo;Your apps are ready&rdquo;</b><span>Your private links, your family code for your partner, and home screen steps.</span></div></li>
+      <li><span class="w">Around day 25</span><div><b>A quick check-in</b><span>Your first 30 days of free fine-tuning are almost up. Anything to tweak? Just reply.</span></div></li>
+      <li id="smartRow"><span class="w">Around day 27</span><div><b>A heads-up on smart features</b><span>Your 30 free days end soon. After that it&rsquo;s $7.99 a month, only if you want it. Your apps keep working either way.</span></div></li>
+    </ul>
+    <p class="fine">Don&rsquo;t see our emails? Check spam or promotions, and add hello@threebeau.com to your contacts. Still nothing? Write us at <a href="mailto:hello@threebeau.com?subject=My%20heaps%20order">hello@threebeau.com</a> and we&rsquo;ll send your form link by hand.</p>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="Legal"><a href="legal.html#privacy">Privacy</a><a href="legal.html#heaps">heaps terms</a><a href="legal.html#heaps-baby">heaps Baby disclaimer</a><a href="heaps.html">heaps home</a></nav>
+  <p>&copy; 2026 Studio Three Beau. Made in Bend, Oregon.</p>
+</footer>
+
+<script>
+(function(){
+  var APPS={kitchen:['Kitchen','#E8553D'],budget:['Budget','#2E8C7A'],trips:['Trips','#F28C38'],camp:['Campfire Crew','#234A36'],baby:['Baby','#E8957F']};
+  var ALIAS={campfire:'camp','campfire-crew':'camp',campfirecrew:'camp',crew:'camp',trip:'trips'};
+  var list=[];
+  try{var q=new URLSearchParams(location.search).get('apps')||'';
+    list=q.toLowerCase().split(/[,\s+]+/).map(function(x){x=x.trim();return ALIAS[x]||x}).filter(function(x,i,a){return APPS[x]&&a.indexOf(x)===i});}catch(e){}
+  if(list.length){
+    var g=document.getElementById('got');
+    g.innerHTML=list.map(function(k){return '<span><i style="--c:'+APPS[k][1]+'"></i>heaps '+APPS[k][0]+'</span>'}).join('');g.hidden=false;
+    document.getElementById('toForm').href='heaps-intake.html?apps='+list.join(',');
+    // heaps Baby has no smart features, so a Baby-only order gets no smart features email
+    if(list.length===1&&list[0]==='baby')document.getElementById('smartRow').hidden=true;
+  }
+  var d=tbLiveBy(3);
+  document.getElementById('eta').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+})();
+</script>
+<style id="fx1202">
+/* phone nav: shorter, pills fade at both edges instead of hard-cutting */
+@media(max-width:600px){
+nav .wrap{row-gap:6px!important;padding:6px 8px 6px 12px!important}
+nav .tile3{width:34px;height:34px}nav .tile3 svg{width:25px;height:25px}
+nav .stk{font-size:20px}nav.hznav .hz-mark b{font-size:25px!important}nav.hznav .hz-mark svg{width:32px!important;height:27px!important}
+nav .navcta{min-height:38px}
+nav .nl{gap:9px;padding:2px 2px 4px!important;scroll-padding-inline:16px;max-height:52px}
+nav .nl a{font-size:16px!important;padding:7px 12px 8px!important}
+nav.hznav .nl .nl-tb{font-size:16px!important}
+}
+@media(max-width:900px){
+nav .nl{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+nav .nl.st{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 44px),transparent)}
+nav .nl.end{-webkit-mask-image:none;mask-image:none}
+nav .nl.st.end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+}
+/* footer: keep the heaps brand lowercase */
+.ft-col h4.lc{text-transform:none}
+</style>
+<style id="fx1202p">
+footer .tbf-fine{color:#B9BCC3!important;opacity:1!important;font-size:14px!important}
+[data-mvopen],[data-mvto]{min-height:36px;padding:8px 14px!important;display:inline-flex;align-items:center}
+</style>
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F6F1E4">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Campfire Crew</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+.hero.camp{background:var(--b);position:relative;overflow:hidden}
+.hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hero.camp > *{position:relative;z-index:1}
+.hero .big{font:700 54px/1 Fredoka,sans-serif;display:block}
+.hero small,.hero p{opacity:.9}
+.hero p{margin:6px 0 0;max-width:30ch}
+.hero .btn{background:#fff;color:var(--b);margin-top:12px}
+.eg{display:inline-block;font:600 11px Fredoka,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,var(--a) 20%,#fff);color:var(--ink);border-radius:99px;padding:2px 8px;vertical-align:middle}
+.remind{border-color:var(--a);display:flex;gap:14px;align-items:flex-start}
+.remind .cd{flex:none;width:72px;text-align:center;background:var(--a);color:#fff;border-radius:16px;padding:8px 4px}
+.remind .cd b{font:700 28px/1 Fredoka,sans-serif;display:block}.remind .cd small{font:600 11px Fredoka,sans-serif;opacity:.9}
+.remind.open .cd{background:var(--b)}
+.trip{cursor:pointer;display:flex;gap:12px;align-items:center}
+.trip .em{font-size:30px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--b) 12%,#fff);flex:none}
+.trip .gr{flex:1;min-width:0}.trip small{display:block;opacity:.65;font-size:13.5px}
+.season{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.season div{background:#fff;border:2px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;padding:6px 7px;min-height:58px;font-size:12px;line-height:1.25}
+.season div b{font:600 12px Fredoka,sans-serif;opacity:.55;display:block;text-transform:uppercase;letter-spacing:.05em}
+.season div.on{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,#fff)}
+.season div.now b{color:var(--a);opacity:1}
+.season span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:620px){.season{grid-template-columns:repeat(6,1fr)}}
+.who{border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:#fff;border-radius:99px;padding:3px 10px;font:600 13px Fredoka,sans-serif;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.who.none{opacity:.55;border-style:dotted}
+.lbar{height:8px;margin-top:6px}
+.slot{font:600 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.55;width:74px;flex:none}
+.x2{font:600 12px Fredoka,sans-serif;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.layer{border-radius:14px;padding:10px 12px;margin-bottom:6px;background:color-mix(in srgb,var(--b) calc(8% + var(--i) * 7%),#fff)}
+.layer b{font:600 13px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.7;display:block}
+.stars{color:var(--a);letter-spacing:1px;font-size:15px}
+.stars button{border:0;background:none;font-size:30px;color:var(--a);padding:0 2px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14.5px;margin:8px 0}
+.facts dt{font:600 13px Fredoka,sans-serif;opacity:.6}.facts dd{margin:0}
+.smore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
+.smore div{background:color-mix(in srgb,var(--a) 10%,#fff);border-radius:14px;padding:8px 4px}
+.smore b{font:700 24px Fredoka,sans-serif;display:block}.smore small{font-size:12.5px;opacity:.75}
+.chore{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.chore:last-child{border-bottom:0}.chore .gr{flex:1}
+.chore .nm{font:600 16px Fredoka,sans-serif;color:var(--b)}
+.ln{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tbar{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.tbar .pills{flex:1;padding-bottom:2px}
+.sub .pill{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}.sub .pill.on{background:var(--b);border-color:var(--b)}
+.add select{border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:14px;padding:0 8px;background:#fff;max-width:118px}
+.cnt{font:600 12px Fredoka,sans-serif;opacity:.6}
+.pill .cnt{margin-left:2px}
+.pill.on .cnt{opacity:.8}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.ppl label{display:flex;align-items:center;gap:6px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:99px;padding:5px 11px;background:#fff;font:600 14px Fredoka,sans-serif}
+.ppl input{accent-color:var(--a);width:18px;height:18px;margin:0}
+.lk{color:var(--b);font-weight:700;text-decoration:none}
+a.btn{text-decoration:none;display:inline-block}
+.mrow{cursor:pointer}
+.ingl .row{padding:8px 0}
+.smh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.smh b.f{font-size:19px}
+.smt{font:600 12px Fredoka,sans-serif;background:var(--ink);color:#fff;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.smtl{font-size:12.5px;margin:8px 0 0}
+.wx{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.wx>div{flex:none;min-width:62px;text-align:center;background:#fff;border:2px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:14px;padding:6px 4px;display:grid;gap:1px}
+.wx small{font-size:12px;opacity:.7;font-weight:600}.wx .wi{font-size:22px;line-height:1.2}.wx b{font:700 17px Fredoka,sans-serif}.wx .rp{color:var(--b);opacity:1}
+.wxn{margin:8px 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips .pill{cursor:pointer;font-size:13.5px;padding:4px 10px;border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chips .pill.on{border-color:var(--ink)}
+.plist{background:#fff;border-radius:14px;padding:8px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.plist b{font:600 15px Fredoka,sans-serif}.plist ul{margin:4px 0 0;padding-left:20px}.plist li{margin:2px 0;font-size:14.5px}
+.plist li.have{opacity:.45}
+.nres{background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.nres .ntop{display:flex;gap:10px;align-items:flex-start}
+.nres .ne{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 14%,#fff);flex:none;font-size:19px}
+.nres .gr{flex:1;min-width:0}.nres .gr b{font:600 16px Fredoka,sans-serif;overflow-wrap:anywhere}
+.nres p{margin:3px 0 0;font-size:14.5px}
+.nres .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.nres a.btn{text-decoration:none}
+.tg2{display:inline-block;font:600 11.5px Fredoka,sans-serif;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);margin-left:4px;vertical-align:1px}
+.fromwx{display:block;font-size:12px;opacity:.6}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:12px}.two>*{margin-bottom:0}}
+</style></head><body>
+<script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
+<script>
+(async function () {
+  const H = Heaps, U = HUI, esc = U.esc;
+  const app = { key: 'camp', name: 'Campfire Crew', a: '#E2622B', b: '#234A36', ink: '#1E2A1F', bg: '#F6F1E4',
+    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['spots', '&#128205;', 'Spots']] };
+
+  // ---------- helpers ----------
+  const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
+  const setupOf = k => SETUPS.find(s => s[0] === k) || SETUPS[0];
+  const kind = s => s === 'backpack' ? 'pack' : ['trailer', 'fifth', 'cabin'].includes(s) ? 'fridge' : 'cooler';
+  const KIND = { pack: 'backpacking stove', fridge: 'camper kitchen and fridge', cooler: 'campfire and cooler' };
+  const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
+  const CHORES = ['Dishes', 'Water run', 'Firewood and kindling', 'Trash and pack-out'];
+  const todayI = () => U.iso(U.today());
+  const addD = (s, n) => { const d = U.pd(s); d.setDate(d.getDate() + n); return U.iso(d); };
+  const diff = (a, b) => Math.round((U.pd(b) - U.pd(a)) / 864e5);
+  const fd = (s, o) => U.pd(s).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' });
+  const range = t => { const a = U.pd(t.start), b = U.pd(t.end || t.start); if (t.start === t.end || !t.end) return fd(t.start); return a.getMonth() === b.getMonth() ? fd(t.start, { month: 'short', day: 'numeric' }) + ' to ' + b.getDate() : fd(t.start, { month: 'short', day: 'numeric' }) + ' to ' + fd(t.end, { month: 'short', day: 'numeric' }); };
+  const nights = t => Math.max(0, diff(t.start, t.end || t.start));
+  const tname = t => t.name || t.camp || 'Camping trip';
+  const trips = () => H.list('c.trips').filter(t => t.start).sort((a, b) => a.start.localeCompare(b.start));
+  const status = t => (t.end || t.start) < todayI() ? 'past' : t.start <= todayI() ? 'now' : 'soon';
+  const crew = t => { if (!t) return []; const ps = (t.people || []).map(id => H.get('fam.people', id)).filter(Boolean).map(p => ({ name: p.name, age: U.age(p), note: p.note })); return ps.concat((t.guests || []).filter(g => g.name).map(g => ({ name: g.name, age: g.age === '' || g.age == null ? null : +g.age, guest: true }))); };
+  const headcount = t => Math.max(1, crew(t).length);
+  const names = t => { const n = new Set(H.list('fam.people').map(p => p.name)); crew(t).forEach(c => n.add(c.name)); return [...n]; };
+  const starsH = n => '&#9733;'.repeat(n || 0) + '<span style="opacity:.25">' + '&#9733;'.repeat(5 - (n || 0)) + '</span>';
+  const plural = (n, w) => n + ' ' + (n === 1 ? w : w === 'person' ? 'people' : w === 'box' ? 'boxes' : w + 's');
+  const maps = q => 'https://maps.apple.com/?q=' + encodeURIComponent(q);
+
+  // ---------- smart features: weather (Open-Meteo, no key) ----------
+  const WMO = c => c === 0 ? ['&#9728;&#65039;', 'Sunny'] : c <= 2 ? ['&#9925;', 'Partly cloudy'] : c === 3 ? ['&#9729;&#65039;', 'Cloudy'] : c <= 48 ? ['&#127787;&#65039;', 'Fog'] : c <= 57 ? ['&#127782;&#65039;', 'Drizzle'] : c <= 67 ? ['&#127783;&#65039;', 'Rain'] : c <= 77 ? ['&#10052;&#65039;', 'Snow'] : c <= 82 ? ['&#127783;&#65039;', 'Showers'] : c <= 86 ? ['&#127784;&#65039;', 'Snow showers'] : c >= 95 ? ['&#9928;&#65039;', 'Thunderstorms'] : ['&#9925;', 'Mixed'];
+  const WXTXT = c => WMO(c)[1];
+  const wxCache = {};
+  function wxTimed(url) { const c = new AbortController(), tm = setTimeout(() => c.abort(), 9000); return fetch(url, { signal: c.signal }).then(r => { clearTimeout(tm); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); }
+  // Try each place name until Open-Meteo finds one. Prefer a match on the state or region if one was given.
+  async function geocode(names) {
+    const tries = [];
+    names.filter(Boolean).forEach(n => { const parts = String(n).split(',').map(x => x.trim()).filter(Boolean); [String(n).trim()].concat(parts.filter(p => !/\d/.test(p) && p.length > 2)).forEach(x => { if (!tries.includes(x)) tries.push(x); }); });
+    const hints = names.filter(Boolean).join(' ').toLowerCase();
+    for (const q of tries.slice(0, 5)) {
+      const j = await wxTimed('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=en&format=json');
+      const rs = (j && j.results) || []; if (!rs.length) continue;
+      const best = rs.find(r => r.admin1 && hints.includes(String(r.admin1).toLowerCase())) || rs[0];
+      if (best && isFinite(best.latitude) && isFinite(best.longitude)) return { lat: best.latitude, lon: best.longitude, name: [best.name, best.admin1].filter(Boolean).join(', ') };
+    }
+    return null;
+  }
+  // {status:'ok'|'far'|'past'|'noplace'|'nodates'|'failed', days, where}
+  async function getForecast(names, from, to) {
+    const key = JSON.stringify([names, from, to]); if (wxCache[key]) return wxCache[key];
+    const today = U.iso(U.today()); to = to || from;
+    let out;
+    if (!from) out = { status: 'nodates' };
+    else if (to < today) out = { status: 'past' };
+    else if (Math.round((U.pd(from) - U.pd(today)) / 864e5) > 15) out = { status: 'far' };
+    else if (!names.filter(Boolean).length) out = { status: 'noplace' };
+    else {
+      try {
+        const g = await geocode(names);
+        if (!g) out = { status: 'noplace' };
+        else {
+          const last = U.iso(new Date(U.today().getTime() + 15 * 864e5)), a = from < today ? today : from, b = to > last ? last : to;
+          const j = await wxTimed(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode,windspeed_10m_max&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=auto&start_date=${a}&end_date=${b}`);
+          const d = (j && j.daily) || {}, t = d.time || [], n = x => (x == null || !isFinite(x) ? null : Math.round(x));
+          const days = t.map((date, i) => ({ date, hi: n((d.temperature_2m_max || [])[i]), lo: n((d.temperature_2m_min || [])[i]), rain_pct: n((d.precipitation_probability_max || [])[i]), wind: n((d.windspeed_10m_max || [])[i]), code: (d.weathercode || [])[i] })).map(x => Object.assign(x, { summary: x.code == null ? '' : WXTXT(x.code) }));
+          out = days.length ? { status: 'ok', days, where: g.name, cut: b < to } : { status: 'failed' };
+        }
+      } catch (e) { out = { status: 'failed' }; }
+    }
+    if (out.status !== 'failed') wxCache[key] = out;
+    return out;
+  }
+  const wxNote = w => ({ far: 'Your trip is more than 2 weeks away, so there\'s no real forecast yet. We\'ll pack for typical weather there that time of year. Check again a week or so before you go.', past: 'This trip is already over, so we packed for typical weather.', noplace: 'We couldn\'t find that place on the weather map, so we packed for typical weather that time of year.', nodates: 'Add trip dates for a real forecast. For now we packed for typical weather.', failed: 'The forecast isn\'t loading right now, so we packed for typical weather that time of year.' }[w.status] || '');
+  const wxForAI = w => w.status === 'ok' ? w.days.map(d => ({ date: d.date, hi: d.hi, lo: d.lo, rain_pct: d.rain_pct, wind: d.wind == null ? null : d.wind + ' mph', summary: d.summary })) : null;
+  const wxAINote = w => w.status === 'ok' ? (w.cut ? 'Forecast covers only the first days of the trip. Use typical weather for the season and place for the rest.' : undefined) : w.status === 'far' ? 'trip is more than 2 weeks away, use typical weather for the season and place' : 'no forecast available, use typical weather for the season and place';
+  function wxStrip(w) {
+    if (!w) return '';
+    if (w.status !== 'ok') return `<div class="bt wxn">&#127777;&#65039; ${wxNote(w)}</div>`;
+    return `<p class="note" style="margin:8px 0 4px">Forecast for ${esc(w.where)}${w.cut ? ' (first days of the trip)' : ''}</p><div class="wx">${w.days.map(d => `<div><small>${U.pd(d.date).toLocaleDateString('en-US', { weekday: 'short' })}</small><span class="wi" title="${esc(d.summary)}">${WMO(d.code)[0]}</span><b>${d.hi == null ? '?' : d.hi}&deg;</b><small>${d.lo == null ? '' : d.lo + '&deg;'}</small>${d.rain_pct != null ? `<small class="rp">&#128167;${d.rain_pct}%</small>` : ''}</div>`).join('')}</div>`;
+  }
+  // Clean up whatever the AI sends back, so a missing or odd field never breaks the page.
+  function cleanLists(res) {
+    let L = res && res.lists; const out = [];
+    if (Array.isArray(L)) L = Object.fromEntries(L.filter(x => x && typeof x === 'object').map(x => [x.name || x.who || 'Everyone', x.items || x.list || []]));
+    if (!L || typeof L !== 'object') return out;
+    Object.entries(L).forEach(([k, v]) => { const items = (Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\n|,\s*/) : []).map(x => typeof x === 'string' ? x : x && (x.text || x.name || x.item) || '').map(x => String(x).trim()).filter(x => x && x.length < 120).slice(0, 25); if (items.length) out.push([String(k).trim() || 'Everyone', items]); });
+    return out;
+  }
+  const safeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+  function cleanPlaces(res) {
+    const ps = Array.isArray(res && res.places) ? res.places : [];
+    return ps.filter(p => p && typeof p === 'object' && p.name).slice(0, 15).map(p => ({ name: String(p.name).slice(0, 100), type: String(p.type || 'fun').toLowerCase(), why: p.why ? String(p.why).slice(0, 300) : '', free: p.free === true ? true : p.free === false ? false : null, url: safeUrl(p.url) }));
+  }
+  const NT = { food: ['&#127790;', 'Food'], fun: ['&#127905;', 'Fun'], hike: ['&#129406;', 'Hike'], rainy: ['&#9748;', 'Rainy day'], outdoors: ['&#127795;', 'Outdoors'], shop: ['&#128717;&#65039;', 'Shop'] };
+  const ntOf = k => NT[k] || ['&#128204;', 'Idea'];
+  const smartFoot = () => `<p class="note smtl">${esc(HSmart.trialLine())}</p>`;
+  function keepY(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+  // ---------- smart: pack for the forecast (Gear list) ----------
+  const PF = {};
+  const spotOf = t => t && ((t.spot && H.get('c.spots', t.spot)) || H.list('c.spots').find(s => s.name.toLowerCase() === String(t.camp || '').toLowerCase())) || null;
+  const whereOf = t => { const sp = spotOf(t); return [t.camp, sp && sp.area].filter(Boolean).join(', '); };
+  const bandOf = a => a == null ? 'Adult' : a < 3 ? 'Under 3' : a < 6 ? 'Ages 3 to 5' : a < 10 ? 'Ages 6 to 9' : a < 14 ? 'Ages 10 to 13' : a < 18 ? 'Teen' : a >= 65 ? 'Older adult' : 'Adult';
+  function gearSmartH(t) {
+    const st = PF[t.id] || {};
+    const have = new Set(H.list('c.ready').filter(i => i.list === 'gear').map(i => i.text.toLowerCase()));
+    let h = `<div class="card sm" id="pfc" style="margin-top:12px"><div class="smh"><b class="f">&#10024; Pack for the forecast</b><span class="smt">Smart feature</span></div>
+      <p class="note" style="margin:4px 0 10px">Checks the real forecast at ${esc(t.camp || 'your campground')} for your dates and suggests gear for ${esc(setupOf(t.setup)[1].toLowerCase())} and everyone coming.</p>`;
+    h += wxStrip(st.wx);
+    if (st.lists) {
+      h += st.lists.length ? st.lists.map(([name, items]) => `<div class="plist"><b>${esc(name)}</b><ul>${items.map(x => `<li class="${have.has(x.toLowerCase()) ? 'have' : ''}">${esc(x)}${have.has(x.toLowerCase()) ? ' <small>(already there)</small>' : ''}</li>`).join('')}</ul></div>`).join('')
+        : `<p class="note">No suggestions came back this time. Try again in a minute.</p>`;
+      if (st.tip) h += `<div class="bt" style="margin:8px 0">&#127777;&#65039; ${esc(st.tip)}</div>`;
+      if (st.lists.length) h += st.added ? `<p class="note" style="font-weight:700;color:var(--b);opacity:1">Added to Gear, not handed out yet. Look for "From the forecast".</p>` : `<button class="btn w a" id="pfAdd">Add to our Gear list</button><p class="note">They go on Gear without a name, so you can hand them out.</p>`;
+      h += `<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`;
+    }
+    return h + `<button class="btn w smb" id="pfGo" style="margin-top:10px">${st.lists ? 'Check again' : 'Pack for the forecast'} &#10024;</button>${smartFoot()}</div>`;
+  }
+  async function packForecast(t) {
+    const sp = spotOf(t), done = HSmart.busy('Checking the forecast…');
+    let wx; try { wx = await getForecast([sp && sp.area, t.camp], t.start, t.end); } finally { done(); }
+    PF[t.id] = Object.assign(PF[t.id] || {}, { wx }); keepY(app.rerender);
+    const input = { trip: { name: tname(t), place: whereOf(t), campground: t.camp || '', from: t.start, to: t.end || t.start, setup: setupOf(t.setup)[1], camping: true },
+      people: crew(t).map(p => ({ name: p.name, age: p.age, age_band: bandOf(p.age) })), forecast: wxForAI(wx) };
+    const note = wxAINote(wx); if (note) input.note = note;
+    let r; try { r = await HSmart.run('pack_forecast', input, 'Packing for the weather…'); } catch (e) { return; }
+    const res = r && r.result || {};
+    PF[t.id] = { wx, lists: cleanLists(res), tip: typeof res.tip === 'string' ? res.tip : '', added: false };
+    keepY(app.rerender);
+  }
+  function addForecast(t) {
+    const st = PF[t.id]; if (!st || !st.lists) return;
+    const have = new Set(H.list('c.ready').filter(i => i.list === 'gear').map(i => i.text.toLowerCase())); let n = 0;
+    st.lists.forEach(([, items]) => items.forEach(x => { if (have.has(x.toLowerCase())) return; have.add(x.toLowerCase()); H.put('c.ready', { list: 'gear', text: x, who: '', src: 'forecast', trip: t.id, sort: Date.now() + n }); n++; }));
+    st.added = true;
+    U.toast(n ? plural(n, 'item') + ' added to Gear from the forecast' : 'Everything was already on your Gear list');
+    keepY(app.rerender);
+  }
+
+  // ---------- smart: things to do near camp ----------
+  const NB = {};
+  const NCHIPS = ['Easy hikes', 'Raining', 'Easy for our youngest', 'Grandma can come'];
+  function nearSmartH(t) {
+    const st = NB[t.id] || (NB[t.id] = { ask: '', chips: [] }), c = crew(t), kids = c.filter(p => p.age != null && p.age < 18).sort((a, b) => a.age - b.age);
+    const chipLbl = x => x === 'Easy for our youngest' && kids.length ? 'Easy for ' + kids[0].name + ' (' + kids[0].age + ')' : x;
+    const sp = spotOf(t), saved = new Set(((sp || t).ideas || []).map(x => String(x.name).toLowerCase()));
+    let h = `<div class="card sm" id="nbc" style="margin-top:10px"><div class="smh"><b class="f">&#10024; Things to do near camp</b><span class="smt">Smart feature</span></div>
+      <p class="note" style="margin:4px 0 6px">Easy hikes, things to do and rain-day backups near ${esc(t.camp || 'camp')}, picked for everyone coming, plus a cell signal and safety note.</p>
+      <div class="chips">${NCHIPS.map(x => `<button class="pill ${st.chips.includes(x) ? 'on' : ''}" data-nch="${esc(x)}">${esc(chipLbl(x))}</button>`).join('')}</div>
+      <div class="add" style="margin:6px 0 8px"><input id="nq" placeholder="Anything special? (optional)" value="${esc(st.ask)}"></div>
+      <button class="btn w smb" id="nbGo">Find things near camp &#10024;</button>${smartFoot()}`;
+    if (st.places) {
+      if (st.safety) h += `<div class="bt" style="margin:10px 0 4px">&#128246; ${esc(st.safety)}</div>`;
+      const order = ['hike', 'outdoors', 'fun', 'rainy', 'food', 'shop'], ps = st.places.map((p, i) => [p, i]).sort((a, b) => ((order.indexOf(a[0].type) + 7) % 7) - ((order.indexOf(b[0].type) + 7) % 7));
+      h += ps.length ? ps.map(([p, i]) => { const k = ntOf(p.type), sv = saved.has(p.name.toLowerCase());
+        return `<div class="nres"><div class="ntop"><div class="ne">${k[0]}</div><div class="gr"><b>${esc(p.name)}</b> <span class="tg2">${k[1]}</span>${p.free === true ? '<span class="tg2">Free</span>' : p.free === false ? '<span class="tg2">Paid</span>' : ''}${p.why ? `<p>${esc(p.why)}</p>` : ''}</div></div>
+        <div class="acts2">${sv ? '<span class="tag">Saved</span>' : `<button class="btn sm a" data-nsv="${i}" title="${sp ? 'Save to ' + esc(sp.name) : 'Save to this trip'}">Save</button>`}${p.url ? `<a class="btn sm ghost" href="${esc(p.url)}" target="_blank" rel="noopener">Website</a>` : ''}<a class="btn sm ghost" href="${maps(p.name + ', ' + whereOf(t))}" target="_blank" rel="noopener">Map</a></div></div>`; }).join('')
+        : `<p class="note">Nothing came back for that. Try a different ask.</p>`;
+      if (st.note) h += `<p class="note">${esc(st.note)}</p>`;
+      h += HSmart.sourcesHTML(st.sources) + `<p class="note" style="font-weight:700;opacity:.8">Always check trail and fire conditions before you go.</p><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`;
+    }
+    return h + `</div>`;
+  }
+  async function findNear(t) {
+    const st = NB[t.id], c = crew(t), kids = c.filter(p => p.age != null && p.age < 18).sort((a, b) => a.age - b.age);
+    const ask = st.chips.map(x => x === 'Easy for our youngest' && kids.length ? 'Easy enough for our youngest, age ' + kids[0].age : x === 'Grandma can come' ? 'Something Grandma can come along for' : x).concat(st.ask.trim() ? [st.ask.trim()] : []).join('. ');
+    const input = { kind: 'camp', where: whereOf(t), ages: c.map(p => p.age).filter(a => a != null), setup: setupOf(t.setup)[1], ask };
+    const sp = spotOf(t); if (sp && sp.cell) input.known_cell = sp.cell;
+    let r; try { r = await HSmart.run('nearby', input, 'Looking around camp…'); } catch (e) { return; }
+    const res = r && r.result || {};
+    Object.assign(st, { places: cleanPlaces(res), safety: typeof res.safety === 'string' ? res.safety : '', note: typeof res.note === 'string' ? res.note : '', sources: Array.isArray(r.sources) ? r.sources.filter(s => s && safeUrl(s.url)) : [] });
+    keepY(app.rerender);
+  }
+  function saveNear(t, i) {
+    const p = (NB[t.id].places || [])[i]; if (!p) return;
+    const sp = spotOf(t), idea = { name: p.name, type: p.type, why: p.why, url: p.url, free: p.free };
+    if (sp) H.put('c.spots', { id: sp.id, ideas: (sp.ideas || []).concat(idea) }); else H.put('c.trips', { id: t.id, ideas: (t.ideas || []).concat(idea) });
+    U.toast(p.name + ' saved' + (sp ? ' to ' + sp.name : ' to this trip'));
+  }
+  function ideasH(ideas, owner) {
+    if (!ideas || !ideas.length) return '';
+    return `<div class="plist" style="margin-top:10px"><b>&#10024; Saved nearby</b>${ideas.map((x, i) => `<div class="row" style="padding:6px 0"><div class="gr">${ntOf(x.type)[0]} ${safeUrl(x.url) ? `<a class="lk" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}${x.why ? `<small style="display:block;opacity:.65">${esc(x.why)}</small>` : ''}</div><button class="ib" data-idx="${owner}|${i}" aria-label="Remove">&times;</button></div>`).join('')}</div>`;
+  }
+  function dropIdea(v) { const [doc, id, i] = v.split('|'), r = H.get(doc, id); if (!r) return; H.put(doc, { id, ideas: (r.ideas || []).filter((_, k) => k !== +i) }); }
+  // ---------- seed ----------
+  const S = () => H.setting('c.settings');
+  async function loadSeed() { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok && !S().seeded) seed(await r.json()); } catch (e) { } }
+  function seed(d) {
+    if (d.family && !H.setting('fam.info').name) H.setting('fam.info', d.family);
+    (d.people || []).forEach(p => { if (!H.get('fam.people', p.id)) H.put('fam.people', p); });
+    (d.recipes || []).forEach(r => H.put('c.recipes', r));
+    (d.spots || []).forEach(r => H.put('c.spots', r));
+    (d.trips || []).forEach(r => H.put('c.trips', r));
+    (d.reminders || []).forEach(r => H.put('c.remind', r));
+    (d.ready || []).forEach((r, i) => H.put('c.ready', Object.assign({ sort: i }, r)));
+    (d.meals || []).forEach(x => { const t = (d.trips || []).find(t => t.id === x.trip); if (t) H.put('c.meals', { trip: x.trip, date: addD(t.start, x.day), slot: x.slot, recipe: x.recipe, text: x.text }); });
+    H.setting('c.settings', { seeded: true, chores: d.chores || CHORES, example: true });
+  }
+  const has = await H.start({ seed: async () => { if (!S().seeded) await loadSeed(); } });
+  if (!has && !S().seeded) await loadSeed();
+  if (H.status === 'wrongcode') return U.lockScreen(app);
+
+  // current trip
+  function curTrip() {
+    const ts = trips(); if (!ts.length) return null;
+    const id = sessionStorage.getItem('c.cur'); const pick = ts.find(t => t.id === id);
+    return pick || ts.find(t => status(t) === 'now') || ts.find(t => status(t) === 'soon') || ts[ts.length - 1];
+  }
+  function tripBar(t) {
+    const ts = trips().filter(x => status(x) !== 'past' || x.id === t.id);
+    const past = trips().filter(x => status(x) === 'past' && x.id !== t.id).slice(-2);
+    const all = past.concat(ts);
+    if (all.length < 2) return `<p class="note" style="margin:0 0 10px">For <b>${esc(tname(t))}</b> · ${range(t)} · ${plural(headcount(t), 'person')}</p>`;
+    return `<div class="pills">${all.map(x => `<button class="pill ${x.id === t.id ? 'on' : ''}" data-trip="${x.id}">${setupOf(x.setup)[2]} ${esc(tname(x))}</button>`).join('')}</div>`;
+  }
+  function noTrip(m, what) {
+    m.innerHTML = `<div class="card soft empty" style="opacity:1"><p style="font-size:40px;margin:0">&#9978;</p><b class="f" style="font-size:20px">${what}</b><p class="note" style="max-width:34ch;margin:6px auto 14px">Add a trip first: where you're going, when, who's coming and how you camp. Everything here builds from that.</p><button class="btn a" id="goT">Add a trip</button></div>`;
+    m.onclick = e => { if (e.target.id === 'goT') { app.go('trips'); tripSheet({}); } };
+  }
+  const common = e => { const b = e.target.closest('[data-trip]'); if (b) { sessionStorage.setItem('c.cur', b.dataset.trip); app.rerender(); return true; } return false; };
+
+  // ---------- quantities ----------
+  const FR = { '¼': .25, '½': .5, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125 };
+  const DISC = ['can', 'pack', 'package', 'pkg', 'packet', 'bag', 'box', 'jar', 'bottle', 'loaf', 'head', 'bunch', 'pouch', 'slice', 'stick', 'bar', 'sleeve', 'dozen', 'clove', 'container', 'tub', 'roll'];
+  const UNITRE = /^(cups?|c|tbsp|tsp|oz|ounces?|lbs?|pounds?|g|kg|ml|l|liters?|pints?|quarts?|gallons?|gal|cans?|packs?|packages?|pkgs?|packets?|bags?|box(?:es)?|jars?|bottles?|loa(?:f|ves)|heads?|bunch(?:es)?|pouch(?:es)?|slices?|sticks?|bars?|sleeves?|dozen|cloves?|containers?|tubs?|rolls?)\.?\s+(.+)$/i;
+  function num(s) { s = s.trim(); if (FR[s]) return FR[s]; let m = s.match(/^(\d+)\s*([¼½¾⅓⅔⅛])$/); if (m) return +m[1] + FR[m[2]]; m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2]; return parseFloat(s); }
+  function sing(u) { u = u.toLowerCase(); const map = { lbs: 'lb', pounds: 'lb', pound: 'lb', ounces: 'oz', ounce: 'oz', cups: 'cup', c: 'cup', loaves: 'loaf', boxes: 'box', bunches: 'bunch', pouches: 'pouch', pkgs: 'pkg', liters: 'l', liter: 'l', gal: 'gallon' }; if (map[u]) return map[u]; return /(s)$/.test(u) && !/^(tbsp|tsp|oz|g|kg|ml|l)$/.test(u) ? u.slice(0, -1) : u; }
+  function parseIng(s) {
+    s = String(s).trim(); const m = s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+\s*[¼½¾⅓⅔⅛]|\d+|[¼½¾⅓⅔⅛])\s*(.*)$/);
+    if (!m || !m[2]) return { q: null, u: '', t: s };
+    const q = num(m[1]); const um = m[2].match(UNITRE);
+    return um ? { q, u: sing(um[1]), t: um[2].trim() } : { q, u: '', t: m[2].trim() };
+  }
+  function fq(q) { const w = Math.floor(q), f = Math.round((q - w) * 4) / 4; const tot = w + f; const W = Math.floor(tot), F = tot - W; const fs = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[F] || ''; return (W ? W : '') + fs || '0'; }
+  function fmtIng(p, f) {
+    if (p.q == null) return p.t;
+    let q = p.q * f; const disc = !p.u || DISC.includes(p.u);
+    if (disc) q = q >= 1 ? Math.ceil(q - 1e-9) : Math.max(.25, Math.ceil(q * 4 - 1e-9) / 4); else q = Math.max(.25, Math.round(q * 4) / 4);
+    let u = p.u; if (u && DISC.includes(u) && q > 1) u = u === 'box' ? 'boxes' : u === 'pouch' ? 'pouches' : u === 'bunch' ? 'bunches' : u === 'loaf' ? 'loaves' : u === 'dozen' ? 'dozen' : u + 's';
+    if (u === 'cup' && q > 1) u = 'cups';
+    if (u === 'tbsp') u = 'Tbsp'; return fq(q) + ' ' + (u ? u + ' ' : '') + p.t;
+  }
+  const factor = (r, n) => n / (+r.serves || 4);
+  const COLD = /hot dog(?! bun)|sausage|bacon|beef|chicken(?!.*pouch)|steak|burger(?! bun)|pork|\bham\b|turkey|fish|salmon|shrimp|cheese(?!.*powder)|\bmilk\b(?!.*powder)|butter(?!.*peanut)|egg|yogurt|cream|lettuce|blueberr|strawberr|deli|hummus|salsa|juice|mayo|tofu/i;
+  const DRY = /powder|dehydrat|dried|jerky|pouch|peanut|instant/i;
+  const isCold = t => COLD.test(t) && !DRY.test(t);
+
+  // ======================= TRIPS =======================
+  function tripsTab(m) {
+    const ts = trips(), up = ts.filter(t => status(t) !== 'past'), past = ts.filter(t => status(t) === 'past').reverse();
+    const next = up[0]; let h = '';
+    if (S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip, set up for the Beauchene family. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
+    if (next) {
+      const st = status(next), d = diff(todayI(), next.start);
+      h += `<div class="card hero camp" data-open="${next.id}" style="cursor:pointer"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
+        <span class="big">${st === 'now' ? 'Night ' + (diff(next.start, todayI()) + 1) : d === 1 ? 'Tomorrow' : d + ' days'}</span>
+        <p><b>${esc(tname(next))}</b>${next.site ? ' · site ' + esc(next.site) : ''}<br>${range(next)} · ${setupOf(next.setup)[1]} · ${plural(headcount(next), 'person')}</p></div>`;
+    } else h += `<div class="card hero camp"><small style="font-weight:600">Campfire Crew</small><h1 style="margin:6px 0 4px">Feed everyone.<br>Find the tent stakes.</h1><p>Add your first trip and we'll build the gear list, the meal plan and the cooler plan around it.</p><button class="btn" id="nt">+ Plan a trip</button></div>`;
+
+    // booking reminders
+    const rs = H.list('c.remind').filter(r => !r.done).sort((a, b) => (a.opens || '').localeCompare(b.opens || ''));
+    h += `<div class="h"><h2>Booking reminders</h2><button class="btn ghost sm" id="nr">+ Reminder</button></div>`;
+    h += rs.length ? rs.map(remindCard).join('') : `<div class="card soft"><p class="note" style="margin:0">Good campsites go fast. Add the day booking opens for a dream campground and we'll count down to it, so you're ready right at opening time.</p></div>`;
+
+    // season
+    const yr = next ? +next.start.slice(0, 4) : U.today().getFullYear();
+    const inYr = ts.filter(t => +t.start.slice(0, 4) === yr || +(t.end || t.start).slice(0, 4) === yr);
+    h += `<div class="h"><h2>Your ${yr} season</h2><small>${plural(inYr.length, 'trip')}</small></div><div class="season">`;
+    for (let i = 0; i < 12; i++) {
+      const ms = yr + '-' + String(i + 1).padStart(2, '0');
+      const here = inYr.filter(t => t.start.slice(0, 7) <= ms && (t.end || t.start).slice(0, 7) >= ms);
+      const rm = rs.filter(r => (r.opens || '').slice(0, 7) === ms);
+      h += `<div class="${here.length ? 'on' : ''} ${todayI().slice(0, 7) === ms ? 'now' : ''}"><b>${new Date(yr, i, 1).toLocaleDateString('en-US', { month: 'short' })}</b>${here.map(t => `<span>${setupOf(t.setup)[2]} ${esc(t.camp || tname(t))}</span>`).join('')}${rm.map(r => `<span style="color:var(--a)">&#128276; Book ${esc((r.park || '').split(' ')[0])}</span>`).join('')}</div>`;
+    }
+    h += `</div>`;
+
+    h += `<div class="h"><h2>Trips</h2><button class="btn a sm" id="nt2">+ Trip</button></div>`;
+    h += up.length ? up.map(tripCard).join('') : `<div class="card soft"><p class="empty" style="padding:12px">No trips coming up. Tap <b>+ Trip</b> to add one.</p></div>`;
+    if (past.length) h += `<div class="h"><h2 style="font-size:19px">Been there</h2></div>` + past.slice(0, 8).map(tripCard).join('');
+    if (next) h += `<div class="card sm" style="margin-top:14px"><div class="smh"><b class="f">&#10024; Pack for the forecast</b><span class="smt">Smart feature</span></div><p class="note">Checks the real forecast for ${esc(next.camp || 'your campground')} and adds the right gear to your Gear list. Works about 2 weeks out.</p><button class="btn smb sm" id="goPf" style="margin-top:8px">Open Gear &#10024;</button>${smartFoot()}</div>`;
+    m.innerHTML = h;
+    m.onclick = e => {
+      const id = e.target.id;
+      if (id === 'hideEg') return H.setting('c.settings', { example: false });
+      if (id === 'nt' || id === 'nt2') return tripSheet({});
+      if (id === 'nr') return remindSheet({});
+      if (id === 'goPf') { sessionStorage.setItem('c.cur', next.id); curList = 'gear'; return app.go('ready'); }
+      const o = e.target.closest('[data-open]'); if (o) return tripView(H.get('c.trips', o.dataset.open));
+      const r = e.target.closest('[data-rm]'); if (r) return remindSheet(H.get('c.remind', r.dataset.rm));
+      const ic = e.target.closest('[data-ics]'); if (ic) return ics(H.get('c.remind', ic.dataset.ics));
+      const bk = e.target.closest('[data-booked]'); if (bk) { const rr = H.get('c.remind', bk.dataset.booked); H.put('c.remind', { id: rr.id, done: true }); U.toast('Nice! Now add the trip.'); const sp = rr.spot && H.get('c.spots', rr.spot); return tripSheet({ camp: rr.park, spot: rr.spot, setup: sp && sp.setup }); }
+    };
+  }
+  function cdText(ms) {
+    if (ms <= 0) return ['Now', 'open'];
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), mi = Math.floor(ms % 36e5 / 6e4);
+    if (d >= 2) return [d, 'days'];
+    if (d === 1) return ['1', 'day ' + h + 'h'];
+    if (h) return [h + 'h', mi + ' min'];
+    return [mi, 'min'];
+  }
+  function whenText(r) { const d = new Date(r.opens); if (isNaN(d)) return ''; const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).replace(' ', '').toLowerCase(); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + t; }
+  function remindCard(r) {
+    const ms = new Date(r.opens) - new Date(), [a, b] = cdText(ms), open = ms <= 0, soon = !open && ms < 864e5;
+    return `<div class="card remind ${open ? 'open' : ''}" data-cd="${esc(r.opens)}"><div class="cd"><b>${a}</b><small>${b}</small></div><div class="gr" style="flex:1;min-width:0">
+      <b class="f" style="font-size:18px">${esc(r.park)}</b> ${r.example ? '<span class="eg">Example</span>' : ''}
+      <p style="margin:4px 0 0;font-weight:600">${open ? 'Booking is open. Go grab your site!' : 'Bookings open ' + whenText(r) + '. ' + (soon ? 'That\'s tomorrow or sooner. Be ready.' : 'Be ready.')}</p>
+      ${r.plan ? `<small style="display:block;opacity:.7">${esc(r.plan)}</small>` : ''}${r.note ? `<small style="display:block;opacity:.7">${esc(r.note)}</small>` : ''}
+      <div class="ln">${r.link ? `<a class="btn sm a" href="${esc(r.link)}" target="_blank" rel="noopener">Booking site</a>` : ''}<button class="btn sm ghost" data-ics="${r.id}">Add to calendar</button>${open ? `<button class="btn sm" data-booked="${r.id}">We booked it</button>` : ''}<button class="btn sm ghost" data-rm="${r.id}">Edit</button></div></div></div>`;
+  }
+  function tripCard(t) {
+    const st = status(t), d = diff(todayI(), t.start), spent = spentOn(t);
+    return `<div class="card soft trip" data-open="${t.id}"><div class="em">${setupOf(t.setup)[2]}</div><div class="gr"><b class="f" style="font-size:18px">${esc(tname(t))}</b> ${t.example ? '<span class="eg">Example</span>' : ''}
+      <small>${range(t)}${t.site ? ' · site ' + esc(t.site) : ''} · ${plural(headcount(t), 'person')}${spent ? ' · ' + U.money(spent) + ' spent' : ''}</small></div>
+      <span class="tag">${st === 'now' ? 'Now' : st === 'past' ? 'Done' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d + ' days'}</span></div>`;
+  }
+  const spentOn = t => H.list('b.tx').filter(x => x.trip === t.id).reduce((a, x) => a + (+x.amount || 0), 0);
+  function tripView(t) {
+    if (!t) return;
+    const c = crew(t), sp = t.spot && H.get('c.spots', t.spot), tx = H.list('b.tx').filter(x => x.trip === t.id).sort((a, b) => b.date.localeCompare(a.date));
+    U.sheet(`<h2>${esc(tname(t))}</h2>
+      <dl class="facts"><dt>Where</dt><dd>${esc(t.camp || '')}${t.site ? ', site ' + esc(t.site) : ''} ${t.camp ? `<a class="lk" href="${maps(t.camp + (sp && sp.area ? ', ' + sp.area : ''))}" target="_blank" rel="noopener">Map</a>` : ''}</dd>
+      <dt>When</dt><dd>${range(t)} · ${plural(nights(t), 'night')}</dd><dt>Setup</dt><dd>${setupOf(t.setup)[2]} ${setupOf(t.setup)[1]}</dd>
+      <dt>Crew</dt><dd>${c.length ? c.map(p => esc(p.name) + (p.age != null ? ' (' + p.age + ')' : '')).join(', ') : 'No one picked yet'}</dd>${t.notes ? `<dt>Notes</dt><dd>${esc(t.notes)}</dd>` : ''}</dl>
+      <div class="grid2" style="margin-bottom:8px"><button class="btn a" id="ed">Edit trip</button><button class="btn ghost" id="sp">Log spending</button></div>
+      <div class="grid2"><button class="btn ghost sm" id="gm">Meal plan</button><button class="btn ghost sm" id="gr">Get ready</button></div>
+      <div class="h"><h2 style="font-size:19px">Camp spending</h2><small>${U.money(spentOn(t))}</small></div>
+      <div class="card soft">${tx.length ? tx.map(x => `<div class="row"><div class="gr">${esc((x.note || '').replace(tname(t) + ': ', '') || 'Camping')}<small>${fd(x.date)}</small></div><b>${U.money(x.amount)}</b><button class="ib" data-dx="${x.id}" aria-label="Remove">&times;</button></div>`).join('') : '<p class="note" style="margin:0">Campsite fees, firewood, ice. Log it here and it lands in heaps Budget under Camping.</p>'}</div>`, (s, close) => {
+      s.querySelector('#ed').onclick = () => { close(); tripSheet(t); };
+      s.querySelector('#sp').onclick = () => { close(); spendSheet(t); };
+      s.querySelector('#gm').onclick = () => { close(); sessionStorage.setItem('c.cur', t.id); app.go('meals'); };
+      s.querySelector('#gr').onclick = () => { close(); sessionStorage.setItem('c.cur', t.id); app.go('ready'); };
+      s.addEventListener('click', e => { const d = e.target.closest('[data-dx]'); if (d) { H.del('b.tx', d.dataset.dx); close(); tripView(t); } });
+    });
+  }
+  function tripSheet(t) {
+    const ps = H.list('fam.people'), spots = H.list('c.spots');
+    const on = id => t.id ? (t.people || []).includes(id) : !H.get('fam.people', id).guest;
+    U.sheet(`<h2>${t.id ? 'Edit trip' : 'New trip'}</h2>
+      <label class="fld"><span>Campground</span><input name="camp" list="spl" value="${esc(t.camp)}" placeholder="Tumalo State Park"><datalist id="spl">${spots.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist></label>
+      <div class="grid2"><label class="fld"><span>Site number</span><input name="site" value="${esc(t.site)}" placeholder="14"></label><label class="fld"><span>How you camp</span><select name="setup">${SETUPS.map(s => `<option value="${s[0]}" ${s[0] === (t.setup || 'tent') ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label></div>
+      <div class="grid2"><label class="fld"><span>Arrive</span><input type="date" name="start" value="${esc(t.start || '')}"></label><label class="fld"><span>Leave</span><input type="date" name="end" value="${esc(t.end || '')}"></label></div>
+      <label class="fld"><span>Trip name (optional)</span><input name="name" value="${esc(t.name)}" placeholder="Memorial Day at Tumalo"></label>
+      <div class="fld"><span>Who's coming</span><div class="ppl">${ps.map(p => `<label><input type="checkbox" data-p="${p.id}" ${on(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') || '<p class="note" style="margin:0">Add your family under Settings &rarr; Your family.</p>'}</div></div>
+      <label class="fld"><span>Guests, one per line with their age</span><textarea name="guests" rows="3" placeholder="Grandpa Ray, 70&#10;Cousin June, 6">${esc((t.guests || []).map(g => g.name + (g.age != null && g.age !== '' ? ', ' + g.age : '')).join('\n'))}</textarea></label>
+      <label class="fld"><span>Notes</span><input name="notes" value="${esc(t.notes)}" placeholder="Check-in after 4pm"></label>
+      <p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w a" id="sv">Save trip</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete trip</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => {
+        const f = U.form(s); if (!f.camp) return s.querySelector('#er').textContent = 'Where are you camping?';
+        if (!f.start) return s.querySelector('#er').textContent = 'Pick the day you arrive.';
+        if (!f.end || f.end < f.start) f.end = f.start;
+        const people = [...s.querySelectorAll('[data-p]')].filter(i => i.checked).map(i => i.dataset.p);
+        const guests = f.guests.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)[,\s]+(\d{1,3})\s*(yrs?|years?)?$/i); return m ? { name: m[1].trim(), age: +m[2] } : { name: l, age: null }; });
+        const sp = spots.find(x => x.name.toLowerCase() === f.camp.toLowerCase());
+        const rec = H.put('c.trips', { id: t.id, camp: f.camp, site: f.site, setup: f.setup, start: f.start, end: f.end, name: f.name, notes: f.notes, people, guests, spot: sp ? sp.id : (t.spot || null) });
+        if (t.start && t.start !== f.start) H.list('c.meals').filter(x => x.trip === t.id).forEach(x => H.put('c.meals', { id: x.id, date: addD(f.start, diff(t.start, x.date)) }));
+        sessionStorage.setItem('c.cur', rec.id); close(); U.toast(t.id ? 'Trip saved' : 'Trip added. Next up: Get Ready.');
+      };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { if (rm.dataset.sure) { H.del('c.trips', t.id); H.list('c.meals').filter(x => x.trip === t.id).forEach(x => H.del('c.meals', x.id)); H.list('c.shop').filter(x => x.trip === t.id).forEach(x => H.del('c.shop', x.id)); close(); U.toast('Trip deleted'); } else { rm.dataset.sure = 1; rm.textContent = 'Tap again to delete the trip and its meals'; rm.style.color = '#B23A17'; } };
+    });
+  }
+  function remindSheet(r) {
+    const spots = H.list('c.spots');
+    U.sheet(`<h2>${r.id ? 'Edit reminder' : 'Booking reminder'}</h2><p class="note" style="margin-bottom:10px">When does booking open for your dream campground? We'll count down so you're ready right at opening time.</p>
+      <label class="fld"><span>Campground</span><input name="park" list="spl2" value="${esc(r.park)}" placeholder="Silver Falls State Park"><datalist id="spl2">${spots.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist></label>
+      <label class="fld"><span>Reservations open</span><input type="datetime-local" name="opens" value="${esc(r.opens || '')}"></label>
+      <label class="fld"><span>What you want to book</span><input name="plan" value="${esc(r.plan)}" placeholder="June trip, 2 nights, shady tent loop"></label>
+      <label class="fld"><span>Booking site link (optional)</span><input name="link" type="url" value="${esc(r.link)}" placeholder="https://"></label>
+      <label class="fld"><span>Note to yourselves</span><input name="note" value="${esc(r.note)}" placeholder="Pick 3 backup sites"></label>
+      <p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w a" id="sv">Save reminder</button>${r.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete reminder</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.park || !f.opens) return s.querySelector('#er').textContent = 'Add the campground and when booking opens.'; const sp = spots.find(x => x.name.toLowerCase() === f.park.toLowerCase()); H.put('c.remind', Object.assign({ id: r.id, spot: sp ? sp.id : r.spot }, f)); close(); U.toast('Reminder set'); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('c.remind', r.id); close(); };
+    });
+  }
+  function ics(r) {
+    const d = new Date(r.opens), p = n => String(n).padStart(2, '0');
+    const dt = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
+    const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const ex = s => String(s || '').replace(/[,;\\]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//heaps//Campfire Crew//EN', 'BEGIN:VEVENT', 'UID:' + r.id + '@heaps-camp', 'DTSTAMP:' + now, 'DTSTART:' + dt, 'DURATION:PT30M', 'SUMMARY:' + ex('Book ' + r.park + ' (bookings open)'), 'DESCRIPTION:' + ex([r.plan, r.note, r.link].filter(Boolean).join('\n')),
+      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + ex('Booking opens tomorrow: ' + r.park), 'END:VALARM', 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:' + ex('Booking opens in 15 minutes: ' + r.park), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'book-' + (r.park || 'campsite').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.ics'; a.click();
+    U.toast('Calendar reminder downloaded. Open it to add.');
+  }
+  function spendSheet(t) {
+    U.sheet(`<h2>Log camp spending</h2><p class="note" style="margin-bottom:10px">For ${esc(tname(t))}. It goes to heaps Budget under Camping, so the whole house sees it.</p>
+      <label class="fld"><span>Amount</span><input name="amount" inputmode="decimal" placeholder="0.00" style="font:700 26px Fredoka,sans-serif"></label>
+      <div class="grid2"><label class="fld"><span>What was it?</span><input name="note" placeholder="Firewood"></label><label class="fld"><span>Date</span><input type="date" name="date" value="${todayI()}"></label></div>
+      <div class="pills" id="qk">${['Campsite fee', 'Firewood', 'Ice', 'Gas', 'Camp store', 'Day-use pass'].map(x => `<button class="pill" data-q="${x}">${x}</button>`).join('')}</div>
+      <p class="note" id="er" style="color:#B23A17"></p><button class="btn w a" id="sv">Log it</button>`, (s, close) => {
+      s.querySelector('[name=amount]').focus();
+      s.querySelector('#qk').onclick = e => { const q = e.target.closest('[data-q]'); if (q) s.querySelector('[name=note]').value = q.dataset.q; };
+      s.querySelector('#sv').onclick = () => {
+        const f = U.form(s), a = parseFloat(String(f.amount).replace(/[$,]/g, '')); if (!a || a <= 0) return s.querySelector('#er').textContent = 'How much was it?';
+        const cs = H.list('b.cats'); if (cs.length && !cs.some(c => c.name === 'Camping')) H.put('b.cats', { name: 'Camping', emoji: '🏕️', target: 0, sort: cs.length });
+        H.put('b.tx', { amount: Math.round(a * 100) / 100, cat: 'Camping', date: f.date || todayI(), note: tname(t) + ': ' + (f.note || 'Camping'), trip: t.id });
+        close(); U.toast(U.money(a) + ' logged in heaps Budget');
+      };
+    });
+  }
+
+  // ======================= GET READY =======================
+  const LISTS = [['gear', 'Gear', '&#127890;'], ['house', 'House', '&#127968;'], ['car', 'Car', '&#128663;']];
+  const COMMON = ['Headlamps (one each)', 'First aid kit', 'Sunscreen and bug spray', 'Water bottles', 'Lighter and matches', 'Trash bags', 'Rain jackets', 'Warm layers for night', 'Camp chairs'];
+  const STARTER = {
+    tent: ['Tent, footprint and stakes', 'Mallet', 'Sleeping bags and pads', 'Pillows', 'Lantern', 'Camp stove and fuel', 'Pots, pan and spatula', 'Cooler', 'Dish tub, soap and towel', 'Tablecloth and clips'],
+    car: ['Tent, footprint and stakes', 'Sleeping bags and pads', 'Lantern', 'Camp stove and fuel', 'Pots, pan and spatula', 'Cooler', 'Water jug', 'Shade canopy', 'Dish tub, soap and towel'],
+    backpack: ['Backpacks and rain covers', 'Lightweight tent', 'Sleeping bags and pads', 'Backpacking stove and fuel canister', 'Pot, mugs and sporks', 'Water filter', 'Bear canister or hang bag', 'Map and compass', 'Trowel and toilet paper'],
+    popup: ['Wheel chocks', 'Leveling blocks', 'Power cord and adapter', 'Fresh water hose', 'Bedding for the bunks', 'Camp stove and fuel', 'Cooler', 'Outdoor rug'],
+    trailer: ['Wheel chocks', 'Leveling blocks', 'Sewer hose and gloves', 'Fresh water hose', 'Water pressure regulator', 'Power cord and surge protector', 'Full propane tanks', 'Bedding and towels', 'Hitch pin and lock'],
+    fifth: ['Wheel chocks', 'Leveling blocks', 'Sewer hose and gloves', 'Fresh water hose', 'Water pressure regulator', 'Power cord and surge protector', 'Full propane tanks', 'Bedding and towels', 'King pin lock'],
+    cabin: ['Sleeping bags or bedding', 'Pillows and towels', 'Slippers for the cabin', 'Lantern', 'Cooler', 'Camp stove if there is no kitchen', 'Dish soap and sponge']
+  };
+  const STARTER_HOUSE = ['Take out the trash', 'Run the dishwasher', 'Empty the fridge of anything that will spoil', 'Water the plants', 'Pet care sorted', 'Set the thermostat', 'Lock windows and doors'];
+  const STARTER_CAR = ['Fill up the gas tank', 'Check the tire pressure', 'Heavy gear in first, cooler in last', 'Snacks and water within reach', 'Download offline maps', 'Phone chargers in the car'];
+  let curList = 'gear', whoF = '';
+  function ready(m) {
+    const t = curTrip(), all = H.list('c.ready'), list = all.filter(i => i.list === curList), nm = names(t);
+    const shown = list.filter(i => !whoF || (whoF === '-' ? !i.who : i.who === whoF)).sort((a, b) => !!a.done - !!b.done);
+    const done = all.filter(i => i.done).length;
+    const setupK = t ? t.setup || 'tent' : 'tent';
+    let h = `<div class="h" style="margin-top:4px"><h2>Get ready</h2><small>${done} of ${all.length} done</small></div>${t ? `<p class="note" style="margin:-6px 0 10px">For ${esc(tname(t))} · ${range(t)} · ${setupOf(t.setup)[1]}</p>` : ''}
+      <div class="bar" style="margin-bottom:12px"><i style="width:${all.length ? done / all.length * 100 : 0}%"></i></div>
+      <div class="pills sub">${LISTS.map(([k, n, e]) => { const l = all.filter(i => i.list === k); return `<button class="pill ${k === curList ? 'on' : ''}" data-l="${k}">${e} ${n} <span class="cnt">${l.filter(i => i.done).length}/${l.length}</span></button>`; }).join('')}</div>
+      <p class="note" style="margin:0 0 8px">${{ gear: 'Gear to pack.', house: 'House chores before you leave.', car: 'Loading the car.' }[curList]} Split up the jobs so nothing gets forgotten. Parents hand them out, then you check them off together.</p>
+      <div class="add"><input id="ri" placeholder="Add to ${LISTS.find(l => l[0] === curList)[1].toLowerCase()}"><select id="rw" aria-label="Who"><option value="">Anyone</option>${nm.map(n => `<option>${esc(n)}</option>`).join('')}</select><button class="btn" id="ra">Add</button></div>`;
+    const people = [...new Set(list.map(i => i.who).filter(Boolean))];
+    if (people.length) h += `<div class="pills"><button class="pill ${!whoF ? 'on' : ''}" data-w="">Everyone</button>${people.map(p => `<button class="pill ${whoF === p ? 'on' : ''}" data-w="${esc(p)}">${esc(p)} <span class="cnt">${list.filter(i => i.who === p && !i.done).length}</span></button>`).join('')}${list.some(i => !i.who) ? `<button class="pill ${whoF === '-' ? 'on' : ''}" data-w="-">Not handed out</button>` : ''}</div>`;
+    h += `<div class="card soft">${shown.length ? shown.map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="Check off"></button><div class="gr mrow" data-ed="${i.id}">${esc(i.text)}${i.src === 'forecast' ? '<small class="fromwx">&#10024; From the forecast</small>' : ''}</div><button class="who ${i.who ? '' : 'none'}" data-as="${i.id}">${i.who ? esc(i.who) : 'Assign'}</button><button class="ib" data-x="${i.id}" aria-label="Remove">&times;</button></div>`).join('')
+      : `<p class="empty">${list.length ? 'Nothing here for that person.' : curList === 'gear' ? 'No gear on the list yet. Start with the list below for how you camp, then add your own.' : 'Nothing here yet. Add your own or start with ours.'}</p>`}</div>`;
+    const starter = curList === 'gear' ? COMMON.concat(STARTER[setupK] || []) : curList === 'house' ? STARTER_HOUSE : STARTER_CAR;
+    const have = new Set(list.map(i => i.text.toLowerCase())), missing = starter.filter(x => !have.has(x.toLowerCase()));
+    h += `<div style="display:grid;gap:8px">${missing.length ? `<button class="btn ghost" id="stg">+ Starter ${curList === 'gear' ? 'gear for ' + setupOf(setupK)[1].toLowerCase() : 'list'} <span class="cnt">(${missing.length})</span></button>` : ''}<button class="btn ghost" id="rs">Reset after the trip</button></div>
+      <p class="note">Reset unchecks all three lists, so they're ready for next time. Jobs stay handed out.</p>`;
+    if (t && curList === 'gear') h += gearSmartH(t);
+    m.innerHTML = h;
+    const add = () => { const v = m.querySelector('#ri').value.trim(); if (!v) return; H.put('c.ready', { list: curList, text: v, who: m.querySelector('#rw').value, sort: Date.now() }); };
+    m.querySelector('#ra').onclick = add; m.querySelector('#ri').onkeydown = e => { if (e.key === 'Enter') add(); };
+    m.onclick = e => {
+      const l = e.target.closest('[data-l]'); if (l) { curList = l.dataset.l; whoF = ''; return app.rerender(); }
+      const w = e.target.closest('[data-w]'); if (w) { whoF = w.dataset.w; return app.rerender(); }
+      const c = e.target.closest('[data-ck]'); if (c) { const i = H.get('c.ready', c.dataset.ck); return H.put('c.ready', { id: i.id, done: !i.done }); }
+      const x = e.target.closest('[data-x]'); if (x) { const i = H.get('c.ready', x.dataset.x); H.del('c.ready', i.id); return U.toast('Removed ' + i.text); }
+      const a = e.target.closest('[data-as]'); if (a) return assignSheet(H.get('c.ready', a.dataset.as), nm);
+      const ed = e.target.closest('[data-ed]'); if (ed) return readyEdit(H.get('c.ready', ed.dataset.ed), nm);
+      if (e.target.closest('#pfGo')) return packForecast(t);
+      if (e.target.closest('#pfAdd')) return addForecast(t);
+      if (e.target.closest("#stg")) { missing.forEach((x, i) => H.put('c.ready', { list: curList, text: x, who: '', sort: Date.now() + i })); return U.toast(plural(missing.length, 'item') + ' added. Now hand out the jobs.'); }
+      if (e.target.id === 'rs') { const d = all.filter(i => i.done); if (!d.length) return U.toast('Nothing checked off yet'); d.forEach(i => H.put('c.ready', { id: i.id, done: false })); U.toast('All set for next time'); }
+    };
+  }
+  function assignSheet(i, nm) {
+    U.sheet(`<h2>Who's on it?</h2><p class="note" style="margin-bottom:10px">${esc(i.text)}</p><div class="ppl">${['Anyone'].concat(nm).map(n => `<label style="cursor:pointer"><input type="radio" name="w" value="${esc(n === 'Anyone' ? '' : n)}" ${(i.who || '') === (n === 'Anyone' ? '' : n) ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>`, (s, close) => {
+      s.addEventListener('change', e => { if (e.target.name === 'w') { H.put('c.ready', { id: i.id, who: e.target.value }); close(); } });
+    });
+  }
+  function readyEdit(i, nm) {
+    U.sheet(`<h2>Edit</h2><label class="fld"><span>What</span><input name="text" value="${esc(i.text)}"></label>
+      <div class="grid2"><label class="fld"><span>Who</span><select name="who"><option value="">Anyone</option>${nm.map(n => `<option ${n === i.who ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label><label class="fld"><span>List</span><select name="list">${LISTS.map(l => `<option value="${l[0]}" ${l[0] === i.list ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></label></div>
+      <button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return; H.put('c.ready', Object.assign({ id: i.id }, f)); close(); };
+      s.querySelector('#rm').onclick = () => { H.del('c.ready', i.id); close(); };
+    });
+  }
+
+  // ======================= MEALS =======================
+  let msub = 'plan';
+  const DEF = {
+    cooler: { b: ['r-pancakes', 'r-burritos', 'r-eggs'], l: ['r-sandwich', 'r-pbwrap'], d: ['r-hotdogs', 'r-foil', 'r-chili', 'r-burgers'] },
+    pack: { b: ['r-oats'], l: ['r-pbwrap'], d: ['r-ramen', 'r-chilimac'] },
+    fridge: { b: ['r-eggs', 'r-pancakes', 'r-burritos'], l: ['r-sandwich'], d: ['r-burgers', 'r-chili', 'r-hotdogs', 'r-foil'] }
+  };
+  const rec = id => id && H.get('c.recipes', id);
+  const tripMeals = t => H.list('c.meals').filter(x => x.trip === t.id);
+  function meals(m) {
+    const t = curTrip(); if (!t) return noTrip(m, 'Camp meals for your crew');
+    const k = kind(t.setup), n = headcount(t);
+    let h = tripBar(t) + `<div class="pills sub">${[['plan', 'Plan'], ['cooler', k === 'fridge' ? 'Fridge' : k === 'pack' ? 'Food bags' : 'Cooler'], ['shop', 'Shopping'], ['recipes', 'Recipes']].map(([a, b]) => `<button class="pill ${msub === a ? 'on' : ''}" data-ms="${a}">${b}${a === 'shop' ? ` <span class="cnt">${H.list('c.shop').filter(i => i.trip === t.id && !i.done).length || ''}</span>` : ''}</button>`).join('')}</div>`;
+    h += ({ plan: planH, cooler: coolerH, shop: shopH, recipes: recipesH }[msub])(t, k, n);
+    m.innerHTML = h;
+    const si = m.querySelector('#si'); if (si) { const add = () => { const v = si.value.trim(); if (v) H.put('c.shop', { trip: t.id, text: v, from: 'added' }); }; m.querySelector('#sa').onclick = add; si.onkeydown = e => { if (e.key === 'Enter') add(); }; }
+    m.onclick = e => {
+      if (common(e)) return;
+      const ms = e.target.closest('[data-ms]'); if (ms) { msub = ms.dataset.ms; return app.rerender(); }
+      const p = e.target.closest('[data-plan]'); if (p) return pickMeal(t, ...p.dataset.plan.split('|'));
+      const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('c.meals', ml.dataset.meal), t);
+      const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r), n);
+      const id = e.target.closest('button') && e.target.closest('button').id;
+      if (id === 'fill') { const c = fillMeals(t); return U.toast(c ? plural(c, 'meal') + ' added for ' + KIND[k] : 'Every meal is already planned'); }
+      if (id === 'nr') return editRecipe({ serves: 4, fits: [k] });
+      if (id === 'build') { const c = buildShop(t); return U.toast(c ? plural(c, 'item') + ' on your camp list' : 'Your list already has everything'); }
+      if (id === 'toK') return sendKitchen(t);
+      if (id === 'clr') return H.list('c.shop').filter(i => i.trip === t.id && i.done).forEach(i => H.del('c.shop', i.id));
+      if (id === 'goShop') { msub = 'shop'; return app.rerender(); }
+      const ck = e.target.closest('[data-sk]'); if (ck) { const i = H.get('c.shop', ck.dataset.sk); return H.put('c.shop', { id: i.id, done: !i.done }); }
+      const sx = e.target.closest('[data-sx]'); if (sx) return H.del('c.shop', sx.dataset.sx);
+    };
+  }
+  function planH(t, k, n) {
+    const days = nights(t) + 1, ms = tripMeals(t); let empty = 0;
+    let h = `<div class="card soft" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">${setupOf(t.setup)[2]}</div><div style="flex:1"><b class="f">Feeding ${plural(n, 'person')}</b><small style="display:block;opacity:.65">${esc(crew(t).map(c => c.name).join(', ') || 'Add who\'s coming to the trip')} · cooking on a ${KIND[k]}</small></div></div>`;
+    for (let i = 0; i < days; i++) {
+      const di = addD(t.start, i);
+      h += `<div class="card soft"><b class="f">${fd(di, { weekday: 'long' })} <small style="opacity:.55;font-weight:500">${fd(di, { month: 'short', day: 'numeric' })} · ${i === 0 ? 'arrival day' : i === days - 1 ? 'pack-up day' : 'day ' + (i + 1)}</small></b>`;
+      SLOTS.forEach(([s, nm]) => {
+        const xs = ms.filter(x => x.date === di && x.slot === s); if (!xs.length) empty++;
+        h += `<div class="row"><span class="slot">${nm}</span><div class="gr">${xs.length ? xs.map(x => { const r = rec(x.recipe); const nn = +x.n || n; return `<div class="mrow" data-meal="${x.id}"><b>${esc(r ? r.name : x.text)}</b> ${r && factor(r, nn) !== 1 ? `<span class="x2">&times;${+factor(r, nn).toFixed(2)} for ${nn}</span>` : ''}</div>`; }).join('') : '<span style="opacity:.35">Nothing planned</span>'}</div><button class="ib" data-plan="${di}|${s}" aria-label="Add a meal">+</button></div>`;
+      });
+      h += `</div>`;
+    }
+    h += `<div class="grid2">${empty ? `<button class="btn ghost" id="fill">Fill the gaps <span class="cnt">(${empty})</span></button>` : '<span></span>'}<button class="btn a" id="goShop">Camp shopping list</button></div>
+      <p class="note">Fill the gaps uses meals made for a ${KIND[k]}. Recipes scale to the number of people coming.</p>`;
+    return h;
+  }
+  function fillMeals(t) {
+    const k = kind(t.setup), days = nights(t) + 1, ms = tripMeals(t), D = DEF[k]; let c = 0; const used = { b: 0, l: 0, d: 0 };
+    ms.forEach(x => used[x.slot] = (used[x.slot] || 0) + 1);
+    for (let i = 0; i < days; i++) {
+      const di = addD(t.start, i);
+      SLOTS.forEach(([s]) => {
+        if (days > 1 && ((i === 0 && s !== 'd') || (i === days - 1 && s === 'd'))) return; // arrive for dinner, leave after lunch
+        if (ms.some(x => x.date === di && x.slot === s)) return;
+        const pool = D[s].filter(id => rec(id)); const alt = H.list('c.recipes').filter(r => (r.fits || []).includes(k)).map(r => r.id);
+        const list = pool.length ? pool : alt; if (!list.length) return;
+        H.put('c.meals', { trip: t.id, date: di, slot: s, recipe: list[used[s]++ % list.length] }); c++;
+      });
+    }
+    return c;
+  }
+  function pickMeal(t, date, slot) {
+    const k = kind(t.setup), rs = H.list('c.recipes').sort((a, b) => ((b.fits || []).includes(k) - (a.fits || []).includes(k)) || a.name.localeCompare(b.name));
+    const fit = rs.filter(r => (r.fits || []).includes(k)), other = rs.filter(r => !(r.fits || []).includes(k));
+    const row = r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${(r.ing || []).length} ingredients · serves ${esc(r.serves || 4)}</small></div><span>+</span></div>`;
+    U.sheet(`<h2>${SLOTS.find(s => s[0] === slot)[1]}, ${fd(date, { weekday: 'long' })}</h2>
+      <div class="add"><input id="tx" placeholder="Or type one, like leftovers"><button class="btn" id="ad">Add</button></div>
+      ${fit.length ? `<p class="note" style="margin-bottom:6px">Good on a ${KIND[k]}</p><div class="card soft">${fit.map(row).join('')}</div>` : ''}
+      ${other.length ? `<p class="note" style="margin-bottom:6px">Other recipes</p><div class="card soft">${other.map(row).join('')}</div>` : ''}
+      ${!rs.length ? '<p class="empty">No recipes yet. Add them under Meals &rarr; Recipes.</p>' : ''}`, (s, close) => {
+      const ad = () => { const v = s.querySelector('#tx').value.trim(); if (v) { H.put('c.meals', { trip: t.id, date, slot, text: v }); close(); } };
+      s.querySelector('#ad').onclick = ad; s.querySelector('#tx').onkeydown = e => { if (e.key === 'Enter') ad(); };
+      s.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { H.put('c.meals', { trip: t.id, date, slot, recipe: r.dataset.r }); close(); } });
+    });
+  }
+  function ingList(r, n) { const f = factor(r, n); return (r.ing || []).map(g => { const p = parseIng(g); return `<div class="row"><div class="gr">${esc(fmtIng(p, f))}</div>${isCold(g) ? '<span class="tag">cooler</span>' : ''}</div>`; }).join(''); }
+  function mealSheet(x, t) {
+    const r = rec(x.recipe), base = headcount(t);
+    let nOv = +x.n || null; const draw = (s) => { const n = nOv || base; s.querySelector('#hc').textContent = n; if (r) { s.querySelector('#il').innerHTML = ingList(r, n); s.querySelector('#fx').textContent = factor(r, n) === 1 ? 'Recipe size' : '×' + +factor(r, n).toFixed(2) + ' of the recipe (serves ' + (r.serves || 4) + ')'; } };
+    U.sheet(`<h2>${esc(r ? r.name : x.text)}</h2><p class="note">${SLOTS.find(s => s[0] === x.slot)[1]}, ${fd(x.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
+      <div class="card soft" style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="gr" style="flex:1"><b class="f">Feeding</b><small id="fx" style="display:block;opacity:.6"></small></div><div class="qty"><button data-n="-1" aria-label="Fewer">&minus;</button><b id="hc"></b><button data-n="1" aria-label="More">+</button></div></div>
+      ${r ? `<div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl" id="il"></div><div class="h"><h2 style="font-size:19px">At camp</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:20px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="note">No steps.</p>'}</div>` : ''}
+      <label class="fld"><span>Move to</span><div class="grid2"><input type="date" id="dt" value="${x.date}" min="${t.start}" max="${t.end}"><select id="sl">${SLOTS.map(s => `<option value="${s[0]}" ${s[0] === x.slot ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div></label>
+      <button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove from the plan</button>`, (s, close) => {
+      draw(s);
+      s.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { nOv = Math.max(1, (nOv || base) + +b.dataset.n); draw(s); } });
+      s.querySelector('#sv').onclick = () => { H.put('c.meals', { id: x.id, date: s.querySelector('#dt').value || x.date, slot: s.querySelector('#sl').value, n: nOv && nOv !== base ? nOv : null }); close(); };
+      s.querySelector('#rm').onclick = () => { H.del('c.meals', x.id); close(); };
+    });
+  }
+  function coolerH(t, k, n) {
+    const ms = tripMeals(t).sort((a, b) => a.date.localeCompare(b.date) || 'bld'.indexOf(a.slot) - 'bld'.indexOf(b.slot));
+    const byDay = {};
+    ms.forEach(x => { const r = rec(x.recipe); if (!r) return; const f = factor(r, +x.n || n); (r.ing || []).forEach(g => { const p = parseIng(g); if (k === 'pack' ? true : isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(fmtIng(p, f) + ' (' + r.name.toLowerCase() + ')'); }); });
+    const days = Object.keys(byDay).sort(), nn = Math.max(1, nights(t)), d0 = t.start;
+    const when = (d, txt) => `<div class="row"><span class="tag" style="flex:none;width:96px;text-align:center">${fd(d, { weekday: 'short', month: 'short', day: 'numeric' })}</span><div class="gr">${txt}</div></div>`;
+    let h = '';
+    if (k === 'pack') {
+      h += `<div class="bt" style="margin-bottom:10px"><b>Backpacking:</b> no cooler on this one. Pack each day's food in its own bag, eat anything fresh the first night, and keep it all in the bear canister or hang bag.</div>`;
+      h += `<div class="h"><h2 style="font-size:20px">Food bags, by day</h2></div>` + (days.length ? days.map((d, i) => `<div class="layer" style="--i:${Math.min(i, 4)}"><b>Bag ${i + 1} · ${fd(d)}</b>${byDay[d].map(esc).join('<br>')}</div>`).join('') : `<div class="card soft"><p class="note" style="margin:0">Plan some meals and they'll be sorted into day bags here.</p></div>`);
+      h += `<div class="h"><h2 style="font-size:20px">Before you go</h2></div><div class="card soft">${when(addD(d0, -2), 'Test the stove and check the fuel canister.')}${when(addD(d0, -1), 'Pack the day bags and weigh the food. About 1.5 to 2 lb per person per day.')}${when(d0, 'Fill water bottles before the trailhead.')}</div>`;
+      return h;
+    }
+    const iceBags = 2 * nn;
+    if (k === 'fridge') h += `<div class="bt" style="margin-bottom:10px"><b>Camper fridge:</b> turn it on a day early so it's cold when you load it. Freeze the meat for later in the trip and keep drinks in a small cooler outside so the fridge door stays shut.</div>`;
+    else h += `<div class="bt" style="margin-bottom:10px"><b>Two coolers work best:</b> one for food that stays shut, one for drinks that gets opened all day. Pack the food cooler in day order, last day on the bottom.</div>`;
+    h += `<div class="h"><h2 style="font-size:20px">${k === 'fridge' ? 'Fridge, front to back' : 'Food cooler, top to bottom'}</h2></div>`;
+    h += days.length ? days.map((d, i) => `<div class="layer" style="--i:${Math.min(i, 4)}"><b>${i === 0 ? (k === 'fridge' ? 'Front' : 'Top') : i === days.length - 1 ? (k === 'fridge' ? 'Back' : 'Bottom') + (k === 'fridge' ? '' : ', frozen') : 'Then'} · ${fd(d)}</b>${byDay[d].map(esc).join('<br>')}</div>`).join('')
+      : `<div class="card soft"><p class="note" style="margin:0">Plan a few meals and we'll sort the cold stuff here by day.</p></div>`;
+    if (k === 'cooler') h += `<div class="layer" style="--i:0;background:color-mix(in srgb,var(--a) 12%,#fff)"><b>Drinks cooler</b>Water, juice boxes, drinks and snacks. This is the one everyone opens.</div>`;
+    h += `<div class="h"><h2 style="font-size:20px">Ice and cold reminders</h2></div><div class="card soft">`;
+    if (k === 'fridge') h += when(addD(d0, -1), 'Turn on the fridge and freezer. Fill propane if you run on gas.') + when(addD(d0, -1), 'Freeze the meat for day 2 and later.') + when(d0, 'Load the fridge from the cooler bag at home. Coldest stuff in the back.');
+    else h += when(addD(d0, -2), 'Freeze 2 water jugs and any make-ahead meals. They keep the cooler cold and become drinking water.') + when(addD(d0, -1), 'Pre-chill the coolers with a bag of ice overnight.') + when(d0, `Buy ice on the way, about ${plural(iceBags, 'bag')} for ${plural(nn, 'night')}. Block ice lasts longer than cubes.`) + (nn > 1 ? when(addD(d0, 2), 'Check the ice and drain the meltwater. Top up at the camp store if needed.') : '');
+    h += `</div>`;
+    return h;
+  }
+  function buildShop(t) {
+    const n = headcount(t), agg = {}, order = [];
+    tripMeals(t).forEach(x => { const r = rec(x.recipe); if (!r) return; const f = factor(r, +x.n || n);
+      (r.ing || []).forEach(g => { const p = parseIng(g), key = p.t.toLowerCase() + '|' + p.u; if (/^(water|hot water|boiling water)$/i.test(p.t)) return; if (!agg[key]) { agg[key] = { p: Object.assign({}, p, { q: p.q == null ? null : 0 }), from: new Set() }; order.push(key); } if (p.q != null && agg[key].p.q != null) agg[key].p.q += p.q * f; agg[key].from.add(r.name); }); });
+    const old = H.list('c.shop').filter(i => i.trip === t.id && i.from === 'plan');
+    old.filter(i => !i.done).forEach(i => H.del('c.shop', i.id));
+    const doneKeys = new Set(old.filter(i => i.done).map(i => i.key));
+    let c = 0;
+    order.forEach(key => { if (doneKeys.has(key)) return; const a = agg[key]; H.put('c.shop', { trip: t.id, key, text: fmtIng(a.p, 1), from: 'plan', for: [...a.from].join(', ') }); c++; });
+    return c;
+  }
+  function shopH(t) {
+    const its = H.list('c.shop').filter(i => i.trip === t.id).sort((a, b) => !!a.done - !!b.done), open = its.filter(i => !i.done).length;
+    return `<div class="add"><input id="si" placeholder="Add to the camp list"><button class="btn" id="sa">Add</button></div>
+      <div class="card soft">${its.length ? its.map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-sk="${i.id}" aria-label="Check off"></button><div class="gr">${esc(i.text)}${i.for ? `<small>for ${esc(i.for)}</small>` : ''}${i.sent ? '<small>&#10003; in heaps Kitchen</small>' : ''}</div><button class="ib" data-sx="${i.id}" aria-label="Remove">&times;</button></div>`).join('')
+      : '<p class="empty">Your camp list is empty. Build it from the meal plan, or add things like firewood and s\'mores stuff.</p>'}</div>
+      <div class="grid2"><button class="btn ghost" id="build">Build from meal plan</button><button class="btn a" id="toK" ${open ? '' : 'disabled style="opacity:.5"'}>Send to heaps Kitchen</button></div>
+      ${its.some(i => i.done) ? '<button class="btn ghost sm" id="clr" style="margin-top:8px">Clear checked</button>' : ''}
+      <p class="bt" style="margin-top:12px"><b>Kept separate:</b> camp groceries live here, not on your weekly list. Have heaps Kitchen? Send them over and they land on your ${esc((H.setting('k.settings').stores || ['Groceries'])[0])} list, marked for this trip.</p>`;
+  }
+  function sendKitchen(t) {
+    const store = (H.setting('k.settings').stores || ['Groceries'])[0], have = H.list('k.items').filter(i => !i.done);
+    let c = 0;
+    H.list('c.shop').filter(i => i.trip === t.id && !i.done).forEach(i => {
+      if (!have.some(k => k.text === i.text && k.from === tname(t))) { H.put('k.items', { text: i.text, store, from: tname(t) }); c++; }
+      H.put('c.shop', { id: i.id, sent: true });
+    });
+    U.toast(c ? plural(c, 'item') + ' sent to heaps Kitchen' : 'Already in heaps Kitchen');
+  }
+  function recipesH(t, k, n) {
+    const rs = H.list('c.recipes').sort((a, b) => a.name.localeCompare(b.name));
+    const tag = r => (r.fits || []).map(f => ({ cooler: 'Campfire', pack: 'Backpacking', fridge: 'Camper' }[f])).filter(Boolean).join(' · ');
+    return `<div class="h" style="margin-top:4px"><h2 style="font-size:20px">Camp recipes</h2><button class="btn a sm" id="nr">+ Recipe</button></div>
+      <div class="card soft">${rs.length ? rs.map(r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc(tag(r))} · serves ${esc(r.serves || 4)}</small></div>${(r.fits || []).includes(k) ? '<span class="tag">fits this trip</span>' : ''}<span>&#8250;</span></div>`).join('') : '<p class="empty">No camp recipes yet. Add your family\'s favorites.</p>'}</div>
+      <div class="card sm" style="margin-top:12px"><b class="f">&#10024; Make it camp-friendly</b><p class="note">A smart feature: turns a home recipe into a one-pot, cooler-friendly or backpacking version. Comes with your smart features trial.</p></div>`;
+  }
+  function recipeSheet(r, n) {
+    if (!r) return;
+    U.sheet(`<h2>${esc(r.name)}</h2><p class="note">Recipe serves ${esc(r.serves || 4)}. Shown for ${plural(n, 'person')}${factor(r, n) !== 1 ? ' (×' + +factor(r, n).toFixed(2) + ')' : ''}.</p>
+      <div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl">${ingList(r, n)}</div>
+      <div class="h"><h2 style="font-size:19px">At camp</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:20px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="note">No steps yet.</p>'}</div>
+      <button class="btn w ghost" id="ed">Edit recipe</button>`, (s, close) => { s.querySelector('#ed').onclick = () => { close(); editRecipe(r); }; });
+  }
+  function editRecipe(r) {
+    const fits = r.fits || [];
+    U.sheet(`<h2>${r.id ? 'Edit recipe' : 'New camp recipe'}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(r.name)}" placeholder="Walking tacos"></label>
+      <label class="fld"><span>Serves</span><input name="serves" inputmode="numeric" value="${esc(r.serves || 4)}"></label>
+      <div class="fld"><span>Good for</span><div class="ppl">${[['cooler', 'Campfire and cooler'], ['pack', 'Backpacking stove'], ['fridge', 'Camper kitchen']].map(([a, b]) => `<label><input type="checkbox" data-f="${a}" ${fits.includes(a) ? 'checked' : ''}>${b}</label>`).join('')}</div></div>
+      <label class="fld"><span>Ingredients, one per line, amount first</span><textarea name="ing" rows="6" placeholder="1 lb ground beef&#10;4 bags corn chips&#10;1 cup shredded cheese">${esc((r.ing || []).join('\n'))}</textarea></label>
+      <label class="fld"><span>Steps, one per line</span><textarea name="st" rows="4">${esc((r.steps || []).join('\n'))}</textarea></label>
+      <p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w a" id="sv">Save recipe</button>${r.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete recipe</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return s.querySelector('#er').textContent = 'Give it a name.';
+        H.put('c.recipes', { id: r.id, name: f.name, serves: Math.max(1, parseInt(f.serves) || 4), fits: [...s.querySelectorAll('[data-f]')].filter(i => i.checked).map(i => i.dataset.f), ing: f.ing.split('\n').map(x => x.trim()).filter(Boolean), steps: f.st.split('\n').map(x => x.trim()).filter(Boolean) }); close(); U.toast('Recipe saved'); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('c.recipes', r.id); H.list('c.meals').filter(x => x.recipe === r.id).forEach(x => H.put('c.meals', { id: x.id, recipe: null, text: r.name })); close(); };
+    });
+  }
+
+  // ======================= AT CAMP =======================
+  const LNT = ['Every bit of trash packed out, even tiny wrappers', 'Food scraps and peels picked up', 'Fire dead out: drown, stir, feel for heat', 'Tent stakes and guy lines counted', 'Clotheslines and lights taken down', 'Gray water dumped where the park says', 'Walk the site together one last time'];
+  const FIRST = {
+    tent: ['Walk the site and pick the flattest spot', 'Clear rocks and sticks', 'Footprint down, tent up, stakes in', 'Pads and sleeping bags inside', 'Kitchen set up away from the tent', 'Headlamps where everyone can find them', 'Food in the car or bear box at night'],
+    pack: ['Pick a durable, flat spot away from water', 'Pitch the tent and stake it out', 'Filter water for tonight and the morning', 'Set up the stove kitchen downwind', 'Hang the food or set out the bear canister', 'Headlamps out before dark'],
+    rv: ['Back in and check the site for low branches', 'Level side to side, then chock the wheels', 'Hook up power, then water with the regulator', 'Sewer hose on, valves closed', 'Slides and awning out', 'Fridge on and propane open', 'Chairs and rug out, lights on'],
+    cabin: ['Check in and find the key', 'Unload bedding and food', 'Cooler in the shade', 'Find the light switches and the bathroom path', 'Fire ring and wood checked'],
+  };
+  const firstFor = s => s === 'backpack' ? FIRST.pack : ['popup', 'trailer', 'fifth'].includes(s) ? FIRST.rv : s === 'cabin' ? FIRST.cabin : FIRST.tent;
+  function camp(m) {
+    const t = curTrip(); if (!t) return noTrip(m, 'Quick tools for camp');
+    const c = crew(t), out = t.rotOut || [], rot = c.filter(p => !out.includes(p.name)), chores = S().chores || CHORES;
+    const st = status(t), night = st === 'now' ? diff(t.start, todayI()) : st === 'past' ? nights(t) : 0, shift = (+t.rot || 0) + night;
+    let h = tripBar(t);
+    h += `<div class="card"><div class="h" style="margin:0 0 4px"><h2 style="font-size:21px">&#128293; ${st === 'now' ? 'Tonight\'s jobs' : 'Camp jobs'}</h2><span><button class="btn ghost sm" id="sh">Rotate</button><button class="btn ghost sm" id="ce">Edit</button></span></div>
+      ${rot.length && chores.length ? chores.map((ch, i) => `<div class="chore"><div class="gr">${esc(ch)}</div><span class="nm">${esc(rot[(i + shift) % rot.length].name)}</span></div>`).join('') : `<p class="note">${c.length ? 'Pick who\'s in the rotation under Edit.' : 'Add who\'s coming to the trip, and the jobs rotate each night.'}</p>`}
+      <p class="note">${st === 'now' ? '' : 'Shown for night 1. '}Jobs rotate on their own each night. Parents: read them out at dinner. Fire jobs always with a grown-up.</p></div>`;
+    const per = +t.smPer || 2, sn = Math.max(1, +t.smN || nights(t) || 1), tot = c.length * per * sn;
+    h += `<div class="two"><div class="card"><b class="f" style="font-size:20px">S'mores count</b>
+      <div class="row" style="padding:6px 0"><div class="gr">Each, per night</div><div class="qty"><button data-sm="smPer|-1" aria-label="Fewer">&minus;</button><b>${per}</b><button data-sm="smPer|1" aria-label="More">+</button></div></div>
+      <div class="row" style="padding:6px 0"><div class="gr">S'mores nights</div><div class="qty"><button data-sm="smN|-1" aria-label="Fewer">&minus;</button><b>${sn}</b><button data-sm="smN|1" aria-label="More">+</button></div></div>
+      <div class="smore"><div><b>${tot}</b><small>s'mores for ${plural(c.length, 'person')}</small></div><div><b>${Math.ceil(tot / 24) || 0}</b><small>${Math.ceil(tot / 24) === 1 ? 'bag' : 'bags'} of marshmallows</small></div><div><b>${Math.ceil(tot / 3) || 0}</b><small>chocolate ${Math.ceil(tot / 3) === 1 ? 'bar' : 'bars'}</small></div></div>
+      <p class="note" style="margin-top:-2px">Plus ${plural(Math.ceil(tot / 27) || 0, 'box')} of graham crackers. One full cracker, a third of a bar and one marshmallow each. Plus a couple spare.</p>
+      <button class="btn sm a" id="smAdd" style="margin-top:8px" ${tot ? '' : 'disabled'}>Add to camp shopping</button></div>`;
+    h += checkCard('first', '&#9978; First-night setup', firstFor(t.setup), t) + `</div>`;
+    h += `<div class="two">${checkCard('lnt', '&#127794; Leave no trace pack-out', LNT, t)}<div class="card"><b class="f" style="font-size:20px">&#128176; Camp spending</b><p class="note">${spentOn(t) ? U.money(spentOn(t)) + ' so far on this trip.' : 'Firewood, ice, the camp store.'} It goes to heaps Budget under Camping.</p><button class="btn sm" id="spd" style="margin-top:10px">Log spending</button></div></div>`;
+    { const sp = spotOf(t); h += nearSmartH(t) + (sp ? ideasH(sp.ideas, 'c.spots|' + sp.id) : '') + ideasH(t.ideas, 'c.trips|' + t.id); }
+    m.innerHTML = h;
+    const nq = m.querySelector('#nq'); nq.oninput = () => { NB[t.id].ask = nq.value; }; nq.onkeydown = e => { if (e.key === 'Enter') findNear(t); };
+    m.onclick = e => {
+      if (common(e)) return;
+      const id = (e.target.closest('button') || {}).id;
+      if (id === 'nbGo') return findNear(t);
+      const nc = e.target.closest('[data-nch]'); if (nc) { const st = NB[t.id], c = nc.dataset.nch; st.chips = st.chips.includes(c) ? st.chips.filter(x => x !== c) : st.chips.concat(c); return keepY(app.rerender); }
+      const ns = e.target.closest('[data-nsv]'); if (ns) return saveNear(t, +ns.dataset.nsv);
+      const dx = e.target.closest('[data-idx]'); if (dx) return dropIdea(dx.dataset.idx);
+      if (id === 'sh') return H.put('c.trips', { id: t.id, rot: (+t.rot || 0) + 1 });
+      if (id === 'ce') return choreSheet(t);
+      if (id === 'spd') return spendSheet(t);
+      if (id === 'smAdd') { const q = (n, a, b) => n + ' ' + (n === 1 ? a : b); const add = [q(Math.ceil(tot / 24), 'bag', 'bags') + ' marshmallows', q(Math.ceil(tot / 27), 'box', 'boxes') + ' graham crackers', q(Math.ceil(tot / 3), 'chocolate bar', 'chocolate bars')]; H.list('c.shop').filter(i => i.trip === t.id && i.smores && !i.done).forEach(i => H.del('c.shop', i.id)); add.forEach(x => H.put('c.shop', { trip: t.id, text: x, from: 'added', for: "s'mores", smores: true })); return U.toast("S'mores stuff is on your camp list"); }
+      const sm = e.target.closest('[data-sm]'); if (sm) { const [k, d] = sm.dataset.sm.split('|'); const cur = k === 'smPer' ? per : sn; return H.put('c.trips', { id: t.id, [k]: Math.max(k === 'smPer' ? 0 : 1, Math.min(20, cur + +d)) }); }
+      const ck = e.target.closest('[data-cc]'); if (ck) { const [k, i] = ck.dataset.cc.split('|'); const set = new Set(t[k] || []); const txt = (k === 'lnt' ? LNT : firstFor(t.setup))[+i]; set.has(txt) ? set.delete(txt) : set.add(txt); return H.put('c.trips', { id: t.id, [k]: [...set] }); }
+      const rs = e.target.closest('[data-crs]'); if (rs) return H.put('c.trips', { id: t.id, [rs.dataset.crs]: [] });
+    };
+  }
+  function checkCard(k, title, items, t) {
+    const on = new Set(t[k] || []), n = items.filter(x => on.has(x)).length;
+    return `<div class="card"><div class="h" style="margin:0 0 2px"><b class="f" style="font-size:20px">${title}</b><small>${n}/${items.length}</small></div>
+      ${items.map((x, i) => `<div class="row ${on.has(x) ? 'done' : ''}" style="padding:8px 0"><button class="chk ${on.has(x) ? 'on' : ''}" data-cc="${k}|${i}" aria-label="Check off"></button><div class="gr">${esc(x)}</div></div>`).join('')}
+      ${n === items.length ? `<p class="note" style="color:var(--b);opacity:1;font-weight:700">${k === 'lnt' ? 'Site looks better than you found it. Nice work, crew.' : 'Camp is set. Time for the fire.'}</p>` : ''}${n ? `<button class="btn ghost sm" data-crs="${k}" style="margin-top:6px">Start over</button>` : ''}</div>`;
+  }
+  function choreSheet(t) {
+    const c = crew(t), out = t.rotOut || [];
+    U.sheet(`<h2>Camp jobs</h2><label class="fld"><span>Jobs, one per line</span><textarea name="ch" rows="5">${esc((S().chores || CHORES).join('\n'))}</textarea></label>
+      <div class="fld"><span>Who's in the rotation</span><div class="ppl">${c.map(p => `<label><input type="checkbox" data-in="${esc(p.name)}" ${out.includes(p.name) ? '' : 'checked'}>${esc(p.name)}${p.age != null ? ' (' + p.age + ')' : ''}</label>`).join('') || '<p class="note">Add who\'s coming to the trip first.</p>'}</div></div>
+      <p class="note" style="margin-bottom:10px">Leave out anyone too little for jobs. You decide who does what.</p>
+      <button class="btn w a" id="sv">Save</button>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { H.setting('c.settings', { chores: s.querySelector('[name=ch]').value.split('\n').map(x => x.trim()).filter(Boolean) }); H.put('c.trips', { id: t.id, rotOut: [...s.querySelectorAll('[data-in]')].filter(i => !i.checked).map(i => i.dataset.in) }); close(); };
+    });
+  }
+
+  // ======================= SPOTS =======================
+  function spots(m) {
+    const sp = H.list('c.spots').sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name));
+    let h = `<div class="h" style="margin-top:4px"><h2>Your campgrounds</h2><button class="btn a sm" id="ns">+ Campground</button></div>`;
+    h += sp.length ? sp.map(s => {
+      const tr = trips().filter(t => t.spot === s.id || (t.camp || '').toLowerCase() === s.name.toLowerCase());
+      return `<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><b class="f" style="font-size:20px">${esc(s.name)}</b> ${s.example ? '<span class="eg">Example</span>' : ''}<small style="display:block;opacity:.65">${esc(s.area || '')}${tr.length ? ' · ' + plural(tr.length, 'trip') : ''}</small></div><span class="stars" aria-label="${s.rating || 0} of 5">${starsH(s.rating)}</span></div>
+      <dl class="facts">${[['Shade', s.shade], ['Water', s.water], ['Bathrooms', s.bathrooms], ['Cell', s.cell], ['Best sites', s.sites]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${s.notes ? `<p style="margin:4px 0 0;font-size:14.5px">${esc(s.notes)}</p>` : ''}${ideasH(s.ideas, 'c.spots|' + s.id)}
+      <div class="ln"><a class="btn sm a" href="${maps(s.name + (s.area ? ', ' + s.area : ''))}" target="_blank" rel="noopener">Open in Maps</a><button class="btn sm" data-tp="${s.id}">Plan a trip</button><button class="btn sm ghost" data-bk="${s.id}">Booking reminder</button><button class="btn sm ghost" data-es="${s.id}">Edit</button></div></div>`;
+    }).join('') : `<div class="card soft empty" style="opacity:1"><p style="font-size:40px;margin:0">&#127794;</p><b class="f" style="font-size:20px">Keep your favorite spots</b><p class="note" style="max-width:34ch;margin:6px auto 14px">Save campgrounds with the stuff you'll want to remember next time: shade, water, bathrooms, the best sites for your setup and whether your phone works.</p><button class="btn a" id="ns2">Add a campground</button></div>`;
+    h += `<div class="card sm" style="margin-top:12px"><b class="f">&#10024; Best sites for your setup</b><p class="note">A smart feature: points out the sites in each park that fit your tent, trailer, camper or backpack. Comes with your smart features trial.</p></div>`;
+    m.innerHTML = h;
+    m.onclick = e => {
+      const id = (e.target.closest('button') || {}).id;
+      if (id === 'ns' || id === 'ns2') return spotSheet({});
+      const dx = e.target.closest('[data-idx]'); if (dx) return dropIdea(dx.dataset.idx);
+      const es = e.target.closest('[data-es]'); if (es) return spotSheet(H.get('c.spots', es.dataset.es));
+      const tp = e.target.closest('[data-tp]'); if (tp) { const s = H.get('c.spots', tp.dataset.tp); return tripSheet({ camp: s.name, spot: s.id }); }
+      const bk = e.target.closest('[data-bk]'); if (bk) { const s = H.get('c.spots', bk.dataset.bk); const ex = H.list('c.remind').find(r => r.spot === s.id && !r.done); return remindSheet(ex || { park: s.name, spot: s.id }); }
+    };
+  }
+  function spotSheet(s) {
+    let rating = s.rating || 0;
+    U.sheet(`<h2>${s.id ? 'Edit campground' : 'New campground'}</h2>
+      <div class="grid2"><label class="fld"><span>Name</span><input name="name" value="${esc(s.name)}" placeholder="Silver Falls State Park"></label><label class="fld"><span>Town or area</span><input name="area" value="${esc(s.area)}" placeholder="Sublimity, Oregon"></label></div>
+      <div class="fld"><span>Your rating</span><div class="stars" id="rt"></div></div>
+      <div class="grid2"><label class="fld"><span>Shade</span><input name="shade" value="${esc(s.shade)}" placeholder="Tall firs, shady"></label><label class="fld"><span>Water</span><input name="water" value="${esc(s.water)}" placeholder="Spigots in each loop"></label></div>
+      <div class="grid2"><label class="fld"><span>Bathrooms</span><input name="bathrooms" value="${esc(s.bathrooms)}" placeholder="Flush toilets, showers"></label><label class="fld"><span>Cell signal</span><input name="cell" value="${esc(s.cell)}" placeholder="Spotty, 1 bar by the lake"></label></div>
+      <label class="fld"><span>Best sites for your setup</span><input name="sites" value="${esc(s.sites)}" placeholder="Site 22: pull-through, near water"></label>
+      <label class="fld"><span>Notes</span><textarea name="notes" rows="3" placeholder="Windy after 5pm. Great swimming beach.">${esc(s.notes)}</textarea></label>
+      <p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w a" id="sv">Save campground</button>${s.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete campground</button>' : ''}`, (el, close) => {
+      const rt = el.querySelector('#rt'); const drawR = () => rt.innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-st="${i}" aria-label="${i} stars" style="opacity:${i <= rating ? 1 : .25}">&#9733;</button>`).join(''); drawR();
+      rt.onclick = e => { const b = e.target.closest('[data-st]'); if (b) { rating = +b.dataset.st === rating ? 0 : +b.dataset.st; drawR(); } };
+      el.querySelector('#sv').onclick = () => { const f = U.form(el); if (!f.name) return el.querySelector('#er').textContent = 'What\'s the campground called?'; H.put('c.spots', Object.assign({ id: s.id, rating }, f)); close(); U.toast('Campground saved'); };
+      const rm = el.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('c.spots', s.id); close(); };
+    });
+  }
+
+  // live countdowns
+  setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { const [a, b] = cdText(new Date(el.dataset.cd) - new Date()); const c = el.querySelector('.cd'); if (c) c.innerHTML = `<b>${a}</b><small>${b}</small>`; }), 30000);
+
+  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, spots }[t] || tripsTab)(m);
+  U.shell(app);
+})();
+</script></body></html>

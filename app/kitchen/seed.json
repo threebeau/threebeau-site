@@ -1,0 +1,744 @@
+{
+ "family": {
+  "name": "Beauchene"
+ },
+ "people": [
+  {
+   "id": "p-brittany",
+   "name": "Brittany"
+  },
+  {
+   "id": "p-travis",
+   "name": "Travis"
+  }
+ ],
+ "stores": [
+  "Groceries",
+  "Costco",
+  "Target"
+ ],
+ "sour": {
+  "active": true,
+  "name": "Our einkorn starter"
+ },
+ "recipes": [
+  {
+   "id": "r-tacos",
+   "name": "Taco night",
+   "serves": "4",
+   "tags": [
+    "dinner",
+    "kid favorite"
+   ],
+   "ingredients": [
+    {
+     "t": "1 lb ground beef (85% lean)"
+    },
+    {
+     "t": "1 small onion, finely diced"
+    },
+    {
+     "t": "2 cloves garlic, minced"
+    },
+    {
+     "t": "1 Tbsp chili powder"
+    },
+    {
+     "t": "1 tsp ground cumin"
+    },
+    {
+     "t": "1 tsp smoked paprika"
+    },
+    {
+     "t": "1/2 tsp dried oregano"
+    },
+    {
+     "t": "3/4 tsp salt"
+    },
+    {
+     "t": "2 Tbsp tomato paste"
+    },
+    {
+     "t": "1/2 cup water"
+    },
+    {
+     "t": "8 small flour or corn tortillas"
+    },
+    {
+     "t": "1 cup shredded cheddar or Mexican blend"
+    },
+    {
+     "t": "2 cups shredded lettuce"
+    },
+    {
+     "t": "2 tomatoes, diced"
+    },
+    {
+     "t": "1/2 cup sour cream"
+    },
+    {
+     "t": "1 lime, cut in wedges"
+    },
+    {
+     "t": "Salsa and cilantro, to serve"
+    }
+   ],
+   "steps": [
+    "Brown the beef in a large skillet over medium-high heat, breaking it up, about 6 minutes. Spoon off most of the fat.",
+    "Add the onion and cook 3 minutes until soft, then the garlic for 30 seconds.",
+    "Stir in the chili powder, cumin, paprika, oregano, salt and tomato paste and cook 1 minute so the spices bloom.",
+    "Add the water and simmer 5 minutes, until saucy and thick. Taste and add a squeeze of lime.",
+    "While it simmers, warm the tortillas: wrap them in a damp towel and microwave 45 seconds, or char them one at a time in a dry pan.",
+    "Set everything out in bowls and let everyone build their own."
+   ],
+   "jobs": {
+    "little": [
+     "Wash the lettuce and tear it up",
+     "Sprinkle the cheese into a bowl"
+    ],
+    "kid": [
+     "Measure the spices and stir the meat with a grown-up",
+     "Set out the toppings"
+    ],
+    "big": [
+     "Chop the tomatoes with a grown-up nearby",
+     "Warm the tortillas"
+    ],
+    "teen": [
+     "Brown the beef start to finish"
+    ]
+   },
+   "time": "25 min",
+   "tips": [
+    "Homemade seasoning has no fillers and less salt than a packet. Mix a big jar of it so taco night is faster next time.",
+    "Leftover taco meat makes great quesadillas or nachos for lunch."
+   ]
+  },
+  {
+   "id": "r-pasta",
+   "name": "Spaghetti and meat sauce",
+   "serves": "4 to 6",
+   "tags": [
+    "dinner"
+   ],
+   "ingredients": [
+    {
+     "t": "1 lb spaghetti"
+    },
+    {
+     "t": "1 lb ground beef (or half beef, half Italian sausage)"
+    },
+    {
+     "t": "1 Tbsp olive oil"
+    },
+    {
+     "t": "1 onion, finely diced"
+    },
+    {
+     "t": "3 cloves garlic, minced"
+    },
+    {
+     "t": "1 tsp dried oregano"
+    },
+    {
+     "t": "1/2 tsp red pepper flakes (optional)"
+    },
+    {
+     "t": "1 (24 oz) jar marinara, or 1 (28 oz) can crushed tomatoes plus 1 tsp sugar"
+    },
+    {
+     "t": "1 tsp salt, plus more for the pasta water"
+    },
+    {
+     "t": "1/2 cup grated parmesan, plus more to serve"
+    },
+    {
+     "t": "Fresh basil, to serve"
+    }
+   ],
+   "steps": [
+    "Heat the oil in a large pot over medium-high heat. Brown the meat, breaking it up, 6 to 7 minutes. Spoon off extra fat.",
+    "Add the onion and cook 4 minutes until soft. Add the garlic, oregano and pepper flakes and cook 30 seconds.",
+    "Pour in the marinara, bring to a simmer, then turn the heat to low. Simmer 20 minutes, stirring now and then. The longer it goes, the richer it gets.",
+    "Meanwhile, boil a big pot of water with a small handful of salt. Cook the spaghetti 1 minute less than the package says. Save 1 cup of the pasta water, then drain.",
+    "Add the pasta to the sauce with a splash of pasta water and the parmesan, and toss 1 minute over low heat so the sauce clings.",
+    "Serve with more parmesan and basil."
+   ],
+   "time": "40 min",
+   "tips": [
+    "Finishing the pasta in the sauce with a little pasta water is what makes it silky instead of watery.",
+    "The sauce freezes well. Double it and freeze half for a busy night."
+   ]
+  },
+  {
+   "id": "r-sheetpan",
+   "name": "Sheet pan chicken and veggies",
+   "serves": "4",
+   "tags": [
+    "dinner",
+    "easy"
+   ],
+   "ingredients": [
+    {
+     "t": "2 lb bone-in, skin-on chicken thighs (or 1 1/2 lb boneless)"
+    },
+    {
+     "t": "1 lb baby potatoes, halved"
+    },
+    {
+     "t": "1 bag (12 oz) frozen broccoli, or 1 large head, cut in florets"
+    },
+    {
+     "t": "3 Tbsp olive oil, divided"
+    },
+    {
+     "t": "4 cloves garlic, minced"
+    },
+    {
+     "t": "1 tsp smoked paprika"
+    },
+    {
+     "t": "1 tsp dried thyme or Italian seasoning"
+    },
+    {
+     "t": "1 1/2 tsp salt"
+    },
+    {
+     "t": "1/2 tsp black pepper"
+    },
+    {
+     "t": "1 lemon"
+    }
+   ],
+   "steps": [
+    "Heat the oven to 425°F with a rack in the middle. Line a large sheet pan with foil for easy cleanup.",
+    "Pat the chicken dry. Mix 2 Tbsp oil with the garlic, paprika, thyme, salt and pepper, and rub it all over the chicken.",
+    "Toss the potatoes with the rest of the oil and a pinch of salt. Spread them on the pan, cut side down, and nestle the chicken among them, skin side up.",
+    "Roast 25 minutes.",
+    "Add the broccoli to the pan (frozen is fine, no need to thaw), toss it in the pan juices, and roast 15 to 20 minutes more, until the chicken reaches 175°F and the skin is crisp.",
+    "Squeeze lemon over everything and serve straight from the pan."
+   ],
+   "time": "45 min (10 hands-on)",
+   "tips": [
+    "Dry chicken plus a hot oven equals crispy skin.",
+    "Don't crowd the pan. Use two pans if everything doesn't fit in one layer, or it steams instead of roasting."
+   ]
+  },
+  {
+   "id": "r-pancakes",
+   "name": "Sourdough discard pancakes",
+   "serves": "4 (about 12 pancakes)",
+   "tags": [
+    "breakfast",
+    "sourdough",
+    "discard",
+    "kid favorite"
+   ],
+   "ingredients": [
+    {
+     "t": "1 cup (240 g) sourdough discard"
+    },
+    {
+     "t": "1 cup (120 g) einkorn or all-purpose flour"
+    },
+    {
+     "t": "3/4 cup milk"
+    },
+    {
+     "t": "1 large egg"
+    },
+    {
+     "t": "2 Tbsp melted butter, plus more for the pan"
+    },
+    {
+     "t": "1 Tbsp maple syrup or sugar"
+    },
+    {
+     "t": "1 tsp baking soda"
+    },
+    {
+     "t": "1/2 tsp salt"
+    },
+    {
+     "t": "1 tsp vanilla (optional)"
+    }
+   ],
+   "steps": [
+    "Whisk the discard, milk, egg, melted butter, maple syrup and vanilla until smooth.",
+    "Stir in the flour and salt until just combined. A few lumps are fine.",
+    "Right before cooking, sprinkle the baking soda over the batter and gently fold it in. It will puff up. That's the soda reacting with the tangy discard.",
+    "Heat a griddle or skillet over medium heat and brush it with butter. Pour 1/4 cup of batter per pancake.",
+    "Cook until bubbles pop on top and the edges look dry, about 2 minutes. Flip and cook 1 minute more.",
+    "Keep warm in a 200°F oven while you finish the batch."
+   ],
+   "jobs": {
+    "little": [
+     "Stir the batter"
+    ],
+    "kid": [
+     "Crack the egg and measure the milk"
+    ],
+    "big": [
+     "Flip the pancakes with a grown-up nearby"
+    ]
+   },
+   "time": "20 min",
+   "tips": [
+    "Einkorn batter thickens as it sits. Add a splash of milk if it gets too thick to pour.",
+    "Freeze leftovers between parchment and toast them on school mornings."
+   ]
+  },
+  {
+   "id": "r-loaf",
+   "name": "Einkorn sourdough loaf",
+   "serves": "1 loaf",
+   "tags": [
+    "sourdough",
+    "bread"
+   ],
+   "ingredients": [
+    {
+     "t": "100 g active einkorn starter (fed 4 to 8 hours earlier, bubbly)"
+    },
+    {
+     "t": "300 g lukewarm water"
+    },
+    {
+     "t": "500 g all-purpose einkorn flour"
+    },
+    {
+     "t": "10 g fine salt"
+    },
+    {
+     "t": "Rice flour, for the banneton"
+    }
+   ],
+   "steps": [
+    "Morning: stir the starter into the water until milky. Add the flour and salt and mix with a spatula until no dry flour remains. Einkorn will be sticky. That's normal, so don't add more flour.",
+    "Cover and rest 30 minutes.",
+    "Do 3 or 4 sets of gentle stretch and folds 30 minutes apart, with wet hands. Einkorn has a weaker gluten than wheat, so be gentle and stop when it holds a soft shape.",
+    "Let it rise covered at room temperature until about 50% bigger, 3 to 5 hours depending on how warm your kitchen is.",
+    "Turn it onto a lightly floured counter and shape a round by folding the edges into the center, flipping it, and cupping it toward you to tighten. Place seam side up in a rice-floured banneton or towel-lined bowl.",
+    "Cover and refrigerate overnight, 10 to 16 hours. The cold makes it easier to score and adds flavor.",
+    "Next day: heat the oven to 475°F with a Dutch oven inside for 45 minutes.",
+    "Turn the cold dough onto parchment, score one confident slash, and lower it into the Dutch oven. Bake covered 20 minutes, then uncovered 20 to 25 minutes until deep golden and 205°F inside.",
+    "Cool at least 2 hours before slicing. It's still cooking inside."
+   ],
+   "time": "24 hours (about 30 min hands-on)",
+   "tips": [
+    "Einkorn absorbs water slowly. Resist adding flour when it feels sticky.",
+    "If your loaf spreads flat, shorten the room-temperature rise next time."
+   ]
+  },
+  {
+   "id": "r-crackers",
+   "name": "Discard crackers",
+   "serves": "a sheet pan (about 50 crackers)",
+   "tags": [
+    "snack",
+    "sourdough",
+    "discard"
+   ],
+   "ingredients": [
+    {
+     "t": "1 cup (240 g) sourdough discard"
+    },
+    {
+     "t": "1/2 cup (60 g) einkorn or all-purpose flour"
+    },
+    {
+     "t": "2 Tbsp olive oil or melted butter"
+    },
+    {
+     "t": "1/2 tsp salt"
+    },
+    {
+     "t": "1 tsp dried rosemary or everything seasoning (optional)"
+    },
+    {
+     "t": "Flaky salt, for the top"
+    }
+   ],
+   "steps": [
+    "Heat the oven to 350°F. Cut 2 sheets of parchment the size of your sheet pan.",
+    "Mix the discard, flour, oil, salt and herbs into a soft dough.",
+    "Put the dough between the parchment sheets and roll it very thin, about 1/16 inch, all the way to the edges. Thinner equals crispier.",
+    "Peel off the top sheet, slide the bottom sheet onto the pan, and score into 1 1/2-inch squares with a pizza cutter. Sprinkle with flaky salt.",
+    "Bake 20 to 30 minutes until golden and crisp. Pull off any edge pieces that brown first, then return the rest to the oven.",
+    "Cool completely on the pan, then break along the lines. Store airtight up to 2 weeks."
+   ],
+   "time": "40 min",
+   "tips": [
+    "Brush with a little extra oil before baking for a richer, shinier cracker.",
+    "Parmesan, sesame seeds or cinnamon sugar all work on top."
+   ]
+  },
+  {
+   "id": "r-oats",
+   "name": "Overnight oats",
+   "serves": "4 jars",
+   "tags": [
+    "breakfast",
+    "easy"
+   ],
+   "ingredients": [
+    {
+     "t": "2 cups old-fashioned rolled oats"
+    },
+    {
+     "t": "2 cups milk"
+    },
+    {
+     "t": "1 cup plain or vanilla yogurt"
+    },
+    {
+     "t": "2 Tbsp chia seeds (optional, makes them creamier)"
+    },
+    {
+     "t": "2 Tbsp maple syrup or honey"
+    },
+    {
+     "t": "1 tsp vanilla"
+    },
+    {
+     "t": "Pinch of salt"
+    },
+    {
+     "t": "1 1/2 cups frozen berries"
+    },
+    {
+     "t": "Toppings: nut butter, sliced banana, granola"
+    }
+   ],
+   "steps": [
+    "In a bowl, stir together the oats, milk, yogurt, chia, maple syrup, vanilla and salt.",
+    "Divide among 4 jars and top each with a handful of frozen berries (they thaw overnight into a jammy layer).",
+    "Lid and refrigerate at least 6 hours, up to 4 days.",
+    "In the morning, stir, loosen with a splash of milk if needed, and add toppings."
+   ],
+   "time": "5 min, plus overnight",
+   "tips": [
+    "Use rolled oats, not instant (mushy) or steel-cut (too chewy).",
+    "Make Sunday night and breakfast is done through Thursday."
+   ]
+  },
+  {
+   "id": "r-wraps",
+   "name": "Turkey wraps",
+   "serves": "4 (8 halves)",
+   "tags": [
+    "lunch",
+    "easy"
+   ],
+   "ingredients": [
+    {
+     "t": "4 large flour tortillas (10-inch)"
+    },
+    {
+     "t": "12 oz sliced deli turkey"
+    },
+    {
+     "t": "4 slices cheddar or provolone"
+    },
+    {
+     "t": "2 cups baby spinach"
+    },
+    {
+     "t": "1 cucumber, cut in thin sticks"
+    },
+    {
+     "t": "1/4 cup cream cheese or hummus"
+    },
+    {
+     "t": "2 Tbsp ranch or honey mustard"
+    }
+   ],
+   "steps": [
+    "Spread each tortilla with a thin layer of cream cheese or hummus, leaving a 1-inch border. It works like glue.",
+    "Layer a slice of cheese, the turkey, a handful of spinach and a few cucumber sticks across the bottom third.",
+    "Drizzle with a little ranch or honey mustard.",
+    "Fold in the sides, then roll tightly from the bottom.",
+    "Slice in half on an angle. For lunchboxes, wrap each half in foil or parchment."
+   ],
+   "time": "10 min",
+   "tips": [
+    "Make them the night before; the spread keeps the tortilla from getting soggy.",
+    "Swap in leftover chicken or ham, or add bacon for a club wrap."
+   ]
+  },
+  {
+   "id": "r-chili",
+   "name": "Black bean and sweet potato chili",
+   "serves": "6 (about 10 cups, with leftovers)",
+   "tags": [
+    "dinner",
+    "freezer friendly",
+    "budget",
+    "meat-free",
+    "kid favorite"
+   ],
+   "ingredients": [
+    {
+     "t": "1 Tbsp oil"
+    },
+    {
+     "t": "1 onion, diced"
+    },
+    {
+     "t": "4 cloves garlic, minced"
+    },
+    {
+     "t": "2 medium sweet potatoes, peeled and cut in 1/2-inch cubes"
+    },
+    {
+     "t": "3 (15 oz) cans black beans, rinsed"
+    },
+    {
+     "t": "2 (14.5 oz) cans diced tomatoes, with juice"
+    },
+    {
+     "t": "2 cups chicken or veggie broth"
+    },
+    {
+     "t": "1 1/2 cups frozen corn"
+    },
+    {
+     "t": "1 Tbsp sweet (regular) paprika"
+    },
+    {
+     "t": "2 tsp ground cumin"
+    },
+    {
+     "t": "1 tsp smoked paprika"
+    },
+    {
+     "t": "1 tsp dried oregano"
+    },
+    {
+     "t": "1/2 tsp garlic powder"
+    },
+    {
+     "t": "1/2 tsp onion powder"
+    },
+    {
+     "t": "1 tsp cocoa powder (optional, adds depth)"
+    },
+    {
+     "t": "1 1/2 tsp salt"
+    },
+    {
+     "t": "1 lime, juiced (optional)"
+    },
+    {
+     "t": "Toppings: 2 cups shredded cheddar"
+    },
+    {
+     "t": "Toppings: 1 cup sour cream"
+    },
+    {
+     "t": "Toppings: tortilla chips"
+    }
+   ],
+   "steps": [
+    "Heat the oil in a large pot (or a Ninja on Sear/Sauté, about 400°F) and cook the onion 5 minutes, stirring, until soft. Add the garlic for 30 seconds.",
+    "Add the sweet potatoes, beans, tomatoes, broth, both paprikas, cumin, oregano, garlic powder, onion powder, cocoa and salt. Stir and push the sweet potatoes under the liquid.",
+    "Stovetop: bring to a boil, then cover and simmer on low 35 to 40 minutes, until the sweet potatoes are tender. Slow cooker or Ninja: lid on, Slow Cook HIGH for 4 1/2 hours (or LOW 7 to 8 hours). It switches to Keep Warm on its own.",
+    "Stir in the corn. Mash about a cup of beans and sweet potato against the side of the pot to thicken it, and simmer with the lid off 15 minutes. Add a splash of broth if it gets too thick.",
+    "Stir in the lime juice. Taste and add more salt if needed.",
+    "Top bowls with cheddar and serve with chips. Fun finish: snip a corner off a zip-top bag of sour cream, pipe 3 rings on each bowl, then drag a toothpick from the center out to make a spider web."
+   ],
+   "time": "45 min on the stove, or 4 1/2 hours in the slow cooker",
+   "tips": [
+    "This is kid-mild. Grown-ups can add chili powder, hot sauce or red pepper flakes to their own bowls.",
+    "Mashing some beans and sweet potato is what makes it thick and hearty without flour.",
+    "Keeps 5 days in the fridge or 3 months frozen."
+   ]
+  },
+  {
+   "id": "r-pizza",
+   "name": "Sourdough pizza night",
+   "serves": "4 (two 12-inch pizzas)",
+   "tags": [
+    "dinner",
+    "sourdough",
+    "kid favorite"
+   ],
+   "ingredients": [
+    {
+     "t": "Dough: 150 g (2/3 cup) sourdough discard or active starter"
+    },
+    {
+     "t": "Dough: 300 g (2 1/2 cups) bread flour or all-purpose flour"
+    },
+    {
+     "t": "Dough: 170 g (3/4 cup) warm water"
+    },
+    {
+     "t": "Dough: 8 g (1 1/2 tsp) fine salt"
+    },
+    {
+     "t": "Dough: 1 Tbsp olive oil, plus more for the bowl"
+    },
+    {
+     "t": "Dough: 1/2 tsp instant yeast (for same-day pizza; skip it for an overnight rise)"
+    },
+    {
+     "t": "Topping: 3/4 cup thick pizza sauce (or marinara simmered 10 minutes to thicken)"
+    },
+    {
+     "t": "Topping: 8 oz low-moisture mozzarella, shredded"
+    },
+    {
+     "t": "Topping: 1/4 cup grated parmesan"
+    },
+    {
+     "t": "Topping: 3 oz pepperoni"
+    },
+    {
+     "t": "Topping: 1 tsp dried oregano"
+    },
+    {
+     "t": "Topping: fresh basil, to finish"
+    },
+    {
+     "t": "Semolina or cornmeal, for the pan or peel"
+    }
+   ],
+   "steps": [
+    "Mix the dough. In a big bowl, stir the starter, warm water and olive oil until milky. Add the flour, salt and yeast (if using) and mix until no dry flour is left. Cover and rest 20 minutes so the flour can soak up the water.",
+    "Knead 5 minutes on a lightly floured counter, until smooth and a little tacky. (Or do 3 sets of stretch and folds in the bowl, 30 minutes apart.)",
+    "Let it rise. Same day: oil the bowl, cover, and leave it somewhere warm 1 1/2 to 2 hours until puffy. Best flavor: skip the yeast and put the covered bowl in the fridge 12 to 48 hours.",
+    "Divide into 2 balls, tuck the edges under so the tops are tight, and let them rest covered 1 hour on the counter (2 hours if they came from the fridge).",
+    "Heat the oven to 500°F, or as hot as it goes, with a pizza stone, steel or upside-down sheet pan on the upper-middle rack. Give it a full 45 minutes so the bottom crisps.",
+    "Stretch, don't roll. Press the dough out from the center with your fingertips, leaving a thicker 1-inch rim, then lift and stretch it over your knuckles to about 12 inches. A rolling pin squeezes out the bubbles that make a light crust.",
+    "Layer it right. Sauce first, thin: about 1/3 cup per pizza, spread in a spiral with the back of a spoon, stopping 1 inch from the edge. Dust the sauce with parmesan and oregano. Add the mozzarella edge to edge of the sauce. Pepperoni goes on last, on top of the cheese, so it cups and crisps. Keep wet toppings (fresh mozzarella, veggies) light and pat them dry.",
+    "Slide the pizza onto the hot stone or pan (a semolina-dusted sheet of parchment makes this easy) and bake 8 to 12 minutes, until the crust is deep golden and the cheese bubbles with brown spots. Broil 1 minute at the end if the top needs color.",
+    "Rest 2 minutes so the cheese sets, then add fresh basil, slice and serve. Repeat with the second pizza."
+   ],
+   "jobs": {
+    "little": [
+     "Spread the sauce"
+    ],
+    "kid": [
+     "Sprinkle cheese and toppings"
+    ],
+    "big": [
+     "Slide pizzas in and out with a grown-up"
+    ]
+   },
+   "time": "20 min hands-on, plus rising",
+   "tips": [
+    "A thin layer of thick sauce is the secret to a crisp middle. Too much sauce makes it soggy.",
+    "Low-moisture mozzarella melts without puddling. Fresh mozzarella tastes great but add only a few torn pieces.",
+    "If the dough keeps springing back while you stretch it, cover it for 10 minutes and try again.",
+    "Make extra dough: wrap the balls and freeze up to 3 months. Thaw overnight in the fridge."
+   ]
+  }
+ ],
+ "pantry": [
+  {
+   "name": "Ground beef",
+   "qty": 2,
+   "low": 1,
+   "place": "Freezer",
+   "store": "Costco"
+  },
+  {
+   "name": "Frozen broccoli",
+   "qty": 1,
+   "low": 1,
+   "place": "Freezer",
+   "store": "Costco"
+  },
+  {
+   "name": "Frozen berries",
+   "qty": 2,
+   "low": 1,
+   "place": "Freezer",
+   "store": "Costco"
+  },
+  {
+   "name": "Butter",
+   "qty": 3,
+   "low": 1,
+   "place": "Fridge",
+   "store": "Costco"
+  },
+  {
+   "name": "Milk",
+   "qty": 1,
+   "low": 1,
+   "place": "Fridge",
+   "store": "Groceries"
+  },
+  {
+   "name": "Eggs",
+   "qty": 12,
+   "low": 6,
+   "place": "Fridge",
+   "store": "Costco"
+  },
+  {
+   "name": "Marinara",
+   "qty": 2,
+   "low": 1,
+   "place": "Pantry",
+   "store": "Costco"
+  },
+  {
+   "name": "Spaghetti",
+   "qty": 1,
+   "low": 1,
+   "place": "Pantry",
+   "store": "Groceries"
+  },
+  {
+   "name": "Rolled oats",
+   "qty": 1,
+   "low": 1,
+   "place": "Pantry",
+   "store": "Costco"
+  },
+  {
+   "name": "All-purpose einkorn flour",
+   "qty": 2,
+   "low": 1,
+   "place": "Pantry",
+   "store": "Groceries"
+  },
+  {
+   "name": "Olive oil",
+   "qty": 1,
+   "low": 0,
+   "place": "Pantry",
+   "store": "Costco"
+  }
+ ],
+ "week": [
+  {
+   "d": "r-tacos",
+   "b": "r-oats"
+  },
+  {
+   "d": "r-sheetpan",
+   "l": "r-wraps"
+  },
+  {
+   "d": "r-pasta"
+  },
+  {
+   "d": "r-chili",
+   "b": "r-pancakes"
+  },
+  {
+   "d": "r-pizza"
+  },
+  {
+   "b": "r-pancakes"
+  },
+  {
+   "d": "r-sheetpan"
+  }
+ ],
+ "recipeVersion": 2
+}

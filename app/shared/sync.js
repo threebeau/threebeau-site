@@ -1,0 +1,143 @@
+/* Heaps shared family vault.
+   The family code never leaves the phone. From it the app derives:
+   a vault id, a join key (proves you belong) and a lock key (encrypts every record).
+   The server only ever stores scrambled data. */
+(function () {
+  const URL_ = 'https://uzqcjoblmkstgtkicatk.supabase.co';
+  const KEY_ = 'sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1';
+  const LS = 'heaps.v1.';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const now = () => Date.now();
+  const rid = () => now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function newCode() {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12));
+    let s = ''; r.forEach((x, i) => { s += A[x % A.length]; if (i % 4 === 3 && i < 11) s += '-'; }); return s;
+  }
+
+  const H = {
+    ready: false, online: false, code: null, vid: null, jk: null, aes: null, tok: null,
+    data: {}, dirty: new Set(), listeners: [], status: 'local',
+    on(fn) { this.listeners.push(fn); },
+    emit(why) { this.listeners.forEach(f => { try { f(why); } catch (e) { console.error(e); } }); },
+    setStatus(s) { this.status = s; document.documentElement.dataset.sync = s; this.emit('status'); },
+
+    async derive(code) {
+      const base = await crypto.subtle.importKey('raw', enc.encode(normCode(code)), 'PBKDF2', false, ['deriveBits']);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('heaps-family-v1'), iterations: 150000, hash: 'SHA-256' }, base, 640));
+      this.vid = hex(bits.slice(0, 16));
+      this.jk = hex(bits.slice(16, 48));
+      this.aes = await crypto.subtle.importKey('raw', bits.slice(48, 80), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    },
+    async seal(obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.aes, enc.encode(JSON.stringify(obj)));
+      const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return b64(out);
+    },
+    async open(s) {
+      const b = unb64(s);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, this.aes, b.slice(12));
+      return JSON.parse(dec.decode(pt));
+    },
+    hdr() { return { apikey: KEY_, Authorization: 'Bearer ' + this.tok, 'Content-Type': 'application/json' }; },
+    async session() {
+      let s; try { s = JSON.parse(localStorage.getItem(LS + 'sess')); } catch (e) { }
+      if (s && s.exp > now() / 1000 + 120) { this.tok = s.at; return; }
+      if (s && s.rt) {
+        const r = await fetch(URL_ + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.rt }) });
+        if (r.ok) { const j = await r.json(); this.keep(j); return; }
+      }
+      const r = await fetch(URL_ + '/auth/v1/signup', { method: 'POST', headers: { apikey: KEY_, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!r.ok) throw new Error('signin'); this.keep(await r.json());
+    },
+    keep(j) { this.tok = j.access_token; localStorage.setItem(LS + 'sess', JSON.stringify({ at: j.access_token, rt: j.refresh_token, exp: j.expires_at || (now() / 1000 + 3000) })); },
+
+    // ---------- local data ----------
+    loadLocal() { try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
+    saveLocal() { try { localStorage.setItem(LS + 'data.' + (this.vid || 'local'), JSON.stringify(this.data)); } catch (e) { } },
+    col(name) { return this.data[name] || (this.data[name] = {}); },
+    list(name) { return Object.values(this.col(name)).filter(r => !r._del).sort((a, b) => (a.sort ?? a._c ?? 0) - (b.sort ?? b._c ?? 0)); },
+    get(name, id) { const r = this.col(name)[id]; return r && !r._del ? r : null; },
+    put(name, rec) {
+      const c = this.col(name); rec.id = rec.id || rid();
+      const old = c[rec.id] || {}; c[rec.id] = Object.assign({}, old, rec, { _t: now(), _c: old._c || now() });
+      this.touch(name); return c[rec.id];
+    },
+    del(name, id) { const c = this.col(name); if (c[id]) { c[id] = { id, _del: 1, _t: now() }; this.touch(name); } },
+    setting(name, patch) { return patch ? this.put(name, Object.assign({ id: 'main' }, patch)) : (this.get(name, 'main') || {}); },
+    touch(name) { this.dirty.add(name); this.saveLocal(); this.emit('local'); this.schedule(); },
+
+    // ---------- sync ----------
+    merge(name, remote) {
+      const c = this.col(name); let changed = false;
+      for (const id in remote) { const r = remote[id], l = c[id]; if (!l || (r._t || 0) > (l._t || 0)) { c[id] = r; changed = true; } }
+      return changed;
+    },
+    timer: null,
+    schedule() { if (!this.code) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 700); },
+    async pull() {
+      if (!this.code) return false;
+      const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data&vault_id=eq.' + this.vid, { headers: this.hdr() });
+      if (r.status === 401) { localStorage.removeItem(LS + 'sess'); await this.session(); await this.join(); return this.pull(); }
+      if (!r.ok) throw new Error('pull ' + r.status);
+      let changed = false;
+      for (const row of await r.json()) {
+        try { if (this.merge(row.k, await this.open(row.data))) changed = true; } catch (e) { console.warn('skip', row.k); }
+      }
+      if (changed) { this.saveLocal(); this.emit('remote'); }
+      return changed;
+    },
+    async push() {
+      if (!this.code || !this.dirty.size) return;
+      const names = [...this.dirty]; this.dirty.clear();
+      try {
+        this.setStatus('saving');
+        await this.pull();
+        const rows = [];
+        for (const k of names) rows.push({ vault_id: this.vid, k, data: await this.seal(this.col(k)) });
+        const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(rows) });
+        if (!r.ok) throw new Error('push ' + r.status);
+        this.setStatus('synced');
+      } catch (e) { names.forEach(n => this.dirty.add(n)); this.setStatus('offline'); setTimeout(() => this.push(), 8000); }
+    },
+    async join() {
+      const r = await fetch(URL_ + '/rest/v1/rpc/hb_open', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid, key: this.jk }) });
+      if (!r.ok) throw new Error('join ' + r.status);
+      if ((await r.text()).trim() !== 'true') throw new Error('wrongcode');
+    },
+
+    // ---------- start ----------
+    async start(opts) {
+      opts = opts || {};
+      const fromLink = new URLSearchParams(location.hash.slice(1)).get('code');
+      if (fromLink) { localStorage.setItem(LS + 'code', normCode(fromLink)); history.replaceState(null, '', location.pathname + location.search); }
+      const code = localStorage.getItem(LS + 'code');
+      if (!code) { this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); return false; }
+      this.code = code; await this.derive(code); this.loadLocal(); this.ready = true; this.emit('ready');
+      try {
+        this.setStatus('saving'); await this.session(); await this.join(); await this.pull();
+        if (opts.seed) await opts.seed(this);
+        this.setStatus('synced'); this.online = true;
+      } catch (e) { this.setStatus(e.message === 'wrongcode' ? 'wrongcode' : 'offline'); }
+      this.emit('remote');
+      setInterval(() => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); }, 20000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); else this.push(); });
+      window.addEventListener('online', () => { this.pull().then(() => this.push()).catch(() => { }); });
+      return true;
+    },
+    async useCode(code) { localStorage.setItem(LS + 'code', normCode(code)); location.reload(); },
+    pretty(c) { c = normCode(c || this.code); return c.replace(/(.{4})(?=.)/g, '$1-'); },
+    leave() { localStorage.removeItem(LS + 'code'); location.reload(); },
+    async forget() {
+      await fetch(URL_ + '/rest/v1/rpc/hb_forget', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid }) });
+      localStorage.removeItem(LS + 'data.' + this.vid); this.leave();
+    },
+    newCode, normCode, rid,
+    exportAll() { return JSON.stringify(this.data, null, 2); }
+  };
+  window.Heaps = H;
+})();

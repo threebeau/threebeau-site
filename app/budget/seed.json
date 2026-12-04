@@ -1,0 +1,4 @@
+{"family":{"name":"Beauchene"},
+"people":[{"id":"p-brittany","name":"Brittany"},{"id":"p-travis","name":"Travis"}],
+"cats":[{"name":"Groceries","emoji":"🥑","target":900},{"name":"Household","emoji":"🧻","target":150},{"name":"Kids","emoji":"🧸","target":200},{"name":"Eating out","emoji":"🌮","target":200},{"name":"Gas","emoji":"⛽","target":250},{"name":"Fun","emoji":"🎟️","target":150},{"name":"Camping","emoji":"🏕️","target":100}],
+"goals":[]}

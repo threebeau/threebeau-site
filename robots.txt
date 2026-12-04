@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /app/
+Disallow: /heaps-intake.html
+Disallow: /heaps-thanks.html
+Disallow: /thanks.html
+Disallow: /forms.html
+Disallow: /k1/
+Disallow: /hub/
+Sitemap: https://threebeau.com/sitemap.xml

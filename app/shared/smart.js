@@ -1,0 +1,104 @@
+/* heaps smart features: the client side. Every smart button in every app goes through HSmart.ask().
+   It sends the request to the family's secure server function, which checks the family code,
+   counts the use (100 a month, 30-day free trial) and asks the AI. The AI key never touches the phone.
+   Tests: add ?smartmock=1 to the URL to get canned answers without the server. */
+(function () {
+  const FN = 'https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-smart';
+  const KEY = 'sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1';
+  const H = window.Heaps;
+  const MOCK = /[?&]smartmock=1/.test(location.search) || window.HSMART_MOCK;
+  const msgs = {
+    local: 'Smart features work once your family code is set up. Open the invite link from your welcome email.',
+    not_ready: 'Smart features are almost ready. Check back soon.',
+    trial_over: 'Your 30 free days of smart features are up. Turn them on for $7.99/mo in Settings, or keep using everything else free.',
+    cap: "You've used this month's 100 smart requests. They come back on the 1st. Everything else keeps working.",
+    offline: "You're offline. Smart features need a connection.",
+    signin: 'Please reopen the app and try again.',
+    not_member: 'This phone is not part of the family yet. Open your invite link again.',
+    ai_failed: "That didn't work this time. Try again in a minute.",
+  };
+  const DISCLAIM = 'Smart features are automated (AI) and can be wrong. Double-check, especially allergies, food safety, health, weather and money.';
+
+  async function ask(kind, input) {
+    if (MOCK) return mock(kind, input);
+    if (!H || !H.vid) throw err('local');
+    if (!navigator.onLine) throw err('offline');
+    await H.session();
+    let r;
+    try {
+      r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + H.tok }, body: JSON.stringify({ vault: H.vid, kind, input }) });
+    } catch (e) { throw err('offline'); }
+    let j = {}; try { j = await r.json(); } catch (e) { }
+    if (r.status === 403 && j.error === 'not_member') { try { await H.join(); return ask(kind, input); } catch (e) { } }
+    if (!r.ok || !j.ok) throw err(j.error || 'ai_failed', j);
+    const st = j.status || {}; const ym = new Date().toISOString().slice(0, 7);
+    if (j.uses == null) { j.uses = st.month === ym ? (st.uses || 0) : 0; j.trial_start = j.trial_start || st.trial_start || null; j.paid_until = j.paid_until || st.paid_until || null; }
+    try { localStorage.setItem('heaps.v1.smartuses', JSON.stringify({ uses: j.uses, cap: j.cap, at: Date.now(), trial_start: j.trial_start, paid_until: j.paid_until })); } catch (e) { }
+    return j; // { result, sources, uses, cap, trial_start, paid_until }
+  }
+  function err(code, extra) { const e = new Error(msgs[code] || msgs.ai_failed); e.code = code; e.extra = extra; return e; }
+  function usage() { try { return JSON.parse(localStorage.getItem('heaps.v1.smartuses')) || null; } catch (e) { return null; } }
+  function trialLine() {
+    const u = usage(); if (!u) return 'Smart features: 30 days free, then $7.99/mo if you want them. 100 uses a month.';
+    let t = `${u.uses} of ${u.cap} smart uses this month.`;
+    if (u.trial_start && !u.paid_until) { const left = Math.max(0, 30 - Math.floor((Date.now() - Date.parse(u.trial_start)) / 864e5)); t += ` ${left} free day${left === 1 ? '' : 's'} left.`; }
+    return t;
+  }
+  // Busy overlay with a friendly line while waiting.
+  // Long jobs show what's happening, so a 15-second web search never looks stuck.
+  const STEPS = {
+    nearby: [[0, 'Searching the web for spots near you. This one takes up to 20 seconds.'], [5000, 'Checking hours, links and what each place is like…'], [11000, 'Almost there. Putting your list together…']],
+    receipt_photo: [[0, 'Reading every line on your receipt…'], [6000, 'Sorting items into categories…']],
+    pack_forecast: [[0, 'Building your packing lists…'], [6000, 'Almost done…']],
+    plan_week: [[0, 'Planning your week…'], [6000, 'Almost done…']],
+    plan_day: [[0, 'Reading your day…'], [4000, 'Starting the slow things first…'], [10000, 'Fitting it around your plans…'], [18000, 'Writing out the recipes…']],
+    recipe_transform: [[0, 'Rewriting your recipe…'], [6000, 'Almost done…']],
+    recipe_new: [[0, 'Writing your recipe…'], [5000, 'Measuring everything out…'], [11000, 'Almost there…']],
+  };
+  function busy(text, kind) {
+    const d = document.createElement('div'); d.className = 'sm-busy';
+    d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+    d.innerHTML = `<div><i></i><b>${text || 'Thinking…'}</b><small>Smart feature ✨</small></div>`;
+    document.body.appendChild(d);
+    const sm = d.querySelector('small'), timers = (STEPS[kind] || []).map(([ms, t]) => setTimeout(() => { sm.textContent = t; }, ms));
+    return () => { timers.forEach(clearTimeout); d.remove(); };
+  }
+  async function run(kind, input, text) {
+    const done = busy(text, kind);
+    try { return await ask(kind, input); }
+    catch (e) { (window.HUI ? HUI.toast : alert)(e.message); throw e; }
+    finally { done(); }
+  }
+
+  // Canned answers for tests (no server, no cost).
+  function mock(kind, input) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const R = {
+      recipe_new: { name: 'Honey garlic chicken and rice', serves: '4', time: '30 min', tags: ['dinner', 'easy', 'kid favorite'], ingredients: ['1.5 lb chicken thighs', '1 cup rice', '3 tbsp honey', '3 tbsp soy sauce', '3 cloves garlic', '1 bag frozen broccoli'], steps: ['Start the rice.', 'Brown the chicken, about 6 minutes a side.', 'Stir in honey, soy and garlic and simmer 3 minutes.', 'Steam the broccoli and serve it all over rice.'], note: '' },
+      recipe_transform: { name: (input.recipe && input.recipe.name || 'Recipe') + ' (dairy-free)', serves: '4', ingredients: ['1 lb ground turkey', '8 corn tortillas', '1 avocado', 'Salsa'], steps: ['Brown the turkey with taco spices.', 'Warm the tortillas.', 'Top with avocado and salsa.'], changes: ['Swapped cheese for avocado', 'Skipped sour cream'], still_need: ['Avocado'] },
+      plan_day: { title: 'Cookie day and pizza night', note: 'Dough goes in first so it can rise while you are out.', timeline: [{ time: '9:30 AM', task: 'Mix the pizza dough', detail: 'Mix, cover and leave it on the counter. It rises while you are out.', kind: 'cook', recipe: 'Sourdough pizza night' }, { time: '9:50 AM', task: 'Make the cookie dough', detail: 'Mix and chill 30 minutes so the cookies hold their shape.', kind: 'cook', recipe: 'Sugar cookies' }, { time: '10:20 AM', task: 'Dough chills', detail: 'Wash the bowls while you wait.', kind: 'wait', recipe: '' }, { time: '10:50 AM', task: 'Roll, cut and bake', detail: 'Bake 8 to 10 minutes per tray.', kind: 'cook', recipe: 'Sugar cookies' }, { time: '12:15 PM', task: 'Make the frosting', detail: 'Cover it so it stays soft.', kind: 'cook', recipe: 'Sugar cookies' }, { time: '1:00 PM', task: 'Haircut and errands', detail: 'Cookies cool, dough rises.', kind: 'away', recipe: '' }, { time: '4:00 PM', task: 'Heat the oven to 500°F', detail: 'With the stone inside, 45 minutes.', kind: 'cook', recipe: '' }, { time: '4:15 PM', task: 'Frost the cookies', detail: 'Set them out on a platter.', kind: 'cook', recipe: 'Sugar cookies' }, { time: '4:45 PM', task: 'Stretch and top the pizzas', detail: 'Sauce thin, cheese edge to edge.', kind: 'cook', recipe: 'Sourdough pizza night' }, { time: '5:00 PM', task: 'Guests arrive', detail: 'First pizza goes in.', kind: 'event', recipe: '' }], recipes: [{ name: 'Sugar cookies', serves: '24 cookies', time: '1 hr plus chilling', tags: ['dessert'], ingredients: ['1 cup butter, softened', '1 cup sugar', '1 egg', '2 tsp vanilla', '3 cups flour', '1/2 tsp baking powder', '1/2 tsp salt'], steps: ['Cream butter and sugar.', 'Beat in egg and vanilla.', 'Mix in dry ingredients.', 'Chill 30 minutes, roll, cut and bake at 350°F 8 to 10 minutes.'] }], need: ['Powdered sugar', 'Sprinkles'] },
+      plan_week: { meals: (input.days || []).flatMap((d, i) => (input.slots || ['d']).map(sl => sl === 'd' ? { date: d, slot: 'd', recipe_id: (input.recipes[i % input.recipes.length] || {}).id } : { date: d, slot: sl, text: sl === 'b' ? 'Yogurt and fruit' : sl === 'l' ? 'Sandwiches' : 'Popcorn' })), extras: [{ text: 'Sprinkles', for: 'cookie decorating' }, { text: 'Powdered sugar', for: 'cookie decorating' }], note: 'Saturday stays easy so the cookie decorating gets the spotlight.' },
+      ask_kitchen: { reply: 'Done! Ice cream lands on your list every Friday.', actions: [{ type: 'repeat_item', text: 'Ice cream', store: (input.context && input.context.stores || ['Groceries'])[0], weekday: 5 }] },
+      receipt_photo: { store: 'Fred Meyer', date: null, lines: [{ name: 'Bananas', price: 2.14 }, { name: 'Tortillas 20ct', price: 4.29 }, { name: 'Paper towels 6pk', price: 9.99 }], tax: 0, total: 16.42 },
+      pack_forecast: { lists: { Everyone: ['Rain jackets', 'Sunscreen', 'Swimsuits'], Brittany: ['Warm layer', 'Sandals'], Travis: ['Hat', 'Hiking shoes'] }, tip: 'Saturday looks wet, so pack rain gear on top.' },
+      nearby: { places: [{ name: 'Example Shave Ice', type: 'food', why: 'Kid favorite, 5 minutes away.', free: false, url: 'https://example.com' }, { name: 'Example Beach Park', type: 'outdoors', why: 'Tide pools for ages 4 to 10.', free: true, url: 'https://example.com' }], safety: input.kind === 'camp' ? 'Spotty cell signal. Nearest ranger station is 6 miles away.' : null, note: 'Example results for testing.' },
+    };
+    return wait(500).then(() => ({ ok: true, result: R[kind] || {}, sources: [{ url: 'https://example.com', title: 'Example source' }], uses: 3, cap: 100, trial_start: new Date().toISOString(), paid_until: null }));
+  }
+
+  // Styles for the busy overlay, sources list and smart buttons.
+  const css = document.createElement('style');
+  css.textContent = `.sm-busy{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);display:grid;place-items:center}
+.sm-busy>div{background:var(--bg,#fff);border-radius:22px;padding:22px 26px;display:grid;justify-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center;max-width:80vw}
+.sm-busy i{width:34px;height:34px;border-radius:50%;border:4px solid color-mix(in srgb,var(--a,#e8553d) 25%,transparent);border-top-color:var(--a,#e8553d);animation:smspin 0.9s linear infinite}
+.sm-busy b{font:600 17px Fredoka,system-ui,sans-serif}.sm-busy small{opacity:.7;font-size:14px;line-height:1.35;max-width:260px}
+@keyframes smspin{to{transform:rotate(360deg)}}
+.btn.smb{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 60%,#7b5cff));color:#fff}
+.sm-src{font-size:12.5px;opacity:.75;margin-top:8px}.sm-src a{color:inherit}
+.sm-dis{font-size:12px;opacity:.6;margin-top:10px}`;
+  document.head.appendChild(css);
+
+  function sourcesHTML(src) { if (!src || !src.length) return ''; const e = window.HUI ? HUI.esc : (s => s); return `<p class="sm-src">Sources: ${src.slice(0, 6).map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener">${e((s.title || s.url).slice(0, 40))}</a>`).join(' · ')}</p>`; }
+
+  window.HSmart = { ask, run, usage, trialLine, busy, sourcesHTML, DISCLAIM, mock: !!MOCK };
+})();

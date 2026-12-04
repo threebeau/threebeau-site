@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before your build: the checklist · Three Beau</title>
+<meta name="description" content="Before your build: the 17 things to gather so your Three Beau website can go live in a week.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23E6D9BF%22/%3E%3Cg%20transform%3D%22translate%289%209%29%20scale%28.42%29%22%3E%3Cpath%20fill%3D%22%232EE06F%22%20transform%3D%22translate%288%208%29%22%20d%3D%22M50%2C3%20L55.5%2C15%20L62%2C11.5%20L60.5%2C33%20L73.5%2C21%20L76%2C28%20L88.5%2C25.5%20L84%2C40%20L93%2C44.5%20L72%2C60%20L75.5%2C68.5%20L53.2%2C65%20L53.8%2C88%20L51.8%2C88%20L48.2%2C88%20L46.2%2C88%20L46.8%2C65%20L24.5%2C68.5%20L28%2C60%20L7%2C44.5%20L16%2C40%20L11.5%2C25.5%20L24%2C28%20L26.5%2C21%20L39.5%2C33%20L38%2C11.5%20L44.5%2C15%20Z%22/%3E%3Cpath%20fill%3D%22%23FF5B1F%22%20d%3D%22M50%2C3%20L55.5%2C15%20L62%2C11.5%20L60.5%2C33%20L73.5%2C21%20L76%2C28%20L88.5%2C25.5%20L84%2C40%20L93%2C44.5%20L72%2C60%20L75.5%2C68.5%20L53.2%2C65%20L53.8%2C88%20L51.8%2C88%20L48.2%2C88%20L46.2%2C88%20L46.8%2C65%20L24.5%2C68.5%20L28%2C60%20L7%2C44.5%20L16%2C40%20L11.5%2C25.5%20L24%2C28%20L26.5%2C21%20L39.5%2C33%20L38%2C11.5%20L44.5%2C15%20Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Darker+Grotesque:wght@500;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E6D9BF;--ink:#2A2C30;--blue:#4F95FF;--orange:#FF5B1F;--green:#2EE06F;--pink:#FF4FA8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+h1,h2{font-family:"Darker Grotesque",system-ui,sans-serif;font-weight:800;line-height:.9;margin:0}
+.top{max-width:860px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top a.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 22px/0.85 "Darker Grotesque",sans-serif}
+.top svg{width:40px;height:40px}
+.pr{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:10px 16px;font:700 15px "Hanken Grotesk",sans-serif;cursor:pointer;color:var(--ink)}
+.sheet{max-width:860px;margin:22px auto 60px;background:#F2EADA;border:2px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);padding:clamp(24px,5vw,56px)}
+.k{display:inline-block;background:var(--pink);font:800 13px "Hanken Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:6px 12px;border-radius:99px;transform:rotate(-2deg)}
+h1{font-size:clamp(52px,8vw,92px);margin:16px 0 12px}
+h1 em{font-style:normal;color:var(--orange)}
+.lead{font-size:19px;max-width:36em;margin:0}
+.bar{display:flex;align-items:center;gap:12px;margin:22px 0 6px;font-weight:700}
+.bar .tr{flex:1;height:12px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar .fl{height:100%;width:0;background:var(--green);transition:width .3s}
+.ck{margin-top:34px}
+.ck h2{font-size:36px;margin-bottom:8px}
+.ck ul{list-style:none;margin:0;padding:0}
+.ck li{border-bottom:2px dashed #D8CDB8}
+.ck label{display:flex;gap:14px;align-items:flex-start;padding:13px 0;cursor:pointer}
+.ck input{position:absolute;opacity:0}
+.bx{flex:none;width:26px;height:26px;margin-top:2px;border:2px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;transition:background .15s}
+.ck input:checked+.bx{background:var(--green)}
+.ck input:checked+.bx:after{content:"\2713";font-weight:900;font-size:16px}
+.ck input:focus-visible+.bx{outline:3px solid var(--blue);outline-offset:2px}
+.ck b{display:block;font-size:18px}
+.ck small{display:block;font-size:15.5px;opacity:.75}
+.ck input:checked~span b{text-decoration:line-through;text-decoration-thickness:2px}
+.end{margin-top:40px;background:var(--ink);color:#F2EADA;border-radius:22px;padding:28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.end h2{font-size:40px;color:#F2EADA}
+.end p{margin:6px 0 0;color:#B9BCC3}
+.go{display:inline-flex;align-items:center;min-height:56px;padding:0 24px;border-radius:14px;background:var(--orange);color:var(--ink);font:800 18px "Hanken Grotesk",sans-serif;text-decoration:none;box-shadow:5px 5px 0 #F2EADA}
+@media print{body{background:#fff}.top .pr,.bar,.end .go{display:none}.sheet{box-shadow:none;border:0;margin:0;padding:0;background:#fff}.ck{break-inside:avoid}.end{background:#fff;color:#000;border:2px solid #000}.end h2,.end p{color:#000}}
+</style><style id="bluefix">.start .lbl{color:#FFD66B!important}.h1and{color:#1F7AFF!important}.nl a:nth-child(3){color:#1F2023!important}.speed div:nth-of-type(3){color:#2A2C30!important}.start{background:#1F7AFF!important}</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="leaf" d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z"/><symbol id="mark" viewBox="-2 -6 112 112"><use href="#leaf" fill="#2EE06F" transform="translate(8 8)"/><use href="#leaf" fill="#FF5B1F"/></symbol></defs></svg>
+<div class="top"><a class="home" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span>three<br>beau</span></a><button class="pr" onclick="print()">Print this</button></div>
+<main class="sheet">
+<span class="k">Free checklist</span>
+<h1>Before your <em>build.</em></h1>
+<p class="lead">Gather these and your site can be live in a week. Don't stress about having everything perfect. Missing something? We'll figure it out together.</p>
+<div class="bar"><div class="tr"><div class="fl" id="fl"></div></div><span id="ct">0 done</span></div>
+<section class="ck"><h2>The basics</h2><ul><li><label><input type="checkbox"><span class="bx"></span><span><b>Your logo</b><small>Any file works. If you don't have one, we can make one ($199).</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Business name, address, phone and email</b><small>Exactly how you want them to show up.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Your hours</b><small>Including seasonal hours or holiday closures.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Your social links</b><small>Instagram, Facebook, TikTok, wherever you post.</small></span></label></li></ul></section><section class="ck"><h2>Your words</h2><ul><li><label><input type="checkbox"><span class="bx"></span><span><b>What you offer</b><small>A list of services or products, with prices if you share them.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>A few lines about you</b><small>How you started and why. Talk it out loud; we'll write it up.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>The questions customers always ask</b><small>These become your FAQ, and they save you phone calls.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>2 or 3 reviews you love</b><small>Copy them from Google or Facebook, with first names.</small></span></label></li></ul></section><section class="ck"><h2>Your photos</h2><ul><li><label><input type="checkbox"><span class="bx"></span><span><b>10 to 20 photos</b><small>Your space, your work, your team, your product. Phone photos are fine.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>One photo of you</b><small>People like knowing who they're buying from.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>No photos?</b><small>Book a session with Travis. No travel fee within 60 miles of Bend.</small></span></label></li></ul></section><section class="ck"><h2>The tech bits</h2><ul><li><label><input type="checkbox"><span class="bx"></span><span><b>Your domain login</b><small>Wherever you bought yourbusiness.com (GoDaddy, Google, Squarespace…). Not sure? We'll help you find it.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Booking, ordering or payment tools</b><small>Square, Vagaro, Mindbody, Toast, Calendly, anything you already use.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Where form messages should go</b><small>The email address that should get new inquiries.</small></span></label></li></ul></section><section class="ck"><h2>Your taste</h2><ul><li><label><input type="checkbox"><span class="bx"></span><span><b>3 websites you love</b><small>Any industry. Tell us one thing you like about each.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>Colors or a vibe</b><small>Even “warm and outdoorsy” or “clean and bright” helps.</small></span></label></li><li><label><input type="checkbox"><span class="bx"></span><span><b>One thing you want customers to do</b><small>Book, call, order, visit or sign up. This becomes your main button.</small></span></label></li></ul></section>
+<div class="end"><div><h2>Got most of it?</h2><p>That's plenty to start. Tell us about your business and we'll take it from there.</p></div><a class="go" href="start.html">Build your site &rarr;</a></div>
+<p style="font-size:12.5px;opacity:.65;margin:26px 0 0">A general checklist, not legal or professional advice. Timelines depend on getting what we need from you. &copy; 2026 Three Beau &middot; <a href="legal.html#terms" style="color:inherit">Terms</a> &middot; <a href="legal.html#privacy" style="color:inherit">Privacy</a></p></main>
+<script>
+var bs=[].slice.call(document.querySelectorAll('.ck input')),K='tb-checklist';
+try{var s=JSON.parse(localStorage.getItem(K)||'[]');bs.forEach(function(b,i){b.checked=!!s[i]})}catch(e){}
+function up(){var n=bs.filter(function(b){return b.checked}).length;document.getElementById('fl').style.width=(n/bs.length*100)+'%';document.getElementById('ct').textContent=n+' of '+bs.length+' done';try{localStorage.setItem(K,JSON.stringify(bs.map(function(b){return b.checked})))}catch(e){}}
+bs.forEach(function(b){b.addEventListener('change',up)});up();
+</script>
+<style id="fx1202p">
+footer .tbf-fine{color:#B9BCC3!important;opacity:1!important;font-size:14px!important}
+[data-mvopen],[data-mvto]{min-height:36px;padding:8px 14px!important;display:inline-flex;align-items:center}
+</style>
+</body></html>

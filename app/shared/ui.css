@@ -1,0 +1,123 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,b.f{font-family:Fredoka,sans-serif;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.top .lg{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.top .lg svg{width:34px;height:28px;flex:none}
+.top .lg b{font:700 20px Fredoka,sans-serif}.top .lg i{font-style:normal;font-weight:500}
+.top .fam{font:600 12px Fredoka,sans-serif;opacity:.6;text-transform:uppercase;letter-spacing:.06em;display:block;line-height:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+[data-sync=synced] .dot{background:#3BA272}[data-sync=saving] .dot{background:#E8B64C}[data-sync=offline] .dot,[data-sync=wrongcode] .dot{background:#E0532F}
+.ib{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;font-size:18px}
+main{padding:16px 18px 30px;max-width:760px;margin:0 auto}
+.h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.h h2{font-size:24px}.h small{opacity:.6;font-weight:600}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:10px}
+.card.soft{border-color:color-mix(in srgb,var(--ink) 15%,transparent)}
+.hero{background:var(--a);color:#fff;border:0;border-radius:24px;padding:18px}
+.hero h1{font-size:28px;line-height:1.05}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.row:last-child{border-bottom:0}.row .gr{flex:1;min-width:0}.row .gr small{display:block;opacity:.6;font-size:13.5px}
+.chk{width:26px;height:26px;border-radius:9px;border:2.5px solid var(--ink);background:#fff;flex:none;display:grid;place-items:center;padding:0}
+.chk.on{background:var(--b);border-color:var(--b);color:#fff}.chk.on:after{content:"\2713";font-weight:800;font-size:15px}
+.done .gr{opacity:.45;text-decoration:line-through}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:99px;padding:5px 11px;font:600 14px Fredoka,sans-serif;background:#fff;white-space:nowrap}
+.pill.on{background:var(--ink);color:#fff}
+.pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:12px 18px;font:600 16px Fredoka,sans-serif}
+.btn.a{background:var(--a)}.btn.ghost{background:transparent;color:var(--ink);border:2.5px solid var(--ink)}.btn.w{width:100%}
+.btn.sm{padding:7px 12px;font-size:14px}
+.add{display:flex;gap:8px;margin:8px 0 14px}
+.add input,.fld input,.fld select,.fld textarea{flex:1;min-width:0;border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:14px;padding:11px 13px;background:#fff;outline:none}
+.add input:focus,.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--a)}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font:600 13px Fredoka,sans-serif;opacity:.7;margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:34px;height:34px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-weight:800}
+.qty b{min-width:26px;text-align:center;font-family:Fredoka}
+.tag{display:inline-block;font:600 12px Fredoka,sans-serif;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--a) 18%,#fff);color:var(--ink)}
+.tag.low{background:#FFE1D6;color:#B23A17}
+.empty{text-align:center;opacity:.6;padding:24px 10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:2px solid color-mix(in srgb,var(--ink) 12%,transparent);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:0;background:none;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Fredoka,sans-serif;opacity:.55}
+.tabs button i{font-style:normal;font-size:21px;line-height:1}.tabs button.on{opacity:1;color:var(--a)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:90dvh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:24px;margin-bottom:12px}.sheet .x{float:right}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font:600 14px Fredoka,sans-serif;z-index:30;max-width:90vw;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.bar i{display:block;height:100%;background:var(--a);border-radius:99px}
+.note{font-size:13px;opacity:.65;margin:6px 0 0}
+.bt{background:color-mix(in srgb,var(--b) 16%,#fff);border:2px solid color-mix(in srgb,var(--b) 55%,#fff);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.card.sm{border-color:color-mix(in srgb,var(--a) 55%,#fff)!important;background:color-mix(in srgb,var(--a) 6%,#fff)}
+.lock{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:30px 24px;max-width:460px;margin:0 auto}
+.lock h1{font-size:34px;line-height:1.05;margin:14px 0 10px}
+@media(min-width:700px){main{padding-top:24px}}
+.mlb{border:0;background:none;padding:0;font:600 16px "Hanken Grotesk",sans-serif;text-align:left;color:inherit}
+.h span{display:flex;gap:6px}
+.fld.ck{display:flex!important;flex-direction:row;gap:10px;align-items:center}.fld.ck input{width:22px!important;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--a)}.fld.ck span{margin:0!important;flex:1;text-align:left;font-size:15px}
+a.btn{text-decoration:none;display:inline-block;text-align:center}.qty b{font-family:Fredoka,system-ui,sans-serif}
+
+.apl{display:grid;gap:8px;margin-top:8px}.apr{display:flex;align-items:center;gap:10px}.apr.ck{padding:8px;border-radius:14px;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent);cursor:pointer}.apr.ck:has(input:checked){border-color:var(--a)}
+.apr input{width:20px;height:20px;accent-color:var(--a);flex:none}.api{width:34px;flex:none}.api svg{width:34px;display:block}.apn{flex:1;min-width:0;display:grid}.apn small{opacity:.7;font-size:13px;line-height:1.35}.apn small a{color:inherit;font-weight:600}
+
+/* ---------- joy kit: motion that feels like a hop, never a show ---------- */
+.btn,.ib,.pill,.chk,.jrow,.lk{transition:transform .2s cubic-bezier(.3,1.7,.5,1),background-color .2s,box-shadow .2s}
+.btn:active,.ib:active,.pill:active,.jrow:active{transform:scale(.95)}
+.chk:active{transform:scale(.85)}
+.jpop{animation:jpop .38s cubic-bezier(.3,1.9,.5,1)}
+@keyframes jpop{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1)}}
+.row.jleave{animation:jleave .26s ease-in forwards}
+@keyframes jleave{to{opacity:.35;transform:translateX(10px)}}
+main.jenter>*{animation:jrise .45s cubic-bezier(.2,.9,.3,1.12) both}
+main.jenter>*:nth-child(2){animation-delay:.05s}main.jenter>*:nth-child(3){animation-delay:.1s}main.jenter>*:nth-child(4){animation-delay:.15s}main.jenter>*:nth-child(n+5){animation-delay:.2s}
+@keyframes jrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+[data-fill]{transition:width .9s cubic-bezier(.2,.9,.3,1)}
+/* the "right now" card */
+.jnow{background:var(--ink);color:#fff;border-radius:24px;padding:16px 18px 14px;margin:2px 0 16px;position:relative;overflow:hidden;box-shadow:0 10px 0 -4px color-mix(in srgb,var(--a) 70%,transparent)}
+.jnow:before{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:var(--a);opacity:.9}
+.jnow:after{content:"";position:absolute;right:30px;top:-56px;width:90px;height:90px;border-radius:50%;background:var(--b);opacity:.85}
+.jnow>*{position:relative;z-index:1}
+.jk{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px Fredoka,sans-serif;letter-spacing:.02em}
+.jk span{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.jwhy{display:block;margin:10px 0 -4px auto;background:none;border:0;color:rgba(255,255,255,.6);font:500 12px "Hanken Grotesk",sans-serif;padding:4px 0}
+.jnow h2{font:600 25px/1.15 Fredoka,sans-serif;margin:12px 0 4px;max-width:15em}
+.jnow h2 i{font-style:normal;margin-right:8px}
+.jnow p{margin:0;opacity:.85;font-size:15px;max-width:30em}
+.jacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.jacts .btn{padding:10px 16px;font-size:15px}
+.jgo{background:var(--a)!important;color:#fff}.jalt{background:rgba(255,255,255,.14)!important;color:#fff}
+.jskip{background:none;border:0;color:rgba(255,255,255,.7);font:500 14px "Hanken Grotesk",sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;margin-left:auto}
+.jmore{margin-top:14px;border-top:1.5px solid rgba(255,255,255,.15);display:grid}
+.jrow{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:#fff;padding:10px 0 2px;font:inherit}
+.jrow+.jrow{border-top:1px solid rgba(255,255,255,.1)}.jrow i{font-style:normal;width:22px;text-align:center}
+.jrow span{flex:1;display:grid}.jrow b{font-weight:600;font-size:15px}.jrow small{opacity:.7;font-size:13px}.jrow em{font-style:normal;opacity:.6;font-size:20px}
+.jnow.jgone{animation:jgone .28s ease-in forwards}@keyframes jgone{to{opacity:0;transform:scale(.97) translateY(-6px)}}
+/* finishing moment */
+.jdone{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;border-radius:22px;padding:14px 20px;text-align:center;display:grid;gap:2px;min-width:220px;max-width:88vw;animation:jhop .55s cubic-bezier(.3,1.8,.5,1);box-shadow:0 8px 0 -3px var(--a)}
+.jdone b{font:600 18px Fredoka,sans-serif}.jdone span{opacity:.8;font-size:14px}
+.jdone.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateX(-50%) translateY(10px)}
+@keyframes jhop{0%{opacity:0;transform:translateX(-50%) translateY(30px) scale(.9)}60%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1.02)}100%{transform:translateX(-50%)}}
+/* guided steps */
+.jdots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}.jdots i{width:8px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .3s,background .3s}
+.jdots i.past{background:var(--b)}.jdots i.on{width:24px;background:var(--a)}
+.jbody.jin{animation:jin .34s cubic-bezier(.2,.9,.3,1.1)}.jbody.jback{animation:jback .34s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes jin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes jback{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.jq{font:600 26px/1.15 Fredoka,sans-serif;margin:0 0 4px}.jsub{margin:0 0 14px;opacity:.7}
+.jpick{display:grid;gap:8px}.jpick button{display:flex;align-items:center;gap:10px;text-align:left;border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);background:#fff;border-radius:16px;padding:12px 14px;font:600 16px Fredoka,sans-serif;color:var(--ink)}
+.jpick button small{display:block;font:500 13px "Hanken Grotesk",sans-serif;opacity:.65}
+.jpick button:hover{border-color:var(--a)}.jpick button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,#fff)}
+.jpick .jsm{border-style:dashed;font-weight:500}
+.jnav{display:flex;justify-content:space-between;margin-top:14px}.jnav button{background:none;border:0;font:500 15px "Hanken Grotesk",sans-serif;color:var(--ink);opacity:.7;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){main.jenter>*,.jpop,.row.jleave,.jdone,.jbody.jin,.jbody.jback,.jnow.jgone{animation:none!important}[data-fill]{transition:none}}
+
+.jback-btn{display:block;margin:0 0 14px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:0;border-radius:99px;padding:9px 16px;font:600 14px Fredoka,sans-serif;color:var(--ink)}
+.lk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.jweek{display:grid;gap:8px;margin:0 0 4px}.jweek>div{background:#fff;border:2px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jweek b{font:600 14px Fredoka,sans-serif;width:100%}.jweek span{display:inline-flex;gap:5px;align-items:center;background:color-mix(in srgb,var(--b) 12%,#fff);border-radius:99px;padding:3px 10px 3px 4px;font-size:13.5px}
+.jweek i{font-style:normal;font:600 10px Fredoka,sans-serif;background:var(--ink);color:#fff;border-radius:99px;width:18px;height:18px;display:grid;place-items:center}.jweek .s-d{background:color-mix(in srgb,var(--a) 15%,#fff);font-weight:600}
+.jnow.jsm2{padding:12px 16px}.jnow.jsm2 h2{font-size:20px;margin-top:8px}.jnow.jsm2 .jwhy{display:none}.jnow.jsm2:before,.jnow.jsm2:after{transform:scale(.7);transform-origin:top right}

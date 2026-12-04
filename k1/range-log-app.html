@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range Log — K1 Risk app by Three Beau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direct, calm, professional; the instructor's own plain talk
+   IDEA: a range lane and a training log: every section ends in a next step
+   PICTURE: a target with a logged group in the hero; the live Range Log app in its own band
+   COLOUR and TYPE: K1's own black, white, amber #B86705, navy #13232F; Montserrat
+   LAYOUT: dark bands for programs and app, light bands for reading, stats up front */
+:root{color-scheme:light;--bg:light-dark(#f6f5f2,#0f1214);--ink:light-dark(#111416,#f2f1ee);--soft:light-dark(#4b5258,#b9c0c5);
+--card:light-dark(#fff,#171c20);--line:light-dark(#e2e0da,#2a3238);--navy:#13232F;--amber:light-dark(#A35A04,#E08A1E);--amberBg:#B86705;--dark:#0d1013}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(34px,5vw,56px);text-transform:uppercase}h2{font-size:clamp(28px,3.4vw,40px);text-transform:uppercase}h3{font-size:20px}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,6vw,84px) max(5vw,18px)}
+.dark{background:var(--dark);color:#f2f1ee}.dark .soft{color:#aeb6bb}.navy{background:var(--navy);color:#f2f1ee}
+.soft{color:var(--soft)}.amber{color:var(--amber)}.dark .amber,.navy .amber{color:#E08A1E}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;background:var(--amberBg);color:#fff;font:700 15px Montserrat,sans-serif;text-decoration:none;border:0;cursor:pointer;text-transform:uppercase}
+.btn.line{background:transparent;border:2px solid currentColor;color:inherit}
+:focus-visible{outline:3px solid #E08A1E;outline-offset:2px}
+nav{position:sticky;top:0;z-index:9;background:rgba(13,16,19,.94);color:#f2f1ee;backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px max(5vw,18px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.02em}
+.brand img{width:44px;height:44px}
+.nl{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600}.nl a{text-decoration:none;color:#c9cfd3}.nl a:hover{color:#fff}
+.alert{background:var(--amberBg);color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1 span{color:#E08A1E}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1}.stat span{font-size:13px;color:#aeb6bb}
+.lane{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.lane svg{width:100%;height:100%}
+.logcard{position:absolute;left:0;bottom:6%;background:#fff;color:#111;border-radius:12px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-size:13px;width:58%}
+.logcard b{font-size:16px;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.dark .card{background:#161b1f;border-color:#2a3238}
+.card ul{margin:0;padding-left:18px}.card li{margin:4px 0}
+.card .btn{margin-top:auto;align-self:flex-start}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.who div{border-top:3px solid var(--amberBg);padding-top:14px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,72px);align-items:center}
+.feat{display:grid;gap:14px;margin-top:22px}.feat div{display:flex;gap:12px}.feat svg{flex:none;margin-top:3px}
+.phone{width:100%;max-width:380px;justify-self:center;background:#06080a;border-radius:44px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.scr{height:740px;border-radius:36px;overflow:hidden;background:#f4f3ef;color:#111416;display:flex;flex-direction:column;font-size:14px}
+.ahead{background:var(--navy);color:#fff;padding:22px 18px 14px;display:flex;align-items:center;gap:10px}
+.ahead img{width:34px;height:34px}.ahead b{font-size:16px;display:block}.ahead span{font-size:12px;color:#aeb6bb}
+.abody{flex:1;overflow-y:auto;padding:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ddd;background:#fff}
+.tabs button{border:0;background:none;font:600 12px Montserrat,sans-serif;padding:10px 0 12px;color:#69737a;min-height:54px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button[aria-current=page]{color:#A35A04}
+.tile{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpis .tile{margin:0;text-align:center;padding:12px 6px}.kpis b{display:block;font-size:22px}.kpis span{font-size:11px;color:#5d666c}
+.lbl{font-size:11px;font-weight:700;color:#5d666c;text-transform:uppercase;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.chk label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:13.5px}.chk input{width:20px;height:20px;accent-color:#B86705}
+.af label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3d454b;margin-bottom:10px}
+.af input,.af select,.af textarea{font:15px Montserrat,sans-serif;padding:10px;border:1.5px solid #d3d3cf;border-radius:8px;background:#fff;color:#111;min-height:44px}
+.af .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.abtn{width:100%;min-height:48px;border:0;border-radius:10px;background:#B86705;color:#fff;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.abtn.sec{background:#e6e4de;color:#222}
+.sess{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:9px 0;font-size:13px}.sess:last-child{border:0}
+.pct{font-weight:800}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.drill h4{margin:0 0 4px;font-size:15px}.drill p{font-size:13px;color:#4b5258}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:#f3e5d2;color:#7a4303;border-radius:4px;padding:2px 6px;margin-right:4px}
+.yonty{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ph{aspect-ratio:4/5;border-radius:12px;background:linear-gradient(160deg,#22313c,#0d1013);color:#aeb6bb;display:flex;align-items:flex-end;padding:18px;font-size:14px}
+.creds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;margin-top:20px;padding:0;list-style:none}
+.creds li{padding-left:18px;position:relative;font-size:15px}.creds li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--amberBg);border-radius:2px}
+.rev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:700;min-height:30px}details p{margin-top:8px}
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:26px}
+footer{font-size:14px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.samp{font-size:12px;color:#7a4303;background:#f3e5d2;border-radius:6px;padding:6px 10px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.samp button{border:0;background:none;font:700 12px Montserrat,sans-serif;color:#7a4303;text-decoration:underline;cursor:pointer;min-height:32px}
+@media(max-width:900px){.hero,.app,.yonty{grid-template-columns:minmax(0,1fr)}.grid3,.who,.rev,.contact{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.creds{grid-template-columns:minmax(0,1fr)}.scr{height:680px}.phone{border-radius:34px;padding:8px}.scr{border-radius:28px}.nl{gap:12px;font-size:13px}}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<style>
+.top{background:#0d1013;color:#f2f1ee;padding:14px max(5vw,18px)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.top a.btn{min-height:42px}
+.app h2{font-size:clamp(34px,4.6vw,56px)}
+.shots{background:#0d1013;color:#f2f1ee}
+.shots .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.shots .grid div{background:#161b1f;border:1px solid #2a3238;border-radius:12px;padding:22px}
+.shots b{display:block;font-size:18px;margin-bottom:6px}.shots .soft{color:#aeb6bb}
+@media(max-width:900px){.shots .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+</div>
+<section class="band navy" id="app"><div class="wrap app">
+  <div>
+    <p class="amber" style="font-weight:700;margin-bottom:10px">Free for every K1 student</p>
+    <h2>Range Log: keep training between classes</h2>
+    <p class="soft" style="margin-top:16px;font-size:18px;color:#c9d1d6">Most skills fade between classes. Range Log gives you the drills Yonty teaches, a simple way to log every range trip, and a clear picture of your progress. It installs from this page to your home screen, with nothing to download from an app store.</p>
+    <div class="feat">
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E08A1E" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>Log a session in 30 seconds:</b> rounds, drill, hits and notes.</p></div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E08A1E" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>See your progress:</b> accuracy by session and rounds by month.</p></div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E08A1E" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>K1 drill library</b> with a pre-range safety checklist.</p></div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E08A1E" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b>CHL renewal reminder</b> and one tap to your next class.</p></div>
+    </div>
+    <p style="font-size:13px;color:#9fb0bc;margin-top:22px">Try it: the phone is the working app. Your entries stay on your own device.</p>
+  </div>
+  <div class="phone"><div class="scr" style="position:relative">
+    <div class="ahead"><img src="data:image/webp;base64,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" alt=""><div><b>Range Log</b><span id="hdrSub">K1 Risk training</span></div></div>
+    <div class="abody" id="view" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="tabs" role="tablist" aria-label="Range Log sections">
+      <button data-v="home" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-v="log"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+      <button data-v="progress"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+      <button data-v="drills"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Drills</button>
+    </div>
+  </div></div>
+</div></section>
+
+
+<section class="band shots"><div class="wrap">
+<h2>Why K1 students use it</h2>
+<div class="grid">
+<div><b>Skills stick between classes</b><p class="soft">Students practice Yonty&#39;s drills on their own and see their accuracy climb, session by session.</p></div>
+<div><b>Safer range trips</b><p class="soft">A pre-range checklist covers eye and ear protection, transport and range rules every time.</p></div>
+<div><b>More return students</b><p class="soft">CHL renewal reminders and one tap to book the next class keep K1 top of mind.</p></div>
+</div>
+<p class="soft" style="margin-top:26px;font-size:14px">App designed and built by Three Beau for K1 Risk, Redmond, Oregon. It installs from K1&#39;s website to a student&#39;s home screen, with no app store.</p>
+</div></section>
+<script>
+{
+const KEY='k1-rangelog-v1';
+const DRILLS=[
+ {id:'group',name:'Slow-fire group',dist:'5 yd',shots:5,goal:'All 5 inside a 2" circle',why:'Builds trigger control. Take your time and call each shot.'},
+ {id:'ready',name:'Ready-up accuracy',dist:'7 yd',shots:10,goal:'10 of 10 in the 6" circle',why:'From low ready, bring the sights up and fire one accurate shot. Smooth before fast.'},
+ {id:'pairs',name:'Controlled pairs',dist:'7 yd',shots:10,goal:'Both shots of each pair in the 6" circle',why:'Manage recoil and get the sights back for a second accurate shot.'},
+ {id:'trans',name:'Two-target transitions',dist:'7 yd',shots:10,goal:'One hit on each target, five times',why:'Move your eyes first, then the gun. Builds smooth target-to-target control.'},
+ {id:'check',name:'25-shot skills check',dist:'3 to 10 yd',shots:25,goal:'Track your score over time',why:'A mix of distances to measure progress month to month. Same drill every time.'}
+];
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function sample(){const t=new Date(),s=[],cfg=[[70,'group',5,4,60],[58,'ready',10,7,50],[44,'pairs',10,7,100],[31,'group',5,5,50],[19,'check',25,19,75],[9,'trans',10,8,60],[2,'check',25,21,80]];
+ for(const [ago,d,shots,hits,r] of cfg){const x=new Date(t);x.setDate(t.getDate()-ago);s.push({id:'s'+ago,date:iso(x),range:'K1 Risk range, Redmond',drill:d,shots,hits,rounds:r,notes:''})}return s}
+let st={name:'',chl:'',sessions:sample(),sampleData:true,checks:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)st=Object.assign(st,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dn=id=>(DRILLS.find(d=>d.id===id)||{name:'Free practice'}).name;
+const fmt=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const view=document.getElementById('view'),toast=document.getElementById('toast');
+let cur='home',prefill=null;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),1800)}
+function sorted(){return [...st.sessions].sort((a,b)=>a.date<b.date?1:-1)}
+function streakWeeks(){const wk=d=>{const x=new Date(d+'T12:00');const y=new Date(x);y.setDate(x.getDate()-x.getDay());return iso(y)};const set=new Set(st.sessions.map(s=>wk(s.date)));let n=0,c=new Date();c.setDate(c.getDate()-c.getDay());if(!set.has(iso(c)))c.setDate(c.getDate()-7);while(set.has(iso(c))){n++;c.setDate(c.getDate()-7)}return n}
+function sampleBar(){return st.sampleData?`<div class="samp"><span>Showing sample sessions</span><button id="clr">Clear sample</button></div>`:''}
+function home(){
+ const now=new Date(),m=iso(now).slice(0,7),mo=st.sessions.filter(s=>s.date.startsWith(m));
+ const rounds=mo.reduce((a,s)=>a+(+s.rounds||0),0),last=sorted()[0];
+ let chl='';if(st.chl){const days=Math.round((new Date(st.chl+'T12:00')-now)/864e5);chl=`<div class="tile"><div class="lbl">CHL renewal</div><div class="row"><b>${esc(fmt(st.chl))}, ${esc(st.chl.slice(0,4))}</b><span class="pct" style="color:${days<90?'#A33':'#2a6'}">${days>=0?days+' days':'past due'}</span></div></div>`}
+ const checks=['Eye and ear protection packed','Firearm unloaded and cased for transport','Ammo matches your firearm','Reviewed this range\'s rules','First aid kit in the vehicle'];
+ view.innerHTML=sampleBar()+`<p style="font-weight:700;font-size:17px;margin:2px 0 10px">${st.name?'Welcome back, '+esc(st.name):'Welcome back'}</p>
+ <div class="kpis"><div class="tile"><b>${rounds}</b><span>rounds this month</span></div><div class="tile"><b>${mo.length}</b><span>sessions this month</span></div><div class="tile"><b>${streakWeeks()}</b><span>week streak</span></div></div>
+ ${last?`<div class="tile"><div class="lbl">Last session</div><div class="row"><b>${esc(dn(last.drill))}</b><span>${esc(fmt(last.date))}</span></div><p style="font-size:13px;color:#4b5258;margin-top:4px">${+last.hits} of ${+last.shots} hits · ${+last.rounds} rounds · ${esc(last.range)}</p></div>`:''}
+ ${chl}
+ <div class="tile chk"><div class="lbl">Before you go to the range</div>${checks.map((c,i)=>`<label><input type="checkbox" data-c="${i}" ${st.checks[i]?'checked':''}>${esc(c)}</label>`).join('')}</div>
+ <a class="abtn" href="https://k1risk.as.me" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px">Book your next K1 class</a>
+ <button class="abtn sec" id="set">Settings</button>`;
+ view.querySelectorAll('[data-c]').forEach(b=>b.onchange=()=>{st.checks[b.dataset.c]=b.checked;save()});
+ document.getElementById('set').onclick=settings;bindClr();
+}
+function settings(){
+ view.innerHTML=`<form class="af" id="sf"><p style="font-weight:700;font-size:17px;margin:2px 0 12px">Settings</p>
+ <label>First name<input id="nm" value="${esc(st.name)}" autocomplete="given-name"></label>
+ <label>CHL renewal date (optional)<input id="chl" type="date" value="${esc(st.chl)}"></label>
+ <button class="abtn" type="submit">Save</button></form>`;
+ document.getElementById('sf').onsubmit=e=>{e.preventDefault();st.name=document.getElementById('nm').value.trim().slice(0,30);st.chl=document.getElementById('chl').value;save();say('Saved');go('home')};
+}
+function log(){
+ const d=prefill?DRILLS.find(x=>x.id===prefill):null;prefill=null;
+ view.innerHTML=`<form class="af" id="lf"><p style="font-weight:700;font-size:17px;margin:2px 0 12px">Log a range session</p>
+ <div class="two"><label>Date<input id="dt" type="date" value="${iso(new Date())}" required></label><label>Rounds fired<input id="rd" type="number" inputmode="numeric" min="0" max="2000" value="50"></label></div>
+ <label>Range<input id="rg" value="K1 Risk range, Redmond"></label>
+ <label>Drill<select id="dr">${DRILLS.map(x=>`<option value="${x.id}" ${d&&d.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="free">Free practice</option></select></label>
+ <div class="two"><label>Hits<input id="ht" type="number" inputmode="numeric" min="0" value="${d?d.shots:''}" placeholder="e.g. 8"></label><label>Out of<input id="sh" type="number" inputmode="numeric" min="1" value="${d?d.shots:10}"></label></div>
+ <label>Notes<textarea id="nt" rows="3" placeholder="What felt good? What to work on next time?"></textarea></label>
+ <button class="abtn" type="submit">Save session</button></form>`;
+ const dr=document.getElementById('dr'),sh=document.getElementById('sh');
+ dr.onchange=()=>{const x=DRILLS.find(y=>y.id===dr.value);if(x)sh.value=x.shots};
+ document.getElementById('lf').onsubmit=e=>{e.preventDefault();
+  const shots=Math.max(1,parseInt(sh.value)||1),hits=Math.min(shots,Math.max(0,parseInt(document.getElementById('ht').value)||0));
+  if(st.sampleData){st.sessions=[];st.sampleData=false}
+  st.sessions.push({id:'s'+Date.now(),date:document.getElementById('dt').value||iso(new Date()),range:document.getElementById('rg').value.trim().slice(0,60)||'Range',drill:dr.value,shots,hits,rounds:Math.max(0,parseInt(document.getElementById('rd').value)||0),notes:document.getElementById('nt').value.trim().slice(0,400)});
+  save();say('Session saved');go('home')};
+}
+function progress(){
+ const ss=[...st.sessions].sort((a,b)=>a.date<b.date?-1:1).slice(-10);
+ const W=320,H=150,p=28;
+ let line='';if(ss.length){const xs=i=>p+(ss.length===1?(W-2*p)/2:i*(W-2*p)/(ss.length-1)),ys=v=>H-22-v*(H-44);
+  const pts=ss.map((s,i)=>[xs(i),ys(s.hits/s.shots),Math.round(100*s.hits/s.shots),s]);
+  line=`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#B86705" stroke-width="2.5"/>`+pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#B86705"><title>${esc(fmt(q[3].date))}: ${q[2]}%</title></circle>`).join('')+
+  `<text x="${pts.at(-1)[0].toFixed(1)}" y="${(pts.at(-1)[1]-10).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="#111">${pts.at(-1)[2]}%</text>`}
+ const months=[];const t=new Date();for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);months.push({k:iso(d).slice(0,7),l:d.toLocaleDateString('en-US',{month:'short'})})}
+ months.forEach(m=>m.v=st.sessions.filter(s=>s.date.startsWith(m.k)).reduce((a,s)=>a+(+s.rounds||0),0));
+ const mx=Math.max(1,...months.map(m=>m.v));
+ view.innerHTML=sampleBar()+`<p style="font-weight:700;font-size:17px;margin:2px 0 10px">Progress</p>
+ <div class="tile"><div class="lbl">Hit rate, last ${ss.length} sessions</div>${ss.length?`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hit rate by session"><line x1="${p}" x2="${W-p}" y1="${H-22}" y2="${H-22}" stroke="#ccc"/><line x1="${p}" x2="${W-p}" y1="22" y2="22" stroke="#eee"/><text x="2" y="26" font-size="10" fill="#6a7278">100%</text><text x="8" y="${H-18}" font-size="10" fill="#6a7278">0%</text>${line}</svg>`:'<p class="soft">Log a session to see your chart.</p>'}</div>
+ <div class="tile"><div class="lbl">Rounds by month</div>${months.map(m=>`<div style="display:grid;grid-template-columns:34px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12px;margin:5px 0"><span>${esc(m.l)}</span><div style="background:#eee;border-radius:4px;height:12px"><div style="width:${(100*m.v/mx).toFixed(1)}%;height:100%;background:#13232F;border-radius:4px"></div></div><b style="text-align:right">${m.v}</b></div>`).join('')}</div>
+ <div class="tile"><div class="lbl">All sessions</div>${sorted().map(s=>`<div class="sess"><span>${esc(fmt(s.date))} · ${esc(dn(s.drill))}</span><span class="pct">${Math.round(100*s.hits/s.shots)}%</span></div>`).join('')||'<p class="soft">No sessions yet.</p>'}</div>`;
+ bindClr();
+}
+function drills(){
+ view.innerHTML=`<p style="font-weight:700;font-size:17px;margin:2px 0 4px">K1 drills</p><p style="font-size:12px;color:#5d666c;margin-bottom:10px">Yonty demonstrates each drill in class. Always follow your range's rules.</p>`+
+ DRILLS.map(d=>`<div class="tile drill"><h4>${esc(d.name)}</h4><p style="margin:4px 0 8px"><span class="tag">${esc(d.dist)}</span><span class="tag">${d.shots} shots</span></p><p>${esc(d.why)}</p><p style="margin-top:6px"><b style="color:#111">Goal:</b> ${esc(d.goal)}</p><button class="abtn sec" data-d="${d.id}" style="margin-top:10px;min-height:42px">Log this drill</button></div>`).join('');
+ view.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{prefill=b.dataset.d;go('log')});
+}
+function bindClr(){const c=document.getElementById('clr');if(c)c.onclick=()=>{st.sessions=[];st.sampleData=false;save();say('Sample cleared');go(cur)}}
+const R={home,log,progress,drills};
+function go(v){cur=v;document.querySelectorAll('.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v)||b.setAttribute('aria-current',b.dataset.v===v?'page':''));document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});R[v]();view.scrollTop=0}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+go('home');
+}
+</script>
+</body></html>

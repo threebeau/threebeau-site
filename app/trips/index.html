@@ -1,0 +1,650 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FFF6EA">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+.hero{color:var(--ink)}
+.hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
+.hero .sub{font-weight:600;opacity:.85}
+.hero .btn.sm{background:var(--ink);color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.who span{background:rgba(255,255,255,.55);border-radius:99px;padding:3px 10px;font:600 13px Fredoka,sans-serif}
+.tm{width:62px;flex:none;font:600 14px Fredoka,sans-serif;opacity:.75}
+.em{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 16%,#fff);flex:none;font-size:18px}
+.dayh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.dayh b{font-size:18px}.dayh small{opacity:.6;font-weight:600}
+.card.today{border-color:var(--a)}
+.click{cursor:pointer}
+.cf .code{font:700 22px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;word-break:break-all}
+.cf .ln{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1.5px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.cf .ln .gr{flex:1 1 210px;min-width:0;overflow-wrap:anywhere}.cf .ln small{display:block;opacity:.6;font-size:12px;font-weight:600}
+.cpy{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:6px 12px;font:600 14px Fredoka,sans-serif;flex:none;text-decoration:none;color:var(--ink)}
+.cpy.go{background:var(--b);border-color:var(--b);color:#fff}
+.due{font:600 12px Fredoka,sans-serif;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);white-space:nowrap}
+.due.now{background:var(--a);color:#fff}.due.late{background:#FFE1D6;color:#B23A17}
+.pill .n{opacity:.6;font-weight:500}
+.idea{display:flex;gap:12px;align-items:flex-start}
+.idea .em{margin-top:2px}
+.mapw{background:#E9F1F8;border-radius:18px;overflow:hidden;margin-bottom:10px;border:2.5px solid var(--ink)}
+.mapw svg{display:block;width:100%;height:auto}
+.num{width:28px;height:28px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:700 14px Fredoka,sans-serif;flex:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sx{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sx .pill{cursor:pointer}
+.sx .pill:not(.on){opacity:.75}
+.trow{display:flex;align-items:center;gap:12px}
+.trow .em{width:42px;height:42px;font-size:22px;border-radius:14px}
+.sm h3{font-size:18px;margin-bottom:6px}
+.sm ul{margin:6px 0 0;padding-left:20px}.sm li{margin:4px 0}
+.smt{font:600 12px Fredoka,sans-serif;background:var(--ink);color:#fff;border-radius:99px;padding:2px 9px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:99px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:99px;padding:8px 6px;font:600 14px Fredoka,sans-serif;color:var(--ink)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.prog{font:600 13px Fredoka,sans-serif;opacity:.7}
+.smh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.smh b.f{font-size:19px}
+.smt{font:600 12px Fredoka,sans-serif;background:var(--ink);color:#fff;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.smtl{font-size:12.5px;margin:8px 0 0}
+.wx{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.wx>div{flex:none;min-width:62px;text-align:center;background:#fff;border:2px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:14px;padding:6px 4px;display:grid;gap:1px}
+.wx small{font-size:12px;opacity:.7;font-weight:600}.wx .wi{font-size:22px;line-height:1.2}.wx b{font:700 17px Fredoka,sans-serif}.wx .rp{color:var(--b);opacity:1}
+.wxn{margin:8px 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips .pill{cursor:pointer;font-size:13.5px;padding:4px 10px;border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chips .pill.on{border-color:var(--ink)}
+.plist{background:#fff;border-radius:14px;padding:8px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.plist b{font:600 15px Fredoka,sans-serif}.plist ul{margin:4px 0 0;padding-left:20px}.plist li{margin:2px 0;font-size:14.5px}
+.plist li.have{opacity:.45}
+.nres{background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.nres .ntop{display:flex;gap:10px;align-items:flex-start}
+.nres .ne{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 14%,#fff);flex:none;font-size:19px}
+.nres .gr{flex:1;min-width:0}.nres .gr b{font:600 16px Fredoka,sans-serif;overflow-wrap:anywhere}
+.nres p{margin:3px 0 0;font-size:14.5px}
+.nres .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.nres a.btn{text-decoration:none}
+.tg2{display:inline-block;font:600 11.5px Fredoka,sans-serif;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);margin-left:4px;vertical-align:1px}
+.fromwx{display:block;font-size:12px;opacity:.6}
+@media(min-width:700px){.wide2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide2>.card{margin-bottom:0}}
+</style></head><body>
+<script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
+<script>
+(async function () {
+  const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
+  const app = { key: 'trips', name: 'Trips', a: '#F28C38', b: '#2F6FB0', ink: '#1E2A44', bg: '#FFF6EA',
+    tabs: [['trip', '&#9992;&#65039;', 'Trips'], ['plan', '&#128197;', 'Plan'], ['pack', '&#129523;', 'Pack'], ['lists', '&#9989;', 'Lists'], ['map', '&#128205;', 'Map']] };
+
+  // ---------- built-in lists ----------
+  const BEFORE = [['Book the pet sitter or boarding', 14], ['Hold the mail', 7], ['Refill prescriptions', 7], ['Download shows, books and offline maps', 2],
+    ['Check in for flights', 1], ['Charge everything', 1], ['Water the plants', 1], ['Take out the trash and recycling', 1], ['Clean out the fridge', 1],
+    ['Thermostat down', 0], ['Unplug the toaster and coffee maker', 0], ['Lock windows and doors', 0]];
+  const HOME = ['Chargers out of the walls', 'Look under the beds', 'Check the fridge and freezer', 'Open every drawer and closet', 'Toothbrushes from the bathroom',
+    'Swimsuits off the balcony', 'Trash out at the rental', 'Return the keys'];
+  const STARTER = {
+    baby: ['Diapers and wipes', 'Bottles or sippy cup', 'Pacifier', 'Lovey or blankie', 'Pajamas', 'Outfits plus two spares', 'Stroller or carrier', 'Sun hat'],
+    little: ['Lovey or favorite stuffed animal', 'Pajamas', 'Outfits plus a spare', 'Toothbrush', 'Sun hat', 'Jacket', 'Favorite books', 'Night-light'],
+    kid: ['Pajamas', 'Outfits for each day', 'Toothbrush', 'Swimsuit', 'Jacket', 'A book or two', 'Small game or toy', 'Water bottle'],
+    big: ['Pajamas', 'Outfits for each day', 'Toothbrush and toiletries', 'Swimsuit', 'Jacket', 'Headphones', 'Journal and pens', 'Card game'],
+    teen: ['Outfits for each day', 'Toiletries and deodorant', 'Swimsuit', 'Jacket', 'Headphones', 'Book', 'Chargers for their gear', 'Water bottle'],
+    grown: ['Toothbrush and toiletries', 'Medications', 'Wallet and ID', 'Phone charger', 'Pajamas', 'Outfits for each day', 'Swimsuit', 'Jacket', 'Sunglasses'],
+    all: ['Sunscreen', 'First aid kit', 'Snacks for the travel day', 'Water bottles', 'Extra charging cords', 'Plastic bags for wet stuff', 'Laundry bag', 'Travel documents']
+  };
+  const BANDS = [['little', 3, 5, 'Ages 3 to 5', 'Spot it'], ['kid', 6, 9, 'Ages 6 to 9', 'Play it'], ['big', 10, 13, 'Ages 10 to 13', 'Run it'], ['teen', 14, 17, 'Teens', 'Own it']];
+  const BUSTERS = {
+    little: [['car', 'Color hunt', 'Pick a color. Shout it out every time you see a car that color.'], ['car', 'Animal sounds', 'Make an animal sound. Everyone guesses the animal.'], ['any', 'I spy something round', 'Start easy with shapes and colors instead of letters.'],
+      ['car', 'Count the trucks', 'Count big trucks until the next stop. Guess the total first.'], ['plane', 'Sticker story', 'A sticker book and a few minutes of telling the story together.'], ['hotel', 'Pillow fort', 'Every hotel room has enough pillows for a fort.'], ['hotel', 'Freeze dance', 'Music on, music off. Freeze!']],
+    kid: [['car', 'License plate hunt', 'How many states can you spot before you get there?'], ['any', '20 questions', 'Think of an animal, place or snack. Yes or no questions only.'], ['car', 'Would you rather', 'A silly one every hour of the drive.'],
+      ['car', 'Alphabet game', 'Find A to Z on signs, in order.'], ['plane', 'Paper airplane designs', 'Fold a few at the gate. Fly them at the hotel.'], ['hotel', 'Room scavenger hunt', 'Find the ice machine, the stairs and something blue.'], ['any', 'Story chain', 'Each person adds one sentence to the story.']],
+    big: [['car', 'Navigator job', 'Read the map, call out the next turn and the miles left.'], ['any', 'Trip trivia', 'Look up 5 facts about where you are headed and quiz the car.'], ['any', 'Travel journal', 'One prompt a day: best bite, funniest moment, a new word.'],
+      ['plane', 'Card games', 'Uno, Spoons or Go Fish on the tray table.'], ['car', 'Snack stop boss', 'Give them $10 to plan the snack stop.'], ['hotel', 'Mad libs', 'A pad of fill-in-the-blank stories about your trip.'], ['car', 'Mile marker math', 'How long until the next town at this speed?']],
+    teen: [['car', 'Make the playlist', 'An hour of the drive is theirs to soundtrack.'], ['car', 'Pick a roadside stop', 'They choose one stop on the way. No vetoes.'], ['any', 'Keep the photo list', 'A list of shots to get: the sign, the view, the family.'],
+      ['any', 'Plan one dinner', 'They pick the place and the order.'], ['plane', 'Podcast pick', 'Choose one episode the whole family listens to.'], ['any', 'Local expert', 'Learn the history of one place you will visit and give the tour.']]
+  };
+  const SNACKS = ['Goldfish crackers', 'Granola bars', 'Fruit snacks', 'String cheese', 'Apples', 'Pretzels', 'Trail mix', 'Water bottles'];
+  const PK = { flight: ['&#9992;&#65039;', 'Flight'], drive: ['&#128663;', 'Drive'], car: ['&#128665;', 'Rental car'], stay: ['&#127968;', 'Lodging'], food: ['&#127869;&#65039;', 'Food'], fun: ['&#127881;', 'Fun'], other: ['&#128204;', 'Other'] };
+  const CK = { flight: PK.flight, car: PK.car, stay: PK.stay, fun: ['&#127903;&#65039;', 'Tickets or activity'], other: PK.other };
+  const PT = { food: ['&#127790;', 'Food'], coffee: ['&#9749;', 'Coffee'], groceries: ['&#128722;', 'Groceries'], beach: ['&#127958;&#65039;', 'Beaches and parks'], fun: ['&#127905;', 'Things to do'], rain: ['&#9748;', 'Rainy day'], other: ['&#128204;', 'Other'] };
+
+  // ---------- start + seed ----------
+  const S = () => H.setting('t.settings');
+  const addDays = (s, n) => { const d = U.pd(s); d.setDate(d.getDate() + n); return U.iso(d); };
+  const diff = (a, b) => Math.round((U.pd(b) - U.pd(a)) / 864e5);
+  function seedDefaults() {
+    if (!H.list('t.check').length) {
+      BEFORE.forEach(([t, d], i) => H.put('t.check', { list: 'before', text: t, days: d, sort: i }));
+      HOME.forEach((t, i) => H.put('t.check', { list: 'home', text: t, sort: i }));
+    }
+  }
+  function seed(d) {
+    if (d.family && !H.setting('fam.info').name) H.setting('fam.info', d.family);
+    (d.people || []).forEach(p => { if (!H.get('fam.people', p.id)) H.put('fam.people', p); });
+    const t0 = U.iso(U.today()), trips = {};
+    (d.trips || []).forEach(t => { const from = addDays(t0, t.fromIn || 0); const r = Object.assign({}, t, { from, to: addDays(from, t.nights || 0) }); delete r.fromIn; delete r.nights; trips[t.id] = r; H.put('t.trips', r); });
+    (d.plan || []).forEach((p, i) => { const t = trips[p.trip]; if (!t) return; const r = Object.assign({}, p, { date: addDays(t.from, p.day || 0) }); delete r.day; H.put('t.plan', r); });
+    (d.conf || []).forEach((c, i) => H.put('t.conf', Object.assign({ sort: i }, c)));
+    (d.places || []).forEach((c, i) => H.put('t.places', Object.assign({ sort: i }, c)));
+    seedDefaults();
+    Object.values(trips).forEach(starters);
+    (d.pack || []).forEach(p => H.put('t.pack', p));
+    const done = d.packDone || []; H.list('t.pack').forEach(p => { if (done.includes(p.text)) H.put('t.pack', { id: p.id, done: true }); });
+    H.setting('t.settings', { seeded: true, active: (d.trips || [])[0] && d.trips[0].id });
+  }
+  const loadSeed = async () => { if (S().seeded || H.list('t.trips').length) return; try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) return seed(await r.json()); } catch (e) { } seedDefaults(); H.setting('t.settings', { seeded: true }); };
+  const has = await H.start({ seed: loadSeed });
+  if (!has) await loadSeed();
+  if (H.status === 'wrongcode') return U.lockScreen(app);
+
+  // ---------- helpers ----------
+  const trips = () => H.list('t.trips').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+  const t0 = () => U.iso(U.today());
+  function active() {
+    const ts = trips(); if (!ts.length) return null;
+    const a = S().active && H.get('t.trips', S().active); if (a) return a;
+    return ts.find(t => (t.to || t.from) >= t0()) || ts[ts.length - 1];
+  }
+  const fmt = (s, o) => s ? U.pd(s).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const range = t => !t.from ? 'Dates not set' : t.to && t.to !== t.from ? (fmt(t.from, { month: 'short', day: 'numeric' }) + ' to ' + fmt(t.to, { month: 'short', day: 'numeric', year: 'numeric' })) : fmt(t.from, { month: 'short', day: 'numeric', year: 'numeric' });
+  function status(t) {
+    if (!t.from) return { k: 'none', big: 'Pick dates', sub: '' };
+    const n = diff(t0(), t.from), len = diff(t.from, t.to || t.from) + 1;
+    if (n > 1) return { k: 'soon', big: n + ' days', sub: 'until ' + esc(t.name) };
+    if (n === 1) return { k: 'soon', big: 'Tomorrow!', sub: 'Pack the car tonight' };
+    if (n === 0) return { k: 'now', big: 'Today!', sub: 'Have a great trip' };
+    const d = -n + 1; if (d <= len) return { k: 'now', big: 'Day ' + d + ' of ' + len, sub: d === len ? 'Heading home today. Run the heading-home list.' : 'Enjoy it' };
+    return { k: 'past', big: 'Home again', sub: 'This trip is done' };
+  }
+  const tm = s => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+  function going(t) {
+    if (!t) return U.people().map(p => ({ key: p.id, name: p.name, age: U.age(p) }));
+    const ps = (t.who || []).map(id => H.get('fam.people', id)).filter(Boolean).map(p => ({ key: p.id, name: p.name, age: U.age(p) }));
+    return ps.concat((t.guests || []).filter(Boolean).map(g => ({ key: 'g:' + g, name: g, age: null, guest: true })));
+  }
+  function band(a) { if (a == null || a >= 18) return 'grown'; if (a < 3) return 'baby'; const b = BANDS.find(b => a >= b[1] && a <= b[2]); return b ? b[0] : 'grown'; }
+  const bandName = { baby: 'Under 3', little: 'Ages 3 to 5', kid: 'Ages 6 to 9', big: 'Ages 10 to 13', teen: 'Teen', grown: 'Grown-up' };
+  function starters(t) {
+    const items = H.list('t.pack');
+    going(t).forEach(p => { if (!items.some(i => i.who === p.key)) STARTER[band(p.age)].forEach((x, i) => H.put('t.pack', { who: p.key, text: x, sort: i })); });
+    if (!items.some(i => i.who === 'all')) STARTER.all.forEach((x, i) => H.put('t.pack', { who: 'all', text: x, sort: i }));
+  }
+  const mapsA = q => 'https://maps.apple.com/?q=' + encodeURIComponent(q);
+  const mapsG = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  // ---------- smart features: weather (Open-Meteo, no key) ----------
+  const WMO = c => c === 0 ? ['&#9728;&#65039;', 'Sunny'] : c <= 2 ? ['&#9925;', 'Partly cloudy'] : c === 3 ? ['&#9729;&#65039;', 'Cloudy'] : c <= 48 ? ['&#127787;&#65039;', 'Fog'] : c <= 57 ? ['&#127782;&#65039;', 'Drizzle'] : c <= 67 ? ['&#127783;&#65039;', 'Rain'] : c <= 77 ? ['&#10052;&#65039;', 'Snow'] : c <= 82 ? ['&#127783;&#65039;', 'Showers'] : c <= 86 ? ['&#127784;&#65039;', 'Snow showers'] : c >= 95 ? ['&#9928;&#65039;', 'Thunderstorms'] : ['&#9925;', 'Mixed'];
+  const WXTXT = c => WMO(c)[1];
+  const wxCache = {};
+  function wxTimed(url) { const c = new AbortController(), tm = setTimeout(() => c.abort(), 9000); return fetch(url, { signal: c.signal }).then(r => { clearTimeout(tm); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); }
+  // Try each place name until Open-Meteo finds one. Prefer a match on the state or region if one was given.
+  async function geocode(names) {
+    const tries = [];
+    names.filter(Boolean).forEach(n => { const parts = String(n).split(',').map(x => x.trim()).filter(Boolean); [String(n).trim()].concat(parts.filter(p => !/\d/.test(p) && p.length > 2)).forEach(x => { if (!tries.includes(x)) tries.push(x); }); });
+    const hints = names.filter(Boolean).join(' ').toLowerCase();
+    for (const q of tries.slice(0, 5)) {
+      const j = await wxTimed('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=en&format=json');
+      const rs = (j && j.results) || []; if (!rs.length) continue;
+      const best = rs.find(r => r.admin1 && hints.includes(String(r.admin1).toLowerCase())) || rs[0];
+      if (best && isFinite(best.latitude) && isFinite(best.longitude)) return { lat: best.latitude, lon: best.longitude, name: [best.name, best.admin1].filter(Boolean).join(', ') };
+    }
+    return null;
+  }
+  // {status:'ok'|'far'|'past'|'noplace'|'nodates'|'failed', days, where}
+  async function getForecast(names, from, to) {
+    const key = JSON.stringify([names, from, to]); if (wxCache[key]) return wxCache[key];
+    const today = U.iso(U.today()); to = to || from;
+    let out;
+    if (!from) out = { status: 'nodates' };
+    else if (to < today) out = { status: 'past' };
+    else if (Math.round((U.pd(from) - U.pd(today)) / 864e5) > 15) out = { status: 'far' };
+    else if (!names.filter(Boolean).length) out = { status: 'noplace' };
+    else {
+      try {
+        const g = await geocode(names);
+        if (!g) out = { status: 'noplace' };
+        else {
+          const last = U.iso(new Date(U.today().getTime() + 15 * 864e5)), a = from < today ? today : from, b = to > last ? last : to;
+          const j = await wxTimed(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode,windspeed_10m_max&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=auto&start_date=${a}&end_date=${b}`);
+          const d = (j && j.daily) || {}, t = d.time || [], n = x => (x == null || !isFinite(x) ? null : Math.round(x));
+          const days = t.map((date, i) => ({ date, hi: n((d.temperature_2m_max || [])[i]), lo: n((d.temperature_2m_min || [])[i]), rain_pct: n((d.precipitation_probability_max || [])[i]), wind: n((d.windspeed_10m_max || [])[i]), code: (d.weathercode || [])[i] })).map(x => Object.assign(x, { summary: x.code == null ? '' : WXTXT(x.code) }));
+          out = days.length ? { status: 'ok', days, where: g.name, cut: b < to } : { status: 'failed' };
+        }
+      } catch (e) { out = { status: 'failed' }; }
+    }
+    if (out.status !== 'failed') wxCache[key] = out;
+    return out;
+  }
+  const wxNote = w => ({ far: 'Your trip is more than 2 weeks away, so there\'s no real forecast yet. We\'ll pack for typical weather there that time of year. Check again a week or so before you go.', past: 'This trip is already over, so we packed for typical weather.', noplace: 'We couldn\'t find that place on the weather map, so we packed for typical weather that time of year.', nodates: 'Add trip dates for a real forecast. For now we packed for typical weather.', failed: 'The forecast isn\'t loading right now, so we packed for typical weather that time of year.' }[w.status] || '');
+  const wxForAI = w => w.status === 'ok' ? w.days.map(d => ({ date: d.date, hi: d.hi, lo: d.lo, rain_pct: d.rain_pct, wind: d.wind == null ? null : d.wind + ' mph', summary: d.summary })) : null;
+  const wxAINote = w => w.status === 'ok' ? (w.cut ? 'Forecast covers only the first days of the trip. Use typical weather for the season and place for the rest.' : undefined) : w.status === 'far' ? 'trip is more than 2 weeks away, use typical weather for the season and place' : 'no forecast available, use typical weather for the season and place';
+  function wxStrip(w) {
+    if (!w) return '';
+    if (w.status !== 'ok') return `<div class="bt wxn">&#127777;&#65039; ${wxNote(w)}</div>`;
+    return `<p class="note" style="margin:8px 0 4px">Forecast for ${esc(w.where)}${w.cut ? ' (first days of the trip)' : ''}</p><div class="wx">${w.days.map(d => `<div><small>${U.pd(d.date).toLocaleDateString('en-US', { weekday: 'short' })}</small><span class="wi" title="${esc(d.summary)}">${WMO(d.code)[0]}</span><b>${d.hi == null ? '?' : d.hi}&deg;</b><small>${d.lo == null ? '' : d.lo + '&deg;'}</small>${d.rain_pct != null ? `<small class="rp">&#128167;${d.rain_pct}%</small>` : ''}</div>`).join('')}</div>`;
+  }
+  // Clean up whatever the AI sends back, so a missing or odd field never breaks the page.
+  function cleanLists(res) {
+    let L = res && res.lists; const out = [];
+    if (Array.isArray(L)) L = Object.fromEntries(L.filter(x => x && typeof x === 'object').map(x => [x.name || x.who || 'Everyone', x.items || x.list || []]));
+    if (!L || typeof L !== 'object') return out;
+    Object.entries(L).forEach(([k, v]) => { const items = (Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\n|,\s*/) : []).map(x => typeof x === 'string' ? x : x && (x.text || x.name || x.item) || '').map(x => String(x).trim()).filter(x => x && x.length < 120).slice(0, 25); if (items.length) out.push([String(k).trim() || 'Everyone', items]); });
+    return out;
+  }
+  const safeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+  function cleanPlaces(res) {
+    const ps = Array.isArray(res && res.places) ? res.places : [];
+    return ps.filter(p => p && typeof p === 'object' && p.name).slice(0, 15).map(p => ({ name: String(p.name).slice(0, 100), type: String(p.type || 'fun').toLowerCase(), why: p.why ? String(p.why).slice(0, 300) : '', free: p.free === true ? true : p.free === false ? false : null, url: safeUrl(p.url) }));
+  }
+  const NT = { food: ['&#127790;', 'Food'], fun: ['&#127905;', 'Fun'], hike: ['&#129406;', 'Hike'], rainy: ['&#9748;', 'Rainy day'], outdoors: ['&#127795;', 'Outdoors'], shop: ['&#128717;&#65039;', 'Shop'] };
+  const ntOf = k => NT[k] || ['&#128204;', 'Idea'];
+  const smartFoot = () => `<p class="note smtl">${esc(HSmart.trialLine())}</p>`;
+  function keepY(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+  // ---------- smart: pack for the forecast ----------
+  const PF = {}; // per trip: { wx, lists, tip, added }
+  function packSmartH(t) {
+    const st = PF[t.id] || {};
+    let h = `<div class="card sm" id="pfc" style="margin-top:12px"><div class="smh"><b class="f">&#10024; Pack for the forecast</b><span class="smt">Smart feature</span></div>
+      <p class="note" style="margin:4px 0 10px">Checks the real forecast for ${esc(t.place || 'your trip')} and suggests rain jackets, swimsuits or warm layers for each person.</p>`;
+    h += wxStrip(st.wx);
+    if (st.lists) {
+      const ppl = going(t);
+      h += st.lists.length ? st.lists.map(([name, items]) => { const k = whoKey(name, ppl), have = new Set(H.list('t.pack').filter(i => i.who === k && (!i.trip || i.trip === t.id)).map(i => i.text.toLowerCase()));
+        return `<div class="plist"><b>${esc(name)}</b>${k === 'all' && !/^(everyone|all|shared)/i.test(name) ? ' <small style="opacity:.6">(goes on Everyone)</small>' : ''}<ul>${items.map(x => `<li class="${have.has(x.toLowerCase()) ? 'have' : ''}">${esc(x)}${have.has(x.toLowerCase()) ? ' <small>(already there)</small>' : ''}</li>`).join('')}</ul></div>`; }).join('')
+        : `<p class="note">No suggestions came back this time. Try again in a minute.</p>`;
+      if (st.tip) h += `<div class="bt" style="margin:8px 0">&#127777;&#65039; ${esc(st.tip)}</div>`;
+      if (st.lists.length) h += st.added ? `<p class="note" style="font-weight:700;color:var(--b);opacity:1">Added to your lists. Look for "From the forecast".</p>` : `<button class="btn w a" id="pfAdd">Add to our lists</button>`;
+      h += `<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`;
+    }
+    h += `<button class="btn w smb" id="pfGo" style="margin-top:10px">${st.lists ? 'Check again' : 'Pack for the forecast'} &#10024;</button>${smartFoot()}</div>`;
+    return h;
+  }
+  function whoKey(name, ppl) {
+    const n = String(name).trim().toLowerCase(); if (/^(everyone|all|shared|family|everybody)/.test(n)) return 'all';
+    const p = ppl.find(p => p.name.toLowerCase() === n) || ppl.find(p => p.name.toLowerCase().split(' ')[0] === n.split(' ')[0]);
+    return p ? p.key : 'all';
+  }
+  async function packForecast(t) {
+    const ppl = going(t);
+    const done = HSmart.busy('Checking the forecast…');
+    let wx; try { wx = await getForecast([t.place, t.stayAddr], t.from, t.to); } finally { done(); }
+    PF[t.id] = Object.assign(PF[t.id] || {}, { wx }); keepY(app.rerender);
+    const input = { trip: { name: t.name, place: t.place || t.stayAddr || '', staying: t.stay || '', from: t.from, to: t.to || t.from },
+      people: ppl.map(p => ({ name: p.name, age: p.age, age_band: bandName[band(p.age)] })), forecast: wxForAI(wx) };
+    const note = wxAINote(wx); if (note) input.note = note;
+    let r; try { r = await HSmart.run('pack_forecast', input, 'Packing for the weather…'); } catch (e) { return; }
+    const res = r && r.result || {};
+    PF[t.id] = { wx, lists: cleanLists(res), tip: typeof res.tip === 'string' ? res.tip : '', added: false };
+    keepY(app.rerender);
+  }
+  function addForecast(t) {
+    const st = PF[t.id]; if (!st || !st.lists) return;
+    const ppl = going(t); let n = 0;
+    st.lists.forEach(([name, items]) => {
+      const k = whoKey(name, ppl);
+      const have = new Set(H.list('t.pack').filter(i => i.who === k && (!i.trip || i.trip === t.id)).map(i => i.text.toLowerCase()));
+      items.forEach((x, i) => { if (have.has(x.toLowerCase())) return; have.add(x.toLowerCase()); H.put('t.pack', { who: k, text: x, trip: t.id, src: 'forecast', sort: 1000 + n }); n++; });
+    });
+    st.added = true;
+    U.toast(n ? n + ' item' + (n > 1 ? 's' : '') + ' added from the forecast' : 'Everything was already on your lists');
+    keepY(app.rerender);
+  }
+
+  // ---------- smart: find things near you ----------
+  const NB = {}; // per trip: { ask, chips:[], places, safety, note, sources }
+  const NCHIPS = ['Rainy day', 'Easy for little kids', 'Cheap eats', 'Something Grandma can do'];
+  const PTMAP = { food: 'food', fun: 'fun', hike: 'beach', outdoors: 'beach', rainy: 'rain', shop: 'other' };
+  function nearSmartH(t) {
+    const st = NB[t.id] || (NB[t.id] = { ask: '', chips: [] }), where = t.stayAddr || t.place || t.stay;
+    const saved = new Set(H.list('t.places').filter(p => p.trip === t.id).map(p => p.name.toLowerCase()));
+    let h = `<div class="card sm" id="nbc"><div class="smh"><b class="f">&#10024; Find things near you</b><span class="smt">Smart feature</span></div>
+      <p class="note" style="margin:4px 0 6px">Food and things to do near ${esc(where || 'where you\'re staying')}, free and paid, picked for who's coming.</p>
+      <div class="chips">${NCHIPS.map(c => `<button class="pill ${st.chips.includes(c) ? 'on' : ''}" data-nch="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="add" style="margin:6px 0 8px"><input id="nq" placeholder="Anything special? (optional)" value="${esc(st.ask)}"></div>
+      <button class="btn w smb" id="nbGo">Find things near you &#10024;</button>${smartFoot()}`;
+    if (st.places) {
+      h += st.places.length ? st.places.map((p, i) => { const k = ntOf(p.type), sv = saved.has(p.name.toLowerCase());
+        return `<div class="nres"><div class="ntop"><div class="ne">${k[0]}</div><div class="gr"><b>${esc(p.name)}</b> <span class="tg2">${k[1]}</span>${p.free === true ? '<span class="tg2">Free</span>' : p.free === false ? '<span class="tg2">Paid</span>' : ''}${p.why ? `<p>${esc(p.why)}</p>` : ''}</div></div>
+        <div class="acts2">${sv ? '<span class="tag">Saved to your map</span>' : `<button class="btn sm a" data-nsv="${i}">Save to our map</button>`}${p.url ? `<a class="btn sm ghost" href="${esc(p.url)}" target="_blank" rel="noopener">Website</a>` : ''}<a class="btn sm ghost" href="${mapsA(p.name + (where ? ', ' + (t.place || where) : ''))}" target="_blank" rel="noopener">Map</a></div></div>`; }).join('')
+        : `<p class="note">Nothing came back for that. Try a different ask.</p>`;
+      if (st.safety) h += `<div class="bt" style="margin:8px 0">${esc(st.safety)}</div>`;
+      if (st.note) h += `<p class="note">${esc(st.note)}</p>`;
+      h += HSmart.sourcesHTML(st.sources) + `<p class="note" style="font-weight:700;opacity:.8">Always check hours before you go.</p><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`;
+    }
+    return h + `</div>`;
+  }
+  async function findNear(t) {
+    const st = NB[t.id], kids = going(t).filter(p => p.age != null && p.age < 18).map(p => p.age);
+    const ask = st.chips.concat(st.ask.trim() ? [st.ask.trim()] : []).join('. ');
+    const guests = (t.guests || []).filter(Boolean);
+    const input = { kind: 'trip', where: t.stayAddr || t.place || t.stay || '', ages: kids, ask };
+    if (t.place && input.where !== t.place) input.area = t.place;
+    if (guests.length) input.guests = guests;
+    let r; try { r = await HSmart.run('nearby', input, 'Looking around for you…'); } catch (e) { return; }
+    const res = r && r.result || {};
+    Object.assign(st, { places: cleanPlaces(res), safety: typeof res.safety === 'string' ? res.safety : '', note: typeof res.note === 'string' ? res.note : '', sources: Array.isArray(r.sources) ? r.sources.filter(s => s && safeUrl(s.url)) : [] });
+    keepY(app.rerender);
+  }
+  function saveNear(t, i) {
+    const p = (NB[t.id].places || [])[i]; if (!p) return;
+    H.put('t.places', { trip: t.id, name: p.name, type: PTMAP[p.type] || 'fun', note: [p.why, p.free === true ? 'Free' : p.free === false ? 'Paid' : ''].filter(Boolean).join(' '), url: p.url, addr: '', src: 'smart', sort: Date.now() });
+    U.toast(p.name + ' saved to your map');
+  }
+  function copy(text, what) {
+    const ok = () => U.toast((what || 'Copied') + ' copied');
+    const fb = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { U.toast('Press and hold to copy'); } ta.remove(); };
+    try { navigator.clipboard.writeText(text).then(ok, fb); } catch (e) { fb(); }
+  }
+  // tap once to arm, tap again to confirm
+  function twice(btn, msg, fn) { btn.onclick = () => { if (btn.dataset.armed) return fn(); btn.dataset.armed = 1; btn.textContent = msg; btn.style.color = '#B23A17'; btn.style.borderColor = '#B23A17'; }; }
+  const refocus = sel => { app.rerender(); const i = document.querySelector(sel); if (i) i.focus(); };
+  function noTrip(m, what) {
+    m.innerHTML = `<div class="card hero"><h1>Add a trip first</h1><p>${what}</p></div><button class="btn w" id="nt">+ Plan a trip</button>`;
+    m.querySelector('#nt').onclick = () => tripSheet({});
+  }
+
+  // ---------- TRIPS ----------
+  function tripTab(m) {
+    const t = active(), ts = trips();
+    if (!t) {
+      m.innerHTML = `<div class="card hero"><h1>Where to next?</h1><p>Add a trip with its dates and who's going. You'll get a packing list for each person, a day-by-day plan and one spot for every confirmation number.</p></div><button class="btn w" id="nt">+ Plan a trip</button>`;
+      m.querySelector('#nt').onclick = () => tripSheet({}); return;
+    }
+    const st = status(t), confs = H.list('t.conf').filter(c => c.trip === t.id), g = going(t);
+    let h = `<div class="card hero"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="sub">${st.k === 'now' ? 'On the trip' : st.k === 'past' ? 'Past trip' : 'Next up'}</small><h1>${esc(t.emoji || '')} ${esc(t.name)}</h1><div class="sub">${esc(t.place || '')}${t.place ? ' · ' : ''}${range(t)}</div></div><button class="btn sm" id="et">Edit</button></div>
+      <div class="big">${st.big}</div><div class="sub">${st.sub}</div>
+      <div class="who">${g.map(p => `<span>${esc(p.name)}${p.guest ? ' (guest)' : ''}</span>`).join('') || '<span>Add who\'s going</span>'}</div></div>`;
+    // confirmations
+    h += `<div class="h"><h2>Confirmations</h2><button class="btn sm a" id="ac">+ Add</button></div>`;
+    h += confs.length ? confs.map(c => { const k = CK[c.kind] || CK.other, q = c.addr || c.title;
+      return `<div class="card cf"><div class="trow" style="margin-bottom:8px"><div class="em">${k[0]}</div><div class="gr" style="flex:1;min-width:0"><b class="f">${esc(c.title || k[1])}</b><small style="display:block;opacity:.6">${k[1]}</small></div><button class="ib" data-ec="${c.id}" aria-label="Edit">&#9998;</button></div>
+      ${c.code ? `<div class="ln"><div class="gr"><small>Confirmation</small><span class="code">${esc(c.code)}</span></div><button class="cpy go" data-cp="${esc(c.code)}" data-w="Confirmation">Copy</button></div>` : ''}
+      ${c.addr ? `<div class="ln"><div class="gr"><small>Address</small>${esc(c.addr)}</div><button class="cpy" data-cp="${esc(c.addr)}" data-w="Address">Copy</button><a class="cpy" href="${mapsA(q)}" target="_blank" rel="noopener">Map</a></div>` : ''}
+      ${c.phone ? `<div class="ln"><div class="gr"><small>Phone</small>${esc(c.phone)}</div><button class="cpy" data-cp="${esc(c.phone)}" data-w="Phone">Copy</button><a class="cpy" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">Call</a></div>` : ''}
+      ${c.note ? `<p class="note" style="margin-top:4px">${esc(c.note)}</p>` : ''}</div>`; }).join('')
+      : `<div class="card soft"><p class="empty" style="padding:14px 6px">Add flight, rental car and lodging confirmation numbers here. One tap copies them. No more digging through email at the rental car counter.</p></div>`;
+    // budget + snacks
+    const spent = H.list('b.tx').filter(x => x.trip === t.id), tot = spent.reduce((a, x) => a + (+x.amount || 0), 0), bud = +t.budget || 0;
+    h += `<div class="h"><h2>Trip budget</h2>${bud ? `<small>${$$(bud)}</small>` : ''}</div><div class="card soft">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b class="f" style="font-size:24px">${$$(tot)} <small style="font-size:14px;opacity:.6">spent</small></b>${bud ? `<small style="font-weight:600">${tot <= bud ? $$(bud - tot) + ' left' : $$(tot - bud) + ' over'}</small>` : `<button class="btn ghost sm" id="sb">Set a budget</button>`}</div>
+      ${bud ? `<div class="bar" style="margin:10px 0 4px"><i style="width:${Math.min(100, tot / bud * 100)}%;background:${tot > bud ? '#E0532F' : 'var(--a)'}"></i></div>` : ''}
+      ${spent.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4).map(x => `<div class="row"><div class="gr">${esc(String(x.note || 'Trip spending').replace(t.name + ': ', ''))}<small>${fmt(x.date, { month: 'short', day: 'numeric' })}</small></div><b>${$$(x.amount)}</b></div>`).join('')}
+      <button class="btn w a" id="ls" style="margin-top:10px">Log trip spending</button><p class="note">Goes straight into heaps Budget under Travel, if you have it.</p></div>`;
+    const snacks = S().snacks || SNACKS, off = S().snackOff || [];
+    h += `<div class="h"><h2>Travel snacks</h2><button class="btn ghost sm" id="sne">Edit list</button></div><div class="card soft"><p class="note" style="margin:0 0 8px">Tap to pick, then send them to your heaps Kitchen grocery list.</p><div class="sx">${snacks.map((s, i) => `<span class="pill ${off.includes(s) ? '' : 'on'}" data-sn="${i}">${esc(s)}</span>`).join('')}</div>
+      <div class="add" style="margin:4px 0 10px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
+      <button class="btn w" id="snk">Send ${snacks.filter(s => !off.includes(s)).length} to heaps Kitchen</button></div>`;
+    // smart features
+    h += `<div class="card sm"><div class="smh"><h3 style="margin:0">&#10024; Smart features</h3><span class="smt">Smart feature</span></div>
+      <ul><li><b>Pack for the forecast.</b> Checks the real weather where you're going and adds rain jackets or swimsuits to everyone's list.</li><li><b>Find things near you.</b> Food and things to do near where you're staying, free and paid, picked for your kids' ages. "It's raining, what's indoors?" works too.</li></ul>
+      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button></div>
+      <p class="note">Smart features are automated (AI) and optional. Trips works great without them.</p>${smartFoot()}</div>`;
+    // all trips
+    h += `<div class="h"><h2>All trips</h2><button class="btn sm a" id="nt">+ New trip</button></div><div class="card soft">${ts.map(x => { const s2 = status(x); return `<div class="row click" data-tr="${x.id}"><div class="em">${esc(x.emoji || '&#129523;')}</div><div class="gr"><b class="f">${esc(x.name)}</b><small>${range(x)}${s2.k === 'soon' ? ' · in ' + diff(t0(), x.from) + ' day' + (diff(t0(), x.from) === 1 ? '' : 's') : s2.k === 'now' ? ' · happening now' : s2.k === 'past' ? ' · done' : ''}</small></div>${x.id === t.id ? '<span class="tag">Showing</span>' : '<span class="prog">Open</span>'}</div>`; }).join('')}</div>`;
+    m.innerHTML = h;
+    m.onclick = e => {
+      const id = e.target.id;
+      if (id === 'et') return tripSheet(t);
+      if (id === 'nt') return tripSheet({});
+      if (id === 'ac') return confSheet({ trip: t.id, kind: 'flight' });
+      if (id === 'ls') return spendSheet(t);
+      if (id === 'sb') return tripSheet(t);
+      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return; }
+      if (id === 'snk') return sendSnacks(t);
+      if (id === 'goPk') return app.go('pack');
+      if (id === 'goMp') return app.go('map');
+      if (id === 'sne') return U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { H.setting('t.settings', { snacks: s.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; });
+      const cp = e.target.closest('[data-cp]'); if (cp) return copy(cp.dataset.cp, cp.dataset.w);
+      const ec = e.target.closest('[data-ec]'); if (ec) return confSheet(H.get('t.conf', ec.dataset.ec));
+      const sn = e.target.closest('[data-sn]'); if (sn) { const s = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(s) ? off.filter(x => x !== s) : off.concat(s) }); return; }
+      const tr = e.target.closest('[data-tr]'); if (tr) { H.setting('t.settings', { active: tr.dataset.tr }); window.scrollTo(0, 0); U.toast('Showing ' + H.get('t.trips', tr.dataset.tr).name); }
+    };
+    m.querySelector('#sni').onkeydown = e => { if (e.key === 'Enter') m.querySelector('#sna').click(); };
+  }
+  function sendSnacks(t) {
+    const S0 = S(), list = (S0.snacks || SNACKS).filter(s => !(S0.snackOff || []).includes(s));
+    if (!list.length) return U.toast('Pick a snack first');
+    const store = (H.setting('k.settings').stores || ['Groceries'])[0], open = H.list('k.items').filter(i => !i.done).map(i => String(i.text).toLowerCase());
+    let n = 0; list.forEach(s => { if (!open.includes(s.toLowerCase())) { H.put('k.items', { text: s, store, from: t.name }); n++; } });
+    U.toast(n ? n + ' snack' + (n > 1 ? 's' : '') + ' added to your ' + store + ' list' : 'Already on your list');
+  }
+  function tripSheet(t) {
+    const ps = U.people({ all: true }), who = t.id ? (t.who || []) : ps.map(p => p.id);
+    U.sheet(`<h2>${t.id ? 'Edit trip' : 'New trip'}</h2>
+      <div class="grid2" style="grid-template-columns:3fr 1fr"><label class="fld"><span>Trip name</span><input name="name" value="${esc(t.name)}" placeholder="Maui, Grandma's, Sunriver..."></label><label class="fld"><span>Emoji</span><input name="emoji" value="${esc(t.emoji || '')}" placeholder="&#127796;" maxlength="4"></label></div>
+      <label class="fld"><span>Where</span><input name="place" value="${esc(t.place)}" placeholder="City or area"></label>
+      <div class="grid2"><label class="fld"><span>Leaving</span><input type="date" name="from" value="${esc(t.from)}"></label><label class="fld"><span>Coming home</span><input type="date" name="to" value="${esc(t.to)}"></label></div>
+      <label class="fld"><span>Where you're staying</span><input name="stay" value="${esc(t.stay)}" placeholder="Beach condo, Grandma's house..."></label>
+      <label class="fld"><span>Its address</span><input name="stayAddr" value="${esc(t.stayAddr)}" placeholder="Street, city"></label>
+      <div class="fld"><span>Who's going</span>${ps.map(p => `<label class="fld ck" style="margin:6px 0"><input type="checkbox" data-who="${p.id}" ${who.includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}${U.age(p) != null && U.age(p) < 18 ? ' <small style="opacity:.6">' + U.age(p) + ' yrs</small>' : ''}</span></label>`).join('') || '<p class="note">Add your family under Settings, Your family.</p>'}</div>
+      <label class="fld"><span>Guests coming along (comma between names)</span><input name="guests" value="${esc((t.guests || []).join(', '))}" placeholder="Grandma Sue, Uncle Joe"></label>
+      <label class="fld"><span>Trip budget (optional)</span><input name="budget" inputmode="decimal" value="${esc(t.budget || '')}" placeholder="$0"></label>
+      <p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w a" id="sv">Save trip</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete this trip</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => {
+        const f = U.form(s); if (!f.name) { s.querySelector('#er').textContent = 'Give the trip a name.'; return; }
+        if (f.from && f.to && f.to < f.from) { s.querySelector('#er').textContent = 'Coming home is before leaving.'; return; }
+        const rec = H.put('t.trips', { id: t.id, name: f.name, emoji: f.emoji, place: f.place, from: f.from, to: f.to || f.from, stay: f.stay, stayAddr: f.stayAddr,
+          who: [...s.querySelectorAll('[data-who]')].filter(i => i.checked).map(i => i.dataset.who), guests: f.guests.split(',').map(x => x.trim()).filter(Boolean), budget: parseFloat(String(f.budget).replace(/[$,]/g, '')) || 0 });
+        starters(rec); H.setting('t.settings', { active: rec.id }); close(); U.toast(t.id ? 'Trip saved' : 'Trip added. Packing lists are ready.');
+      };
+      const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete the trip and its plan', () => {
+        ['t.plan', 't.conf', 't.places'].forEach(d => H.list(d).filter(x => x.trip === t.id).forEach(x => H.del(d, x.id)));
+        H.list('t.pack').filter(x => x.trip === t.id).forEach(x => H.del('t.pack', x.id));
+        H.del('t.trips', t.id); H.setting('t.settings', { active: null }); close(); U.toast('Trip deleted');
+      });
+    });
+  }
+  function confSheet(c) {
+    U.sheet(`<h2>${c.id ? 'Edit confirmation' : 'Add a confirmation'}</h2>
+      <label class="fld"><span>Kind</span><select name="kind">${Object.entries(CK).map(([k, v]) => `<option value="${k}" ${k === c.kind ? 'selected' : ''}>${v[1]}</option>`).join('')}</select></label>
+      <label class="fld"><span>Name</span><input name="title" value="${esc(c.title)}" placeholder="Alaska Airlines, Hertz at the airport..."></label>
+      <label class="fld"><span>Confirmation number</span><input name="code" value="${esc(c.code)}" autocapitalize="characters" style="font-family:ui-monospace,Menlo,monospace"></label>
+      <label class="fld"><span>Address</span><input name="addr" value="${esc(c.addr)}"></label>
+      <label class="fld"><span>Phone</span><input name="phone" type="tel" value="${esc(c.phone)}"></label>
+      <label class="fld"><span>Notes</span><input name="note" value="${esc(c.note)}" placeholder="Door code, Wi-Fi, seat numbers..."></label>
+      <button class="btn w a" id="sv">Save</button>${c.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.title && !f.code) return; H.put('t.conf', Object.assign({ id: c.id, trip: c.trip }, f)); close(); };
+      const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete', () => { H.del('t.conf', c.id); close(); });
+    });
+  }
+  function spendSheet(t) {
+    const cats = H.list('b.cats'), hasTravel = cats.some(c => /travel/i.test(c.name || ''));
+    const d = t0() < t.from ? t0() : t.to && t0() > t.to ? t.to : t0();
+    U.sheet(`<h2>Log trip spending</h2>
+      <label class="fld"><span>Amount</span><input name="amount" inputmode="decimal" placeholder="0.00" style="font:700 26px Fredoka"></label>
+      <div class="grid2"><label class="fld"><span>Date</span><input type="date" name="date" value="${d}"></label><label class="fld"><span>What was it?</span><input name="note" placeholder="Dinner, gas, tickets..."></label></div>
+      <p class="note" style="margin:0 0 12px">Saves to heaps Budget as Travel.${cats.length && !hasTravel ? ' Add a Travel category there to see it in your monthly totals.' : ''}</p>
+      <button class="btn w a" id="sv">Save</button>`, (s, close) => {
+      s.querySelector('[name=amount]').focus();
+      s.querySelector('#sv').onclick = () => { const f = U.form(s), a = parseFloat(String(f.amount).replace(/[$,]/g, '')); if (!a) return; H.put('b.tx', { amount: a, cat: 'Travel', date: f.date || t0(), note: t.name + ': ' + (f.note || 'Trip spending'), trip: t.id }); close(); U.toast($$(a) + ' logged to heaps Budget'); };
+    });
+  }
+
+  // ---------- PLAN ----------
+  function planTab(m) {
+    const t = active(); if (!t) return noTrip(m, 'Then add flights, check-ins and the fun stuff, day by day.');
+    if (!t.from) { m.innerHTML = `<div class="card hero"><h1>Pick your dates</h1><p>Add when you leave and come home, and each day gets its own plan.</p></div><button class="btn w" id="et">Set dates</button>`; m.querySelector('#et').onclick = () => tripSheet(t); return; }
+    const n = diff(t.from, t.to || t.from) + 1, items = H.list('t.plan').filter(p => p.trip === t.id), days = [];
+    for (let i = 0; i < n; i++) days.push(addDays(t.from, i));
+    const sorted = d => items.filter(p => p.date === d).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+    const row = p => { const k = PK[p.kind] || PK.other; return `<div class="row click" data-pi="${p.id}"><span class="tm">${tm(p.time) || 'Any time'}</span><div class="em">${k[0]}</div><div class="gr">${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`; };
+    let h = `<div class="h"><h2>${esc(t.name)} plan</h2><small>${n} day${n > 1 ? 's' : ''}</small></div><button class="btn w a" id="ap" style="margin-bottom:12px">+ Add to the plan</button>`;
+    const loose = items.filter(p => !days.includes(p.date));
+    if (loose.length) h += `<div class="card"><div class="dayh"><b class="f">Needs a day</b><small>Dates changed</small></div>${loose.map(row).join('')}</div>`;
+    h += days.map((d, i) => { const its = sorted(d); return `<div class="card ${d === t0() ? 'today' : 'soft'}"><div class="dayh"><b class="f">Day ${i + 1} · ${fmt(d)}</b>${d === t0() ? '<span class="tag">Today</span>' : `<button class="btn ghost sm" data-ad="${d}">+ Add</button>`}</div>${its.map(row).join('') || `<p class="note" style="margin:2px 0 4px">${i === 0 ? 'Travel day. Add flights, the drive or check-in.' : i === n - 1 && n > 1 ? 'Heading home. Add check-out and the trip back.' : 'Nothing planned yet. Downtime counts too.'}</p>`}</div>`; }).join('');
+    h += `<p class="note">Tap anything to edit it or move it to another day.</p>`;
+    m.innerHTML = h;
+    m.onclick = e => {
+      if (e.target.id === 'ap') return planSheet({ trip: t.id, date: t0() >= t.from && t0() <= t.to ? t0() : t.from }, t);
+      const ad = e.target.closest('[data-ad]'); if (ad) return planSheet({ trip: t.id, date: ad.dataset.ad }, t);
+      const pi = e.target.closest('[data-pi]'); if (pi) planSheet(H.get('t.plan', pi.dataset.pi), t);
+    };
+  }
+  function planSheet(p, t) {
+    const n = diff(t.from, t.to || t.from) + 1, ds = []; for (let i = 0; i < n; i++) ds.push(addDays(t.from, i));
+    if (p.date && !ds.includes(p.date)) ds.unshift(p.date);
+    U.sheet(`<h2>${p.id ? 'Edit plan' : 'Add to the plan'}</h2>
+      <label class="fld"><span>What</span><input name="text" value="${esc(p.text)}" placeholder="Flight, check-in, beach day..."></label>
+      <div class="grid2"><label class="fld"><span>Day</span><select name="date">${ds.map(d => `<option value="${d}" ${d === p.date ? 'selected' : ''}>${ds.indexOf(d) >= 0 && d >= t.from && d <= t.to ? 'Day ' + (diff(t.from, d) + 1) + ' · ' : ''}${fmt(d)}</option>`).join('')}</select></label>
+      <label class="fld"><span>Time (optional)</span><input type="time" name="time" value="${esc(p.time)}"></label></div>
+      <div class="fld"><span>Kind</span><div class="pills" style="flex-wrap:wrap">${Object.entries(PK).map(([k, v]) => `<button type="button" class="pill ${k === (p.kind || 'fun') ? 'on' : ''}" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div></div>
+      <label class="fld"><span>Note</span><input name="note" value="${esc(p.note)}" placeholder="Seat numbers, what to bring..."></label>
+      <button class="btn w a" id="sv">Save</button>${p.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
+      let kind = p.kind || 'fun';
+      s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; s.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); });
+      if (!p.id) s.querySelector('[name=text]').focus();
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return s.querySelector('[name=text]').focus(); H.put('t.plan', { id: p.id, trip: p.trip, text: f.text, date: f.date, time: f.time, note: f.note, kind }); close(); };
+      const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete', () => { H.del('t.plan', p.id); close(); });
+    });
+  }
+
+  // ---------- PACK ----------
+  let curWho = null;
+  function packTab(m) {
+    const t = active(); if (!t) return noTrip(m, 'Pick who\'s going and everyone gets their own packing list, made for their age.');
+    const ppl = going(t).concat([{ key: 'all', name: 'Everyone' }]);
+    const its = k => H.list('t.pack').filter(i => i.who === k && (!i.trip || i.trip === t.id));
+    if (!ppl.some(p => p.key === curWho)) curWho = ppl[0].key;
+    const cur = ppl.find(p => p.key === curWho), list = its(curWho), done = list.filter(i => i.done).length;
+    const allIts = ppl.flatMap(p => its(p.key)), allDone = allIts.filter(i => i.done).length;
+    let h = `<div class="h"><h2>Packing</h2><small>${allDone} of ${allIts.length} packed</small></div>
+      <div class="pills">${ppl.map(p => { const l = its(p.key), d = l.filter(i => i.done).length; return `<button class="pill ${p.key === curWho ? 'on' : ''}" data-who="${esc(p.key)}">${esc(p.name)} <span class="n">${d}/${l.length}</span></button>`; }).join('')}</div>
+      <div class="card"><div class="dayh"><b class="f">${cur.key === 'all' ? 'Shared stuff' : esc(cur.name) + '\'s list'}</b><small>${cur.key === 'all' ? 'For the whole family' : bandName[band(cur.age)]}</small></div>
+      ${list.length ? `<div class="bar" style="height:8px;margin:6px 0 4px"><i style="width:${done / list.length * 100}%"></i></div>` : ''}
+      ${list.sort((a, b) => (!!a.done - !!b.done) || ((a.sort ?? a._c) - (b.sort ?? b._c))).map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="Packed"></button><div class="gr click" data-ed="${i.id}">${esc(i.text)}${i.src === 'forecast' ? '<small class="fromwx">&#10024; From the forecast, just this trip</small>' : i.trip ? '<small>Just this trip</small>' : ''}</div><button class="ib" data-x="${i.id}" aria-label="Remove">&times;</button></div>`).join('') || `<p class="empty">Nothing on this list yet.<br><button class="btn sm a" id="st" style="margin-top:10px">Add starter items</button></p>`}
+      <div class="add" style="margin:10px 0 4px"><input id="pi" placeholder="Add to ${cur.key === 'all' ? 'shared stuff' : esc(cur.name) + '\'s list'}"><button class="btn" id="pa">Add</button></div>
+      <label class="fld ck" style="margin:6px 0 0"><input type="checkbox" id="po"><span style="font-size:14px">Just for this trip (won't come back next time)</span></label></div>
+      ${cur.age != null && cur.age < 18 ? `<div class="bt">Pack ${esc(cur.name)}'s bag together and check things off as they go in.</div>` : ''}
+      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="rs">Reset for next trip</button><button class="btn ghost" id="ad">Add starter items</button></div>
+      <p class="note">Reset unchecks every list and clears the just-this-trip items. Lists come back for every trip, so you only build them once.</p>` + packSmartH(t);
+    m.innerHTML = h;
+    const add = () => { const v = m.querySelector('#pi').value.trim(); if (!v) return; H.put('t.pack', { who: curWho, text: v, trip: m.querySelector('#po').checked ? t.id : null }); refocus('#pi'); };
+    m.querySelector('#pa').onclick = add; m.querySelector('#pi').onkeydown = e => { if (e.key === 'Enter') add(); };
+    twice(m.querySelector('#rs'), 'Tap again to reset all lists', () => { H.list('t.pack').forEach(i => { if (i.trip) H.del('t.pack', i.id); else if (i.done) H.put('t.pack', { id: i.id, done: false }); }); U.toast('All lists reset. Ready for next time.'); });
+    m.onclick = e => {
+      const w = e.target.closest('[data-who]'); if (w) { curWho = w.dataset.who; return app.rerender(); }
+      const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('t.pack', ck.dataset.ck); return H.put('t.pack', { id: i.id, done: !i.done }); }
+      const x = e.target.closest('[data-x]'); if (x) return H.del('t.pack', x.dataset.x);
+      const ed = e.target.closest('[data-ed]'); if (ed) return textSheet('t.pack', H.get('t.pack', ed.dataset.ed));
+      if (e.target.closest('#pfGo')) return packForecast(t);
+      if (e.target.closest('#pfAdd')) return addForecast(t);
+      if (e.target.id === 'st' || e.target.id === 'ad') {
+        const have = list.map(i => i.text.toLowerCase()), src = STARTER[curWho === 'all' ? 'all' : band(cur.age)];
+        const nw = src.filter(x => !have.includes(x.toLowerCase())); nw.forEach((x, i) => H.put('t.pack', { who: curWho, text: x, sort: list.length + i }));
+        U.toast(nw.length ? nw.length + ' starter items added' : 'All the starter items are already here');
+      }
+    };
+  }
+  function textSheet(doc, it, extra) {
+    U.sheet(`<h2>Edit</h2><label class="fld"><span>Item</span><input name="text" value="${esc(it.text)}"></label>${extra || ''}<button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return; const up = { id: it.id, text: f.text }; if (f.days != null) up.days = Math.max(0, parseInt(f.days) || 0); H.put(doc, up); close(); };
+      s.querySelector('#rm').onclick = () => { H.del(doc, it.id); close(); };
+    });
+  }
+
+  // ---------- LISTS ----------
+  let curList = 'before', curBand = null;
+  function listsTab(m) {
+    const t = active();
+    let h = `<div class="seg">${[['before', 'Before you go'], ['home', 'Heading home'], ['fun', 'Boredom busters']].map(([k, n]) => `<button class="${k === curList ? 'on' : ''}" data-l="${k}">${n}</button>`).join('')}</div>`;
+    if (curList === 'fun') h += busters(t);
+    else {
+      const its = H.list('t.check').filter(i => i.list === curList).sort((a, b) => curList === 'before' ? (+b.days || 0) - (+a.days || 0) || (a.sort ?? a._c) - (b.sort ?? b._c) : 0);
+      const done = its.filter(i => i.done).length;
+      const dueTag = i => {
+        const dd = +i.days || 0, lbl = dd === 0 ? 'Leaving day' : dd === 1 ? 'Day before' : dd % 7 === 0 ? (dd / 7) + ' week' + (dd > 7 ? 's' : '') + ' before' : dd + ' days before';
+        if (!t || !t.from || status(t).k !== 'soon' && status(t).k !== 'now') return `<span class="due">${lbl}</span>`;
+        const due = addDays(t.from, -dd), n = diff(t0(), due);
+        if (i.done) return `<span class="due">${fmt(due)}</span>`;
+        if (n < 0) return `<span class="due late">Was due ${fmt(due, { weekday: 'short' })}</span>`;
+        if (n === 0) return `<span class="due now">Today</span>`;
+        if (n === 1) return `<span class="due now">Tomorrow</span>`;
+        return `<span class="due" title="${lbl}">${fmt(due)}</span>`;
+      };
+      const dueNow = curList === 'before' && t && t.from && status(t).k === 'soon' ? its.filter(i => !i.done && diff(t0(), addDays(t.from, -(+i.days || 0))) <= 0) : [];
+      h += curList === 'before'
+        ? `<div class="bt" style="margin-bottom:10px">${t && t.from && status(t).k === 'soon' ? (dueNow.length ? `<b>${dueNow.length} thing${dueNow.length > 1 ? 's' : ''} to do today</b> for ${esc(t.name)}.` : `Nothing due today for ${esc(t.name)}. Each item shows the day it's due.`) : 'Each item has a "days before you leave" setting. Add a trip with dates and every item shows the day it\'s due.'}</div>`
+        : `<div class="bt" style="margin-bottom:10px">Run through this before you lock the door${t && t.stay ? ' at ' + esc(t.stay) : ''}. Nothing left behind.</div>`;
+      h += `<div class="card soft"><div class="dayh"><b class="f">${curList === 'before' ? 'Before you go' : 'Heading home'}</b><small>${done} of ${its.length} done</small></div>
+        ${its.map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="Done"></button><div class="gr click" data-ed="${i.id}">${esc(i.text)}</div>${curList === 'before' ? dueTag(i) : ''}</div>`).join('') || '<p class="empty">Add the things your family always forgets.</p>'}
+        <div class="add" style="margin:10px 0 8px"><input id="ci" placeholder="${curList === 'before' ? 'Ask a neighbor to grab packages' : 'Phone chargers from the car'}"><button class="btn" id="ca">Add</button></div>${curList === 'before' ? `<label class="fld" style="display:flex;align-items:center;gap:10px;margin:0"><span style="margin:0;white-space:nowrap">Due</span><select id="cd" aria-label="Days before">${[[0, 'On leaving day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before'], [7, '1 week before'], [14, '2 weeks before'], [30, '1 month before']].map(([v, n]) => `<option value="${v}" ${v === 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>
+        <button class="btn ghost w" id="rs" style="margin-top:6px">Reset for next trip</button><p class="note">Tap an item to change it${curList === 'before' ? ' or when it\'s due' : ''}. Your list stays for every trip.</p>`;
+    }
+    m.innerHTML = h;
+    const ca = m.querySelector('#ca');
+    if (ca) {
+      const add = () => { const v = m.querySelector('#ci').value.trim(); if (!v) return; const r = { list: curList, text: v }; if (curList === 'before') r.days = +m.querySelector('#cd').value; H.put('t.check', r); refocus('#ci'); };
+      ca.onclick = add; m.querySelector('#ci').onkeydown = e => { if (e.key === 'Enter') add(); };
+      twice(m.querySelector('#rs'), 'Tap again to uncheck everything', () => { H.list('t.check').filter(i => i.list === curList && i.done).forEach(i => H.put('t.check', { id: i.id, done: false })); U.toast('Checklist reset'); });
+    }
+    m.onclick = e => {
+      const l = e.target.closest('[data-l]'); if (l) { curList = l.dataset.l; return app.rerender(); }
+      const b = e.target.closest('[data-band]'); if (b) { curBand = b.dataset.band; return app.rerender(); }
+      const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('t.check', ck.dataset.ck); return H.put('t.check', { id: i.id, done: !i.done }); }
+      const ed = e.target.closest('[data-ed]'); if (ed) { const it = H.get('t.check', ed.dataset.ed); return textSheet('t.check', it, it.list === 'before' ? `<label class="fld"><span>Days before you leave (0 = leaving day)</span><input name="days" type="number" min="0" inputmode="numeric" value="${+it.days || 0}"></label>` : ''); }
+    };
+  }
+  function busters(t) {
+    const kids = going(t).filter(p => p.age != null && p.age >= 3 && p.age <= 17);
+    const mine = [...new Set(kids.map(k => band(k.age)))];
+    if (!curBand || !BUSTERS[curBand]) curBand = mine[0] || 'little';
+    const B = BANDS.find(b => b[0] === curBand), who = kids.filter(k => band(k.age) === curBand).map(k => k.name);
+    const ic = { car: ['&#128663;', 'Car'], plane: ['&#9992;&#65039;', 'Plane'], hotel: ['&#127976;', 'Hotel'], any: ['&#11088;', 'Anywhere'] };
+    return `<div class="bt" style="margin-bottom:10px">${kids.length ? 'Picked for ' + kids.map(k => esc(k.name) + ' (' + k.age + ')').join(', ') + '. Tap another age to peek.' : 'No kids on this trip. Pick an age to see ideas, or add kids and their birthdays under Settings, Your family.'}</div>
+      <div class="pills">${BANDS.map(b => `<button class="pill ${b[0] === curBand ? 'on' : ''}" data-band="${b[0]}">${b[3]}${mine.includes(b[0]) ? ' &#9733;' : ''}</button>`).join('')}</div>
+      <div class="card soft"><div class="dayh"><b class="f">${B[4]}</b><small>${who.length ? 'For ' + who.map(esc).join(' and ') : B[3]}</small></div>
+      ${BUSTERS[curBand].map(([k, n, d]) => `<div class="row idea"><div class="em" title="${ic[k][1]}">${ic[k][0]}</div><div class="gr"><b class="f">${n}</b> <span class="tag">${ic[k][1]}</span><small style="opacity:.75">${d}</small></div></div>`).join('')}</div>
+      <div class="card soft" style="display:flex;gap:12px;align-items:center"><div class="em" style="width:44px;height:44px;font-size:22px">&#128424;&#65039;</div><div><b class="f">Printables for your trip are coming soon</b><p class="note" style="margin:2px 0 0">Road trip bingo, a scavenger hunt and a travel journal with your destination on them.</p></div></div>`;
+  }
+
+  // ---------- MAP ----------
+  function mapTab(m) {
+    const t = active(); if (!t) return noTrip(m, 'Then save the beach, the grocery store and the shave ice place, all around where you\'re staying.');
+    const ps = H.list('t.places').filter(p => p.trip === t.id), home = t.stayAddr || t.stay || t.place;
+    const mins = s => { const x = String(s || ''); const h = /(\d+)\s*h/i.exec(x), mm = /(\d+)\s*m/i.exec(x) || (!h && /(\d+)/.exec(x)); return (h ? +h[1] * 60 : 0) + (mm ? +mm[1] : 0) || 10; };
+    const order = Object.keys(PT), grouped = order.map(k => [k, ps.filter(p => (PT[p.type] ? p.type : 'other') === k)]).filter(g => g[1].length);
+    const numbered = grouped.flatMap(g => g[1]), num = id => numbered.findIndex(p => p.id === id) + 1;
+    const W = 340, Hh = 220, cx = W / 2, cy = Hh / 2, maxM = Math.max(30, ...numbered.map(p => mins(p.far)));
+    const pins = numbered.map((p, i) => { const a = i * 2.39996 - 1.2, r = 30 + Math.sqrt(mins(p.far) / maxM) * 70; return [cx + Math.cos(a) * r * 1.45, cy + Math.sin(a) * r * .95, i + 1]; });
+    const svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Saved places around where you're staying">
+      <circle cx="${cx}" cy="${cy}" r="60" fill="none" stroke="#C9DBEC" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="150" ry="100" fill="none" stroke="#C9DBEC" stroke-width="2"/>
+      <path d="M0 ${cy + 40} C 90 ${cy + 10}, 200 ${cy + 80}, ${W} ${cy + 30}" stroke="#fff" stroke-width="7" fill="none"/><path d="M${cx - 60} 0 C ${cx - 30} 80, ${cx + 40} 140, ${cx + 20} ${Hh}" stroke="#fff" stroke-width="5" fill="none"/>
+      ${pins.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2F6FB0" stroke-opacity=".25" stroke-width="2"/>`).join('')}
+      ${pins.map(([x, y, n]) => `<g><circle cx="${x}" cy="${y}" r="12" fill="#2F6FB0" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#fff">${n}</text></g>`).join('')}
+      <g><circle cx="${cx}" cy="${cy}" r="18" fill="#F28C38" stroke="#1E2A44" stroke-width="2.5"/><path d="M${cx - 8} ${cy + 1} L${cx} ${cy - 7} L${cx + 8} ${cy + 1} M${cx - 5} ${cy - 1} V${cy + 7} H${cx + 5} V${cy - 1}" fill="none" stroke="#1E2A44" stroke-width="2.2" stroke-linejoin="round"/></g></svg>`;
+    let h = `<div class="h"><h2>Trip map</h2><button class="btn sm a" id="ap">+ Save a place</button></div>
+      <div class="card"><div class="trow"><div class="em" style="background:var(--a)">&#127968;</div><div style="flex:1;min-width:0"><small style="opacity:.6;font-weight:600">Where you're staying</small><br><b class="f">${esc(t.stay || 'Add where you\'re staying')}</b>${t.stayAddr ? `<small style="display:block;opacity:.65">${esc(t.stayAddr)}</small>` : ''}</div>${t.stay || t.stayAddr ? '' : '<button class="btn sm ghost" id="es">Add</button>'}</div>
+      ${home ? `<div class="acts"><a class="cpy go" href="${mapsA(home)}" target="_blank" rel="noopener">Apple Maps</a><a class="cpy" href="${mapsG(home)}" target="_blank" rel="noopener">Google Maps</a>${t.stayAddr ? `<button class="cpy" data-cp="${esc(t.stayAddr)}">Copy address</button>` : ''}</div>` : ''}</div>`;
+    if (numbered.length) h += `<div class="mapw">${svg}</div><p class="note" style="margin:-4px 0 6px">Not to scale. Closer to the house means closer by car.</p>`;
+    h += grouped.map(([k, list]) => `<div class="h"><h2 style="font-size:20px">${PT[k][0]} ${PT[k][1]}</h2></div>` + list.map(p => { const q = [p.name, p.addr].filter(Boolean).join(', ');
+      return `<div class="card soft"><div class="trow"><span class="num">${num(p.id)}</span><div style="flex:1;min-width:0"><b class="f">${esc(p.name)}</b>${p.far ? ` <span class="tag">${esc(p.far)} away</span>` : ''}${p.addr ? `<small style="display:block;opacity:.65">${esc(p.addr)}</small>` : ''}</div><button class="ib" data-ep="${p.id}" aria-label="Edit">&#9998;</button></div>${p.note ? `<p class="note" style="opacity:.8">${esc(p.note)}</p>` : ''}
+      <div class="acts"><a class="cpy go" href="${mapsA(q)}" target="_blank" rel="noopener">Open in Apple Maps</a><a class="cpy" href="${mapsG(q)}" target="_blank" rel="noopener">Google Maps</a>${safeUrl(p.url) ? `<a class="cpy" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`; }).join('')).join('');
+    if (!numbered.length) h += `<div class="card soft"><p class="empty" style="padding:16px 6px">Save the beach, the coffee spot and the grocery store. They'll show up around where you're staying, with one tap to directions.</p></div>`;
+    h += `<p class="note">Always check hours and details before you go.</p>` + nearSmartH(t);
+    m.innerHTML = h;
+    const nq = m.querySelector('#nq'); nq.oninput = () => { NB[t.id].ask = nq.value; }; nq.onkeydown = e => { if (e.key === 'Enter') findNear(t); };
+    m.onclick = e => {
+      if (e.target.id === 'ap') return placeSheet({ trip: t.id, type: 'fun' });
+      if (e.target.id === 'es') return tripSheet(t);
+      if (e.target.closest('#nbGo')) return findNear(t);
+      const nc = e.target.closest('[data-nch]'); if (nc) { const st = NB[t.id], c = nc.dataset.nch; st.chips = st.chips.includes(c) ? st.chips.filter(x => x !== c) : st.chips.concat(c); return keepY(app.rerender); }
+      const ns = e.target.closest('[data-nsv]'); if (ns) return saveNear(t, +ns.dataset.nsv);
+      const cp = e.target.closest('[data-cp]'); if (cp) return copy(cp.dataset.cp, 'Address');
+      const ep = e.target.closest('[data-ep]'); if (ep) placeSheet(H.get('t.places', ep.dataset.ep));
+    };
+  }
+  function placeSheet(p) {
+    U.sheet(`<h2>${p.id ? 'Edit place' : 'Save a place'}</h2>
+      <label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}" placeholder="Beach park, taco truck..."></label>
+      <div class="grid2"><label class="fld"><span>Kind</span><select name="type">${Object.entries(PT).map(([k, v]) => `<option value="${k}" ${k === p.type ? 'selected' : ''}>${v[1]}</option>`).join('')}</select></label>
+      <label class="fld"><span>How far</span><input name="far" value="${esc(p.far)}" placeholder="5 min"></label></div>
+      <label class="fld"><span>Address</span><input name="addr" value="${esc(p.addr)}"></label>
+      <label class="fld"><span>Note</span><input name="note" value="${esc(p.note)}" placeholder="Good for little ones, bring cash..."></label>
+      <label class="fld"><span>Website (optional)</span><input name="url" type="url" value="${esc(p.url)}" placeholder="https://"></label>
+      <button class="btn w a" id="sv">Save</button>${p.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
+      if (!p.id) s.querySelector('[name=name]').focus();
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return; H.put('t.places', Object.assign({ id: p.id, trip: p.trip }, f)); close(); };
+      const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete', () => { H.del('t.places', p.id); close(); });
+    });
+  }
+
+  app.render = (t, m) => ({ trip: tripTab, plan: planTab, pack: packTab, lists: listsTab, map: mapTab }[t] || tripTab)(m);
+  U.shell(app);
+})();
+</script></body></html>

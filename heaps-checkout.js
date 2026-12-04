@@ -1,0 +1,41 @@
+/* ==========================================================================
+   heaps checkout: THE ONE PLACE TO PASTE THE PAYMENT LINK
+   --------------------------------------------------------------------------
+   Payment provider is not picked yet (Square or Stripe). Until a URL is
+   pasted below, "Get these apps" keeps working as an email to
+   hello@threebeau.com. Nothing here takes or fakes a payment.
+
+   HEAPS_CHECKOUT_URL
+     ''  -> no checkout yet, fall back to email (current behavior)
+     a URL -> sent to checkout. These tokens are filled in for you:
+       {apps}  comma list of app keys, e.g. kitchen,budget
+       {own}   1 if "I already own a heaps app" is ticked, else 0
+       {total} the price shown in the calculator, e.g. 93
+
+   In the provider's settings, set the "after payment" redirect to:
+     https://YOUR-DOMAIN/heaps-thanks.html?apps={apps}
+   (Stripe Payment Links and Square Payment Links both allow a redirect URL.
+    If the provider can't pass {apps} through, leave it off: heaps-thanks.html
+    and heaps-intake.html both work without it and simply ask which apps.)
+   ========================================================================== */
+window.HEAPS_CHECKOUT_URL = ''; // not used: Square payment links below are picked by count
+// Square payment links (Studio Three Beau Square, "Heaps" location). Each redirects to /heaps-thanks.html after paying.
+window.HEAPS_SQUARE_LINKS = {
+  new: { 1: 'https://square.link/u/xeMIWTei', 2: 'https://square.link/u/pVxEFpxe', 3: 'https://square.link/u/zSx8n5US', 4: 'https://square.link/u/c6jXzKL5', 5: 'https://square.link/u/LA22dzmm' },
+  addon: { 1: 'https://square.link/u/JI4rkMHg', 2: 'https://square.link/u/7Zvh1SJB', 3: 'https://square.link/u/Jp2yrpQE' }
+};
+
+window.heapsCheckoutHref = function (apps, own, total) {
+  apps = apps || []; // e.g. ['kitchen','budget']
+  var L = window.HEAPS_SQUARE_LINKS, sq = L && L[own ? 'addon' : 'new'][apps.length];
+  if (sq) { try { localStorage.setItem('heaps.apps', apps.join(',')); } catch (e) { } return sq; }
+  var url = window.HEAPS_CHECKOUT_URL;
+  if (!url) {
+    var names = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby' };
+    return 'mailto:hello@threebeau.com?subject=' + encodeURIComponent((own ? 'Adding to my heaps: ' : 'I want heaps: ') + apps.map(function (k) { return names[k] || k; }).join(', '));
+  }
+  return url
+    .replace(/\{apps\}/g, encodeURIComponent(apps.join(',')))
+    .replace(/\{own\}/g, own ? '1' : '0')
+    .replace(/\{total\}/g, String(total || ''));
+};

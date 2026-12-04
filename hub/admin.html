@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard · Three Beau</title>
+<meta name="theme-color" content="#1A1815">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E6D9BF;--card:#F7F1E4;--ink:#1A1815;--soft:#5B5346;--line:rgba(26,24,21,.14);--blue:#2D5BFF;--orange:#FF5B1F;--green:#2EE06F;--pink:#FF4FA8;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink)}
+h1,h2,h3{font-family:"Darker Grotesque",sans-serif;font-weight:800;margin:0;line-height:1}
+h1{font-size:34px}h2{font-size:28px}h3{font-size:21px}
+p{margin:0}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#EFE6D3;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+.top .mk{display:flex;align-items:center;gap:8px;font:900 22px/1 "Darker Grotesque",sans-serif}.top .mk svg{width:20px}
+.tabs{display:flex;gap:6px;margin-left:auto}.tabs button{background:transparent;border:2px solid #4a443b;color:#EFE6D3;border-radius:99px;padding:6px 14px;font-weight:700}
+.tabs button.on{background:var(--green);border-color:var(--green);color:var(--ink)}
+.out{background:none;border:0;color:#B9AE99;text-decoration:underline}
+.wrap{padding:18px 20px 80px;max-width:1500px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}.chip.on{background:var(--ink);color:#EFE6D3;border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:0;border-radius:4px;background:var(--green);color:var(--ink);font:800 19px/1 "Darker Grotesque",sans-serif;text-decoration:none}
+.btn.alt{background:#fff}.btn.ink{background:var(--ink);color:#EFE6D3}.btn.ghost{background:transparent;border:2px solid currentColor}.btn[disabled]{opacity:.5;pointer-events:none}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(158px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{background:rgba(255,255,255,.35);border-radius:6px;padding:10px;scroll-snap-align:start;min-height:200px}
+.col h3{font-size:19px;display:flex;justify-content:space-between;margin:2px 2px 10px}.col h3 span{color:var(--soft);font-family:"Hanken Grotesk";font-size:14px;font-weight:700}
+.cc{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:4px;padding:12px;margin-bottom:8px;border-left:5px solid var(--k,#999)}
+.cc b{display:block;font-size:16px;line-height:1.2}.cc small{color:var(--soft);font-size:13px;display:block;margin-top:2px}
+.cc .row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--paper)}.tag.new{background:var(--orange);color:#fff}.tag.late{background:#FFD6EA}
+.k-site{--k:var(--blue)}.k-app{--k:var(--pink)}.k-both{--k:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:6px;padding:12px 14px}.stat b{display:block;font:900 32px/1 "Darker Grotesque",sans-serif}.stat span{color:var(--soft);font-size:13px}
+.pane{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(26,24,21,.4)}
+.pane>div{width:min(640px,100%);height:100%;overflow:auto;background:var(--paper);padding:20px 20px 60px}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.x{background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;flex:none}
+.card{background:var(--card);border-radius:6px;padding:16px;margin-top:14px}.card h3{margin-bottom:10px}
+.steps{display:flex;flex-wrap:wrap;gap:6px}.steps button{border:2px solid var(--line);background:#fff;border-radius:4px;padding:6px 10px;font-weight:700;font-size:13px}
+.steps button.done{background:var(--ink);color:#EFE6D3;border-color:var(--ink)}.steps button.now{background:var(--orange);color:#fff;border-color:var(--orange)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--soft);margin-top:10px}
+input[type=text],input[type=email],input[type=url],input[type=number],select,textarea{width:100%;border:2px solid var(--line);border-radius:4px;padding:9px 10px;background:#fff;margin-top:4px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.it{background:#fff;border-radius:4px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.it .tx{flex:1}.it .tx b{display:block;font-weight:600;word-break:break-word;white-space:pre-wrap}.it .tx small{color:var(--soft);font-size:12px}
+.it.done{opacity:.55}.it.note{background:#FFF7D6}
+.ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600}.ck input{width:18px;height:18px}
+.note{color:var(--soft);font-size:13px}
+.hub{display:flex;gap:8px;align-items:center;background:#fff;border-radius:4px;padding:8px 10px;margin-top:8px}.hub code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.login{max-width:420px;margin:12vh auto;background:var(--card);border-radius:6px;padding:24px}
+.fam{background:var(--card);border-radius:6px;padding:12px 14px;margin-bottom:8px}
+.fam b{display:block}.jr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jr span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fff;border:2px solid var(--line)}.jr span.y{background:var(--ink);color:#EFE6D3;border-color:var(--ink)}.jr span.q{border-style:dashed}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#EFE6D3;padding:11px 16px;border-radius:4px;font-weight:600;z-index:40}
+details summary{cursor:pointer;font-weight:700}
+@media(max-width:600px){.top .tabs{order:3;width:100%;margin:0}.tabs button{flex:1}.out{margin-left:auto}.board{grid-auto-columns:78%}}
+pre{white-space:pre-wrap;font-size:12px;background:#fff;padding:10px;border-radius:4px;max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var SB='https://uzqcjoblmkstgtkicatk.supabase.co',KEY='sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1',FN=SB+'/functions/v1/tb-hub',LS='tb.admin';
+var LEAF='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z" fill="#FF5B1F"/></svg>';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var KIND={site:'Website',app:'App only',both:'Website + app'};
+var COLS=[['ordered','Ordered'],['deposit','Deposit paid'],['files','Files in, building'],['draft','Draft out'],['changes','Changes'],['app_draft','App draft out'],['live','Live'],['care','After launch']];
+var day=function(s){return s?new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+var ago=function(s){if(!s)return'';var d=Math.floor((Date.now()-new Date(s))/864e5);return d<1?'today':d===1?'1 day':d+' days'};
+function toast(t){var x=document.createElement('div');x.className='toast';x.setAttribute('role','status');x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},3000)}
+var S=null;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+// Sign-in link lands here with the session in the address bar.
+(function(){var h=new URLSearchParams(location.hash.slice(1));if(h.get('access_token')){S={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()/1000+(+h.get('expires_in')||3600)};localStorage.setItem(LS,JSON.stringify(S));history.replaceState(null,'',location.pathname)}else if(h.get('error_description')){window.__err=h.get('error_description');history.replaceState(null,'',location.pathname)}})();
+function fresh(){if(!S)return Promise.reject(new Error('signin'));if(S.exp>Date.now()/1000+60)return Promise.resolve(S.at);
+  return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})}).then(function(r){if(!r.ok)throw new Error('signin');return r.json()}).then(function(j){S={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Date.now()/1000+3600};localStorage.setItem(LS,JSON.stringify(S));return S.at})}
+function api(op,b){return fresh().then(function(t){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(Object.assign({op:op},b||{}))})}).then(function(r){return r.json().then(function(j){if(r.status===401){localStorage.removeItem(LS);S=null;login();throw new Error('signin')}if(!r.ok)throw new Error(j.message||j.error||'error');return j})})}
+function login(){$('#app').innerHTML='<div class="login"><div style="display:flex;gap:8px;align-items:center;font:900 24px Darker Grotesque">'+LEAF.replace('<svg','<svg width="22"')+'Three Beau</div><h2 style="margin-top:14px">Your dashboard</h2><p class="note" style="margin-top:8px">We’ll email a sign-in link. No password needed.</p><label class="f" for="em">Email</label><input type="email" id="em" value="hello@threebeau.com" autocomplete="email"><button class="btn" id="go" style="margin-top:12px;width:100%">Email me a sign-in link</button><p class="note" id="msg" style="margin-top:10px">'+esc(window.__err||'')+'</p></div>';
+  $('#go').onclick=function(){var e=$('#em').value.trim();$('#go').disabled=true;fetch(SB+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,create_user:true})}).then(function(r){$('#msg').textContent=r.ok?'Check '+e+' for your sign-in link. It works once, for about an hour.':'That didn’t send. Wait a minute and try again.';$('#go').disabled=false})}}
+var V={tab:'clients',kind:'all',data:null};
+function shell(){$('#app').innerHTML='<div class="top"><span class="mk">'+LEAF+'Dashboard</span><div class="tabs"><button data-tab="clients">Three Beau clients</button><button data-tab="heaps">heaps families</button></div><button class="out" id="so">Sign out</button></div><div class="wrap" id="w"></div>';
+  $$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===V.tab);b.onclick=function(){V.tab=b.dataset.tab;shell()}});
+  $('#so').onclick=function(){localStorage.removeItem(LS);S=null;login()};
+  if(V.tab==='clients')clients();else heaps()}
+function clients(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api('list').then(function(j){V.data=j;var cs=j.clients.filter(function(c){return !c.archived&&(V.kind==='all'||c.kind===V.kind)});
+  var open=cs.reduce(function(a,c){return a+c.open},0),live=cs.filter(function(c){return c.stage==='live'||c.stage==='care'}).length,act=cs.length-live;
+  var h='<div class="stats"><div class="stat"><b>'+act+'</b><span>In progress</span></div><div class="stat"><b>'+open+'</b><span>New from clients</span></div><div class="stat"><b>'+live+'</b><span>Live</span></div><div class="stat"><b>$'+cs.filter(function(c){return c.stage!=='live'&&c.stage!=='care'}).reduce(function(a,c){return a+(+c.total||0)},0).toLocaleString()+'</b><span>Booked, not live yet</span></div></div>';
+  h+='<div class="bar">'+[['all','All'],['site','Website'],['app','App only'],['both','Website + app']].map(function(k){return'<button class="chip'+(V.kind===k[0]?' on':'')+'" data-k="'+k[0]+'">'+k[1]+'</button>'}).join('')+'<button class="btn" id="nw" style="margin-left:auto">+ New client</button></div>';
+  h+='<div class="board">'+COLS.filter(function(c){return V.kind!=='site'&&V.kind!=='app'||c[0]!=='app_draft'}).map(function(col){var list=cs.filter(function(c){return c.stage===col[0]});return'<div class="col"><h3>'+col[1]+'<span>'+list.length+'</span></h3>'+list.map(function(c){var since=(c.stage_at||{})[c.stage]||c.created_at;var late=(col[0]==='ordered'||col[0]==='draft'||col[0]==='app_draft')&&(Date.now()-new Date(since))>3*864e5;return'<button class="cc k-'+c.kind+'" data-id="'+c.id+'"><b>'+esc(c.business||c.name||'New client')+'</b><small>'+esc(c.name||'')+'</small><span class="row"><span class="tag">'+KIND[c.kind]+'</span><span class="tag'+(late?' late':'')+'">'+ago(since)+'</span>'+(c.open?'<span class="tag new">'+c.open+' new</span>':'')+'</span></button>'}).join('')+(list.length?'':'<p class="note" style="padding:4px">Nobody here.</p>')+'</div>'}).join('')+'</div>';
+  if(cs.length===0)h+='<p class="note" style="margin-top:14px">No clients yet. When someone sends the order form on the site, they show up here with their Client Hub ready.</p>';
+  w.innerHTML=h;
+  $$('[data-k]').forEach(function(b){b.onclick=function(){V.kind=b.dataset.k;clients()}});
+  $$('.cc').forEach(function(b){b.onclick=function(){open_(b.dataset.id)}});
+  $('#nw').onclick=newClient}).catch(function(e){if(e.message!=='signin')w.innerHTML='<p class="note">Couldn’t load: '+esc(e.message)+'</p>'})}
+function pane(html,wire){var p=document.createElement('div');p.className='pane';p.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(p);var close=function(){p.remove();document.removeEventListener('keydown',k)};var k=function(e){if(e.key==='Escape')close()};document.addEventListener('keydown',k);p.onclick=function(e){if(e.target===p)close()};$$('.x',p).forEach(function(x){x.onclick=close});wire&&wire(p,close);var f=$('input,button',p.firstChild);f&&f.focus();return close}
+function newClient(){pane('<div class="ph"><h2>New client</h2><button class="x" aria-label="Close">×</button></div><p class="note" style="margin-top:6px">For clients who didn’t use the order form (a referral, an email). Their Client Hub is ready the moment you save.</p><label class="f">What are they getting?</label><select id="nk"><option value="site">Website ($1,500)</option><option value="both">Website + app ($2,100)</option><option value="app">App only ($700)</option></select><div class="two"><div><label class="f" for="nn">Name</label><input type="text" id="nn"></div><div><label class="f" for="nb">Business</label><input type="text" id="nb"></div><div><label class="f" for="ne">Email</label><input type="email" id="ne"></div><div><label class="f" for="nt">Total ($)</label><input type="number" id="nt" placeholder="1500"></div></div><button class="btn" id="ns" style="margin-top:14px">Create their hub</button>',function(p,close){
+  $('#nk',p).onchange=function(){$('#nt',p).placeholder={site:1500,both:2100,app:700}[this.value]};
+  $('#ns',p).onclick=function(){api('create',{kind:$('#nk',p).value,name:$('#nn',p).value,business:$('#nb',p).value,email:$('#ne',p).value,total:$('#nt',p).value||$('#nt',p).placeholder}).then(function(j){close();clients();open_(j.client.id)}).catch(function(e){toast(e.message)})}})}
+function open_(id){api('get',{id:id}).then(function(j){var c=j.client,st=j.stages,idx=st.findIndex(function(s){return s[0]===c.stage}),nx=st[idx+1],L=c.links||{};
+  var items=j.items,reqs=items.filter(function(i){return i.type==='request'}),files=items.filter(function(i){return i.type==='file'}),opts=items.filter(function(i){return i.type==='option'}),notes=items.filter(function(i){return i.type==='note'||i.type==='update'});
+  var LF=[['deposit','Deposit payment link'],['final','Final payment link'],['draft',c.kind==='app'?'App draft link':'Website draft link']].concat(c.kind==='both'?[['app_draft','App draft link']]:[]).concat([['live',c.kind==='app'?'Live app link':'Live website'],].concat(c.kind==='both'?[['app_live','Live app link']]:[]));
+  var mailNote={deposit:'Emails them: deposit received, send your files.',files:'Emails them: we have everything, draft arrives by [date].',draft:'Emails them the draft link and asks for changes within 2 business days. Add the draft link first.',app_draft:'Emails them the app draft link. Add it first.',live:'Emails them the launch email with their live link and final payment link.',changes:'No email. Shows in their hub.',care:'No email. Shows in their hub.'};
+  var h='<div class="ph"><div><p class="note">'+KIND[c.kind]+(c.total?' · $'+Number(c.total).toLocaleString():'')+' · ordered '+day(c.created_at)+'</p><h2 style="margin-top:4px">'+esc(c.business||c.name||'Client')+'</h2><p>'+esc(c.name||'')+(c.email?' · <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+(c.phone?' · '+esc(c.phone):'')+'</p></div><button class="x" aria-label="Close">×</button></div>';
+  h+='<div class="hub"><code>'+esc(j.hub)+'</code><button class="btn alt" id="cp" style="min-height:32px;font-size:16px">Copy</button><a class="btn alt" href="'+esc(j.hub)+'" target="_blank" rel="noopener" style="min-height:32px;font-size:16px">Open ↗</a></div><p class="note" style="margin-top:4px">Their private Client Hub. Anyone with this link can see it.</p>';
+  h+='<div class="card"><h3>Journey</h3><div class="steps">'+st.map(function(s,i){return'<button data-st="'+s[0]+'" class="'+(i<idx?'done':i===idx?'now':'')+'">'+(i<idx?'✓ ':'')+esc(s[1])+'</button>'}).join('')+'</div>'+
+    (nx?'<button class="btn" id="nx" style="margin-top:12px">Move to: '+esc(nx[1])+'</button><p class="note" id="nxn" style="margin-top:6px">'+esc(mailNote[nx[0]]||'')+'</p>':'')+'<label class="ck"><input type="checkbox" id="em" checked> Email the client when I move them</label></div>';
+  h+='<div class="card"><h3>Links they see</h3>'+LF.map(function(f){return'<label class="f" for="l_'+f[0]+'">'+f[1]+'</label><input type="url" id="l_'+f[0]+'" data-l="'+f[0]+'" value="'+esc(L[f[0]]||'')+'" placeholder="https://">'}).join('')+'<button class="btn ink" id="sl" style="margin-top:12px">Save links</button><p class="note" style="margin-top:6px">Deposit and final links: make an invoice or payment link in Square, then paste it here.</p></div>';
+  h+='<div class="card"><h3>From the client ('+reqs.filter(function(r){return!r.done}).length+' open)</h3>'+(reqs.length?reqs.map(function(r){return'<div class="it'+(r.done?' done':'')+'"><span class="tx"><b>'+esc(r.text)+'</b><small>'+day(r.created_at)+'</small></span><label class="ck" style="margin:0"><input type="checkbox" data-done="'+r.id+'"'+(r.done?' checked':'')+'> Done</label></div>'}).join(''):'<p class="note">Nothing yet.</p>')+'</div>';
+  h+='<div class="card"><h3>Files ('+files.length+')</h3>'+files.map(function(f){return'<div class="it"><span class="tx"><b>'+esc(f.name)+'</b><small>'+(f.author==='studio'?'From you':'From client')+' · '+day(f.created_at)+(f.size?' · '+(f.size/1048576).toFixed(1)+' MB':'')+'</small></span>'+(f.text==='Cleared 30 days after launch'?'<small>Cleared after launch</small>':'<button class="btn alt" data-f="'+f.id+'" style="min-height:32px;font-size:16px">Open</button>')+'</div>'}).join('')+'<label class="f" for="uf">Send them a file</label><input type="file" id="uf" multiple style="margin-top:6px"></div>';
+  h+='<div class="card"><h3>Options to pick from</h3><p class="note">Logo or design options. They tap a favorite in their hub.</p>'+opts.map(function(o){return'<div class="it"><span class="tx"><b>'+esc(o.text||o.name)+'</b><small>'+(o.pick?'★ Their pick':'Not picked')+'</small></span></div>'}).join('')+'<div class="two"><div><label class="f" for="ol">Label</label><input type="text" id="ol" placeholder="Option A: the leaf"></div><div><label class="f" for="of">Image</label><input type="file" id="of" accept="image/*" style="margin-top:6px"></div></div><button class="btn ink" id="os" style="margin-top:10px">Add option</button></div>';
+  h+='<div class="card"><h3>Updates and notes</h3><textarea id="ut" placeholder="Write an update they’ll see in their hub, or a private note."></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="up">Post to their hub</button><button class="btn alt" id="pn">Save private note</button></div>'+notes.map(function(n){return'<div class="it'+(n.type==='note'?' note':'')+'"><span class="tx"><b>'+esc(n.text)+'</b><small>'+(n.type==='note'?'Private note':'Update in their hub')+' · '+day(n.created_at)+'</small></span></div>'}).join('')+'</div>';
+  h+='<div class="card"><details><summary>Their order answers</summary><pre>'+esc(JSON.stringify(c.answers||{},null,2))+'</pre></details><button class="btn ghost" id="ar" style="margin-top:12px">'+(c.archived?'Unarchive':'Archive this client')+'</button></div>';
+  var cl=pane(h,function(p,close){
+    var re=function(){close();open_(id);clients()};
+    $('#cp',p).onclick=function(){navigator.clipboard.writeText(j.hub).then(function(){toast('Hub link copied')})};
+    var move=function(stage){api('update',{id:id,patch:{stage:stage},email:$('#em',p).checked}).then(function(r){toast(r.emailed?'Moved, and emailed them':'Moved');re()}).catch(function(e){toast(e.message)})};
+    var nxb=$('#nx',p);if(nxb)nxb.onclick=function(){if((nx[0]==='draft'&&!$('#l_draft',p).value)||(nx[0]==='app_draft'&&!$('#l_app_draft',p).value)){toast('Add and save the draft link first');$('#l_'+nx[0],p).focus();return}move(nx[0])};
+    $$('[data-st]',p).forEach(function(b){b.onclick=function(){if(b.classList.contains('now'))return;if(confirmTwice(b,'Tap again to move here'))move(b.dataset.st)}});
+    $('#sl',p).onclick=function(){var l={};$$('[data-l]',p).forEach(function(i){l[i.dataset.l]=i.value.trim()});api('update',{id:id,patch:{links:l}}).then(function(){toast('Links saved')}).catch(function(e){toast(e.message)})};
+    $$('[data-done]',p).forEach(function(b){b.onchange=function(){api('done',{item:+b.dataset.done,done:b.checked}).then(function(){clients()})}});
+    $$('[data-f]',p).forEach(function(b){b.onclick=function(){var w=window.open('','_blank');api('file',{item:+b.dataset.f}).then(function(r){w.location=r.url})}});
+    $('#uf',p).onchange=function(){var fs=[].slice.call(this.files);upload(id,fs,function(f){return{type:'update',text:'Sent you a file: '+f.name,file:true}}).then(re)};
+    $('#os',p).onclick=function(){var f=$('#of',p).files[0];if(!f){toast('Pick an image');return}upload(id,[f],function(){return{type:'option',text:$('#ol',p).value||f.name}}).then(re)};
+    $('#up',p).onclick=function(){var t=$('#ut',p).value.trim();if(t)api('post',{id:id,type:'update',text:t}).then(re)};
+    $('#pn',p).onclick=function(){var t=$('#ut',p).value.trim();if(t)api('post',{id:id,type:'note',text:t}).then(re)};
+    $('#ar',p).onclick=function(){if(confirmTwice(this,'Tap again to '+(c.archived?'unarchive':'archive')))api('update',{id:id,patch:{archived:!c.archived}}).then(function(){close();clients()})};
+  })}).catch(function(e){toast(e.message)})}
+function confirmTwice(b,msg){if(b.dataset.sure){return true}b.dataset.sure=1;var o=b.textContent;b.textContent=msg;setTimeout(function(){delete b.dataset.sure;b.textContent=o},3000);return false}
+function upload(id,files,meta){return files.reduce(function(pr,f){return pr.then(function(){return tbShrink(f).then(function(x){f=x;return api('upload',{id:id,name:f.name,size:f.size,mime:f.type})}).then(function(u){return fetch(u.url,{method:'PUT',headers:{'Content-Type':f.type||'application/octet-stream'},body:f}).then(function(r){if(!r.ok)throw new Error('Upload failed');var m=meta(f);
+  var p1=api('post',{id:id,type:m.type,text:m.text,path:u.path,name:f.name,size:f.size,mime:f.type});
+  return m.file?p1.then(function(){return api('post',{id:id,type:'update',text:m.text})}).catch(function(){}):p1})})})},Promise.resolve()).then(function(){toast('Uploaded')}).catch(function(e){toast(e.message)})}
+// heaps: each family's emails, in order, from the email log.
+function heaps(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api('heaps').then(function(j){
+  var STEP=[['order','Paid'],['remind1','Reminder 1'],['remind2','Reminder 2'],['intake_got','Form in'],['ready','Apps sent'],['day25','Day 25 check-in'],['trial_end','Smart trial ending']];
+  var fam={};j.log.forEach(function(l){if(!STEP.some(function(s){return s[0]===l.template}))return;(fam[l.to_email]=fam[l.to_email]||{e:l.to_email,s:{},q:{}}).s[l.template]=l.at});
+  j.queue.forEach(function(q){(fam[q.to_email]=fam[q.to_email]||{e:q.to_email,s:{},q:{}}).q[q.template]=q.send_at});
+  var list=Object.values(fam).sort(function(a,b){var t=function(x){return Math.max.apply(null,Object.values(x.s).map(function(d){return+new Date(d)}).concat([0]))};return t(b)-t(a)});
+  var waiting=list.filter(function(f){return f.s.order&&!f.s.intake_got&&!f.s.ready}).length,building=list.filter(function(f){return f.s.intake_got&&!f.s.ready}).length,act=list.filter(function(f){return f.s.ready}).length;
+  var wl=j.list.filter(function(l){return l.list==='heaps-new-apps'&&!l.unsub});
+  var h='<div class="stats"><div class="stat"><b>'+waiting+'</b><span>Paid, form not in yet</span></div><div class="stat"><b>'+building+'</b><span>Form in: build their apps</span></div><div class="stat"><b>'+act+'</b><span>Families with apps</span></div><div class="stat"><b>'+wl.length+'</b><span>On the new-app list</span></div></div>';
+  h+='<p class="note" style="margin-bottom:10px">Each family’s journey, from their emails. Solid = sent, dashed = scheduled. When a family’s form is in, build their apps, then tell me so I send their "apps are ready" email.</p>';
+  h+=list.length?list.map(function(f){return'<div class="fam"><b>'+esc(f.e)+'</b><div class="jr">'+STEP.map(function(s){return f.s[s[0]]?'<span class="y">'+s[1]+' · '+day(f.s[s[0]])+'</span>':f.q[s[0]]?'<span class="q">'+s[1]+' · '+day(f.q[s[0]])+'</span>':''}).join('')+'</div></div>'}).join(''):'<p class="note">No heaps orders yet. They show up here after the first Square payment.</p>';
+  if(wl.length)h+='<div class="card"><h3>New-app list</h3><p class="note">'+wl.map(function(l){return esc(l.email)}).join(', ')+'</p></div>';
+  w.innerHTML=h}).catch(function(e){if(e.message!=='signin')w.innerHTML='<p class="note">Couldn’t load: '+esc(e.message)+'</p>'})}
+if(S)shell();else login();
+})();
+</script>
+<script src="../tb-shrink.js"></script></body>
+</html>

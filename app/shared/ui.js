@@ -1,0 +1,139 @@
+/* Heaps shared UI: the shell, the family screen and settings used by every app. */
+(function () {
+  const H = window.Heaps;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = (s, r) => (r || document).querySelector(s);
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const pd = s => { const [a, b, c] = String(s).split('-').map(Number); return new Date(a, b - 1, c); };
+  const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(+n || 0).toFixed(2).replace(/\.00$/, '');
+  const LOGO = (a, b) => `<svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="${a}"/><circle cx="34" cy="27" r="11" fill="${b}"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+
+  function age(p) { if (!p.bday) return p.age ?? null; const b = pd(p.bday), t = today(); let a = t.getFullYear() - b.getFullYear(); if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a--; return a; }
+  function people(opts) {
+    const t = iso(today());
+    return H.list('fam.people').filter(p => !p.guest || ((!p.from || p.from <= t) && (!p.to || p.to >= t)) || (opts && opts.all));
+  }
+  function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+  function sheet(html, onMount) {
+    const bg = document.createElement('div'); bg.className = 'sheet-bg';
+    bg.innerHTML = `<div class="sheet" role="dialog"><button class="ib x" data-close aria-label="Close">&times;</button>${html}</div>`;
+    bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) bg.remove(); });
+    document.body.appendChild(bg); onMount && onMount(bg.querySelector('.sheet'), () => bg.remove()); return bg;
+  }
+  function form(el) { const o = {}; el.querySelectorAll('[name]').forEach(i => { o[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return o; }
+
+  function familySheet() {
+    const draw = (s) => {
+      const ps = H.list('fam.people');
+      s.querySelector('#fl').innerHTML = ps.length ? ps.map(p => `<div class="row"><div class="gr"><b class="f">${esc(p.name)}</b><small>${age(p) != null ? age(p) + ' yrs' : 'Grown-up'}${p.guest ? ' · staying ' + (p.from || '') + ' to ' + (p.to || '') : ''}${p.note ? ' · ' + esc(p.note) : ''}</small></div><button class="btn ghost sm" data-ed="${p.id}">Edit</button></div>`).join('') : '<p class="empty">No one yet.</p>';
+    };
+    sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every Heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button>`, (s) => {
+      draw(s);
+      s.addEventListener('click', e => {
+        const ed = e.target.closest('[data-ed]'); if (!ed && e.target.id !== 'fadd') return;
+        const p = ed ? H.get('fam.people', ed.dataset.ed) : {};
+        sheet(`<h2>${ed ? 'Edit' : 'Add someone'}</h2>
+          <label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label>
+          <label class="fld"><span>Birthday (keeps ages up to date)</span><input type="date" name="bday" value="${esc(p.bday)}"></label>
+          <label class="fld"><span>Allergies or notes</span><input name="note" value="${esc(p.note)}" placeholder="Peanuts, picky about onions..."></label>
+          <label class="fld" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="guest" ${p.guest ? 'checked' : ''} style="width:auto"> <span style="margin:0">Just staying for a while (a guest)</span></label>
+          <div class="grid2"><label class="fld"><span>From</span><input type="date" name="from" value="${esc(p.from)}"></label><label class="fld"><span>Until</span><input type="date" name="to" value="${esc(p.to)}"></label></div>
+          <button class="btn w a" id="sv">Save</button>${ed ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>' : ''}`, (s2, close) => {
+          s2.querySelector('#sv').onclick = () => { const f = form(s2); if (!f.name) return; H.put('fam.people', Object.assign({ id: p.id }, f)); close(); draw(s); };
+          const rm = s2.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('fam.people', p.id); close(); draw(s); };
+        });
+      });
+    });
+  }
+
+
+  // ---------- heaps apps: open the ones you own, add the ones you don't ----------
+  const CATALOG = [
+    { k: 'kitchen', n: 'Kitchen', a: '#E8553D', b: '#4F8A4B', d: 'Weekly meal plan, family recipes and shopping lists split by store.' },
+    { k: 'budget', n: 'Budget', a: '#2E8C7A', b: '#E8B64C', d: 'Snap a receipt and the month updates itself.' },
+    { k: 'trips', n: 'Trips', a: '#F28C38', b: '#2F6FB0', d: 'Itineraries, confirmations and packing lists everyone can see.' },
+    { k: 'camp', n: 'Campfire Crew', a: '#E2622B', b: '#234A36', d: 'Crew-size camp meals, gear lists and booking reminders.' },
+    { k: 'baby', n: 'Baby', a: '#E8957F', b: '#9DBF9E', d: 'Bump to birth, planned together by both of you.' },
+  ];
+  const ADDON = { 1: 'https://square.link/u/JI4rkMHg', 2: 'https://square.link/u/7Zvh1SJB', 3: 'https://square.link/u/Jp2yrpQE' };
+  const owned = () => { const l = (H.setting('fam.apps').list || []).slice(); return l; };
+  function noteOwned(key) { try { if (!H.code) return; const l = owned(); if (!l.includes(key)) { l.push(key); H.setting('fam.apps', { list: l }); } } catch (e) { } }
+  function appsCard(cur) {
+    const own = owned(); if (!own.includes(cur)) own.push(cur);
+    return `<div class="card soft"><b class="f">Your heaps apps</b><div class="apl">${CATALOG.map(c => {
+      const has = own.includes(c.k), me = c.k === cur;
+      return `<div class="apr"><span class="api">${LOGO(c.a, c.b)}</span><span class="apn"><b>${esc(c.n)}</b><small>${me ? 'You are here' : has ? 'In your family' : 'Add for $39'}</small></span>${me ? '' : has ? `<a class="btn sm ghost" href="${location.origin}/app/${c.k}/#code=${H.pretty()}">Open</a>` : `<button class="btn sm" data-add="${c.k}">Add</button>`}</div>`;
+    }).join('')}</div></div>`;
+  }
+  function addSheet(cur, first) {
+    const own = owned(); if (!own.includes(cur)) own.push(cur);
+    const avail = CATALOG.filter(c => !own.includes(c.k));
+    const pick = new Set(first ? [first] : []);
+    sheet(`<h2>Add a heaps app</h2><p class="note" style="margin-bottom:10px">Each app you add is <b>$39</b>, one time. It joins your family code, so it shares your people and lists from day one. We set it up around your family, and it arrives within 3 business days of a short form.</p>
+      <div class="apl">${avail.map(c => `<label class="apr ck"><input type="checkbox" value="${c.k}" ${pick.has(c.k) ? 'checked' : ''}><span class="api">${LOGO(c.a, c.b)}</span><span class="apn"><b>heaps ${esc(c.n)}</b><small>${esc(c.d)} <a href="${location.origin}/heaps-${c.k}.html" target="_blank" rel="noopener">Try it first</a></small></span></label>`).join('')}</div>
+      <a class="btn w a" id="buy" style="margin-top:12px">Pick an app</a><p class="note" style="margin-top:8px">You'll check out with Square. Use the same email you used before.</p>`, (s) => {
+      const b = s.querySelector('#buy');
+      const up = () => { const l = [...s.querySelectorAll('input:checked')].map(i => i.value); const n = l.length;
+        b.textContent = n ? `Get ${n === 1 ? 'it' : 'them'} for $${39 * n}` : 'Pick an app';
+        const names = l.map(k => 'heaps ' + CATALOG.find(c => c.k === k).n).join(', ');
+        b.href = !n ? '#' : ADDON[n] || ('mailto:hello@threebeau.com?subject=' + encodeURIComponent('Adding to my heaps: ' + names) + '&body=' + encodeURIComponent('Family code: ' + H.pretty()));
+        b.dataset.apps = l.join(','); b.setAttribute('aria-disabled', n ? 'false' : 'true'); b.style.opacity = n ? '' : '.5'; };
+      s.querySelectorAll('input').forEach(i => i.onchange = up); up();
+      b.onclick = e => { if (!b.dataset.apps) { e.preventDefault(); return; } try { localStorage.setItem('heaps.apps', b.dataset.apps); localStorage.setItem('heaps.addon', '1'); } catch (x) { } };
+    });
+  }
+  function settingsSheet(app) {
+    const link = location.origin + location.pathname + '#code=' + H.pretty();
+    sheet(`<h2>Settings</h2>
+      <div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.code ? H.pretty() : 'Not set up'}</p>
+      <p class="note">Anyone with this code can open your family's apps. Share it only with your household. It never leaves your phones, and we can't see your data.</p>
+      ${H.code ? '<button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button>' : ''}</div>
+      ${H.code ? appsCard(app) : ''}
+      ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">${esc(HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
+      <button class="btn w ghost" id="dl" style="margin-bottom:8px">Download everything</button>
+      <button class="btn w ghost" id="tw" style="margin-bottom:8px">Ask heaps for a change</button>
+      <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'This phone only', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
+      <details style="margin-top:14px"><summary class="note">Leave or delete</summary>
+      <button class="btn w ghost sm" id="lv" style="margin-top:8px">Leave on this phone</button>
+      <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
+      const cp = s.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Invite link copied')); };
+      s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { close(); addSheet(app, b.dataset.add); });
+      s.querySelector('#fm').onclick = () => { close(); familySheet(); };
+      s.querySelector('#dl').onclick = () => { const b = new Blob([H.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'heaps-' + app + '-' + iso(today()) + '.json'; a.click(); };
+      s.querySelector('#tw').onclick = () => { close(); sheet(`<h2>Ask for a change</h2><p class="note" style="margin-bottom:10px">Tell us what to add or change. We'll take care of it.</p><label class="fld"><textarea name="t" rows="4" placeholder="Add Grandma's lasagna, move swim to Tuesdays..."></textarea></label><label class="fld"><span>Your email, so we can reply (optional)</span><input name="em" type="email" autocomplete="email"></label><button class="btn w a" id="go">Send</button>`, (s3, c3) => { s3.querySelector('#go').onclick = () => { const t = s3.querySelector('textarea').value.trim(); if (!t) return; H.put('fam.requests', { app, text: t, at: new Date().toISOString(), status: 'new' }); const fam = (H.setting('fam.info').name || ''); fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'heaps-change', app, family: fam, request: t, email: (s3.querySelector('[name=em]') || {}).value || '' }).toString() }).then(r => { if (!r.ok) throw 0; c3(); toast('Sent. We\'ll take care of it.'); }).catch(() => toast('Couldn\'t send. Email hello@threebeau.com')); }; }); };
+      s.querySelector('#lv').onclick = () => { if (confirmIn(s, 'Leave on this phone? Your family keeps everything.')) H.leave(); };
+      s.querySelector('#del').onclick = () => { if (confirmIn(s, 'Delete every list, plan and note for your whole family? This cannot be undone.')) H.forget(); };
+    });
+  }
+  function confirmIn(s, msg) { const b = s.querySelector('[data-cf]'); if (b && b.dataset.cf === msg) return true; const p = document.createElement('p'); p.className = 'note'; p.dataset.cf = msg; p.style.color = '#B23A17'; p.textContent = msg + ' Tap again to confirm.'; s.querySelectorAll('[data-cf]').forEach(x => x.remove()); s.appendChild(p); return false; }
+
+  function lockScreen(app) {
+    document.body.innerHTML = `<div class="lock"><div class="top" style="position:static;border:0;padding:0">${app.logo}</div>
+      <h1>Open your family's ${esc(app.name)}</h1><p>Type the family code from your welcome email. Everyone in your house uses the same code.</p>
+      <label class="fld"><input id="cd" placeholder="ABCD-EFGH-JK23" autocapitalize="characters" style="font:700 20px Fredoka;letter-spacing:.08em;text-transform:uppercase"></label>
+      <button class="btn w a" id="go">Open</button><p class="note" id="er"></p></div>`;
+    $('#go').onclick = () => { const c = H.normCode($('#cd').value); if (c.length < 12) { $('#er').textContent = 'That code looks too short.'; return; } H.useCode(c); };
+  }
+
+  function shell(app) {
+    app.logo = `<div class="lg">${LOGO(app.a, app.b)}<div><span class="fam" id="famname"></span><b>heaps<sup style="font-size:.45em;line-height:0;font-weight:600;margin-left:.04em;vertical-align:1em">&trade;</sup> <i>${esc(app.name)}</i></b></div></div>`;
+    document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b);
+    document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg);
+    document.title = 'heaps ' + app.name;
+    document.body.innerHTML = `<header class="top">${app.logo}<span class="dot" title="Sync"></span><button class="ib" id="st" aria-label="Settings">&#9881;</button></header><main id="m"></main>
+      <nav class="tabs">${app.tabs.map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
+    let cur = sessionStorage.getItem('tab.' + app.key) || app.tabs[0][0];
+    const go = t => { cur = t; sessionStorage.setItem('tab.' + app.key, t); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); const mm = $('#m'); mm.classList.remove('jenter'); void mm.offsetWidth; mm.classList.add('jenter'); clearTimeout(go.t); go.t = setTimeout(() => mm.classList.remove('jenter'), 900); render(); window.scrollTo(0, 0); };
+    const render = () => { const f = H.setting('fam.info'); $('#famname').textContent = f.name ? 'The ' + f.name + ' house' : ''; $('#m').innerHTML = ''; app.render(cur, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+    document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
+    $('#st').onclick = () => settingsSheet(app.key);
+    let focus = null;
+    let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
+    H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
+    noteOwned(app.key);
+    app.go = go; app.rerender = render; go(cur);
+  }
+
+  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, settingsSheet, shell, lockScreen, LOGO };
+})();

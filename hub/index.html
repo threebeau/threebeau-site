@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your Client Hub · Three Beau</title>
+<meta name="theme-color" content="#1A1815">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E6D9BF;--card:#F7F1E4;--ink:#1A1815;--soft:#5B5346;--line:rgba(26,24,21,.14);--blue:#2D5BFF;--orange:#FF5B1F;--green:#2EE06F;--pink:#FF4FA8;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink)}
+h1,h2,h3{font-family:"Darker Grotesque",sans-serif;font-weight:800;margin:0;line-height:.98}
+h1{font-size:clamp(38px,7vw,56px)}h2{font-size:32px}h3{font-size:23px}
+p{margin:0}a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
+.mk{display:flex;align-items:center;gap:8px;font:900 24px/1 "Darker Grotesque",sans-serif;text-decoration:none}.mk svg{width:22px;height:22px}
+.biz{font-size:13px;font-weight:700;background:#fff;padding:6px 12px;border-radius:99px;max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{background:var(--ink);color:#EFE6D3;padding:24px;border-radius:6px;position:relative;overflow:hidden}
+.hero .lf{position:absolute;right:-36px;top:-36px;width:170px;opacity:.95;pointer-events:none}
+.hero .btn.ghost{color:#EFE6D3}.hero .k{padding-right:70px;position:relative;font-size:13px;font-weight:700;color:var(--green);letter-spacing:.04em;text-transform:uppercase}
+.hero h1{margin-top:8px;max-width:11em;position:relative}
+.hero p{color:#C9BEA8;margin-top:10px;max-width:34em;position:relative}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:4px;background:var(--green);color:var(--ink);font:800 22px/1 "Darker Grotesque",sans-serif;text-decoration:none}
+.btn.alt{background:#EFE6D3}.btn.ghost{background:transparent;border:2px solid currentColor}.btn.sm{min-height:40px;font-size:18px;padding:0 14px}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.5;pointer-events:none}
+.grid{display:grid;gap:16px;margin-top:16px}
+@media(min-width:820px){.grid{grid-template-columns:1.35fr 1fr;align-items:start}}
+.card{background:var(--card);border-radius:6px;padding:20px}
+.card h3{margin-bottom:12px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tl li.done:not(:last-child)::before{background:var(--ink)}
+.tl i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;background:var(--card)}
+.tl li.done i{background:var(--ink);border-color:var(--ink);color:var(--green)}
+.tl li.now i{border-color:var(--orange);background:var(--orange);color:#fff;box-shadow:0 0 0 5px rgba(255,91,31,.18)}
+.tl b{display:block;line-height:1.2;margin-top:3px}.tl small{color:var(--soft);font-size:13px}
+.tl li.now b{color:var(--orange)}
+.drop{border:2px dashed rgba(26,24,21,.3);border-radius:6px;padding:22px;text-align:center;background:#fff;display:block;cursor:pointer}
+.drop.on{border-color:var(--blue);background:#EEF2FF}
+.drop b{font:800 22px/1 "Darker Grotesque",sans-serif;display:block}.drop small{color:var(--soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.list{display:grid;gap:8px;margin-top:12px}
+.it{background:#fff;border-radius:4px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.it .ic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:18px;background:var(--paper)}
+.it .tx{flex:1}.it .tx b{display:block;line-height:1.25;word-break:break-word}.it .tx small{color:var(--soft);font-size:13px}
+.it.studio .ic{background:var(--ink);color:var(--green)}
+.it .pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--paper);white-space:nowrap;align-self:center}
+.it .pill.ok{background:#C9F7DA}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:4px;padding:12px;background:#fff;resize:vertical}
+textarea:focus,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{background:#fff;border-radius:6px;padding:8px;border:3px solid transparent;text-align:left}
+.opt img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:4px;display:block}
+.opt.pick{border-color:var(--green)}.opt small{display:block;margin-top:6px;font-size:13px}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-radius:4px;padding:14px;margin-top:8px}
+.pay b{font:800 26px/1 "Darker Grotesque",sans-serif}
+.note{color:var(--soft);font-size:14px}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--blue);width:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#EFE6D3;padding:12px 18px;border-radius:4px;font-weight:600;z-index:9;max-width:90vw}
+.center{min-height:70vh;display:grid;place-items:center;text-align:center}
+.center .card{max-width:440px}
+.sk{height:120px;border-radius:6px;background:linear-gradient(90deg,var(--card),#fff,var(--card));background-size:200%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+footer{text-align:center;color:var(--soft);font-size:14px;margin-top:30px}
+@media(max-width:520px){.hero{padding:20px}.act .btn{width:100%}.hero .lf{width:120px;right:-42px;top:-42px;opacity:.85}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="mk" href="/" aria-label="Three Beau home"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z" fill="#FF5B1F"/></svg>Three Beau</a><span class="biz" id="biz">Client Hub</span></header>
+<main id="m"><div class="sk"></div><div class="sk" style="margin-top:16px"></div></main>
+<footer>Questions? Reply to any of our emails or write <a href="mailto:hello@threebeau.com">hello@threebeau.com</a>. No calls needed.</footer>
+</div>
+<script>
+(function(){
+var FN='https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/tb-hub';
+var K=(location.hash.match(/k=([a-f0-9]+)/)||[])[1]||'';
+try{ if(K){sessionStorage.setItem('tbk',K)} else {K=sessionStorage.getItem('tbk')||''} }catch(e){}
+var D=null,busy=false;
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var WHAT={site:'website',app:'app',both:'website and app'};
+var day=function(s){if(!s)return'';var d=new Date(s);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+var when=function(s){var d=new Date(s),m=(Date.now()-d)/6e4;if(m<2)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' hr ago';return day(s)};
+function toast(t){var x=document.createElement('div');x.className='toast';x.setAttribute('role','status');x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},3200)}
+function call(op,extra){var b=Object.assign({k:K,op:op},extra||{});return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw Object.assign(new Error(j.message||j.error||'error'),{code:j.error});return j})})}
+function lost(){$('#m').innerHTML='<div class="center"><div class="card"><h2>We couldn’t find this hub</h2><p class="note" style="margin-top:10px">Use the full link from your welcome email. If it still doesn’t open, write <a href="mailto:hello@threebeau.com">hello@threebeau.com</a> and we’ll send it again.</p></div></div>'}
+// What the client should do (or expect) right now.
+function next(c){var L=c.links,s=c.stage,w=WHAT[c.kind];
+  if(s==='ordered')return L.deposit?{t:'Pay your deposit to get on the calendar.',b:'Half now, half when you’re live. Then send us your files and the clock starts.',a:[['Pay deposit',L.deposit,''],['Send files','#files','alt']]}:{t:'Your deposit link is on its way.',b:'It shows up right here (and in your email) within one business day. You can send your files now so we’re ready.',a:[['Send files','#files','']]};
+  if(s==='deposit')return{t:'Send us your stuff.',b:'Logo, photos, menus, price lists, anything that helps. The clock starts once we have them. Missing something? Send what you have now and add more later.',a:[['Send files','#files','']]};
+  if(s==='files')return{t:'We’re building your '+(c.kind==='app'?'app':'website')+'.',b:'Nothing to do right now. We’ll email you the moment your draft is ready to try.',a:[['Send a note','#req','alt']]};
+  if(s==='draft'||s==='app_draft'){var isApp=s==='app_draft'||c.kind==='app';var l=s==='app_draft'?L.app_draft:L.draft;return{t:'Your '+(isApp?'app':'website')+' draft is ready!',b:'Click around on your phone and your computer, then tell us what you’d change. “I don’t love this photo” counts. You don’t need to know the fix.',a:[l?['See your draft',l,'']:null,['Send changes','#req','alt'],['Looks great as is','approve','ghost']].filter(Boolean)}}
+  if(s==='changes')return{t:'We’re making your changes.',b:'Thanks for your notes. We’ll let you know as soon as everything is updated'+(c.kind==='both'?' and your app draft is ready.':'.'),a:[['Add another note','#req','alt']]};
+  if(s==='live')return{t:'You’re live! 🚀',b:'Your first 30 days of changes are free. Send them here anytime.'+(L.final?' Your final payment link is below.':''),a:[L.live?['See your '+(c.kind==='app'?'app':'site'),L.live,'']:null,L.app_live&&c.kind==='both'?['See your app',L.app_live,'alt']:null,L.final?['Final payment',L.final,'ghost']:null,['Request a change','#req','alt']].filter(Boolean)};
+  return{t:'Need something changed?',b:'Send it here. We make every edit, so you never have to log in anywhere else.',a:[L.live?['See your '+(c.kind==='app'?'app':'site'),L.live,'']:null,['Request a change','#req','alt']].filter(Boolean)};
+}
+function render(){var c=D.client,items=D.items;$('#biz').textContent=c.business||'Client Hub';document.title=(c.business?c.business+' · ':'')+'Client Hub · Three Beau';
+  var n=next(c),idx=c.stages.findIndex(function(s){return s[0]===c.stage});
+  var opts=items.filter(function(i){return i.type==='option'});
+  var files=items.filter(function(i){return i.type==='file'});
+  var feed=items.filter(function(i){return i.type==='update'||i.type==='request'});
+  var first=(c.name||'').trim().split(/\s+/)[0];
+  var h='<section class="hero"><svg class="lf" viewBox="0 0 100 100" aria-hidden="true"><path d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z" fill="#2EE06F"/></svg>'+
+    '<p class="k">'+esc(first?'Hi '+first:'Welcome')+' · your '+WHAT[c.kind]+'</p><h1>'+esc(n.t)+'</h1><p>'+esc(n.b)+'</p><div class="act">'+
+    n.a.map(function(a){if(a[1]==='approve')return'<button class="btn '+a[2]+'" id="ok">'+esc(a[0])+'</button>';var ext=/^https?:/.test(a[1]);return'<a class="btn '+a[2]+'" href="'+esc(a[1])+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(a[0])+(ext?' ↗':'')+'</a>'}).join('')+'</div></section>';
+  h+='<div class="grid"><div>';
+  if(opts.length)h+='<section class="card" id="opts"><h3>Pick your favorite</h3><p class="note" style="margin:-4px 0 12px">Tap the one you like best. Add a note if you want something tweaked.</p><div class="opts">'+opts.map(function(o){return'<button class="opt'+(o.pick?' pick':'')+'" data-pick="'+o.id+'" aria-pressed="'+(o.pick?'true':'false')+'">'+(o.path?'<img data-img="'+o.id+'" alt="'+esc(o.text||'Option')+'">':'')+'<small>'+esc(o.text||'Option')+(o.pick?' ✓ Your pick':'')+'</small></button>'}).join('')+'</div></section>';
+  h+='<section class="card" id="req" style="margin-top:'+(opts.length?'16px':'0')+'"><h3>Send a note or changes</h3><label class="note" for="rt">One long list is perfect. So are short notes as you think of them.</label><textarea id="rt" style="margin-top:8px" placeholder="Swap the photo on the home page for the one of the patio…"></textarea><button class="btn sm" id="rs" style="margin-top:10px">Send</button>'+
+    '<div class="list">'+(feed.length?feed.map(function(i){var st=i.author==='studio';return'<div class="it'+(st?' studio':'')+'"><span class="ic">'+(st?'★':'✎')+'</span><span class="tx"><b>'+esc(st?i.text:i.text)+'</b><small>'+(st?'Three Beau':'You')+' · '+when(i.created_at)+'</small></span>'+(st?'':'<span class="pill'+(i.done?' ok':'')+'">'+(i.done?'Done':'Got it')+'</span>')+'</div>'}).join(''):'<p class="note">Nothing here yet.</p>')+'</div></section>';
+  h+='<section class="card" id="files" style="margin-top:16px"><h3>Your files</h3><label class="drop" id="dz"><input type="file" id="fi" multiple><b>Add files</b><small>Tap to choose, or drop them here. Logo, photos, menus, PDFs. Up to 50 MB each.</small><div class="prog" id="pg" hidden><i></i></div></label>'+
+    '<div class="list">'+files.map(function(f){return'<div class="it'+(f.author==='studio'?' studio':'')+'"><span class="ic">'+(/^image/.test(f.mime||'')?'🖼':'📄')+'</span><span class="tx"><b>'+esc(f.name||'File')+'</b><small>'+(f.author==='studio'?'From Three Beau':'You')+' · '+when(f.created_at)+(f.size?' · '+(f.size/1048576).toFixed(1)+' MB':'')+'</small></span>'+(f.text==='Cleared 30 days after launch'?'<small class="note">Cleared after launch</small>':'<button class="btn sm ghost" data-dl="'+f.id+'">Open</button>')+'</div>'}).join('')+'</div>'+((c.stage==='live'||c.stage==='care')?'<p class="note" style="margin-top:10px">Files here are cleared 30 days after launch. Your site keeps its own copies, so download anything else you want to keep.</p>':'')+'</section></div>';
+  h+='<div><section class="card"><h3>Where things are</h3><ol class="tl">'+c.stages.map(function(s,i){var cls=i<idx?'done':i===idx?'now':'';var at=c.stage_at&&c.stage_at[s[0]];return'<li class="'+cls+'"><i aria-hidden="true">'+(i<idx?'✓':i+1)+'</i><span><b>'+esc(s[1])+'</b><small>'+(i<idx?'Done'+(at?' '+day(at):''):i===idx?'Right now':'Coming up')+'</small></span></li>'}).join('')+'</ol><p class="note">Day counts start once we have your deposit and files.</p></section>';
+  var L=c.links;
+  h+='<section class="card" style="margin-top:16px"><h3>Payments</h3>'+(c.total?'<p class="note">Your total: <b>$'+Number(c.total).toLocaleString()+'</b>. Half now, half when you’re live.</p>':'<p class="note">Half now, half when you’re live.</p>')+
+    '<div class="pay"><span>Deposit</span>'+(L.deposit?'<a class="btn sm" href="'+esc(L.deposit)+'" target="_blank" rel="noopener">Pay ↗</a>':'<span class="note">'+(c.stage==='ordered'?'Link coming soon':'Paid ✓')+'</span>')+'</div>'+
+    '<div class="pay"><span>Final payment</span>'+(L.final?'<a class="btn sm" href="'+esc(L.final)+'" target="_blank" rel="noopener">Pay ↗</a>':'<span class="note">When you’re live</span>')+'</div></section></div></div>';
+  $('#m').innerHTML=h;wire();
+  opts.forEach(function(o){if(o.path)call('file',{id:o.id}).then(function(j){var im=document.querySelector('[data-img="'+o.id+'"]');if(im)im.src=j.url}).catch(function(){})});
+}
+function refresh(j){D.items=j.items;render()}
+function wire(){
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=$(a.getAttribute('href'));if(t){t.scrollIntoView({behavior:'smooth',block:'start'});var f=t.querySelector('textarea');if(f)setTimeout(function(){f.focus({preventScroll:true})},400)}}});
+  var rs=$('#rs');rs.onclick=function(){var t=$('#rt').value.trim();if(!t){$('#rt').focus();return}rs.disabled=true;call('request',{text:t}).then(function(j){toast('Sent! We’ll take it from here.');refresh(j)}).catch(function(e){toast('That didn’t send. Please try again.');rs.disabled=false})};
+  var ok=$('#ok');if(ok)ok.onclick=function(){ok.disabled=true;call('approve').then(function(j){toast('Wonderful! We’ll get it ready to go live.');refresh(j)}).catch(function(){ok.disabled=false;toast('That didn’t send. Please try again.')})};
+  document.querySelectorAll('[data-pick]').forEach(function(b){b.onclick=function(){var note=prompt('Anything you’d tweak on this one? (optional)')||'';call('pick',{id:+b.dataset.pick,text:note}).then(function(j){toast('Got your pick!');refresh(j)}).catch(function(){toast('That didn’t save. Please try again.')})}});
+  document.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=function(){var w=window.open('','_blank');call('file',{id:+b.dataset.dl}).then(function(j){if(w)w.location=j.url;else location.href=j.url}).catch(function(){if(w)w.close();toast('Couldn’t open that file.')})}});
+  var fi=$('#fi'),dz=$('#dz');fi.onchange=function(){up([].slice.call(fi.files));fi.value=''};
+  ['dragenter','dragover'].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add('on')})});
+  ['dragleave','drop'].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove('on')})});
+  dz.addEventListener('drop',function(ev){up([].slice.call(ev.dataTransfer.files||[]))});
+}
+function up(list){if(!list.length||busy)return;busy=true;var pg=$('#pg'),bar=pg.firstChild,n=0,last=null;pg.hidden=false;
+  var go=function(){if(n>=list.length){busy=false;pg.hidden=true;toast(list.length===1?'File added!':'All '+list.length+' files added!');if(last)refresh(last);return}
+    var f=list[n];bar.style.width=Math.round(n/list.length*100)+'%';
+    if(f.size>52428800){toast(f.name+' is over 50 MB. Email it to us instead.');n++;return go()}
+    tbShrink(f).then(function(x){f=x;return call('upload',{name:f.name,size:f.size,mime:f.type})}).then(function(u){return fetch(u.url,{method:'PUT',headers:{'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f}).then(function(r){if(!r.ok)throw new Error('put');return call('uploaded',{path:u.path,name:f.name,size:f.size,mime:f.type})})}).then(function(j){last=j;n++;go()}).catch(function(e){toast((e&&e.message&&e.code)?e.message:'Couldn’t upload '+f.name+'. Please try again.');n++;go()})};
+  go()}
+if(!K){lost();return}
+call('get').then(function(j){D=j;render();if(location.hash==='#files'||location.hash==='#req'){var t=$(location.hash);if(t)t.scrollIntoView()}}).catch(function(e){if(e.code==='not_found')lost();else $('#m').innerHTML='<div class="center"><div class="card"><h2>We can’t reach your hub right now</h2><p class="note" style="margin-top:10px">Check your connection and try again in a minute.</p><button class="btn sm" style="margin-top:14px" onclick="location.reload()">Try again</button></div></div>'});
+})();
+</script>
+<script src="../tb-shrink.js"></script></body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget"><meta name="theme-color" content="#EEF6F1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Budget</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>#snap{margin-top:8px}.rl{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;padding:5px 0}
+.rl input{min-width:0;border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:12px;padding:9px 10px;background:#fff;font:inherit;color:inherit;outline:none}
+.rl input:focus{border-color:var(--a)}.rl input[data-k=price]{text-align:right}</style></head><body>
+<script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/receipt.js"></script>
+<script>
+(async function () {
+  const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
+  const app = { key: 'budget', name: 'Budget', a: '#2E8C7A', b: '#E8B64C', ink: '#123D3A', bg: '#EEF6F1',
+    tabs: [['month', '&#128198;', 'Month'], ['goals', '&#127919;', 'Goals'], ['plan', '&#129518;', 'Plan'], ['kids', '&#128055;', 'Kids'], ['biz', '&#128188;', 'Business']] };
+  const seed = d => {
+    if (d.family) H.setting('fam.info', d.family); (d.people || []).forEach(p => H.put('fam.people', p));
+    (d.cats || []).forEach((c, i) => H.put('b.cats', Object.assign({ sort: i }, c)));
+    (d.goals || []).forEach(g => H.put('b.goals', g));
+    (d.bizcats ? H.setting('b.settings', { bizcats: d.bizcats }) : 0);
+  };
+  const has = await H.start({ seed: async h => { if (!h.list('b.cats').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) seed(await r.json()); } catch (e) { } } } });
+  if (!has && !H.list('b.cats').length) { try { const r = await fetch('seed.json'); if (r.ok) seed(await r.json()); } catch (e) { } }
+  if (H.status === 'wrongcode') return U.lockScreen(app);
+
+  const ym = d => String(d).slice(0, 7);
+  let curM = ym(U.iso(U.today()));
+  const monthName = m => new Date(m + '-01T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const tx = m => H.list('b.tx').filter(t => ym(t.date) === m && !t.biz);
+  const cats = () => H.list('b.cats');
+
+  // ---------- MONTH ----------
+  function month(m) {
+    const ts = tx(curM), cs = cats(), tot = ts.reduce((a, t) => a + (+t.amount || 0), 0), target = cs.reduce((a, c) => a + (+c.target || 0), 0);
+    const t = U.today(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), left = curM === ym(U.iso(t)) ? dim - t.getDate() : 0;
+    const byC = {}; ts.forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
+    const last = new Date(curM + '-01T12:00'); last.setMonth(last.getMonth() - 1); const lastM = ym(U.iso(last));
+    let h = `<div class="h"><h2>${monthName(curM)}</h2><span><button class="ib" data-m="-1">&#8249;</button><button class="ib" data-m="1">&#8250;</button></span></div>
+      <div class="card hero"><small style="opacity:.85;font-weight:600">Spent so far</small><h1>${$$(tot)} <small style="font-size:16px;opacity:.85">of ${$$(target)}</small></h1>
+      <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${Math.min(100, target ? tot / target * 100 : 0)}%;background:#E8B64C"></i></div>
+      <small>${target - tot >= 0 ? $$(target - tot) + ' left' : $$(tot - target) + ' over'}${left ? ' · ' + left + ' days to go' : ''}</small></div>
+      <div class="grid2"><button class="btn" id="ax">+ Add spending</button><button class="btn a" id="rc">Add a receipt</button></div>
+      <button class="btn smb w" id="snap">&#128247; Snap a receipt &#10024;</button><p class="note" style="font-size:12.5px;margin:6px 2px 0">${esc(HSmart.trialLine())}</p>
+      <div class="h"><h2>By category</h2><button class="btn ghost sm" id="ec">Edit</button></div><div class="card soft">`;
+    h += cs.map(c => { const s = byC[c.name] || 0, p = c.target ? s / c.target : 0; return `<div class="row" data-cat="${esc(c.name)}" style="cursor:pointer;display:block"><div style="display:flex;justify-content:space-between;gap:10px"><b class="f">${esc(c.emoji || '')} ${esc(c.name)}</b><span>${$$(s)}${c.target ? ' <small style="opacity:.55">/ ' + $$(c.target) + '</small>' : ''}</span></div>${c.target ? `<div class="bar" style="margin-top:6px;height:9px"><i style="width:${Math.min(100, p * 100)}%;background:${p > 1 ? '#E0532F' : p > .85 ? '#E8B64C' : 'var(--a)'}"></i></div>` : ''}</div>`; }).join('') || '<p class="empty">Add your categories to get started.</p>';
+    h += `</div>`;
+    const hot = cs.filter(c => c.target && (byC[c.name] || 0) / c.target > .85 && (byC[c.name] || 0) <= c.target);
+    if (hot.length && left > 3) h += `<div class="bt">Heads-up: ${hot.map(c => esc(c.name)).join(' and ')} ${hot.length > 1 ? 'are' : 'is'} close to the limit with ${left} days to go.</div>`;
+    h += `<div class="h"><h2>Recent</h2></div><div class="card soft">${ts.sort((a, b) => b.date.localeCompare(a.date) || (b._c - a._c)).slice(0, 25).map(x => `<div class="row" data-tx="${x.id}" style="cursor:pointer"><div class="gr">${esc(x.note || x.cat)}<small>${esc(x.cat)} · ${U.pd(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${x.receipt ? ' · receipt' : ''}</small></div><b>${$$(x.amount)}</b></div>`).join('') || '<p class="empty">Nothing yet this month.</p>'}</div>`;
+    h += foundMoney();
+    m.innerHTML = h;
+    m.onclick = e => {
+      const mm = e.target.closest('[data-m]'); if (mm) { const d = new Date(curM + '-01T12:00'); d.setMonth(d.getMonth() + +mm.dataset.m); curM = ym(U.iso(d)); return app.rerender(); }
+      if (e.target.id === 'ax') return txSheet({ cat: (cs[0] || {}).name });
+      if (e.target.id === 'rc') return HReceipt.open();
+      if (e.target.closest('#snap')) { snapIn.value = ''; return snapIn.click(); }
+      if (e.target.id === 'ec') return catsSheet();
+      const c = e.target.closest('[data-cat]'); if (c) return txSheet({ cat: c.dataset.cat });
+      const t = e.target.closest('[data-tx]'); if (t) return txSheet(H.get('b.tx', t.dataset.tx));
+      const f = e.target.closest('[data-fm]'); if (f) { const [id, a] = f.dataset.fm.split('|'); const T = TIPS.find(x => x.id === id); H.put('b.found', { id, state: a, save: a === 'try' ? T.save : 0, at: U.iso(U.today()) }); if (a === 'try') U.toast('Nice. ' + $$(T.save) + ' a month found.'); }
+    };
+  }
+  // ---------- SNAP A RECEIPT (smart) ----------
+  const snapIn = document.createElement('input'); snapIn.type = 'file'; snapIn.accept = 'image/*'; snapIn.setAttribute('capture', 'environment'); snapIn.id = 'snapin'; snapIn.hidden = true;
+  snapIn.onchange = () => { const f = snapIn.files && snapIn.files[0]; if (f) snapReceipt(f); };
+  function shrink(file) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8).split(',')[1]); };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
+    });
+  }
+  async function snapReceipt(file) {
+    let data; try { data = await shrink(file); } catch (e) { return U.toast("We couldn't open that photo. Try another one."); }
+    let res; try { res = await HSmart.run('receipt_photo', { image: { data, media_type: 'image/jpeg' } }, 'Reading your receipt…'); } catch (e) { return; }
+    const r = res.result || {}, num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+    const lines = (Array.isArray(r.lines) ? r.lines : []).map(l => ({ name: String(l && (l.name || l.text || l.item) || '').replace(/\s+/g, ' ').trim(), price: num(l && (l.price ?? l.amount)) })).filter(l => l.name);
+    const tax = num(r.tax), kst = (H.setting('k.settings').stores || []), date = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : U.iso(U.today());
+    const store = String(r.store || '').trim() || kst[0] || 'Store';
+    if (!lines.length) return U.toast("We couldn't read any items. Try a closer, flatter photo, or type it in.");
+    if (tax > 0) lines.push({ name: 'Sales tax', price: tax, tax: true });
+    const row = (l, i) => `<div class="rl" data-i="${i}"><input value="${esc(l.name)}" data-k="name" aria-label="Item"><input value="${l.price.toFixed(2)}" data-k="price" inputmode="decimal" aria-label="Price"><button class="ib" data-del="${i}" aria-label="Remove line">&times;</button></div>`;
+    U.sheet(`<h2>&#10024; Your receipt</h2><p class="note" style="margin-bottom:10px">Fix anything we misread, then add it. Food goes to your heaps Kitchen pantry and comes off your list. Everything lands in your budget.</p>
+      <div class="grid2"><label class="fld"><span>Store</span><input name="store" list="kst" value="${esc(store)}"><datalist id="kst">${kst.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label><label class="fld"><span>Date</span><input type="date" name="date" value="${date}"></label></div>
+      <div class="card soft" id="rls"></div><button class="btn ghost sm" id="addl" style="margin-bottom:12px">+ Add a line</button>
+      <div class="row" style="border:0;margin-bottom:10px"><div class="gr"><b class="f">Total</b><small id="chk"></small></div><b class="f" id="tot"></b></div>
+      <button class="btn w a" id="go">Add this receipt</button>${HSmart.sourcesHTML(res.sources)}<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
+      const box = s.querySelector('#rls');
+      const read = () => [...box.querySelectorAll('.rl')].map(el => ({ name: el.querySelector('[data-k=name]').value.trim(), price: num(el.querySelector('[data-k=price]').value), tax: lines[+el.dataset.i] && lines[+el.dataset.i].tax })).filter(l => l.name);
+      const sum = () => { const ls = read(), t = ls.reduce((a, l) => a + l.price, 0), rt = num(r.total); s.querySelector('#tot').textContent = $$(t); s.querySelector('#chk').textContent = rt ? (Math.abs(rt - t) < 0.02 ? 'Matches the receipt total' : 'Receipt says ' + $$(rt)) : ''; };
+      const draw = () => { box.innerHTML = lines.map((l, i) => l && row(l, i)).join('') || '<p class="empty">No lines</p>'; sum(); };
+      draw();
+      box.addEventListener('input', sum);
+      box.addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (!d) return; const cur = read(); lines.length = 0; cur.forEach(l => lines.push(l)); lines.splice(+d.dataset.del, 1); draw(); });
+      s.querySelector('#addl').onclick = () => { const cur = read(); lines.length = 0; cur.forEach(l => lines.push(l)); lines.push({ name: '', price: 0 }); draw(); const ins = box.querySelectorAll('[data-k=name]'); ins[ins.length - 1].focus(); };
+      s.querySelector('#go').onclick = () => {
+        const f = U.form(s), ls = read(); if (!ls.length) return U.toast('Add at least one line.');
+        const st = f.store || 'Store';
+        // Same sorting as the typed receipt: HReceipt.parse picks the budget category and whether it's food.
+        const out = ls.map(l => { const p = l.tax ? null : HReceipt.parse(l.name.replace(/[\d.\s$]+$/, '') + ' 0')[0]; return { name: l.name, price: l.price, cat: p ? p.cat : null, food: p ? p.food : false, tax: l.tax }; });
+        const top = Object.entries(out.reduce((a, l) => (l.cat && (a[l.cat] = (a[l.cat] || 0) + l.price), a), {})).sort((a, b) => b[1] - a[1]);
+        out.forEach(l => { if (!l.cat) l.cat = top.length ? top[0][0] : 'Groceries'; delete l.tax; });
+        const res2 = HReceipt.apply({ store: st, date: f.date || U.iso(U.today()), lines: out }); close();
+        const nc = Object.keys(res2.cats).length;
+        U.toast(`Added. ${res2.pantry} to pantry, ${res2.crossed} off the list, ${nc} budget ${nc === 1 ? 'category' : 'categories'}.`);
+      };
+    });
+  }
+  function txSheet(t) {
+    const cs = cats().map(c => c.name);
+    U.sheet(`<h2>${t.id ? 'Edit spending' : 'Add spending'}</h2>
+      <label class="fld"><span>Amount</span><input name="amount" inputmode="decimal" value="${esc(t.amount || '')}" placeholder="0.00" style="font:700 26px Fredoka"></label>
+      <div class="grid2"><label class="fld"><span>Category</span><select name="cat">${cs.map(c => `<option ${c === t.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>Date</span><input type="date" name="date" value="${t.date || U.iso(U.today())}"></label></div>
+      <label class="fld"><span>What was it?</span><input name="note" value="${esc(t.note || '')}" placeholder="Target run"></label>
+      <label class="fld ck"><input type="checkbox" name="biz" ${t.biz ? 'checked' : ''}><span style="margin:0">This is a business expense</span></label>
+      <button class="btn w a" id="sv">Save</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
+      s.querySelector('[name=amount]').focus();
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); const a = parseFloat(f.amount); if (!a) return; H.put('b.tx', { id: t.id, amount: a, cat: f.cat, date: f.date, note: f.note, biz: f.biz, bizcat: f.biz ? (t.bizcat || 'Supplies') : null }); close(); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('b.tx', t.id); close(); };
+    });
+  }
+  function catsSheet() {
+    const cs = cats();
+    U.sheet(`<h2>Your categories</h2><p class="note" style="margin-bottom:10px">Name them the way your family talks. Leave the target blank if you just want to track it.</p>
+      <div id="cl">${cs.map(c => `<div class="grid2" style="grid-template-columns:2fr 1fr auto;align-items:center;margin-bottom:8px" data-id="${c.id}"><div class="fld" style="margin:0"><input value="${esc(c.name)}" data-k="name"></div><div class="fld" style="margin:0"><input value="${esc(c.target || '')}" data-k="target" inputmode="decimal" placeholder="Target"></div><button class="ib" data-rm="${c.id}">&times;</button></div>`).join('')}</div>
+      <button class="btn w ghost" id="ad">+ Add a category</button><button class="btn w a" id="sv" style="margin-top:8px">Save</button>`, (s, close) => {
+      s.querySelector('#ad').onclick = () => { H.put('b.cats', { name: 'New category', sort: cs.length }); close(); catsSheet(); };
+      s.addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { H.del('b.cats', r.dataset.rm); close(); catsSheet(); } });
+      s.querySelector('#sv').onclick = () => { s.querySelectorAll('[data-id]').forEach(row => { const id = row.dataset.id; H.put('b.cats', { id, name: row.querySelector('[data-k=name]').value.trim(), target: parseFloat(row.querySelector('[data-k=target]').value) || 0 }); }); close(); };
+    });
+  }
+  const TIPS = [
+    { id: 't-stream', tag: 'Subscriptions', t: 'Two streaming services, one show each?', b: 'Pause one for a month and rotate.', save: 16 },
+    { id: 't-bulk', tag: 'Groceries', t: 'Buy your top 5 staples in bulk.', b: 'Paper towels, coffee, rice, frozen fruit and diapers are often cheaper at warehouse stores.', save: 20 },
+    { id: 't-plan', tag: 'Kitchen', t: 'Plan dinners before you shop.', b: 'Families who shop from a plan buy less on impulse.', save: 40 },
+    { id: 't-phone', tag: 'Bills', t: 'Check your phone plan once a year.', b: 'Prepaid and family plans have dropped a lot. A 10-minute call can lower the bill.', save: 25 },
+    { id: 't-library', tag: 'Kids', t: 'Library before bookstore.', b: 'Many libraries lend museum passes, games and kits too.', save: 15 },
+    { id: 't-coffee', tag: 'Treats', t: 'Coffee out twice a week, not five.', b: 'Keep the ones you love, make the rest at home.', save: 30 },
+    { id: 't-insure', tag: 'Bills', t: 'Shop your car insurance at renewal.', b: 'Quotes take about 15 minutes and rates change every year.', save: 35 },
+    { id: 't-energy', tag: 'Home', t: 'Turn the thermostat down 2 degrees at night.', b: 'Small change, real savings over the winter.', save: 12 }];
+  function foundMoney() {
+    const st = H.col('b.found'), total = Object.values(st).filter(x => x.state === 'try').reduce((a, x) => a + (+x.save || 0), 0);
+    const open = TIPS.filter(t => !st[t.id] || st[t.id]._del).slice(0, 3);
+    return `<div class="h"><h2>Found money</h2><small>${$$(total)}/mo found</small></div>` + (open.length ? open.map(t => `<div class="card soft"><span class="tag">${t.tag}</span><p style="margin:8px 0 10px"><b class="f">${t.t}</b><br>${t.b} <small style="opacity:.6">About ${$$(t.save)}/mo.</small></p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm a" data-fm="${t.id}|try">Try it</button><button class="btn sm ghost" data-fm="${t.id}|have">We already do</button><button class="btn sm ghost" data-fm="${t.id}|no">Not for us</button></div></div>`).join('') : '<p class="empty">You\'ve seen every idea. New ones show up over time.</p>') + `<p class="note">No lectures. "Not for us" hides an idea for good. &#10024; With smart features, ideas come from your own spending.</p>`;
+  }
+
+  // ---------- GOALS ----------
+  function goals(m) {
+    const gs = H.list('b.goals');
+    m.innerHTML = `<div class="h"><h2>Saving for</h2><button class="btn sm a" id="ng">+ New goal</button></div>` + (gs.map(g => { const p = g.target ? Math.min(1, (+g.saved || 0) / g.target) : 0; return `<div class="card" data-g="${g.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:10px"><b class="f" style="font-size:19px">${esc(g.emoji || '')} ${esc(g.name)}</b><b>${$$(g.saved || 0)} <small style="opacity:.55">of ${$$(g.target)}</small></b></div><div class="bar" style="margin:10px 0 6px;height:16px"><i style="width:${p * 100}%"></i></div><small style="opacity:.7">${Math.round(p * 100)}% there${g.by ? ' · by ' + U.pd(g.by).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''}${p >= 1 ? ' · &#127881; Done!' : ''}</small></div>`; }).join('') || '<p class="empty">Name something you\'re saving for and watch it fill up.</p>');
+    m.onclick = e => { if (e.target.id === 'ng') return goalSheet({}); const g = e.target.closest('[data-g]'); if (g) goalSheet(H.get('b.goals', g.dataset.g)); };
+  }
+  function goalSheet(g) {
+    U.sheet(`<h2>${g.id ? esc(g.name) : 'New goal'}</h2>${g.id ? `<div class="grid2" style="margin-bottom:12px"><button class="btn a" data-add="25">+ $25</button><button class="btn a" data-add="100">+ $100</button></div><div class="add"><input id="amt" inputmode="decimal" placeholder="Other amount"><button class="btn" id="aa">Add</button></div>` : ''}
+      <label class="fld"><span>Name</span><input name="name" value="${esc(g.name)}" placeholder="Maui trip"></label><div class="grid2"><label class="fld"><span>Goal amount</span><input name="target" inputmode="decimal" value="${esc(g.target || '')}"></label><label class="fld"><span>Saved so far</span><input name="saved" inputmode="decimal" value="${esc(g.saved || '')}"></label></div><label class="fld"><span>By when (optional)</span><input type="date" name="by" value="${esc(g.by)}"></label>
+      <button class="btn w ${g.id ? 'ghost' : 'a'}" id="sv">Save</button>${g.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete goal</button>' : ''}`, (s, close) => {
+      const add = n => { H.put('b.goals', { id: g.id, saved: (+g.saved || 0) + n }); close(); U.toast($$(n) + ' added to ' + g.name); };
+      s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(+b.dataset.add));
+      const aa = s.querySelector('#aa'); if (aa) aa.onclick = () => { const n = parseFloat(s.querySelector('#amt').value); if (n) add(n); };
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return; H.put('b.goals', { id: g.id, name: f.name, target: parseFloat(f.target) || 0, saved: parseFloat(f.saved) || 0, by: f.by }); close(); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('b.goals', g.id); close(); };
+    });
+  }
+
+  // ---------- PLAN ----------
+  function plan(m) {
+    const P = H.setting('b.plan'), inc = +P.income || 0, bills = H.list('b.bills'), bt = bills.reduce((a, b) => a + (+b.amt || 0), 0), every = +P.everyday || 0, left = inc - bt - every;
+    const gs = H.list('b.goals').filter(g => (+g.saved || 0) < (+g.target || 0)), split = P.split || {};
+    let h = `<div class="card hero"><h1>How much can we actually save?</h1><p>Add your numbers once and change them whenever life changes. They're private to your family. We never see them.</p></div>
+      <div class="card soft"><div class="row"><div class="gr">Take-home pay each month</div><input class="pi" data-p="income" inputmode="decimal" value="${inc || ''}" placeholder="$0" style="width:110px;text-align:right;border:2px solid #cfe8dc;border-radius:10px;padding:8px"></div>
+      <div class="row"><div class="gr">Everyday spending<small>groceries, gas, fun</small></div><input class="pi" data-p="everyday" inputmode="decimal" value="${every || ''}" placeholder="$0" style="width:110px;text-align:right;border:2px solid #cfe8dc;border-radius:10px;padding:8px"></div></div>
+      <div class="h"><h2>Bills</h2><small>${$$(bt)}/mo</small></div><div class="card soft">${bills.map(b => `<div class="row"><div class="gr">${esc(b.name)}</div><b>${$$(b.amt)}</b><button class="ib" data-rb="${b.id}">&times;</button></div>`).join('') || '<p class="empty">Rent or mortgage, utilities, phones, insurance...</p>'}</div>
+      <div class="add"><input id="bn" placeholder="Bill"><input id="ba" inputmode="decimal" placeholder="$" style="max-width:90px"><button class="btn" id="bb">Add</button></div>
+      <div class="card" style="border-color:var(--a)"><div style="display:flex;justify-content:space-between"><b class="f" style="font-size:20px">Left to save</b><b class="f" style="font-size:24px;color:${left < 0 ? '#E0532F' : 'var(--a)'}">${$$(left)}/mo</b></div>`;
+    if (left > 0 && gs.length) {
+      const def = Math.floor(100 / gs.length);
+      h += `<p class="note" style="margin:8px 0">Suggested split across your goals. Slide to change it.</p>` + gs.map(g => { const pc = split[g.id] ?? def, amt = Math.round(left * pc / 100); const mo = amt ? Math.ceil(((+g.target || 0) - (+g.saved || 0)) / amt) : null; return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${esc(g.name)}</span><b>${$$(amt)}/mo</b></div><input type="range" min="0" max="100" value="${pc}" data-sp="${g.id}" style="width:100%;accent-color:var(--a)"><small style="opacity:.6">${mo ? 'Reached in about ' + mo + ' month' + (mo > 1 ? 's' : '') : ''}</small></div>`; }).join('');
+    } else if (left > 0) h += `<p class="note">Add a goal on the Goals tab to see a suggested split.</p>`;
+    h += `</div><p class="note">A math tool to help you plan, not financial advice.</p>`;
+    m.innerHTML = h;
+    m.querySelectorAll('.pi').forEach(i => i.onchange = () => H.setting('b.plan', { [i.dataset.p]: parseFloat(i.value) || 0 }));
+    m.querySelectorAll('[data-sp]').forEach(r => r.onchange = () => { const sp = Object.assign({}, H.setting('b.plan').split || {}); sp[r.dataset.sp] = +r.value; H.setting('b.plan', { split: sp }); });
+    m.querySelector('#bb').onclick = () => { const n = m.querySelector('#bn').value.trim(), a = parseFloat(m.querySelector('#ba').value); if (n && a) H.put('b.bills', { name: n, amt: a }); };
+    m.onclick = e => { const r = e.target.closest('[data-rb]'); if (r) H.del('b.bills', r.dataset.rb); };
+  }
+
+  // ---------- KIDS ----------
+  function kids(m) {
+    const ks = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; });
+    if (!ks.length) { m.innerHTML = `<div class="card hero"><h1>Kids get their own budget</h1><p>Add your kids and their birthdays under Settings &rarr; Your family. Each one gets a first budget made for their age.</p></div><button class="btn w" id="fm">Open Your family</button>`; m.querySelector('#fm').onclick = U.familySheet; return; }
+    let h = '';
+    ks.forEach(k => {
+      const a = U.age(k), K = H.get('b.kids', k.id) || { id: k.id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 };
+      const tot = K.jars.spend + K.jars.save + K.jars.share;
+      h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="f" style="font-size:22px">${esc(k.name)}</b><span class="tag">${a} yrs · ${a <= 6 ? 'Three jars' : a <= 11 ? 'Save up' : 'First budget'}</span></div>`;
+      if (a <= 6) {
+        h += `<div style="display:flex;gap:12px;justify-content:center;margin:14px 0">${[['spend', '#E8B64C', 'Spend'], ['save', '#2E8C7A', 'Save'], ['share', '#E8957F', 'Share']].map(([j, c, n]) => `<button data-jar="${k.id}|${j}" style="position:relative;width:78px;height:100px;border:3px solid var(--ink);border-radius:14px 14px 20px 20px;background:#fff;overflow:hidden;padding:0"><i style="position:absolute;left:0;right:0;bottom:0;height:${Math.min(100, (K.jars[j] || 0) * 8)}%;background:${c}"></i><b class="f" style="position:relative;display:block;margin-top:64px">${n}</b><small style="position:relative;display:block;font-weight:700">${$$(K.jars[j] || 0)}</small></button>`).join('')}</div><p class="note" style="text-align:center">Tap a jar together to drop in a dollar.</p>`;
+      } else if (a <= 11) {
+        const p = K.goalAmt ? Math.min(1, K.jars.save / K.goalAmt) : 0, togo = Math.max(0, (K.goalAmt || 0) - K.jars.save), weeks = K.allowance ? Math.ceil(togo / K.allowance) : null;
+        h += `<p style="margin:10px 0 4px"><b class="f">${esc(K.goal || 'Pick something to save for')}</b> <small style="opacity:.6">${$$(K.jars.save)} of ${$$(K.goalAmt)}</small></p><div class="bar" style="height:16px"><i style="width:${p * 100}%"></i></div><p class="note">${p >= 1 ? '&#127881; You did it!' : weeks ? weeks + ' more allowance' + (weeks > 1 ? 's' : '') + ' to go' : ''}</p><div class="grid2" style="margin-top:8px"><button class="btn sm a" data-kadd="${k.id}|1">+ $1</button><button class="btn sm a" data-kadd="${k.id}|5">+ $5</button></div>`;
+      } else {
+        const lines = K.lines || [['Gas', 0], ['Climbing gym', 0], ['Fun money', 0]], inc = +K.income || 0, used = lines.reduce((x, l) => x + (+l[1] || 0), 0);
+        h += `<div class="row"><div class="gr">Paycheck or allowance</div><b>${$$(inc)}</b></div>${lines.map(l => `<div class="row"><div class="gr">${esc(l[0])}</div><b>&minus;${$$(l[1])}</b></div>`).join('')}<div class="row"><div class="gr"><b class="f" style="color:var(--a)">${esc(K.goal || 'Savings')}</b></div><b class="f" style="color:var(--a)">${$$(inc - used)}</b></div>`;
+      }
+      h += `<button class="btn sm ghost" data-kset="${k.id}" style="margin-top:10px">Set up</button></div>`;
+    });
+    h += `<p class="note">You stay in charge. Sit down and track it together. No bank accounts or cards for kids, just tracking. It levels up on their birthday.</p>`;
+    m.innerHTML = h;
+    const getK = id => H.get('b.kids', id) || { id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 };
+    m.onclick = e => {
+      const j = e.target.closest('[data-jar]'); if (j) { const [id, jar] = j.dataset.jar.split('|'); const K = getK(id); const jars = Object.assign({}, K.jars); jars[jar] = (jars[jar] || 0) + 1; H.put('b.kids', Object.assign({}, K, { jars })); return; }
+      const ka = e.target.closest('[data-kadd]'); if (ka) { const [id, n] = ka.dataset.kadd.split('|'); const K = getK(id); const jars = Object.assign({}, K.jars); jars.save += +n; H.put('b.kids', Object.assign({}, K, { jars })); return; }
+      const ks2 = e.target.closest('[data-kset]'); if (ks2) { const K = getK(ks2.dataset.kset), p = H.get('fam.people', K.id), a = U.age(p);
+        U.sheet(`<h2>${esc(p.name)}'s budget</h2><label class="fld"><span>${a >= 12 ? 'Paycheck or allowance' : 'Weekly allowance'}</span><input name="allowance" inputmode="decimal" value="${a >= 12 ? (K.income || '') : (K.allowance || '')}"></label>${a >= 7 ? `<label class="fld"><span>Saving for</span><input name="goal" value="${esc(K.goal)}" placeholder="${a >= 12 ? 'Car fund' : 'Lego space station'}"></label>` : ''}${a >= 7 && a <= 11 ? `<label class="fld"><span>It costs</span><input name="goalAmt" inputmode="decimal" value="${K.goalAmt || ''}"></label>` : ''}${a >= 12 ? `<label class="fld"><span>Spending lines (name: amount, one per line)</span><textarea name="lines" rows="4">${esc((K.lines || [['Gas', 0], ['Climbing gym', 0], ['Fun money', 0]]).map(l => l[0] + ': ' + l[1]).join('\n'))}</textarea></label>` : ''}<button class="btn w a" id="sv">Save</button>`, (s, close) => {
+          s.querySelector('#sv').onclick = () => { const f = U.form(s); const up = Object.assign({}, K); if (a >= 12) { up.income = parseFloat(f.allowance) || 0; up.lines = (f.lines || '').split('\n').map(l => { const [n, v] = l.split(':'); return [n.trim(), parseFloat(v) || 0]; }).filter(l => l[0]); } else up.allowance = parseFloat(f.allowance) || 0; if (f.goal != null) up.goal = f.goal; if (f.goalAmt != null) up.goalAmt = parseFloat(f.goalAmt) || 0; H.put('b.kids', up); close(); };
+        }); }
+    };
+  }
+
+  // ---------- BUSINESS ----------
+  function biz(m) {
+    const yr = String(U.today().getFullYear()), ts = H.list('b.tx').filter(t => t.biz && t.date.startsWith(yr)).sort((a, b) => b.date.localeCompare(a.date));
+    const bc = H.setting('b.settings').bizcats || ['Supplies', 'Mileage', 'Software', 'Advertising', 'Meals', 'Equipment', 'Other'];
+    const by = {}; ts.forEach(t => { by[t.bizcat || 'Other'] = (by[t.bizcat || 'Other'] || 0) + (+t.amount || 0); });
+    m.innerHTML = `<div class="card hero"><small style="opacity:.85;font-weight:600">Business expenses in ${yr}</small><h1>${$$(ts.reduce((a, t) => a + (+t.amount || 0), 0))}</h1><p style="margin:6px 0 0">Kept separate from your family spending.</p></div>
+      <div class="grid2"><button class="btn" id="ab">+ Add expense</button><button class="btn a" id="ex">Export for my accountant</button></div>
+      <div class="h"><h2>By category</h2></div><div class="card soft">${bc.map(c => `<div class="row"><div class="gr">${esc(c)}</div><b>${$$(by[c] || 0)}</b></div>`).join('')}</div>
+      <div class="h"><h2>Expenses</h2></div><div class="card soft">${ts.map(t => `<div class="row" data-bt="${t.id}" style="cursor:pointer"><div class="gr">${esc(t.note || t.bizcat)}<small>${esc(t.bizcat || 'Other')} · ${U.pd(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div><b>${$$(t.amount)}</b></div>`).join('') || '<p class="empty">Flip any spending to "business" and it shows up here.</p>'}</div>
+      <p class="note">An organizing tool, not tax advice. Your accountant decides what counts as a write-off.</p>`;
+    const sheet = t => U.sheet(`<h2>${t.id ? 'Edit' : 'Business expense'}</h2><label class="fld"><span>Amount</span><input name="amount" inputmode="decimal" value="${esc(t.amount || '')}"></label><div class="grid2"><label class="fld"><span>Category</span><select name="bizcat">${bc.map(c => `<option ${c === t.bizcat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>Date</span><input type="date" name="date" value="${t.date || U.iso(U.today())}"></label></div><label class="fld"><span>What was it?</span><input name="note" value="${esc(t.note || '')}"></label><button class="btn w a" id="sv">Save</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s), a = parseFloat(f.amount); if (!a) return; H.put('b.tx', { id: t.id, amount: a, bizcat: f.bizcat, date: f.date, note: f.note, biz: true, cat: 'Business' }); close(); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('b.tx', t.id); close(); };
+    });
+    m.querySelector('#ab').onclick = () => sheet({});
+    m.querySelector('#ex').onclick = () => { const rows = [['Date', 'Category', 'Description', 'Amount']].concat(ts.map(t => [t.date, t.bizcat || 'Other', (t.note || '').replace(/"/g, "'"), (+t.amount).toFixed(2)])); const csv = rows.map(r => r.map(c => '"' + c + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'business-expenses-' + yr + '.csv'; a.click(); U.toast('Spreadsheet downloaded'); };
+    m.onclick = e => { const b = e.target.closest('[data-bt]'); if (b) sheet(H.get('b.tx', b.dataset.bt)); };
+  }
+
+  app.render = (t, m) => ({ month, goals, plan, kids, biz }[t] || month)(m);
+  U.shell(app); document.body.appendChild(snapIn);
+})();
+</script></body></html>

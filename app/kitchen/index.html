@@ -1,0 +1,1032 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kitchen"><meta name="theme-color" content="#FFF4E2">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Kitchen</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.chips .pill{cursor:pointer}
+.card.sm .pills .pill{cursor:pointer}.card.sm textarea,.card.sm input{background:#fff}
+.rep-add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:10px}.rep-add input{grid-column:1/-1;min-width:0}.rep-add select{min-width:0}
+.rep-add input,.rep-add select{border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:14px;padding:10px 11px;font:inherit;background:#fff;color:inherit}
+.btn:disabled{opacity:.6}
+.row.shop{cursor:pointer}.row.shop input{width:22px;height:22px;accent-color:var(--b);flex:none}.row.shop select{border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:10px;padding:6px 8px;font:500 13px "Hanken Grotesk",sans-serif;color:inherit;max-width:110px}
+.stick{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;margin-top:6px;z-index:2}
+.bud{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:12px;background:#fff;border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:16px;padding:12px 14px;color:var(--ink);font:inherit}
+.bud>span:first-child{font-size:22px}.bud b{display:block;font:600 16px Fredoka,sans-serif}.bud small{font-size:13px;opacity:.7}.bud i{margin-left:auto;font-style:normal;width:26px;height:26px;border-radius:9px;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:800;flex:none}
+.bud.on{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,#fff)}.bud.on i{background:var(--b);border-color:var(--b);color:#fff}
+.spx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(140px,40%);gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none;margin-bottom:8px}.spx::-webkit-scrollbar{display:none}
+.spx button{scroll-snap-align:start;display:grid;gap:4px;align-content:start;text-align:left;background:#fff;border:2px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:18px;padding:12px;color:var(--ink);font:inherit;min-height:112px}
+.spx i{font-style:normal;font-size:22px}.spx b{font:600 16px/1.15 Fredoka,sans-serif}.spx small{font-size:13px;opacity:.7;line-height:1.3}
+.spx .dream{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sp-ic{font-size:44px;margin:0}.menu{margin:4px 0 0;padding-left:20px}.menu li{margin:4px 0}
+.kd-ev{display:flex;gap:6px;align-items:center;width:100%;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:8px 12px;margin-bottom:8px;font:600 15px Fredoka,sans-serif}.kd-ev small{margin-left:auto;font:500 12px "Hanken Grotesk",sans-serif;opacity:.7}
+.spin{background:var(--ink);color:#fff;border-radius:24px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.spin:before{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:var(--b);opacity:.5}
+.sp-win{position:relative;min-height:84px}.sp-win b{display:block;font:600 26px/1.1 Fredoka,sans-serif}.sp-win p{margin:6px 0 0;opacity:.8}
+.spin.rolling .sp-win b{color:color-mix(in srgb,#fff 70%,var(--a))}
+.tk{animation:tk .12s ease-out}@keyframes tk{from{transform:translateY(-8px);opacity:.3}to{transform:none;opacity:1}}
+.sp-acts{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap;position:relative}.sp-acts .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+#roll:not(:disabled):hover .die{display:inline-block;animation:jpop .5s}.spin.rolling .die{display:inline-block;animation:rollz .5s linear infinite}@keyframes rollz{to{transform:rotate(360deg)}}
+.heart{background:rgba(255,255,255,.15);color:#fff;font-size:20px}.heart.on{background:#fff;color:var(--a)}
+.sp-fav{margin-top:14px;position:relative}.sp-fav small{opacity:.7}.sp-fav .chips{margin:6px 0 0}.sp-fav .pill{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.newrec{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:14px 14px 10px;box-shadow:0 6px 0 -2px color-mix(in srgb,var(--a) 60%,transparent)}
+.nr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nr-grid button{display:grid;gap:2px;text-align:left;background:color-mix(in srgb,var(--a) 7%,#fff);border:2px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:16px;padding:12px;color:var(--ink);font:inherit;align-content:start}
+.nr-grid button span{font-size:22px}.nr-grid b{font:600 16px/1.15 Fredoka,sans-serif}.nr-grid small{font-size:12.5px;opacity:.7;line-height:1.3}
+.nr-grid button[data-nr=type]{background:transparent;border-style:dashed}
+.stps{margin:6px 0 0;padding-left:20px}.stps li{margin:6px 0}
+.sp{flex-wrap:wrap}
+.pill .ct{background:var(--a);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:2px}.pill.on .ct{background:#fff;color:var(--ink)}
+.ghostp{border-style:dashed;opacity:.75}
+.li .gr{font-size:17px}.ix{background:none;border:0;font-size:22px;line-height:1;opacity:.35;padding:6px 8px;color:inherit}.ix:hover{opacity:.8}
+.empty-st{text-align:center;padding:18px 6px}.empty-st b{font:600 18px Fredoka,sans-serif}.empty-st p{margin:4px 0 12px;opacity:.7}
+.smb2{padding:9px 16px;font-size:15px;background:var(--a)}
+details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fredoka,sans-serif;opacity:.7;padding:8px 0;list-style:none}details.cart summary::-webkit-details-marker{display:none}details.cart summary:before{content:"\25B8  "}details.cart[open] summary:before{content:"\25BE  "}
+.staples .h3{display:flex;justify-content:space-between;align-items:center}.staples .lk{text-decoration:none;font-weight:600;color:var(--a)}
+.tool{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:20px;padding:12px 14px;margin-bottom:10px;color:var(--ink);font:inherit}
+.tool>span:first-child{font-size:24px}.tool b{display:block;font:600 16px Fredoka,sans-serif}.tool small{opacity:.7;font-size:13.5px}
+.ask .add{margin:0}.lbl2{margin:12px 0 6px;font:600 14px Fredoka,sans-serif}.dayp,.stp{flex-wrap:wrap}.dayp .pill,.stp .pill{cursor:pointer}
+.kday{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:14px 2px;border-bottom:2px dashed color-mix(in srgb,var(--ink) 12%,transparent)}
+.kday:last-of-type{border-bottom:0}
+.kd-d{display:grid;justify-items:center;align-content:start;align-self:start;padding-top:2px}
+.kd-d b{font:600 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
+.kd-d i{font:600 26px/1 Fredoka,sans-serif;font-style:normal;margin-top:2px}
+.kday.now .kd-d{background:var(--a);color:#fff;border-radius:16px;padding:6px 0 8px}.kday.now .kd-d b{opacity:.9}
+.kday.past{opacity:.55}
+.kd-t{margin:0 0 4px;font:600 13px Fredoka,sans-serif;opacity:.6}.kday.now .kd-t{color:var(--a);opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kd-din{display:block;width:100%;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:12px 14px;font:600 19px/1.2 Fredoka,sans-serif;color:var(--ink);box-shadow:0 4px 0 -1px color-mix(in srgb,var(--b) 55%,transparent);margin-bottom:8px}
+.kday.now .kd-din{box-shadow:0 4px 0 -1px var(--a)}
+.kd-add{display:block;width:100%;text-align:left;background:transparent;border:2.5px dashed color-mix(in srgb,var(--ink) 25%,transparent);border-radius:18px;padding:12px 14px;font:600 16px Fredoka,sans-serif;color:color-mix(in srgb,var(--ink) 60%,transparent);margin-bottom:8px}
+.kd-add:hover,.kd-add:focus-visible{border-color:var(--a);color:var(--a)}
+.kd-sm{display:flex;flex-wrap:wrap;gap:6px}
+.kd-chip{display:inline-flex;align-items:baseline;gap:6px;background:color-mix(in srgb,var(--b) 14%,#fff);border:0;border-radius:99px;padding:6px 12px;font:500 14px "Hanken Grotesk",sans-serif;color:var(--ink);max-width:100%;text-align:left}
+.kd-chip small{font:600 11px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.6}
+.jcol button{flex-direction:column;align-items:flex-start;gap:2px}
+.pmd{display:block;width:100%;margin-top:10px;text-align:left;border:2.5px dashed color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 6%,#fff);border-radius:18px;padding:12px 14px;color:var(--ink)}.pmd b{font:600 18px Fredoka,sans-serif}.pmd small{display:block;opacity:.7;font-size:14px;margin-top:2px}
+.dtl{display:grid;gap:0;margin-top:6px}.dt{display:grid;grid-template-columns:74px 1fr 34px;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);align-items:start}.dt-t{font:600 15px Fredoka,sans-serif;color:var(--a)}.dt-b b{font-size:16px}.dt-b p{margin:2px 0 0;font-size:14px;opacity:.8}.dt-c{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-weight:700}.dt.dn{opacity:.45}.dt.dn .dt-c{background:var(--a);border-color:var(--a);color:#fff}.dt.nx{background:color-mix(in srgb,var(--a) 8%,transparent);border-radius:12px;padding:10px 8px;margin:0 -8px}.dt.k-away{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--ink) 5%,transparent) 8px 16px);border-radius:12px;padding:10px 8px;margin:0 -8px}.dt.k-away .dt-t{color:var(--ink);opacity:.6}.dt.k-wait .dt-b b{font-weight:600;opacity:.8}
+.hz2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.hz2 button{border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);background:#fff;border-radius:16px;padding:12px;text-align:left;font:600 18px Fredoka,sans-serif;color:var(--ink)}.hz2 button small{display:block;font:500 13px "Hanken Grotesk",sans-serif;opacity:.65}.hz2 button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,#fff)}
+.pday{display:grid;gap:12px}.pd-row b{display:block;font:600 16px Fredoka,sans-serif;margin-bottom:6px}.pd-row .chips{display:flex;flex-wrap:wrap;gap:6px}
+.kd-chip.ghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-weight:600}
+</style></head><body>
+<script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
+<script>
+(async function () {
+  const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
+  const app = { key: 'kitchen', name: 'Kitchen', a: '#E8553D', b: '#4F8A4B', ink: '#3B2416', bg: '#FFF4E2',
+    tabs: [['week', '&#128197;', 'Week'], ['list', '&#128722;', 'Lists'], ['pantry', '&#129387;', 'Pantry'], ['recipes', '&#128214;', 'Recipes'], ['sour', '&#127838;', 'Sourdough']] };
+  const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
+  const has = await H.start({ seed: async h => { if (!h.list('k.recipes').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) seed(await r.json()); } catch (e) { } } } });
+  if (!has) { try { const r = await fetch('seed.json'); if (r.ok && !H.list('k.recipes').length) seed(await r.json()); } catch (e) { } }
+  if (H.status === 'wrongcode') return U.lockScreen(app);
+  try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) { const d = await r.json(), v = (H.setting('k.seedv') || {}).v || 1; if ((d.recipeVersion || 1) > v) { (d.recipes || []).forEach(x => { const cur = H.get('k.recipes', x.id); if (cur && !cur.edited) H.put('k.recipes', { id: x.id, name: x.name, serves: x.serves, time: x.time, tags: x.tags, ingredients: x.ingredients, steps: x.steps, tips: x.tips, jobs: x.jobs || cur.jobs }); }); H.setting('k.seedv', { v: d.recipeVersion }); } } } catch (e) { }
+
+  function seed(d) {
+    if (d.family) H.setting('fam.info', d.family);
+    (d.people || []).forEach(p => H.put('fam.people', p));
+    H.setting('k.settings', { stores: d.stores || ['Groceries'] });
+    (d.recipes || []).forEach(r => H.put('k.recipes', r));
+    (d.pantry || []).forEach(p => H.put('k.pantry', p));
+    (d.items || []).forEach(p => H.put('k.items', p));
+    if (d.sour) H.setting('k.sour', d.sour);
+    const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    (d.week || []).forEach((w, i) => { const day = new Date(mon); day.setDate(mon.getDate() + i); Object.entries(w).forEach(([slot, rid]) => H.put('k.meals', { date: U.iso(day), slot, recipe: rid })); });
+  }
+  const stores = () => H.setting('k.settings').stores || ['Groceries'];
+  const rec = id => H.get('k.recipes', id);
+  const mealsOn = d => H.list('k.meals').filter(m => m.date === d);
+  const ingName = s => String(s).replace(/^[\d¼½¾⅓⅔⅛.\/\s-]+(cups?|c\.|tbsp|tsp|oz|lbs?|g|kg|ml|cans?|pkg|cloves?|large|small|medium)?\s*/i, '').trim();
+
+  // ---------- SMART + REPEAT HELPERS ----------
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const strs = x => (Array.isArray(x) ? x : x ? [x] : []).map(v => typeof v === 'string' || typeof v === 'number' ? String(v) : v && (v.t || v.text || v.name || v.item) || '').map(v => String(v).trim()).filter(Boolean);
+  const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(U.pd(s));
+  const okSlot = s => SLOTS.some(x => x[0] === s) ? s : 'd';
+  const monOf = d => { const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const isoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + String(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0'); };
+  const okStore = s => { const ss = stores(); return ss.find(x => x.toLowerCase() === String(s || '').toLowerCase()) || ss[0]; };
+  const smartFoot = (res) => `${res ? HSmart.sourcesHTML(res.sources) : ''}<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`;
+  const trial = () => `<p class="note sm-tl" style="font-size:12.5px;margin-top:8px">${esc(HSmart.trialLine())}</p>`;
+  const recByName = n => { const k = String(n || '').trim().toLowerCase(); return k ? H.list('k.recipes').find(r => r.name.toLowerCase() === k) : null; };
+  const wkday = v => { if (v === '' || v == null) return null; if (!isNaN(+v)) { const n = Math.round(+v); return n >= 0 && n <= 6 ? n : n === 7 ? 0 : null; } const i = DAYS.findIndex(d => d.toLowerCase().startsWith(String(v).toLowerCase().slice(0, 3))); return i < 0 ? null : i; };
+  // A repeat whose day already passed this week starts next week; today or later lands this week.
+  function addRepeat(text, store, weekday) {
+    const t = U.today(), past = (weekday + 6) % 7 < (t.getDay() + 6) % 7;
+    return H.put('k.repeat', { text, store: okStore(store), weekday, lastAdded: past ? isoWeek(t) : '' });
+  }
+  function runRepeats() {
+    const t = U.today(), wk = isoWeek(t), td = (t.getDay() + 6) % 7, added = [];
+    H.list('k.repeat').forEach(r => {
+      if (r.weekday == null || r.lastAdded === wk || (r.weekday + 6) % 7 > td) return;
+      const st = okStore(r.store);
+      if (!H.list('k.items').some(i => !i.done && i.store === st && i.text.toLowerCase() === String(r.text).toLowerCase())) { H.put('k.items', { text: r.text, store: st, from: 'the weekly repeat' }); added.push(r.text); }
+      H.put('k.repeat', { id: r.id, lastAdded: wk });
+    });
+    if (added.length) setTimeout(() => U.toast(added.join(', ') + ' added to your list (repeats weekly)'), 300);
+  }
+  runRepeats();
+
+
+  // ---------- RIGHT NOW (reads only this family's own plans) ----------
+  const mealName = x => x ? (x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text) : '';
+  const dinnerOn = di => mealsOn(di).find(x => x.slot === 'd');
+  const ingsOf = r => (r && r.ingredients || []).map(x => typeof x === 'string' ? x : (x && (x.t || x.text || x.name)) || '').map(ingName).map(x => x.toLowerCase()).filter(Boolean);
+  function thawFor(di) {
+    const r = rec((dinnerOn(di) || {}).recipe); if (!r) return null;
+    const ings = ingsOf(r), frz = H.list('k.pantry').filter(p => p.place === 'Freezer' && (+p.qty || 0) > 0);
+    const hit = frz.find(p => { const n = p.name.toLowerCase().replace(/^frozen\s+/, ''); return ings.some(i => i.includes(n) || n.includes(i)); });
+    return hit ? { item: hit.name, recipe: r } : null;
+  }
+  function openDays() {
+    const t = U.today(), hr = new Date().getHours(), dow = (t.getDay() + 6) % 7, out = [];
+    const startNext = dow >= 5; // Sat/Sun: plan next week
+    const from = startNext ? addDays(t, 7 - dow) : (hr < 17 ? t : addDays(t, 1));
+    const to = startNext ? addDays(from, 6) : addDays(t, 6 - dow);
+    for (let d = new Date(from); d <= to; d = addDays(d, 1)) if (!dinnerOn(U.iso(d))) out.push(U.iso(d));
+    return { days: out, next: startNext };
+  }
+  function guide(m) {
+    const now = new Date(), hr = now.getHours(), t = U.today(), td = U.iso(t), tm = U.iso(addDays(t, 1)), items = [];
+    const tonight = dinnerOn(td), tmr = dinnerOn(tm), wd = DAYS[now.getDay()];
+    const open = H.list('k.items').filter(i => !i.done), byStore = stores().map(s => [s, open.filter(i => i.store === s).length]).filter(x => x[1]);
+    const od = openDays(), S = H.setting('k.sour'), lastFed = H.list('k.sourlog').filter(l => l.what === 'Fed').sort((a, b) => b.at.localeCompare(a.at))[0];
+    const thawT = hr < 16 ? thawFor(td) : null, thawM = hr >= 14 ? thawFor(tm) : null;
+    const dp = todayPlan();
+    if (dp) { const nm2 = now.getHours() * 60 + now.getMinutes(), dn = new Set(dp.done || []), nx = dp.timeline.map((x, i) => [x, i]).find(([x, i]) => !dn.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nm2 - 30));
+      if (nx) items.push({ key: 'day-' + nx[1], kick: dp.title, icon: '\u{1F5D3}\uFE0F', title: (nx[0].time ? nx[0].time + ': ' : '') + nx[0].task, body: nx[0].detail, acts: [{ t: 'Open my day', fn: () => daySheet(dp) }, { t: 'Done', fn: () => { H.put('k.days', { id: dp.id, done: [...dn, nx[1]] }); app.rerender(); } }] }); }
+    if (hr >= 15 && hr < 21) {
+      if (tonight) { const r = rec(tonight.recipe); items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F37D}', title: 'Tonight: ' + mealName(tonight), body: r ? (r.time ? r.time + '. ' : '') + 'Everything you need is in the recipe.' : 'It’s on the plan.', acts: [r ? { t: 'Open the recipe', fn: () => recipeSheet(r) } : null, { t: 'Too much tonight?', alt: 1, fn: () => quickSwap(tonight) }].filter(Boolean) }); }
+      else items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F914}', title: 'What sounds good tonight?', body: 'Nothing’s planned yet. Pick one of your favorites and it’s handled.', acts: [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td]) }] });
+    }
+    evOn(td).forEach(ev => items.unshift({ key: 'ev' + ev.id + td, kick: wd, icon: ev.icon, title: ev.title + (hr >= 15 ? ' tonight' : ' today'), body: (ev.menu || []).slice(0, 2).join(' \u00b7 '), acts: [{ t: 'See the game plan', fn: () => eventSheet(ev) }] }));
+    evOn(tm).forEach(ev => items.push({ key: 'evm' + ev.id + tm, icon: ev.icon, title: ev.title + ' is tomorrow', body: (ev.items || []).length ? 'The shopping is on your list.' : '', acts: [{ t: 'Open my list', fn: () => app.go('list') }] }));
+    if (hr >= 20 || hr < 2) { const ready = snackIdeas().filter(x => !x.miss.length); items.unshift({ key: 'snack', kick: 'Late night', icon: '\u{1F319}', title: 'Late-night snack?', body: ready.length ? 'You have what you need for ' + ready.slice(0, 3).map(x => x.n.toLowerCase()).join(', ') + '.' : 'A few ideas from your kitchen.', acts: [{ t: 'Show me', fn: snackSheet }] }); }
+    if (thawT) items.push({ key: 'thaw' + td, icon: '❄️', title: 'Take the ' + thawT.item.toLowerCase() + ' out of the freezer', body: 'It’s for tonight’s ' + thawT.recipe.name.toLowerCase() + '.', acts: [{ t: 'Done, it’s out', fn: () => { HJoy.hide('thaw' + td); HJoy.done('Nice. Dinner’s a step closer.'); app.rerender(); } }] });
+    if (thawM) items.push({ key: 'thaw' + tm, icon: '❄️', title: 'Move the ' + thawM.item.toLowerCase() + ' to the fridge tonight', body: 'Tomorrow is ' + thawM.recipe.name.toLowerCase() + '.', acts: [{ t: 'Done, it’s moved', fn: () => { HJoy.hide('thaw' + tm); HJoy.done('Tomorrow-you says thanks.'); app.rerender(); } }] });
+    if (hr < 11) { const b = mealsOn(td).find(x => x.slot === 'b'); items.push({ key: 'morning', kick: 'Good morning', icon: '☀️', title: b ? 'Breakfast: ' + mealName(b) : (tonight ? 'Tonight is ' + mealName(tonight).toLowerCase() : 'A fresh ' + wd), body: b ? (tonight ? 'And tonight is ' + mealName(tonight).toLowerCase() + '.' : '') : (tonight ? 'Nothing to do yet. Just so you know.' : 'Dinner’s open tonight. Want to pick one now?'), acts: b ? (rec(b.recipe) ? [{ t: 'Open the recipe', fn: () => recipeSheet(rec(b.recipe)) }] : []) : (tonight ? [] : [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td], ['d']) }]) }); }
+    if (od.days.length >= 2) items.push({ key: 'plan', icon: '\u{1F5D3}️', title: od.days.length + ' dinners to plan ' + (od.next ? 'for next week' : 'this week'), body: 'One night at a time, from your own recipes. About a minute.', acts: [{ t: 'Plan my week', fn: () => planMyWeek() }] });
+    if (byStore.length) items.push({ key: 'shop', icon: '\u{1F6D2}', title: open.length + ' thing' + (open.length > 1 ? 's' : '') + ' on your lists', body: byStore.map(([s, n]) => s + ' ' + n).join(' · '), acts: [{ t: 'Open my list', fn: () => { curStore = byStore[0][0]; app.go('list'); } }] });
+    const tmrRep = H.list('k.repeat').filter(r => r.weekday === (now.getDay() + 1) % 7);
+    if (tmrRep.length) items.push({ key: 'rep', icon: '\u{1F501}', title: tmrRep.map(r => r.text).join(', ') + ' goes on your list tomorrow', body: 'Your weekly repeat. Nothing to do.', acts: [{ t: 'See repeats', fn: () => app.go('list') }] });
+    if (S.active && (!lastFed || Date.now() - new Date(lastFed.at) > 36 * 3600e3)) items.push({ key: 'sour', icon: '\u{1FAD9}', title: (S.name || 'Your starter') + ' is hungry', body: lastFed ? 'Last fed ' + new Date(lastFed.at).toLocaleDateString('en-US', { weekday: 'long' }) + '.' : 'Log a feeding so we can keep track.', acts: [{ t: 'I just fed it', fn: () => { H.put('k.sourlog', { at: new Date().toISOString(), what: 'Fed' }); HJoy.done((S.name || 'Your starter') + ' is happy', 'Feeding logged.'); } }] });
+    if (!items.length) items.push({ compact: 1, key: 'calm', icon: '✨', title: 'You’re all set', body: tmr ? 'Tomorrow is ' + mealName(tmr).toLowerCase() + '. Lists are clear.' : 'Lists are clear and the week is planned.', acts: [] });
+    HJoy.now(m, items, app.rerender);
+  }
+
+  // ---------- PLAN MY WEEK: breakfasts, lunches, dinners and snacks, guided ----------
+  const QUICK = {
+    b: ['Yogurt and fruit', 'Eggs and toast', 'Cereal', 'Smoothies', 'Bagels'],
+    l: ['Sandwiches', 'Turkey wraps', 'Mac and cheese', 'Quesadillas', 'Soup and grilled cheese', 'Snack plates'],
+    s: ['Apples and peanut butter', 'Cheese and crackers', 'Veggies and hummus', 'Popcorn', 'Granola bars', 'Yogurt tubes'],
+  };
+  const SLOTWORD = { b: 'breakfasts', l: 'lunches', d: 'dinners', s: 'snacks' };
+  function weekRange() {
+    const t = U.today(), hr = new Date().getHours(), dow = (t.getDay() + 6) % 7, next = dow >= 5;
+    const from = next ? addDays(t, 7 - dow) : t, to = next ? addDays(from, 6) : addDays(t, 6 - dow), out = [];
+    for (let d = new Date(from); d <= to; d = addDays(d, 1)) out.push(U.iso(d));
+    return { days: out, next, skipTonight: !next && hr >= 19 };
+  }
+  // Add a recipe's ingredients, or a simple item like "Cheese and crackers", and report what happened.
+  function addFor(r, text, tally) {
+    const pantry = H.list('k.pantry'), items = H.list('k.items');
+    const lines = r ? (r.ingredients || []).map(i => ({ name: ingName(i.t || i), store: i.store || r.store })) : String(text).split(/\s+and\s+|,\s*/).map(x => ({ name: x.trim() })).filter(x => x.name && !/^leftovers$/i.test(x.name));
+    lines.forEach(({ name, store }) => {
+      const key = name.toLowerCase().split(/[ ,]/)[0]; if (!key || /discard|starter|water$/i.test(name)) return;
+      if (pantry.some(p => (+p.qty || 0) > 0 && p.name.toLowerCase().includes(key))) { tally.have++; return; }
+      if (items.some(i => !i.done && i.text.toLowerCase().includes(key)) || tally.seen.has(key)) { tally.dupe++; return; }
+      tally.seen.add(key);
+      const st = okStore(store || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store || stores()[0]);
+      H.put('k.items', { text: name.charAt(0).toUpperCase() + name.slice(1), store: st, from: r ? r.name : 'the meal plan' });
+      tally.by[st] = (tally.by[st] || 0) + 1; tally.added++;
+    });
+  }
+  function planMyWeek(onlyDays, onlySlots) {
+    const R = weekRange(), late = new Date().getHours() >= 19;
+    const span = n => [...Array(n)].map((_, i) => U.iso(addDays(U.today(), i + (late ? 1 : 0))));
+    let horizon = onlyDays ? 0 : (+(H.setting('k.planPrefs').days) || 7);
+    let days = onlyDays || span(horizon);
+    const all = H.list('k.recipes'), tagged = (r, re) => (r.tags || []).some(t => re.test(t));
+    const cheap = r => (r.tags || []).some(t => /budget|cheap|beans|pantry/i.test(t)) ? 0 : 1;
+    const forSlot0 = sl => sl === 'b' ? all.filter(r => tagged(r, /breakfast/i)) : sl === 'l' ? all.filter(r => tagged(r, /lunch/i)) : sl === 's' ? all.filter(r => tagged(r, /snack/i)) : all.filter(r => !tagged(r, /breakfast|lunch|snack|bread|dessert|side/i) || tagged(r, /dinner/i));
+    const forSlot = sl => budget.on ? forSlot0(sl).slice().sort((a, b) => cheap(a) - cheap(b)) : forSlot0(sl);
+    const recent = new Set(H.list('k.meals').filter(x => x.date >= U.iso(addDays(U.today(), -10))).map(x => x.recipe));
+    const fmt = di => di === U.iso(U.today()) ? 'tonight' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long' });
+    const prefs = H.setting('k.planPrefs'), made = [], budget = Object.assign({ on: false, amt: '' }, prefs.budget || {});
+    let slots = onlySlots || prefs.slots || ['b', 'l', 'd', 's'];
+    const dinnerBefore = di => { const p = U.iso(addDays(U.pd(di), -1)); const m = made.find(x => x.sl === 'd' && x.di === p) || (() => { const d = dinnerOn(p); return d ? { r: d.recipe, t: d.text } : null; })(); if (!m) return null; const n = m.r ? (rec(m.r) || {}).name : m.t; return n && !/leftover|eating out|takeout/i.test(n) ? n : null; };
+    const put = (di, sl, pick) => { if (!pick) return; const id = H.put('k.meals', pick.r ? { date: di, slot: sl, recipe: pick.r } : { date: di, slot: sl, text: pick.t }).id; made.push({ id, di, sl, ...pick }); };
+    const undo = pred => { for (let i = made.length - 1; i >= 0; i--) if (pred(made[i])) { H.del('k.meals', made[i].id); made.splice(i, 1); } };
+    // Each day gets its own choice. Picks are suggested in turn, and leftovers only show when there was a dinner the night before.
+    function perDay(el, sl, list, open, next, back) {
+      const pickOf = {}; open.forEach((di, i) => pickOf[di] = i % list.length);
+      const lbl = di => U.pd(di).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      const draw = () => {
+        el.innerHTML = `<p class="jq">Your ${SLOTWORD[sl]}, day by day</p><p class="jsub">Tap to change any day.</p>
+          <div class="pday">${open.map(di => { const lo = sl === 'l' ? dinnerBefore(di) : null; return `<div class="pd-row"><b>${lbl(di)}</b><div class="chips">${list.map((o, k) => `<button class="pill ${pickOf[di] === k ? 'on' : ''}" data-di="${di}" data-k="${k}">${esc(o.n)}</button>`).join('')}${lo ? `<button class="pill ${pickOf[di] === 'lo' ? 'on' : ''}" data-di="${di}" data-k="lo">Leftover ${esc(lo.toLowerCase())}</button>` : ''}<button class="pill ${pickOf[di] === 'x' ? 'on' : ''}" data-di="${di}" data-k="x">Skip</button></div></div>`; }).join('')}</div>
+          <div class="stick"><button class="btn w a" id="ok">Looks good \u2192</button></div>
+          <div class="jnav"><button data-back="1">\u2039 Back</button><span></span></div>`;
+      };
+      draw();
+      el.onclick = e => {
+        if (e.target.closest('[data-back]')) return back();
+        const b = e.target.closest('[data-di]'); if (b) { const k = b.dataset.k; pickOf[b.dataset.di] = /^\d+$/.test(k) ? +k : k; HJoy.tick(b); return draw(); }
+        if (e.target.id === 'ok') { open.forEach(di => { const k = pickOf[di]; if (k === 'x') return; if (k === 'lo') return put(di, sl, { t: 'Leftover ' + dinnerBefore(di).toLowerCase() }); put(di, sl, list[k]); }); next(); }
+      };
+    }
+    const rotation = sl => ({ render(el, next, back) {
+      const rs = forSlot(sl), opts = rs.map(r => ({ r: r.id, n: r.name, sub: [(r.tags || []).includes('easy') ? 'Easy' : '', r.time || ''].filter(Boolean).join(' · ') || 'Your recipe' })).concat(QUICK[sl].filter(t => !rs.some(r => r.name.toLowerCase() === t.toLowerCase())).map(t => ({ t, n: t, sub: 'Quick idea' })));
+      const open = days.filter(di => !mealsOn(di).some(x => x.slot === sl)), chosen = new Set();
+      el.innerHTML = `<p class="jq">Pick your ${SLOTWORD[sl]}</p><p class="jsub">${sl === 's' ? 'Pick a few favorites. Next you choose one for each day.' : 'Pick 2 or 3 favorites. Next you choose one for each day.'}</p>
+        <div class="jpick jgrid">${opts.map((o, k) => `<button data-o="${k}" aria-pressed="false">${esc(o.n)}<small>${esc(o.sub)}</small></button>`).join('')}</div>
+        <div class="add" style="margin-top:10px"><input id="own" placeholder="Something else? Type it"><button class="btn" id="oa">Add</button></div>
+        <div class="stick"><button class="btn w a" id="go">Skip ${SLOTWORD[sl]}</button></div>
+        <div class="jnav"><button data-back="1">‹ Back</button><span></span></div>`;
+      const go = el.querySelector('#go'), upd = () => { go.textContent = chosen.size ? `Next: use ${chosen.size === 1 ? 'this one' : 'these ' + chosen.size} →` : `Skip ${SLOTWORD[sl]}`; };
+      const addOwn = () => { const v = el.querySelector('#own').value.trim(); if (!v) return; opts.push({ t: v, n: v, sub: 'Yours' }); const k = opts.length - 1; const b = document.createElement('button'); b.dataset.o = k; b.className = 'on'; b.innerHTML = `${esc(v)}<small>Yours</small>`; el.querySelector('.jgrid').appendChild(b); chosen.add(k); el.querySelector('#own').value = ''; upd(); };
+      el.querySelector('#oa').onclick = addOwn; el.querySelector('#own').onkeydown = e => { if (e.key === 'Enter') addOwn(); };
+      el.onclick = e => {
+        if (e.target.closest('[data-back]')) return back();
+        const b = e.target.closest('[data-o]'); if (b) { const k = +b.dataset.o; HJoy.tick(b); chosen.has(k) ? chosen.delete(k) : chosen.add(k); b.classList.toggle('on', chosen.has(k)); b.setAttribute('aria-pressed', chosen.has(k)); upd(); return; }
+        if (e.target.id === 'go') { undo(m => m.sl === sl); const list = [...chosen].map(k => opts[k]); if (!list.length || !open.length) return next(); perDay(el, sl, list, open, next, back); }
+      };
+    } });
+    const nightlyFor = () => days.filter(di => !dinnerOn(di)).map((di, k, arr) => ({ render(el, next, back) {
+      const used = new Set(made.filter(m => m.sl === 'd').map(m => m.r)), busy = U.pd(di).getDay() >= 1 && U.pd(di).getDay() <= 4;
+      const opts = forSlot('d').slice().sort((a, b) => (budget.on ? cheap(a) - cheap(b) : 0) || ((used.has(a.id) ? 3 : 0) + (recent.has(a.id) ? 1 : 0)) - ((used.has(b.id) ? 3 : 0) + (recent.has(b.id) ? 1 : 0)) || ((busy && (b.tags || []).includes('easy')) - (busy && (a.tags || []).includes('easy'))) || a.name.localeCompare(b.name)).slice(0, 5);
+      el.innerHTML = `<p class="jq">Dinner ${fmt(di) === 'tonight' ? 'tonight' : 'on ' + fmt(di)}?</p><p class="jsub">Night ${k + 1} of ${arr.length}${busy ? ' · a weeknight, so the easy ones are first' : ''}</p>
+        <div class="jpick">${opts.map(r => `<button data-r="${r.id}">${esc(r.name)}<small>${esc([(r.tags || []).includes('easy') ? 'Easy' : '', recent.has(r.id) ? 'Had it lately' : '', used.has(r.id) ? 'Already this week' : ''].filter(Boolean).join(' · ') || 'Your recipe')}</small></button>`).join('')}
+        ${budget.on ? ['Rice and bean burritos', 'Breakfast for dinner', 'Pasta with garlic and veggies'].map(t => `<button class="jsm" data-t="${t}">${t}<small>Budget idea</small></button>`).join('') : ''}        ${(() => { const lo = dinnerBefore(di); return lo ? `<button class="jsm" data-t="Leftover ${esc(lo.toLowerCase())}">Leftovers<small>From ${esc(lo.toLowerCase())} the night before</small></button>` : ''; })()}<button class="jsm" data-t="Eating out">Eating out</button><button class="jsm" data-skip="1">Leave ${fmt(di)} open</button></div>
+        <div class="jnav"><button data-back="1">‹ Back</button><span></span></div>`;
+      el.onclick = e => {
+        if (e.target.closest('[data-back]')) { undo(m => m.sl === 'd' && m.di === di); return back(); }
+        const b = e.target.closest('[data-r],[data-t],[data-skip]'); if (!b) return;
+        HJoy.tick(b); b.classList.add('on'); undo(m => m.sl === 'd' && m.di === di);
+        if (b.dataset.r) put(di, 'd', { r: b.dataset.r }); else if (b.dataset.t) put(di, 'd', { t: b.dataset.t });
+        setTimeout(next, 200);
+      };
+    } }));
+    const choose = { render(el, next, back, close, goto) {
+      const sel = new Set(slots);
+      const rng = days.length ? U.pd(days[0]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' to ' + U.pd(days[days.length - 1]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+      el.innerHTML = `<p class="jq">Let’s plan your meals</p>${horizon ? `<div class="hz2"><button class="${horizon === 3 ? 'on' : ''}" data-hz="3"><b>3 days</b><small>Just the next few</small></button><button class="${horizon === 7 ? 'on' : ''}" data-hz="7"><b>7 days</b><small>The whole week</small></button></div><p class="jsub" style="margin-top:8px">${rng}</p>` : ''}
+        <div class="jpick">${[['d', 'Dinners', 'One night at a time'], ['b', 'Breakfasts', 'Pick favorites, then choose each day'], ['l', 'Lunches', 'Pick favorites, then choose each day'], ['s', 'Snacks', 'Pick favorites, then choose each day']].map(([k, n, sub]) => `<button data-s="${k}" class="${sel.has(k) ? 'on' : ''}" aria-pressed="${sel.has(k)}">${n}<small>${sub}</small></button>`).join('')}</div>
+        <button class="bud ${budget.on ? 'on' : ''}" id="bud" aria-pressed="${budget.on}"><span aria-hidden="true">\u{1F4B2}</span><span><b>Budget-friendly week</b><small>Cheaper meals first and use up the pantry</small></span><i aria-hidden="true">${budget.on ? '\u2713' : ''}</i></button>
+        ${budget.on ? `<label class="fld" style="margin-top:8px"><span>Grocery budget for the week (optional)</span><input id="bamt" inputmode="numeric" placeholder="$100" value="${budget.amt || ''}"></label>` : ''}
+        <p class="note" style="margin-top:10px">Anything already planned stays put. At the end, everything you need goes on your lists, split by store.</p>
+        <button class="btn w a" id="go" style="margin-top:8px">I\u2019ll pick, one step at a time \u2192</button>
+        <div class="card sm" style="margin-top:14px"><b class="f">\u2728 Or let us fill it in</b><label class="fld" style="margin-top:8px"><span>Anything happening this week? (optional)</span><textarea id="nt" rows="2" placeholder="Soccer Tuesday, cookie decorating Saturday, Grandma visits Sunday"></textarea></label><button class="btn smb w" id="ai">Fill in my week \u2728</button>${trial()}</div>`;
+      const bamt = () => { const i = el.querySelector('#bamt'); if (i) budget.amt = (i.value.match(/\d+/) || [''])[0]; H.setting('k.planPrefs', { budget }); };
+      el.onclick = e => { const hz = e.target.closest('[data-hz]'); if (hz) { horizon = +hz.dataset.hz; days = span(horizon); H.setting('k.planPrefs', { days: horizon }); HJoy.tick(hz); return this.render(el, next, back, close, goto); }
+        if (e.target.closest('#bud')) { bamt(); budget.on = !budget.on; H.setting('k.planPrefs', { budget }); HJoy.tick(e.target.closest('#bud')); const scr = el.closest('.sheet') && el.closest('.sheet').scrollTop; this.render(el, next, back, close, goto); return; }
+        if (e.target.id === 'go' || e.target.id === 'ai') bamt();
+        const b = e.target.closest('[data-s]'); if (b) { HJoy.tick(b); sel.has(b.dataset.s) ? sel.delete(b.dataset.s) : sel.add(b.dataset.s); b.classList.toggle('on'); b.setAttribute('aria-pressed', sel.has(b.dataset.s)); return; }
+        if (e.target.id === 'go') { if (!sel.size) return U.toast('Pick at least one'); slots = ['b', 'l', 'd', 's'].filter(k => sel.has(k)); H.setting('k.planPrefs', { slots }); build(); next(); }
+        if (e.target.id === 'ai') { if (!sel.size) return U.toast('Pick at least one'); slots = ['b', 'l', 'd', 's'].filter(k => sel.has(k)); H.setting('k.planPrefs', { slots }); smartFill(el.querySelector('#nt').value.trim(), goto); } };
+    } };
+    let extras = [], aiNote = '';
+    async function smartFill(notes, goto) {
+      const recipes = all.map(r => ({ id: r.id, name: r.name, tags: r.tags || [] }));
+      const existing = H.list('k.meals').filter(x => days.includes(x.date)).map(x => ({ date: x.date, slot: x.slot }));
+      const people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
+      const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name);
+      let res; try { res = await HSmart.run('plan_week', { recipes, days, slots, existing, people, pantry, notes: (budget.on ? 'Budget-friendly week. ' : '') + notes, budget: budget.on ? (+budget.amt || 'as low as is practical') : undefined }, 'Planning your week\u2026'); } catch (e) { return; }
+      const r = res.result || {}, taken = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot));
+      (Array.isArray(r.meals) ? r.meals : []).forEach(x => { if (!x || !days.includes(x.date) || /leftover/i.test(String(x.text || ''))) return; const sl = okSlot(x.slot); if (!slots.includes(sl) || taken.has(x.date + '|' + sl)) return; taken.add(x.date + '|' + sl);
+        const rid = x.recipe_id || x.recipe; if (rid && rec(rid)) put(x.date, sl, { r: rid }); else if (x.text) put(x.date, sl, { t: String(x.text).slice(0, 80) }); });
+      extras = (Array.isArray(r.extras) ? r.extras : []).map(x => ({ text: String(x && (x.text || x.name) || '').slice(0, 60), for: String(x && x.for || '').slice(0, 40) })).filter(x => x.text);
+      aiNote = String(r.note || '').slice(0, 300);
+      build(); goto(-1);
+    }
+    const finish = { render(el, next, back, close) {
+      const n = made.length, byDay = days.map(di => [di, made.filter(m => m.di === di)]).filter(x => x[1].length);
+      const name = m => m.r ? (rec(m.r) || {}).name : m.t, IC = { b: 'B', l: 'L', d: 'D', s: 'S' };
+      el.innerHTML = `<p class="jq">${n ? (horizon === 3 ? 'Your next 3 days are planned.' : 'Your week is planned.') : 'All good.'}</p><p class="jsub">${n ? n + ' meal' + (n > 1 ? 's' : '') + ' across ' + byDay.length + ' day' + (byDay.length > 1 ? 's' : '') + '.' : 'Nothing changed.'}</p>${aiNote ? `<p style="margin:-6px 0 12px">${esc(aiNote)}</p>` : ''}
+        ${extras.length ? `<div class="card soft" style="margin-bottom:10px"><b class="f">Extras for this week</b>${extras.map(x => `<div class="row"><div class="gr">${esc(x.text)}${x.for ? `<small>for ${esc(x.for)}</small>` : ''}</div></div>`).join('')}</div>` : ''}
+        ${n || extras.length ? `<div class="jweek">${byDay.map(([di, ms]) => `<div><b>${U.pd(di).toLocaleDateString('en-US', { weekday: 'short' })}</b>${['b', 'l', 'd', 's'].map(sl => ms.filter(m => m.sl === sl).map(m => `<span class="s-${sl}"><i>${IC[sl]}</i>${esc(name(m))}</span>`).join('')).join('')}</div>`).join('')}</div>
+        <button class="btn w a" id="ing" style="margin-top:12px">See what I need to buy</button>` : ''}
+        <button class="btn w ghost" id="fin" style="margin-top:8px">${n ? 'Not now' : 'Done'}</button>`;
+      const ing = el.querySelector('#ing'); if (ing) ing.onclick = () => { close(); shopReview('Shopping for your week', made.map(m => m.r ? { r: rec(m.r) } : { text: m.t, from: m.t }).filter(x => x.r || x.text).concat(extras.map(x => ({ text: x.text, from: x.for || 'this week' })))); };
+      el.querySelector('#fin').onclick = () => { close(); if (n) HJoy.done('Week planned', n + ' meals on the calendar.'); };
+    } };
+    const flow = [];
+    function build() { flow.length = 0; flow.push(choose); if (slots.includes('d')) flow.push(...nightlyFor()); slots.filter(sl => sl !== 'd').forEach(sl => flow.push(rotation(sl))); flow.push(finish); }
+    if (onlySlots) { build(); flow.shift(); } else build();
+    HJoy.steps('Plan my week', flow);
+  }
+
+  const DATE_MAINS = {
+    meat: [
+      { n: 'Garlic butter steak, crispy smashed potatoes, green beans', d: 'The classic steakhouse night', items: ['2 ribeye or NY strip steaks', 'Baby potatoes', 'Green beans', 'Butter', 'Garlic', 'Fresh rosemary'], steps: ['Take the steaks out 30 minutes early and salt them well. Boil 1 lb baby potatoes 15 minutes until tender.', 'Smash the potatoes flat on an oiled sheet pan, salt them, and roast at 450°F 25 minutes until crispy.', 'Sear the steaks in a very hot cast iron 3 to 4 minutes per side. Add 2 Tbsp butter, 3 smashed garlic cloves and rosemary, and spoon it over for 1 minute. Rest 5 minutes (130°F for medium-rare).', 'Sauté the green beans in the same pan 4 minutes with a pinch of salt.'] },
+      { n: 'Lemon butter salmon, parmesan orzo, roasted asparagus', d: 'Light, fancy, 30 minutes', items: ['2 salmon fillets', 'Orzo', 'Asparagus', 'Lemon', 'Butter', 'Garlic', 'Parmesan'], steps: ['Roast the asparagus at 425°F with oil and salt, 12 minutes.', 'Cook 1 cup orzo like pasta, drain, and stir in 2 Tbsp butter, 1/3 cup parmesan and lemon zest.', 'Season the salmon and sear skin side down in an oiled pan 4 minutes, flip for 3. Add 2 Tbsp butter, 1 minced garlic clove and the lemon juice, and spoon it over.'] },
+      { n: 'Creamy Tuscan chicken with crusty bread', d: 'Cozy and saucy', items: ['2 chicken breasts', 'Sun-dried tomatoes', 'Baby spinach', 'Heavy cream', 'Parmesan', 'Garlic', 'Baguette'], steps: ['Slice the chicken breasts in half the long way, season, and sear 4 minutes per side. Set aside.', 'In the same pan, cook 3 minced garlic cloves and 1/3 cup chopped sun-dried tomatoes 1 minute. Add 3/4 cup cream and 1/2 cup parmesan and simmer 3 minutes.', 'Stir in 2 handfuls of spinach until wilted, return the chicken, and simmer 3 minutes. Serve with warm baguette for the sauce.'] }],
+    veg: [
+      { n: 'Mushroom risotto with lemony arugula salad', d: 'Slow-stir and sip something nice', items: ['Arborio rice', 'Cremini mushrooms', 'Shallot', 'Veggie broth', 'Parmesan', 'Butter', 'Arugula', 'Lemon'], steps: ['Keep 4 cups broth warm in a small pot. Brown 8 oz sliced mushrooms in butter, set aside.', 'Cook a diced shallot in butter 2 minutes, add 1 cup arborio and toast 1 minute.', 'Add broth a ladle at a time, stirring, letting each one soak in, about 20 minutes, until creamy and just tender.', 'Stir in the mushrooms, 2 Tbsp butter and 1/2 cup parmesan. Toss the arugula with lemon, olive oil and salt.'] },
+      { n: 'Brown butter gnocchi with roasted squash and sage', d: 'Nutty, crispy, a little fancy', items: ['Potato gnocchi', 'Butternut squash (cubed)', 'Butter', 'Fresh sage', 'Parmesan'], steps: ['Roast 3 cups cubed butternut squash at 425°F with oil and salt, 25 minutes.', 'Pan-fry the gnocchi in oil 6 to 8 minutes until golden (no need to boil). Set aside.', 'Melt 4 Tbsp butter with a handful of sage leaves until the butter smells nutty and turns golden, 3 minutes.', 'Toss in the gnocchi and squash, top with parmesan and black pepper.'] },
+      { n: 'Burrata, tomatoes and pesto linguine', d: 'No-fuss Italian night', items: ['Burrata', 'Cherry tomatoes', 'Fresh basil', 'Pesto', 'Linguine', 'Baguette'], steps: ['Halve the cherry tomatoes, toss with olive oil, salt and torn basil, and let them sit 10 minutes.', 'Cook 8 oz linguine, save 1/2 cup pasta water, and toss with 1/2 cup pesto and a splash of the water.', 'Plate the pasta, spoon over the tomatoes, and tear the burrata on top. Serve with toasted baguette.'] }],
+    vegan: [
+      { n: 'Coconut chickpea curry with basmati rice', d: 'Rich, warm and easy', items: ['Chickpeas (2 cans)', 'Coconut milk', 'Red curry paste', 'Baby spinach', 'Basmati rice', 'Onion', 'Garlic', 'Lime'], steps: ['Cook 1 cup basmati rice.', 'Soften a diced onion in oil 5 minutes, add 3 garlic cloves and 2 Tbsp curry paste for 1 minute.', 'Add 2 cans rinsed chickpeas and 1 can coconut milk and simmer 15 minutes. Stir in spinach and lime juice, and salt to taste.'] },
+      { n: 'Crispy tofu with peanut noodles', d: 'Takeout, but better', items: ['Extra-firm tofu', 'Cornstarch', 'Rice noodles', 'Peanut butter', 'Soy sauce', 'Maple syrup', 'Lime', 'Snap peas', 'Green onions'], steps: ['Press the tofu 15 minutes, cube it, toss in 2 Tbsp cornstarch and a pinch of salt, and pan-fry in oil until crispy on all sides.', 'Whisk 1/4 cup peanut butter, 3 Tbsp soy sauce, 1 Tbsp maple, lime juice and hot water until pourable.', 'Cook the noodles, toss with the sauce and snap peas, and top with the tofu and green onions.'] },
+      { n: 'Roasted cauliflower steaks with chimichurri and herbed quinoa', d: 'Pretty on the plate', items: ['Cauliflower (1 large head)', 'Quinoa', 'Fresh parsley', 'Red wine vinegar', 'Garlic', 'Red pepper flakes'], steps: ['Cut the cauliflower into 1-inch slabs through the core. Brush with oil, salt and roast at 450°F 25 minutes, flipping once.', 'Cook 1 cup quinoa in salted water 15 minutes, fluff with a little chopped parsley.', 'Chimichurri: chop a big handful of parsley with 2 garlic cloves, then stir in 1/3 cup olive oil, 2 Tbsp red wine vinegar, red pepper flakes and salt. Spoon over the cauliflower.'] }]
+  };
+  function PANCAKES(sour, waffles, fun) {
+    const nm = (fun ? 'Funfetti ' : '') + (sour ? 'sourdough ' : '') + (waffles ? 'waffles' : 'pancakes'), f = fun ? ' Gently fold in 1/3 cup rainbow sprinkles last (jimmies, not nonpareils, so the colors don’t bleed).' : '';
+    if (sour) return { name: nm.charAt(0).toUpperCase() + nm.slice(1), items: ['Sourdough discard', 'Flour', 'Milk', 'Eggs', 'Butter', 'Maple syrup', 'Baking soda'], steps: [
+      'Sourdough ' + (waffles ? 'waffles' : 'pancakes') + ' (feeds 6 to 8): whisk 2 cups sourdough discard, 1 1/2 cups milk, 2 eggs, 4 Tbsp melted butter, 2 Tbsp maple syrup and 1 tsp vanilla.',
+      'Stir in 2 cups flour and 1 tsp salt until just combined.' + f,
+      'Right before cooking, sprinkle 2 tsp baking soda over the batter and fold it in. It puffs up as it reacts with the tangy discard.',
+      waffles ? 'Cook in a hot, greased waffle iron until golden and the steam slows, about 4 minutes each.' : 'Cook 1/4 cup at a time on a buttered griddle over medium heat. Flip when bubbles pop and the edges look dry, about 2 minutes, then 1 minute more.',
+      'Keep them warm in a 200°F oven on a rack while you finish.'] };
+    return { name: nm.charAt(0).toUpperCase() + nm.slice(1), items: ['Flour', 'Sugar', 'Baking powder', 'Baking soda', 'Buttermilk', 'Eggs', 'Butter', 'Vanilla'], steps: [
+      'Fluffy ' + (waffles ? 'waffles' : 'pancakes') + ' (feeds 6 to 8): whisk 2 cups flour, 2 Tbsp sugar, 2 tsp baking powder, 1/2 tsp baking soda and 1/2 tsp salt.',
+      'In another bowl, whisk 2 cups buttermilk (or milk plus 2 Tbsp lemon juice), 2 eggs, ' + (waffles ? '6' : '4') + ' Tbsp melted butter and 1 tsp vanilla. Pour into the dry and stir until just combined. Lumps are good.' + f,
+      'Let the batter rest 5 minutes while the ' + (waffles ? 'waffle iron' : 'griddle') + ' heats.',
+      waffles ? 'Cook in a hot, greased waffle iron until golden and the steam slows, about 4 minutes each.' : 'Cook 1/4 cup at a time on a buttered griddle over medium heat. Flip when bubbles pop and the edges look dry, about 2 minutes, then 1 minute more.',
+      'Keep them warm in a 200°F oven on a rack while you finish.'] };
+  }
+  // ---------- MAKE IT SPECIAL: family nights, date nights, sleepovers ----------
+  const SPECIAL = [
+    { k: 'movie', ic: '\u{1F37F}', n: 'Family movie night', d: 'A popcorn bar where everyone builds their own bowl.',
+      opts: [{ id: 'how', label: 'Popcorn', choices: [['kernels', 'Popped at home (stovetop)'], ['micro', 'Microwave bags'], ['bag', 'Store-bought, already popped']] }],
+      tops: ['Butter', 'Shredded parmesan', 'Ranch seasoning', 'Cinnamon sugar', 'Mini M&Ms', 'Mini pretzels', 'Mini marshmallows', 'Peanut butter chips', 'Chocolate chips (to melt and drizzle)', 'Caramel sauce', 'Peanuts', 'Gummy bears', 'Sprinkles', 'Everything bagel seasoning', 'Paper snack cups'],
+      topsLabel: 'Toppings', topsOn: ['Butter', 'Shredded parmesan', 'Mini M&Ms', 'Mini pretzels', 'Mini marshmallows', 'Caramel sauce', 'Paper snack cups'],
+      build(o) {
+        const how = { kernels: { items: ['Popcorn kernels', 'Coconut oil'], steps: ['Heat 3 Tbsp coconut oil with 3 kernels in a big pot over medium-high, lid on.', 'When those 3 pop, add 1/2 cup kernels, cover, and take it off the heat for 30 seconds so they all heat evenly.', 'Back on the heat, shaking the pot often. When popping slows to 2 seconds apart, pour into a big bowl. Makes about 14 cups.', 'Salt it while it’s hot so it sticks. Repeat for a second batch if you need it.'] },
+          micro: { items: ['Microwave popcorn'], steps: ['Pop 2 or 3 bags, one at a time. Stop when popping slows to 2 seconds apart.', 'Pour into one big bowl so everyone can scoop.'] },
+          bag: { items: ['Bagged popcorn'], steps: ['Pour 2 big bags into one big bowl so everyone can scoop.'] } }[o.how];
+        return { menu: ['Popcorn bar: ' + (o.how === 'kernels' ? 'popped at home' : o.how === 'micro' ? 'microwave popcorn' : 'store-bought popcorn'), 'Toppings: ' + (o.tops.join(', ') || 'just butter and salt')], items: how.items, steps: how.steps.concat(['Set toppings out in small bowls with spoons. Everyone fills a cup with popcorn and builds their own.', 'Drizzle tip: melt chocolate chips or warm caramel 20 seconds in the microwave, then drizzle with a spoon.']), plan: ['Let the kids vote on the movie by lunch', 'Toppings in bowls before the movie starts', 'Lights down, popcorn bar open'] };
+      } },
+    { k: 'icecream', ic: '\u{1F368}', n: 'Ice cream sundae night', d: 'Pick your ice cream, then a toppings bar.',
+      opts: [{ id: 'how', label: 'Ice cream', choices: [['store', 'Store-bought'], ['nochurn', 'Homemade, no-churn (no machine)'], ['maker', 'Homemade, ice cream maker']] },
+        { id: 'flavor', label: 'Flavor', choices: [['vanilla', 'Vanilla'], ['chocolate', 'Chocolate'], ['strawberry', 'Strawberry'], ['oreo', 'Cookies and cream'], ['mint', 'Mint chocolate chip'], ['dough', 'Cookie dough'], ['bday', 'Birthday cake'], ['caramel', 'Salted caramel']] }],
+      tops: ['Hot fudge sauce', 'Caramel sauce', 'Whipped cream', 'Rainbow sprinkles', 'Maraschino cherries', 'Crushed Oreos', 'Mini M&Ms', 'Chopped peanuts', 'Strawberries', 'Bananas', 'Mini marshmallows', 'Gummy bears', 'Graham crackers', 'Waffle cones', 'Magic shell'],
+      topsOn: ['Hot fudge sauce', 'Whipped cream', 'Rainbow sprinkles', 'Maraschino cherries', 'Strawberries', 'Waffle cones'],
+      build(o) {
+        const F = { vanilla: ['Vanilla', [], 'Add 1 tsp extra vanilla (or vanilla bean paste) for a deeper flavor.'],
+          chocolate: ['Chocolate', ['Cocoa powder'], 'Whisk 1/2 cup cocoa powder into the base until smooth (with an extra 1/4 cup sugar if using a maker).'],
+          strawberry: ['Strawberry', ['Strawberries (1 lb)'], 'Mash 1 lb hulled strawberries with 2 Tbsp sugar, let sit 15 minutes, and swirl in at the end.'],
+          oreo: ['Cookies and cream', ['Oreos'], 'Crush 15 Oreos and fold them in at the end.'],
+          mint: ['Mint chocolate chip', ['Peppermint extract', 'Mini chocolate chips'], 'Add 1 tsp peppermint extract to the base and fold in 1 cup mini chocolate chips at the end.'],
+          dough: ['Cookie dough', ['Edible cookie dough'], 'Fold in 1 cup edible cookie dough bites at the end.'],
+          bday: ['Birthday cake', ['Rainbow sprinkles', 'Vanilla wafers'], 'Fold in 1/2 cup sprinkles and 1 cup crushed vanilla wafers at the end.'],
+          caramel: ['Salted caramel', ['Caramel sauce', 'Flaky salt'], 'Swirl in 1/2 cup caramel sauce and a big pinch of flaky salt as you pour it into the pan.'] }[o.flavor];
+        let items, steps, plan, menu = F[0] + ' ice cream';
+        if (o.how === 'store') { items = [F[0] + ' ice cream (1.5 qt)']; steps = ['Take the ice cream out 10 minutes before scooping so it softens.']; plan = ['Grab the ice cream on your next trip', 'Toppings in bowls after dinner', 'Everyone names their sundae']; menu += ' (store-bought)'; }
+        else if (o.how === 'nochurn') { items = ['Heavy cream (2 cups)', 'Sweetened condensed milk', 'Vanilla'].concat(F[1]); menu += ' (homemade, no-churn)';
+          steps = ['Whisk 1 can (14 oz) sweetened condensed milk, 2 tsp vanilla and a pinch of salt in a big bowl. ' + F[2].replace(' (with an extra 1/4 cup sugar if using a maker)', '').replace(' at the end', ' after the next step'), 'Whip 2 cups cold heavy cream to stiff peaks (about 3 minutes with a mixer).', 'Fold a third of the cream into the condensed milk to lighten it, then gently fold in the rest.', 'Spread in a loaf pan, cover, and freeze at least 6 hours.'];
+          plan = ['Mix and freeze by 1pm (it needs 6 hours)', 'Toppings in bowls after dinner', 'Everyone names their sundae']; }
+        else { items = ['Heavy cream (2 cups)', 'Whole milk', 'Sugar', 'Vanilla'].concat(F[1]); menu += ' (homemade, ice cream maker)';
+          steps = ['The night before: put the maker bowl in the freezer (it needs 24 hours).', 'Whisk 2 cups heavy cream, 1 cup whole milk, 3/4 cup sugar, 1 Tbsp vanilla and a pinch of salt until the sugar dissolves. ' + F[2].replace(' (with an extra 1/4 cup sugar if using a maker)', ' Add an extra 1/4 cup sugar.'), 'Chill the base 1 hour, then churn 20 to 25 minutes until it looks like soft serve.', 'Add any mix-ins in the last minute of churning, then freeze 2 to 4 hours to firm up.'];
+          plan = ['Maker bowl in the freezer the night before', 'Churn by 3pm', 'Toppings in bowls after dinner']; }
+        return { menu: [menu, 'Toppings bar: ' + (o.tops.join(', ') || 'none')], items, steps, plan };
+      } },
+    { k: 'date', ic: '\u{1F56F}️', n: 'Date night in', d: 'Kids fed early, something nice for the two of you.',
+      opts: [{ id: 'diet', label: 'Dinner style', choices: [['meat', 'Meat or seafood'], ['veg', 'Vegetarian'], ['vegan', 'Vegan']] },
+        { id: 'kids', label: 'Kids dinner (at 5)', choices: [['mac', 'Mac and cheese'], ['ques', 'Cheese quesadillas'], ['bfd', 'Breakfast for dinner'], ['none', 'Kids are out tonight']] },
+        { id: 'dessert', label: 'Dessert', choices: [['straw', 'Chocolate-dipped strawberries'], ['lava', 'Molten chocolate cakes'], ['gelato', 'Store-bought gelato'], ['none', 'No dessert']] }],
+      dyn: { id: 'main', label: 'Pick the dinner', reset: 'diet', choicesFor: o => DATE_MAINS[o.diet].map((m, i) => [String(i), m.n, m.d]) },
+      build(o) {
+        const m = DATE_MAINS[o.diet][+o.main || 0], vegan = o.diet === 'vegan';
+        const K = { mac: ['Mac and cheese', ['Boxed mac and cheese']], ques: ['Cheese quesadillas', ['Flour tortillas', 'Shredded cheddar']], bfd: ['Pancakes and fruit', ['Pancake mix', 'Berries']], none: [null, []] }[o.kids];
+        const D = { straw: ['Chocolate-dipped strawberries', ['Strawberries', vegan ? 'Dairy-free dark chocolate' : 'Semi-sweet chocolate chips'], 'Dessert: melt 1 cup chocolate 30 seconds at a time in the microwave, stirring. Dip dry strawberries, set on parchment, and chill 20 minutes.'],
+          lava: ['Molten chocolate cakes', vegan ? ['Dairy-free dark chocolate', 'Coconut oil', 'Flour', 'Powdered sugar'] : ['Semi-sweet chocolate chips', 'Butter', 'Eggs', 'Powdered sugar', 'Flour'], vegan ? 'Dessert: melt 4 oz dark chocolate with 1/4 cup coconut oil, stir in 1/2 cup powdered sugar, 1/4 cup flour and 1/3 cup plant milk. Bake in 2 greased ramekins at 425°F for 12 minutes. Gooey center, not raw.' : 'Dessert: melt 4 oz chocolate with 1/4 cup butter. Whisk in 1/2 cup powdered sugar, 1 egg plus 1 yolk, and 2 Tbsp flour. Bake in 2 buttered ramekins at 425°F for 12 to 13 minutes, until the edges are set and the center jiggles. Rest 1 minute and flip onto plates.'],
+          gelato: ['Gelato', [vegan ? 'Dairy-free gelato or sorbet' : 'Gelato'], null], none: [null, [], null] }[o.dessert];
+        const menu = [m.n].concat(D[0] ? [D[0]] : [], K[0] ? ['Kids at 5: ' + K[0]] : []);
+        return { menu, items: m.items.concat(D[1], K[1]), steps: m.steps.concat(D[2] ? [D[2]] : []), plan: (K[0] ? ['Kids eat at 5, bedtime routine starts early'] : ['Kids are out: start whenever you like']).concat(['Phones away, playlist on', 'Dinner at 7:30, dessert on the couch']) };
+      } },
+    { k: 'sleepover', ic: '\u{1F3D5}️', n: 'Sleepover snacks', d: 'A snack mix station, a sweet treat and a big breakfast.',
+      opts: [{ id: 'treat', label: 'Evening treat', choices: [['smores', 'S’mores dip (oven)'], ['brownie', 'Brownie sundaes'], ['none', 'Just the snack mix']] },
+        { id: 'bfast', label: 'Morning breakfast', choices: [['pancakes', 'Pancakes'], ['waffles', 'Waffles'], ['rolls', 'Cinnamon rolls'], ['none', 'No breakfast']] },
+        { id: 'sour', toggle: 'Make it sourdough (pancakes or waffles)' }],
+      tops: ['Chex cereal', 'Goldfish crackers', 'Mini pretzels', 'Popcorn', 'Teddy Grahams', 'Mini M&Ms', 'Mini marshmallows', 'Chocolate chips', 'Yogurt-covered raisins', 'Freeze-dried strawberries', 'Cheez-Its', 'Snack-size zip bags'],
+      topsOn: ['Chex cereal', 'Goldfish crackers', 'Mini pretzels', 'Mini M&Ms', 'Mini marshmallows', 'Teddy Grahams', 'Snack-size zip bags'],
+      topsLabel: 'Snack mix station',
+      build(o) {
+        let items = [], steps = ['Snack mix: set each pick out in its own bowl with a scoop. Everyone fills a zip bag with their own mix.'], menu = ['Build-your-own snack mix'];
+        if (o.treat === 'smores') { menu.push('S’mores dip'); items.push('Chocolate chips', 'Large marshmallows', 'Graham crackers'); steps.push('S’mores dip: heat the oven to 450°F. Spread 2 cups chocolate chips in a cast iron or 8-inch baking dish, cover with halved large marshmallows, and bake 6 to 8 minutes until the tops are toasty. Scoop with graham crackers.'); }
+        if (o.treat === 'brownie') { menu.push('Brownie sundaes'); items.push('Brownie mix', 'Eggs', 'Vanilla ice cream', 'Hot fudge sauce', 'Whipped cream'); steps.push('Brownies: bake the mix in a 9x13 that afternoon. At sundae time, warm squares 10 seconds, top with a scoop of ice cream, hot fudge and whipped cream.'); }
+        if (o.bfast === 'pancakes' || o.bfast === 'waffles') { const p = PANCAKES(o.sour, o.bfast === 'waffles'); menu.push(p.name + ' breakfast'); items.push(...p.items, 'Berries', 'Maple syrup'); steps.push(...p.steps); }
+        if (o.bfast === 'rolls') { menu.push('Cinnamon rolls'); items.push('Refrigerated cinnamon rolls (2 cans)', 'Heavy cream'); steps.push('Cinnamon roll hack: arrange the rolls in a greased 9x13, pour 1/2 cup heavy cream around them, and bake per the can plus 5 minutes. Ice while warm. Super soft and gooey.'); }
+        return { menu, items, steps, plan: ['Text parents to ask about allergies', 'Snack mix station at 7', (o.bfast === 'none' ? 'Sleep in' : 'Breakfast before pickup')] };
+      } },
+    { k: 'game', ic: '\u{1F3C8}', n: 'Game day spread', d: 'Food you can eat from the couch.',
+      opts: [{ id: 'main', label: 'The main', choices: [['wings', 'Crispy oven wings'], ['meatballs', 'Slow cooker BBQ meatballs'], ['sliders', 'Cheeseburger sliders'], ['nachos', 'Sheet pan nachos']] },
+        { id: 'dip', label: 'The dip', choices: [['queso', 'Slow cooker queso'], ['buffalo', 'Buffalo chicken dip'], ['seven', '7-layer dip'], ['none', 'No dip']] }],
+      tops: ['Tortilla chips', 'Carrots', 'Celery', 'Ranch', 'Blue cheese dressing', 'Potato chips', 'Pickles', 'Cookies'],
+      topsOn: ['Tortilla chips', 'Carrots', 'Celery', 'Ranch'], topsLabel: 'On the side',
+      build(o) {
+        const M = { wings: ['Crispy oven wings', ['Chicken wings (3 lb)', 'Baking powder', 'Garlic powder', 'Buffalo sauce', 'Butter'], ['Wings: pat 3 lb wings very dry, toss with 1 Tbsp baking powder (not soda), 1 tsp salt and 1 tsp garlic powder. Bake on a rack at 250°F 30 minutes, then 425°F 40 to 45 minutes until crispy. Toss in 1/2 cup buffalo sauce melted with 3 Tbsp butter.']],
+          meatballs: ['Slow cooker BBQ meatballs', ['Frozen meatballs (2 lb)', 'BBQ sauce', 'Grape jelly'], ['Meatballs: put 2 lb frozen meatballs in the slow cooker with 1 1/2 cups BBQ sauce and 1 cup grape jelly. Cook on LOW 4 hours (or HIGH 2), stirring once. Serve with toothpicks.']],
+          sliders: ['Cheeseburger sliders', ['Ground beef (1.5 lb)', 'Hawaiian rolls', 'American cheese', 'Onion', 'Butter', 'Pickles', 'Ketchup'], ['Sliders: brown 1 1/2 lb beef with a diced onion, salt and pepper; drain. Slice a 12-pack of Hawaiian rolls in half as one slab. Layer the bottom with beef, then cheese slices and pickles, and put the tops on. Brush with 3 Tbsp melted butter. Bake at 350°F 15 minutes, covered for the first 10.']],
+          nachos: ['Sheet pan nachos', ['Tortilla chips', 'Ground beef (1 lb)', 'Taco seasoning', 'Shredded Mexican cheese', 'Black beans', 'Pico de gallo', 'Sour cream', 'Jalapeños'], ['Nachos: brown 1 lb beef with taco seasoning. Spread chips on a lined sheet pan in one layer, top with beef, rinsed beans and 3 cups cheese, then a second layer of chips and cheese. Bake at 400°F 8 to 10 minutes. Top with pico, sour cream and jalapeños.']] }[o.main];
+        const D = { queso: ['Slow cooker queso', ['Velveeta (32 oz)', 'Rotel tomatoes'], 'Queso: cube 32 oz Velveeta into the slow cooker with 2 cans Rotel (not drained). LOW 2 hours, stirring every 30 minutes, then Keep Warm.'],
+          buffalo: ['Buffalo chicken dip', ['Rotisserie chicken', 'Cream cheese', 'Buffalo sauce', 'Ranch', 'Shredded mozzarella'], 'Buffalo dip: mix 2 cups shredded rotisserie chicken, 8 oz softened cream cheese, 1/2 cup buffalo sauce, 1/2 cup ranch and 1 cup mozzarella. Bake at 350°F 20 minutes until bubbly.'],
+          seven: ['7-layer dip', ['Refried beans', 'Taco seasoning', 'Sour cream', 'Guacamole', 'Salsa', 'Shredded cheddar', 'Tomatoes', 'Green onions'], '7-layer dip: in a 9x13, layer refried beans, sour cream mixed with 1 Tbsp taco seasoning, guacamole, salsa, cheddar, diced tomatoes and green onions. Chill until kickoff.'],
+          none: [null, [], null] }[o.dip];
+        return { menu: [M[0]].concat(D[0] ? [D[0]] : []), items: M[1].concat(D[1]), steps: M[2].concat(D[2] ? [D[2]] : []), plan: ['Slow cooker on by noon', 'Dip warm before kickoff', 'Halftime: refill the snacks'] };
+      } },
+    { k: 'late', ic: '\u{1F319}', n: 'Late-night snacks', d: 'After the kids are asleep. A grown-up snack board.',
+      opts: [{ id: 'warm', label: 'Something warm', choices: [['brie', 'Baked brie with jam'], ['pop', 'Parmesan truffle popcorn'], ['dates', 'Bacon-wrapped dates'], ['none', 'Just the board']] }],
+      tops: ['Brie', 'Sharp white cheddar', 'Manchego', 'Salami', 'Prosciutto', 'Crackers', 'Baguette', 'Grapes', 'Apple', 'Fig jam', 'Honey', 'Marcona almonds', 'Olives', 'Cornichons', 'Dark chocolate'],
+      topsOn: ['Sharp white cheddar', 'Manchego', 'Salami', 'Crackers', 'Grapes', 'Fig jam', 'Marcona almonds', 'Dark chocolate'], topsLabel: 'On the board',
+      build(o) {
+        const W = { brie: ['Baked brie with jam', ['Brie (8 oz wheel)', 'Fig jam'], 'Baked brie: score the top of an 8 oz wheel, spoon over 2 Tbsp fig jam, and bake at 350°F 12 to 15 minutes until soft in the middle. Drizzle with honey.'],
+          pop: ['Parmesan truffle popcorn', ['Popcorn kernels', 'Parmesan', 'Truffle salt'], 'Popcorn: pop 1/3 cup kernels in 2 Tbsp oil, toss with 2 Tbsp melted butter, 1/4 cup finely grated parmesan and a pinch of truffle salt.'],
+          dates: ['Bacon-wrapped dates', ['Medjool dates', 'Bacon', 'Goat cheese'], 'Dates: pit 12 dates, stuff each with a little goat cheese, wrap in a half slice of bacon, and bake at 400°F 15 to 18 minutes, turning once.'],
+          none: [null, [], null] }[o.warm];
+        return { menu: ['Cheese and charcuterie board'].concat(W[0] ? [W[0]] : []), items: W[1], steps: ['Board: take cheese out 30 minutes early so it tastes like something. Slice hard cheeses, leave soft ones whole with a knife. Fold the meats, pile the fruit, fill gaps with nuts and chocolate.'].concat(W[2] ? [W[2]] : []), plan: ['Kids in bed', 'Board on the coffee table', 'Pick the show'] };
+      } },
+    { k: 'bday', ic: '\u{1F382}', n: 'Birthday breakfast', d: 'Their favorite breakfast, candles included.',
+      opts: [{ id: 'what', label: 'Breakfast', choices: [['pancakes', 'Funfetti pancakes'], ['waffles', 'Funfetti waffles'], ['rolls', 'Cinnamon rolls']] },
+        { id: 'sour', toggle: 'Make it sourdough (pancakes or waffles)' }],
+      tops: ['Whipped cream', 'Rainbow sprinkles', 'Strawberries', 'Blueberries', 'Chocolate chips', 'Maple syrup', 'Bacon', 'Orange juice', 'Birthday candles'],
+      topsOn: ['Whipped cream', 'Rainbow sprinkles', 'Strawberries', 'Maple syrup', 'Birthday candles'], topsLabel: 'Toppings and extras',
+      build(o) {
+        if (o.what === 'rolls') return { menu: ['Birthday cinnamon rolls'], items: ['Refrigerated cinnamon rolls (2 cans)', 'Heavy cream'], steps: ['Arrange the rolls in a greased 9x13, pour 1/2 cup heavy cream around them, and bake per the can plus 5 minutes. Ice while warm, add sprinkles and candles.'], plan: ['Hide the candles the night before', 'Rolls in the oven before they wake up', 'Sing before anyone eats'] };
+        const p = PANCAKES(o.sour, o.what === 'waffles', true);
+        return { menu: [p.name], items: p.items.concat(['Rainbow sprinkles']), steps: p.steps.concat(['Stack them high, top with whipped cream and sprinkles, and add the candles.']), plan: ['Hide the candles the night before', o.sour ? 'Feed the starter or save discard the night before' : 'Measure the dry ingredients the night before', 'Sing before anyone eats'] };
+      } },
+  ];
+  const evOn = di => H.list('k.events').filter(e => e.date === di || (e.every != null && e.every === U.pd(di).getDay() && (!e.from || di >= e.from)));
+  function runEvents() {
+    const t = U.today(), tmr = addDays(t, 1), wk = isoWeek(tmr);
+    H.list('k.events').forEach(e => {
+      const due = e.every != null ? (e.every === tmr.getDay() || e.every === t.getDay()) && e.lastAdded !== wk : false;
+      if (!due) return; addItems(e.items || [], e.title); H.put('k.events', { id: e.id, lastAdded: wk });
+    });
+  }
+  function addItems(names, why) {
+    const tally = { added: 0, have: 0, dupe: 0, by: {}, seen: new Set() };
+    names.forEach(n => addFor(null, n, tally)); H.list('k.items').filter(i => !i.done && i.from === 'the meal plan' && names.some(n => n.toLowerCase() === i.text.toLowerCase())).forEach(i => H.put('k.items', { id: i.id, from: why }));
+    return tally;
+  }
+  function specialSheet(sp) {
+    const t = U.today(), days = [...Array(10)].map((_, i) => U.iso(addDays(t, i)));
+    const want = sp.k === 'icecream' ? 5 : sp.k === 'movie' ? 5 : sp.k === 'date' ? 6 : sp.k === 'game' ? 0 : null;
+    let di = (want == null ? null : days.find(x => U.pd(x).getDay() === want)) || days[1], weekly = false;
+    const o = { tops: [...(sp.topsOn || [])] }; (sp.opts || []).forEach(q => o[q.id] = q.toggle ? false : q.choices[0][0]);
+    const cur = () => sp.build ? sp.build(o) : { menu: sp.menu, items: sp.items, steps: [], plan: sp.plan };
+    const off = new Set();
+    const dynH = () => { if (!sp.dyn) return ''; const ch = sp.dyn.choicesFor(o); return `<p class="lbl2">${esc(sp.dyn.label)}</p><div class="jpick jcol">${ch.map(c => `<button class="${o[sp.dyn.id] === c[0] ? 'on' : ''}" data-dyn="${c[0]}">${esc(c[1])}<small>${esc(c[2] || '')}</small></button>`).join('')}</div>`; };
+    if (sp.dyn) o[sp.dyn.id] = '0';
+    const body = () => { const c = cur(); const all = [...new Set(c.items.concat(o.tops))]; return `<p class="lbl2">On the menu</p><ul class="menu">${c.menu.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${c.steps.length ? `<details class="card soft" style="padding:10px 14px"><summary class="f">How to make it</summary><ol style="margin:8px 0 0 18px;padding:0">${c.steps.map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></details>` : ''}
+      <p class="lbl2">Shopping list <small style="opacity:.6;font-weight:500">(tap to skip one. We also skip what your pantry has)</small></p><div class="chips">${all.map(x => `<button class="pill ${off.has(x) ? '' : 'on'}" data-it="${esc(x)}">${esc(x)}</button>`).join('')}</div>`; };
+    U.sheet(`<p class="sp-ic" aria-hidden="true">${sp.ic}</p><h2 style="margin-top:0">${esc(sp.n)}</h2><p class="note">${esc(sp.d)}</p>
+      ${(sp.opts || []).map(q => q.toggle ? `<label class="fld ck"><input type="checkbox" data-tog="${q.id}"><span>${esc(q.toggle)}</span></label>` : `<label class="fld"><span>${esc(q.label)}</span><select data-opt="${q.id}">${q.choices.map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>${sp.dyn && sp.dyn.reset === q.id ? '<div id="spdyn">' + dynH() + '</div>' : ''}`).join('')}
+      ${sp.tops ? `<p class="lbl2">${esc(sp.topsLabel || 'Toppings bar')} <small style="opacity:.6;font-weight:500">(tap to pick)</small></p><div class="chips">${sp.tops.map(x => `<button class="pill ${o.tops.includes(x) ? 'on' : ''}" data-top="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      <div id="spb">${body()}</div>
+      <p class="lbl2">When?</p><div class="pills dayp">${days.map(x => `<button class="pill ${x === di ? 'on' : ''}" data-di="${x}">${x === U.iso(t) ? 'Today' : U.pd(x).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' })}</button>`).join('')}</div>
+      <label class="fld ck" style="margin-top:10px"><input type="checkbox" id="wk"><span>Make it a weekly thing</span></label>
+      <button class="btn w a" id="go" style="margin-top:12px">Plan it and add to my lists</button>`, (s, close) => {
+      const redraw = () => { s.querySelector('#spb').innerHTML = body(); const dd = s.querySelector('#spdyn'); if (dd) dd.innerHTML = dynH(); };
+      s.querySelectorAll('[data-tog]').forEach(c => c.onchange = () => { o[c.dataset.tog] = c.checked; redraw(); });
+      s.querySelectorAll('[data-opt]').forEach(sel => sel.onchange = () => { o[sel.dataset.opt] = sel.value; if (sp.dyn && sp.dyn.reset === sel.dataset.opt) o[sp.dyn.id] = '0'; redraw(); });
+      s.addEventListener('click', e => {
+        const d = e.target.closest('[data-di]'); if (d) { di = d.dataset.di; s.querySelectorAll('[data-di]').forEach(b => b.classList.toggle('on', b === d)); HJoy.tick(d); return; }
+        const dy = e.target.closest('[data-dyn]'); if (dy) { o[sp.dyn.id] = dy.dataset.dyn; HJoy.tick(dy); redraw(); return; }
+        const tp = e.target.closest('[data-top]'); if (tp) { const x = tp.dataset.top; o.tops = o.tops.includes(x) ? o.tops.filter(y => y !== x) : sp.tops.filter(y => y === x || o.tops.includes(y)); tp.classList.toggle('on'); HJoy.tick(tp); redraw(); return; }
+        const it = e.target.closest('[data-it]'); if (it) { const x = it.dataset.it; off.has(x) ? off.delete(x) : off.add(x); it.classList.toggle('on'); HJoy.tick(it); return; }
+        if (e.target.id === 'go') {
+          const c = cur(); weekly = s.querySelector('#wk').checked; const items = [...new Set(c.items.concat(o.tops))].filter(x => !off.has(x)), wd = U.pd(di).getDay();
+          H.put('k.events', { kind: sp.k, title: sp.n, icon: sp.ic, date: weekly ? null : di, every: weekly ? wd : null, from: di, menu: c.menu, items, plan: c.plan, steps: c.steps, lastAdded: weekly ? isoWeek(U.pd(di)) : '' });
+          const tally = addItems(items, sp.n); close();
+          HJoy.done(sp.n + (weekly ? ' every ' + DAYS[wd] : ', ' + (di === U.iso(t) ? 'tonight' : DAYS[wd])), tally.added ? tally.added + ' things on your lists' : 'You have everything already');
+        }
+      });
+    });
+  }
+  function dreamSheet() {
+    U.sheet(`<h2>Dream one up ✨</h2><p class="note" style="margin-bottom:10px">Tell us the occasion. We’ll plan the food and the shopping list.</p>
+      <label class="fld"><textarea id="tx" rows="3" placeholder="Backyard campout Saturday with s’mores, 6 kids"></textarea></label>
+      <div class="chips">${['Teacher appreciation brunch', 'Snow day hot cocoa bar', 'Fondue night', 'Taco bar for 12'].map(x => `<button class="pill" data-mk="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <button class="btn smb w" id="go">Plan it ✨</button>${trial()}`, (s, close) => {
+      s.addEventListener('click', async e => {
+        const k = e.target.closest('[data-mk]'); if (k) { s.querySelector('#tx').value = k.dataset.mk; return; }
+        if (e.target.id !== 'go') return; const v = s.querySelector('#tx').value.trim(); if (!v) return s.querySelector('#tx').focus();
+        const days = [...Array(10)].map((_, i) => U.iso(addDays(U.today(), i)));
+        let res; try { res = await HSmart.run('plan_week', { recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [] })), days, slots: ['s', 'd'], existing: H.list('k.meals').filter(x => days.includes(x.date)).map(x => ({ date: x.date, slot: x.slot })), people: U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' })), notes: 'Plan ONLY this one occasion, nothing else: ' + v + '. Put its food as text meals on the day it happens (pick the most likely day if none is given). Put everything to buy in extras.' }, 'Planning it…'); } catch (x) { return; }
+        const r = res.result || {}, ms = (Array.isArray(r.meals) ? r.meals : []).filter(m => m && days.includes(m.date)), di = (ms[0] && ms[0].date) || days[1];
+        const items = strs((r.extras || []).map(x => x && (x.text || x.name)));
+        H.put('k.events', { kind: 'dream', title: v.slice(0, 60), icon: '✨', date: di, menu: ms.map(m => m.text || (rec(m.recipe_id) || {}).name).filter(Boolean), items, plan: [], note: String(r.note || '').slice(0, 300) });
+        const tally = addItems(items, v.slice(0, 40)); close();
+        HJoy.done('Planned for ' + DAYS[U.pd(di).getDay()], tally.added ? tally.added + ' things on your lists' : 'Nothing new to buy');
+      });
+    });
+  }
+  function eventSheet(ev) {
+    U.sheet(`<p class="sp-ic" aria-hidden="true">${ev.icon || '✨'}</p><h2 style="margin-top:0">${esc(ev.title)}</h2><p class="note">${ev.every != null ? 'Every ' + DAYS[ev.every] : U.pd(ev.date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</p>${ev.note ? `<p>${esc(ev.note)}</p>` : ''}
+      ${(ev.menu || []).length ? `<p class="lbl2">On the menu</p><ul class="menu">${ev.menu.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${(ev.steps || []).length ? `<details class="card soft" style="padding:10px 14px"><summary class="f">How to make it</summary><ol style="margin:8px 0 0 18px;padding:0">${ev.steps.map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></details>` : ''}
+      ${(ev.plan || []).length ? `<p class="lbl2">The game plan</p><div class="card soft">${ev.plan.map((x, i) => `<div class="row"><button class="chk ${(ev.done || []).includes(i) ? 'on' : ''}" data-pi="${i}" aria-label="${esc(x)}"></button><div class="gr">${esc(x)}</div></div>`).join('')}</div>` : ''}
+      ${(ev.items || []).length ? `<p class="lbl2">Shopping</p><p class="note">${ev.items.map(esc).join(', ')}</p><button class="btn ghost w" id="ad" style="margin-top:6px">Add these to my list again</button>` : ''}
+      <button class="lk" id="rm" style="margin-top:14px">${ev.every != null ? 'Stop doing this weekly' : 'Cancel this one'}</button>`, (s, close) => {
+      s.addEventListener('click', e => {
+        const c = e.target.closest('[data-pi]'); if (c) { const i = +c.dataset.pi, d = new Set(ev.done || []); d.has(i) ? d.delete(i) : d.add(i); ev.done = [...d]; H.put('k.events', { id: ev.id, done: ev.done }); c.classList.toggle('on'); HJoy.tick(c); return; }
+        if (e.target.id === 'ad') { const t = addItems(ev.items, ev.title); close(); return HJoy.done(t.added ? t.added + ' things on your lists' : 'Already on your list or in your pantry'); }
+        if (e.target.id === 'rm') { H.del('k.events', ev.id); close(); U.toast(ev.title + ' removed'); }
+      });
+    });
+  }
+  // ---------- WEEK ----------
+  let wkOff = 0, showEarly = false;
+  function week(m) {
+    const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7) + wkOff * 7);
+    let h = wkOff === 0 ? `<div class="h"><h2>Plan a night</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '';
+    h += `<div class="h"><h2>${wkOff === 0 ? 'This week' : wkOff === 1 ? 'Next week' : 'Week of ' + mon.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</h2><span><button class="ib" data-wk="-1">&#8249;</button> <button class="ib" data-wk="1">&#8250;</button></span></div>`;
+    const tdi = (t.getDay() + 6) % 7, fold = wkOff === 0 && tdi > 0 && !showEarly;
+    if (fold) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">Show earlier this week (${tdi} day${tdi > 1 ? 's' : ''}) ›</button>`;
+    else if (wkOff === 0 && tdi > 0) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">‹ Hide earlier days</button>`;
+    for (let i = fold ? tdi : 0; i < 7; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i); const di = U.iso(d), isT = di === U.iso(t);
+      const nm = x => esc(x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text), din = mealsOn(di).filter(x => x.slot === 'd'), past = d < t;
+      h += `<section class="kday ${isT ? 'now' : ''} ${past ? 'past' : ''}"><div class="kd-d" aria-hidden="true"><b>${d.toLocaleDateString('en-US', { weekday: 'short' })}</b><i>${d.getDate()}</i></div><div class="kd-b">
+        <p class="kd-t">${isT ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'long' })}<span class="sr"> ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span></p>
+        ${evOn(di).map(ev => `<button class="kd-ev" data-ev="${ev.id}">${ev.icon || '\u2728'} ${esc(ev.title)}${ev.every != null ? '<small>weekly</small>' : ''}</button>`).join('')}
+        ${din.length ? din.map(x => `<button class="kd-din" data-meal="${x.id}">${nm(x)}</button>`).join('') : `<button class="kd-add" data-plan="${di}|d">+ Plan dinner</button>`}
+        <div class="kd-sm">${[['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack']].map(([sl, n]) => { const ms = mealsOn(di).filter(x => x.slot === sl); return ms.length ? ms.map(x => `<button class="kd-chip" data-meal="${x.id}"><small>${n}</small>${nm(x)}</button>`).join('') : `<button class="kd-chip ghost" data-plan="${di}|${sl}">+ ${n}</button>`; }).join('')}</div>
+      </div></section>`;
+    }
+    h += `<div class="grid2"><button class="btn a" id="pmw">Plan my week</button><button class="btn ghost" id="wl">What do I need to buy?</button></div><button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
+    const dow = (t.getDay() + 6) % 7;
+
+    m.innerHTML = h; if (wkOff === 0) guide(m);
+    m.onclick = e => {
+      if (e.target.id === 'early') { showEarly = !showEarly; return app.rerender(); }
+      const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }
+      const evb = e.target.closest('[data-ev]'); if (evb) return eventSheet(H.get('k.events', evb.dataset.ev));
+      if (e.target.closest('#pmd')) return dayPlanAsk();
+      if (e.target.id === 'pmw') return planMyWeek(wkOff === 0 ? null : [...Array(7)].map((_, i) => U.iso(addDays(mon, i))));
+      const pw = e.target.closest('[data-pw]'); if (pw) { planWhen = pw.dataset.pw; m.querySelectorAll('[data-pw]').forEach(b => b.classList.toggle('on', b === pw)); return; }
+      if (e.target.id === 'pwgo') return planWeek((m.querySelector('#pwn') || {}).value || '', dow < 6 ? planWhen : 'next');
+      const w = e.target.closest('[data-wk]'); if (w) { wkOff += +w.dataset.wk; return app.rerender(); }
+      const p = e.target.closest('[data-plan]'); if (p) return planSheet(...p.dataset.plan.split('|'));
+      const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('k.meals', ml.dataset.meal));
+      if (e.target.id === 'wl') { const ents = []; for (let k = 0; k < 7; k++) { const di = U.iso(addDays(mon, k)); if (wkOff === 0 && U.pd(di) < U.today()) continue; mealsOn(di).forEach(x => { const r = rec(x.recipe); ents.push(r ? { r } : { text: x.text, from: x.text }); }); } return shopReview('Shopping for ' + (wkOff === 0 ? 'the rest of this week' : 'that week'), ents); }
+    };
+  }
+  let planWhen = 'next';
+  async function planWeek(notes, when) {
+    const t = U.today(), start = when === 'rest' ? addDays(t, 1) : addDays(monOf(t), 7), end = when === 'rest' ? addDays(monOf(t), 7) : addDays(start, 7);
+    const days = []; for (let d = new Date(start); d < end; d = addDays(d, 1)) days.push(U.iso(d));
+    const recipes = H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [] }));
+    if (!recipes.length) return U.toast('Add a few recipes first, then we can plan from them.');
+    const existing = H.list('k.meals').filter(x => days.includes(x.date)).map(x => ({ date: x.date, slot: x.slot, recipe_id: x.recipe || null, text: x.recipe ? undefined : x.text }));
+    const people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
+    let res; try { res = await HSmart.run('plan_week', { recipes, days, slots: ['d'], existing, people, notes: notes.trim() }, 'Planning your week…'); } catch (e) { return; }
+    const r = res.result || {}, taken = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot)), seen = new Set();
+    const plan = (Array.isArray(r.meals) ? r.meals : []).map(x => ({ date: x && x.date, slot: okSlot(x && x.slot), rid: x && (x.recipe_id || x.recipe || x.id) }))
+      .filter(x => days.includes(x.date) && rec(x.rid) && !seen.has(x.date + '|' + x.slot) && seen.add(x.date + '|' + x.slot))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
+    const fresh = plan.filter(x => !taken.has(x.date + '|' + x.slot));
+    const dn0 = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    U.sheet(`<h2>&#10024; Your week</h2>${r.note ? `<p class="note" style="margin-bottom:10px">${esc(r.note)}</p>` : ''}
+      <div class="card soft">${plan.length ? plan.map(x => { const busy = taken.has(x.date + '|' + x.slot); return `<div class="row ${busy ? 'done' : ''}"><div class="gr"><small>${dn0(x.date)}${x.slot !== 'd' ? ' · ' + SLOTS.find(s => s[0] === x.slot)[1] : ''}</small><b class="f">${esc(rec(x.rid).name)}</b>${busy ? '<small>Already planned, we\'ll skip it</small>' : ''}</div></div>`; }).join('') : '<p class="empty">No plan came back this time. Try again in a minute.</p>'}</div>
+      ${fresh.length ? `<button class="btn w a" id="use">Use this plan (${fresh.length} dinner${fresh.length === 1 ? '' : 's'})</button>` : ''}${smartFoot(res)}`, (s, close) => {
+      const u = s.querySelector('#use'); if (u) u.onclick = () => {
+        const now = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot)); let n = 0;
+        fresh.forEach(x => { if (!now.has(x.date + '|' + x.slot)) { H.put('k.meals', { date: x.date, slot: x.slot, recipe: x.rid }); n++; } });
+        close(); wkOff = Math.round((monOf(U.pd(days[0])) - monOf(t)) / (7 * 864e5)); app.rerender(); U.toast(n + ' dinner' + (n === 1 ? '' : 's') + ' planned. The whole house sees it.');
+      };
+    });
+  }
+  function planSheet(date, slot) {
+    const rs = H.list('k.recipes').sort((a, b) => a.name.localeCompare(b.name));
+    U.sheet(`<h2>${SLOTS.find(s => s[0] === slot)[1]}, ${U.pd(date).toLocaleDateString('en-US', { weekday: 'long' })}</h2>
+      <div class="add"><input id="tx" placeholder="Type a meal, like leftovers"><button class="btn" id="ad">Add</button></div>
+      <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc((r.tags || []).join(' · '))}</small></div><span>+</span></div>`).join('') || '<p class="empty">No recipes yet</p>'}</div>`, (s, close) => {
+      s.querySelector('#ad').onclick = () => { const v = s.querySelector('#tx').value.trim(); if (v) { H.put('k.meals', { date, slot, text: v }); close(); } };
+      s.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { H.put('k.meals', { date, slot, recipe: r.dataset.r }); close(); } });
+    });
+  }
+  function mealSheet(ml) {
+    const r = rec(ml.recipe);
+    U.sheet(`<h2>${esc(r ? r.name : ml.text)}</h2>${r ? '<button class="btn w" id="op" style="margin-bottom:8px">Open recipe</button>' : ''}${ml.slot === 'd' ? '<button class="btn w ghost" id="qk" style="margin-bottom:8px">Too much tonight? Quick options</button>' : ''}
+      <label class="fld"><span>Move to</span><input type="date" id="dt" value="${ml.date}"></label>
+      <label class="fld"><span>Meal</span><select id="sl">${SLOTS.map(s => `<option value="${s[0]}" ${s[0] === ml.slot ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
+      <button class="btn w a" id="mv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove from the plan</button>`, (s, close) => {
+      const op = s.querySelector('#op'); if (op) op.onclick = () => { close(); recipeSheet(r); };
+      const qk = s.querySelector('#qk'); if (qk) qk.onclick = () => { close(); quickSwap(ml); };
+      s.querySelector('#mv').onclick = () => { H.put('k.meals', { id: ml.id, date: s.querySelector('#dt').value, slot: s.querySelector('#sl').value }); close(); U.toast('Moved. The whole house sees it.'); };
+      s.querySelector('#rm').onclick = () => { H.del('k.meals', ml.id); close(); };
+    });
+  }
+
+
+  // ---------- TOO MUCH TONIGHT? ----------
+  const EASY_IDEAS = ['Breakfast for dinner', 'Quesadillas', 'Leftovers night', 'Frozen pizza', 'Takeout'];
+  function quickSwap(ml) {
+    const r = rec(ml.recipe), name = r ? r.name : ml.text, day = U.pd(ml.date);
+    const easy = H.list('k.recipes').filter(x => x.id !== ml.recipe && (x.tags || []).some(t => /easy|quick|freezer/i.test(t)) && !(x.tags || []).some(t => /breakfast|snack|bread/i.test(t)));
+    U.sheet(`<h2>Too much tonight?</h2><p class="note" style="margin-bottom:12px">Totally normal. Here’s how to keep ${esc(name.toLowerCase())} without the work, or swap it for something easier.</p>
+      ${r ? `<button class="tool" id="fast"><span aria-hidden="true">⏱️</span><span><b>Make a 20-minute version ✨</b><small>Same dinner, shortcuts and fewer steps</small></span></button>` : ''}
+      <p class="lbl2">Or swap it for something easy</p><div class="jpick">${easy.map(x => `<button data-r="${x.id}">${esc(x.name)}<small>From your recipes</small></button>`).join('')}${EASY_IDEAS.map(t => `<button class="jsm" data-t="${t}">${t}</button>`).join('')}</div>
+      <label class="fld ck" style="margin-top:12px"><input type="checkbox" id="keep" checked><span>Move ${esc(name)} to the next open night</span></label>`, (s, close) => {
+      const f = s.querySelector('#fast'); if (f) f.onclick = () => { close(); yourWay(r, 'A 20-minute shortcut version for a busy weeknight: fewer steps and dishes, smart shortcuts like rotisserie chicken, pre-cut veggies or jarred sauce, and use what is already in my pantry'); };
+      s.addEventListener('click', e => {
+        const b = e.target.closest('[data-r],[data-t]'); if (!b) return; HJoy.tick(b);
+        let moved = '';
+        if (s.querySelector('#keep').checked) { for (let i = 1; i <= 14; i++) { const di = U.iso(addDays(day, i)); if (!dinnerOn(di)) { H.put('k.meals', { date: di, slot: ml.slot, recipe: ml.recipe, text: ml.text }); moved = DAYS[U.pd(di).getDay()]; break; } } }
+        H.put('k.meals', b.dataset.r ? { id: ml.id, recipe: b.dataset.r, text: '' } : { id: ml.id, recipe: '', text: b.dataset.t });
+        close(); HJoy.done('Easier night, done', moved ? name + ' moved to ' + moved + '.' : 'Enjoy the break.');
+      });
+    });
+  }
+
+  // ---------- LATE-NIGHT SNACKS ----------
+  const SNACKS = [['Nachos', 'chips|cheese'], ['Cheese quesadilla', 'tortilla|cheese'], ['Popcorn', 'popcorn'], ['Cinnamon sugar toast', 'bread|butter'], ['Yogurt and berries', 'yogurt|berr'], ['Cheese and crackers', 'cheese|cracker'], ['Apples and peanut butter', 'apple|peanut'], ['Hot cocoa', 'milk|cocoa'], ['Berry smoothie', 'berr|milk'], ['Egg and toast', 'egg|bread'], ['Discard crackers', 'cracker'], ['Ice cream sundae', 'ice cream']];
+  function snackIdeas() {
+    const have = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name.toLowerCase());
+    return SNACKS.map(([n, need]) => { const miss = need.split('|').filter(k => !have.some(h => h.includes(k))); return { n, miss }; }).sort((a, b) => a.miss.length - b.miss.length);
+  }
+  function snackSheet() {
+    const ideas = snackIdeas(), ready = ideas.filter(x => !x.miss.length), close2 = ideas.filter(x => x.miss.length === 1);
+    U.sheet(`<p class="sp-ic" aria-hidden="true">\u{1F319}</p><h2 style="margin-top:0">Late-night snack</h2><p class="note" style="margin-bottom:12px">Ideas from what’s in your kitchen right now.</p>
+      ${ready.length ? `<p class="lbl2">You have everything for</p><div class="jpick">${ready.map(x => `<button data-n="${esc(x.n)}">${esc(x.n)}<small>Ready to go</small></button>`).join('')}</div>` : ''}
+      ${close2.length ? `<p class="lbl2">Almost</p><div class="jpick">${close2.map(x => `<button class="jsm" data-miss="${esc(x.n)}">${esc(x.n)}<small>Just missing ${esc(x.miss[0])}. Tap to add it to your list</small></button>`).join('')}</div>` : ''}
+      <button class="btn smb w" id="mk" style="margin-top:12px">Dream up a snack ✨</button>`, (s, close) => {
+      s.addEventListener('click', e => {
+        const n = e.target.closest('[data-n]'); if (n) { close(); return HJoy.done('Enjoy your ' + n.dataset.n.toLowerCase(), 'You earned it.'); }
+        const m = e.target.closest('[data-miss]'); if (m) { const it = ideas.find(x => x.n === m.dataset.miss); H.put('k.items', { text: it.miss[0].replace(/^berr$/, 'berries').replace(/^cracker$/, 'crackers').replace(/^chips$/, 'tortilla chips'), store: stores()[0], from: it.n }); HJoy.tick(m); m.querySelector('small').textContent = 'On your list'; return; }
+        if (e.target.id === 'mk') { close(); newRecipeWith('A quick late-night snack for two, 10 minutes, from what I have: ' + H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name).slice(0, 25).join(', ')); }
+      });
+    });
+  }
+  async function newRecipeWith(text) {
+    let res; try { res = await HSmart.run('recipe_new', { mode: 'make', text, people: U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' })) }, 'Writing your recipe…'); } catch (e) { return; }
+    previewRecipe(res.result || {}, () => newRecipeWith(text), res);
+  }
+
+  // ---------- SHOPPING REVIEW: see exactly what goes where before it's added ----------
+  function shopLines(entries) {
+    const pantry = H.list('k.pantry'), items = H.list('k.items'), seen = new Set(), out = [];
+    entries.forEach(({ r, text, from }) => {
+      const lines = r ? (r.ingredients || []).map(i => ({ name: ingName(i.t || i), store: i.store || r.store, from: r.name })) : String(text).split(/\s+and\s+|,\s*/).map(x => ({ name: x.trim(), from: from || 'the plan' }));
+      lines.forEach(l => {
+        const name = l.name.charAt(0).toUpperCase() + l.name.slice(1), key = name.toLowerCase().split(/[ ,]/)[0];
+        if (!key || /discard|starter|^water$|^leftovers$|^takeout|eating out/i.test(name) || seen.has(key)) return; seen.add(key);
+        const inP = pantry.find(p => (+p.qty || 0) > 0 && p.name.toLowerCase().includes(key)), onL = items.find(i => !i.done && i.text.toLowerCase().includes(key));
+        out.push({ name, from: l.from, store: okStore(l.store || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store), status: inP ? 'have' : onL ? 'listed' : 'need', where: inP ? inP.place || 'pantry' : onL ? onL.store : '' });
+      });
+    });
+    return out;
+  }
+  function shopReview(title, entries, after) {
+    const L = shopLines(entries), need = L.filter(x => x.status === 'need'), skip = L.filter(x => x.status !== 'need'), ss = stores();
+    if (!L.length) { U.toast('Nothing to shop for there'); return; }
+    const on = new Set(need.map((_, i) => i));
+    const by = ss.map(st => [st, need.map((x, i) => [x, i]).filter(([x]) => x.store === st)]).filter(g => g[1].length);
+    U.sheet(`<h2>${esc(title)}</h2><p class="note" style="margin-bottom:10px">${need.length ? 'Here’s what you need, sorted by store. Uncheck anything you don’t want.' : 'You already have everything.'}</p>
+      ${by.map(([st, xs]) => `<p class="lbl2">${esc(st)}</p><div class="card soft">${xs.map(([x, i]) => `<label class="row shop"><input type="checkbox" data-i="${i}" checked><span class="gr">${esc(x.name)}<small>for ${esc(x.from)}</small></span><select data-s="${i}" aria-label="Store for ${esc(x.name)}">${ss.map(o => `<option ${o === x.store ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}
+      ${skip.length ? `<details class="cart"><summary>Skipped ${skip.length}: already have ${skip.length > 1 ? 'them' : 'it'}</summary><div class="card soft">${skip.map(x => `<div class="row"><div class="gr">${esc(x.name)}<small>${x.status === 'have' ? 'In your ' + esc(String(x.where).toLowerCase()) : 'Already on your ' + esc(x.where) + ' list'}</small></div></div>`).join('')}</div></details>` : ''}
+      <div class="stick"><button class="btn w a" id="go">${need.length ? 'Add ' + need.length + ' to my lists' : 'Done'}</button></div>`, (s, close) => {
+      const go = s.querySelector('#go'), upd = () => { go.textContent = on.size ? 'Add ' + on.size + ' to my lists' : 'Done'; };
+      s.addEventListener('change', e => { const c = e.target.closest('[data-i]'); if (c) { c.checked ? on.add(+c.dataset.i) : on.delete(+c.dataset.i); upd(); } const t = e.target.closest('[data-s]'); if (t) need[+t.dataset.s].store = t.value; });
+      go.onclick = () => {
+        const tally = {}; [...on].forEach(i => { const x = need[i]; H.put('k.items', { text: x.name, store: x.store, from: x.from }); tally[x.store] = (tally[x.store] || 0) + 1; });
+        close(); const parts = Object.entries(tally).map(([k, v]) => k + ' ' + v);
+        if (parts.length) { HJoy.done('Added to your lists', parts.join(' · ')); curStore = Object.keys(tally)[0]; }
+        after && after(tally);
+      };
+    });
+  }
+  // ---------- LISTS ----------
+  let curStore = null;
+  function toList(r, mult) {
+    let n = 0; const pantry = H.list('k.pantry'), items = H.list('k.items');
+    (r.ingredients || []).forEach(ing => {
+      const name = ingName(ing.t || ing), key = name.toLowerCase().split(/[ ,]/)[0];
+      if (/discard|starter/i.test(name)) return;
+      if (pantry.some(p => (+p.qty || 0) > 0 && p.name.toLowerCase().includes(key))) return;
+      if (items.some(i => !i.done && i.text.toLowerCase().includes(key))) return;
+      H.put('k.items', { text: name, store: ing.store || r.store || stores()[0], from: r.name }); n++;
+    });
+    return n;
+  }
+  const dn = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const ASKS = ['Add ice cream every Friday', 'Move dinner to Thursday, we have soccer', 'Add Costco to my stores'];
+  async function askKitchen(text) {
+    if (!text) return U.toast('Type what you need first.');
+    const t = U.today(), mon = monOf(t), week = [];
+    for (let i = 0; i < 14; i++) { const d = addDays(mon, i), di = U.iso(d); week.push({ date: di, weekday: DAYS[d.getDay()], meals: mealsOn(di).map(x => ({ slot: x.slot, recipe: x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '' })) }); }
+    const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
+    let res; try { res = await HSmart.run('ask_kitchen', { text, context }, 'On it…'); } catch (e) { return; }
+    const r = res.result || {}, undo = [], done = [], notes = [];
+    const made = (doc, rr) => undo.push(() => H.del(doc, rr.id));
+    (Array.isArray(r.actions) ? r.actions : []).forEach(a => {
+      if (!a || typeof a !== 'object') return;
+      try {
+        switch (a.type) {
+          case 'add_item': { const tx = String(a.text || a.name || '').trim(); if (!tx) break; const st = okStore(a.store); made('k.items', H.put('k.items', { text: tx, store: st, from: 'asked' })); done.push(`Added ${tx} to ${st}`); break; }
+          case 'repeat_item': { const tx = String(a.text || a.name || '').trim(), wd = wkday(a.weekday ?? a.day); if (!tx || wd == null) break; const rr = addRepeat(tx, a.store, wd), t0 = Date.now() - 1; undo.push(() => { H.del('k.repeat', rr.id); H.list('k.items').filter(i => !i.done && i.text === tx && i.from === 'the weekly repeat' && i._c >= t0).forEach(i => H.del('k.items', i.id)); }); done.push(`${tx} lands on your ${okStore(rr.store)} list every ${DAYS[wd]}`); break; }
+          case 'add_meal': {
+            if (!isISO(a.date)) break; const slot = okSlot(a.slot); let rr = rec(a.recipe_id) || recByName(a.name);
+            if (!rr) { const nm = String(a.name || '').trim(); if (!nm) break; rr = H.put('k.recipes', { name: nm, tags: ['quick'], ingredients: [], steps: [] }); made('k.recipes', rr); }
+            made('k.meals', H.put('k.meals', { date: a.date, slot, recipe: rr.id })); done.push(`${rr.name} on ${dn(a.date)}`); break;
+          }
+          case 'move_meal': {
+            if (!isISO(a.from_date) || !isISO(a.to_date)) break; const on = mealsOn(a.from_date); const ml = on.find(x => x.slot === okSlot(a.slot)) || (on.length === 1 ? on[0] : null); if (!ml) break;
+            const was = { id: ml.id, date: ml.date, slot: ml.slot }; H.put('k.meals', { id: ml.id, date: a.to_date }); undo.push(() => H.put('k.meals', was));
+            done.push(`Moved ${(ml.recipe && rec(ml.recipe) ? rec(ml.recipe).name : ml.text || 'a meal')} to ${dn(a.to_date)}`); break;
+          }
+          case 'add_store': { const nm = String(a.name || a.store || '').trim(); const ss = stores(); if (!nm || ss.some(x => x.toLowerCase() === nm.toLowerCase())) break; H.setting('k.settings', { stores: ss.concat(nm) }); undo.push(() => H.setting('k.settings', { stores: stores().filter(x => x !== nm) })); done.push(`Added ${nm} to your stores`); break; }
+          case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break; made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
+          case 'note': { const tx = String(a.text || '').trim(); if (tx) notes.push(tx); break; }
+        }
+      } catch (e) { console.warn('skip action', a); }
+    });
+    U.sheet(`<h2>&#10024; Done</h2>${r.reply ? `<p style="margin:0 0 10px">${esc(r.reply)}</p>` : ''}
+      ${done.length ? `<div class="card soft">${done.map(d => `<div class="row"><span class="chk on" aria-hidden="true"></span><div class="gr">${esc(d)}</div></div>`).join('')}</div>` : (notes.length ? '' : '<p class="note">Nothing changed this time. Try saying it a different way.</p>')}
+      ${notes.map(n => `<div class="bt" style="margin-bottom:8px">${esc(n)}</div>`).join('')}
+      ${undo.length ? '<div class="grid2"><button class="btn ghost" id="un">Undo</button><button class="btn a" data-close>Looks good</button></div>' : '<button class="btn w a" data-close>OK</button>'}${smartFoot(res)}`, (s, close) => {
+      const un = s.querySelector('#un'); if (un) un.onclick = () => { undo.reverse().forEach(f => { try { f(); } catch (e) { } }); close(); U.toast('Undone'); };
+    });
+    if (done.length) { const ta = document.querySelector('#askt'); if (ta) ta.value = ''; }
+  }
+  function list(m) {
+    const ss = stores(); if (!curStore || !ss.includes(curStore)) curStore = ss[0];
+    const mine = H.list('k.items').filter(i => i.store === curStore), todo = mine.filter(i => !i.done), got = mine.filter(i => i.done);
+    const cnt = s => H.list('k.items').filter(i => i.store === s && !i.done).length;
+    const reps = H.list('k.repeat').sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
+    const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr">${esc(i.text)}${i.from ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
+    m.innerHTML = `<div class="pills sp">${ss.map(s => `<button class="pill ${s === curStore ? 'on' : ''}" data-st="${esc(s)}">${esc(s)}${cnt(s) ? ` <b class="ct">${cnt(s)}</b>` : ''}</button>`).join('')}<button class="pill ghostp" id="stn">Edit stores</button></div>
+      <div class="add"><input id="it" placeholder="Add to ${esc(curStore)}" autocomplete="off" enterkeyhint="done"><button class="btn" id="ia">Add</button></div>
+      <div class="card soft">${todo.length ? todo.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : 'Add something above, or plan your week and we’ll fill it in for you.'}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
+        ${got.length ? `<details class="cart"><summary>In the cart (${got.length})</summary>${got.map(row).join('')}<button class="lk" id="cl" style="margin-top:10px">Clear the cart</button></details>` : ''}</div>
+      <section class="card soft staples"><div class="h3"><b class="f">Weekly staples</b><button class="lk" id="rpn">+ Add one</button></div>
+        <p class="note" style="margin:2px 0 6px">Things you buy every week. On their day, they hop onto your list by themselves.</p>
+        ${reps.length ? reps.map(r => `<div class="row"><div class="gr">${esc(r.text)}<small>Every ${DAYS[r.weekday] || '?'} · ${esc(okStore(r.store))}</small></div><button class="ix" data-rx="${r.id}" aria-label="Stop ${esc(r.text)} repeating">&times;</button></div>`).join('') : `<p class="note" style="opacity:.8">Like milk on Sundays or ice cream on Fridays.</p>`}</section>
+      <button class="tool" id="rc"><span aria-hidden="true">\u{1F9FE}</span><span><b>Just got home from the store?</b><small>Snap the receipt and we’ll check things off and stock your pantry. ✨</small></span></button>
+      <section class="card sm ask"><b class="f">✨ Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Add milk to Costco and tacos on Friday" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
+        <div class="chips" style="margin:8px 0 0">${ASKS.slice(0, 2).map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>${trial()}</section>`;
+    const add = () => { const inp = m.querySelector('#it'), v = inp.value.trim(); if (!v) return inp.focus(); H.put('k.items', { text: v, store: curStore }); HJoy.tick(m.querySelector('#ia')); setTimeout(() => { const n = document.querySelector('#it'); n && n.focus(); }, 60); };
+    m.querySelector('#ia').onclick = add; m.querySelector('#it').onkeydown = e => { if (e.key === 'Enter') add(); };
+    m.querySelector('#askt').onkeydown = e => { if (e.key === 'Enter') askKitchen(e.target.value.trim()); };
+    m.onclick = e => {
+      const st = e.target.closest('[data-st]'); if (st) { curStore = st.dataset.st; return app.rerender(); }
+      const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('k.items', ck.dataset.ck); if (i.done) { H.put('k.items', { id: i.id, done: false }); return; }
+        const last = H.list('k.items').filter(x => x.store === curStore && !x.done).length === 1;
+        HJoy.check(ck, () => { H.put('k.items', { id: i.id, done: true }); if (last) HJoy.done(curStore + ' list done', ['Enjoy the drive home.', 'Nice work. That’s everything.', 'All checked. Go put your feet up.'][new Date().getDate() % 3]); }); return; }
+      const x = e.target.closest('[data-x]'); if (x) return H.del('k.items', x.dataset.x);
+      const rx = e.target.closest('[data-rx]'); if (rx) { const r = H.get('k.repeat', rx.dataset.rx); H.del('k.repeat', rx.dataset.rx); return U.toast((r ? r.text : 'That') + ' won’t repeat anymore'); }
+      const ak = e.target.closest('[data-ask]'); if (ak) { const ta = m.querySelector('#askt'); ta.value = ak.dataset.ask; ta.focus(); return; }
+      if (e.target.id === 'askgo') return askKitchen(m.querySelector('#askt').value.trim());
+      if (e.target.id === 'cl') { got.forEach(i => H.del('k.items', i.id)); return U.toast('Cart cleared'); }
+      if (e.target.closest('#rc')) return HReceipt.open();
+      if (e.target.id === 'pmw2') return planMyWeek();
+      if (e.target.id === 'rpn') return stapleSheet();
+      if (e.target.id === 'stn') U.sheet(`<h2>Your stores</h2><p class="note" style="margin-bottom:10px">One per line, in the order you shop them.</p><label class="fld"><textarea rows="6" id="ss">${esc(ss.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { const v = s.querySelector('#ss').value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) return U.toast('Keep at least one store'); H.setting('k.settings', { stores: v }); close(); }; });
+    };
+  }
+  function stapleSheet() {
+    const ss = stores(), td = U.today().getDay();
+    U.sheet(`<h2>Add a weekly staple</h2><p class="note" style="margin-bottom:12px">It shows up on your list every week on the day you pick.</p>
+      <label class="fld"><span>What do you buy every week?</span><input id="sx" placeholder="Ice cream" autocomplete="off"></label>
+      <p class="lbl2">Which day should it show up?</p><div class="pills dayp">${DAYS.map((d, i) => `<button class="pill ${i === td ? 'on' : ''}" data-wd="${i}">${d.slice(0, 3)}</button>`).join('')}</div>
+      <p class="lbl2">Which store?</p><div class="pills stp">${ss.map((s, i) => `<button class="pill ${s === (curStore || ss[0]) ? 'on' : ''}" data-ss="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <button class="btn w a" id="sv" style="margin-top:14px">Add it</button>`, (s, close) => {
+      let wd = td, st = curStore || ss[0];
+      s.addEventListener('click', e => {
+        const d = e.target.closest('[data-wd]'); if (d) { wd = +d.dataset.wd; s.querySelectorAll('[data-wd]').forEach(b => b.classList.toggle('on', b === d)); HJoy.tick(d); return; }
+        const t = e.target.closest('[data-ss]'); if (t) { st = t.dataset.ss; s.querySelectorAll('[data-ss]').forEach(b => b.classList.toggle('on', b === t)); HJoy.tick(t); return; }
+        if (e.target.id === 'sv') { const v = s.querySelector('#sx').value.trim(); if (!v) return s.querySelector('#sx').focus(); addRepeat(v, st, wd); runRepeats(); close(); HJoy.done(v + ' every ' + DAYS[wd], 'On your ' + st + ' list each week.'); }
+      });
+      setTimeout(() => s.querySelector('#sx').focus(), 250);
+    });
+  }
+
+  // ---------- PANTRY ----------
+  function pantry(m) {
+    const ps = H.list('k.pantry'), places = ['Fridge', 'Freezer', 'Pantry'];
+    const onList = n => H.list('k.items').find(i => !i.done && i.text.toLowerCase() === n.toLowerCase());
+    let h = `<p class="note">Tap &minus; as you use things up. When something runs low, it goes on that store\u2019s shopping list by itself. Tap &#8942; to change the store or when it counts as low.</p><div class="add"><input id="pn" placeholder="Add to the pantry"><button class="btn" id="pa">Add</button></div>`;
+    places.forEach(pl => {
+      const its = ps.filter(p => (p.place || 'Pantry') === pl).sort((a, b) => a.name.localeCompare(b.name));
+      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), low = (+p.qty || 0) <= (+p.low || 0); return li ? '\u2713 On your ' + esc(li.store) + ' list' : (low ? 'Running low \u00b7 ' : '') + 'Goes on your ' + esc(st) + ' list at ' + (+p.low || 0); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
+    });
+    m.innerHTML = h;
+    m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) H.put('k.pantry', { name: v, qty: 1, low: 0, place: 'Pantry' }); };
+    m.onclick = e => {
+      const q = e.target.closest('[data-q]'); if (q) { const [id, d] = q.dataset.q.split('|'); const p = H.get('k.pantry', id); const n = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: n });
+        if (+d < 0 && n <= (+p.low || 0) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is low, so it\u2019s on your ' + okStore(p.store) + ' list'); } return; }
+      const pe = e.target.closest('[data-pe]'); if (pe) { const p = H.get('k.pantry', pe.dataset.pe);
+        U.sheet(`<h2>${esc(p.name)}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label><div class="grid2"><label class="fld"><span>Where</span><select name="place">${['Fridge', 'Freezer', 'Pantry'].map(x => `<option ${x === (p.place || 'Pantry') ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="fld"><span>Counts as low at</span><input name="low" inputmode="numeric" value="${+p.low || 0}"></label></div><label class="fld"><span>When it's low, add it to</span><select name="store">${stores().map(x => `<option ${x === p.store ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label><button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>`, (s, close) => {
+          s.querySelector('#sv').onclick = () => { const f = U.form(s); H.put('k.pantry', Object.assign({ id: p.id }, f, { low: +f.low || 0 })); close(); };
+          s.querySelector('#rm').onclick = () => { H.del('k.pantry', p.id); close(); };
+        }); }
+    };
+  }
+
+  // ---------- RECIPES ----------
+  let q = '';
+  function recipes(m) {
+    const rs = H.list('k.recipes').filter(r => !q || (r.name + ' ' + (r.tags || []).join(' ')).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
+    m.innerHTML = `<section class="newrec"><b class="f">Add a recipe</b><p class="note" style="margin:2px 0 10px">No typing out recipes by hand. Pick the easy way.</p>
+      <div class="nr-grid"><button data-nr="make"><span aria-hidden="true">✨</span><b>Make me a recipe</b><small>Tell us what you have or what you’re craving</small></button>
+      <button data-nr="photo"><span aria-hidden="true">\u{1F4F7}</span><b>Snap a photo</b><small>A cookbook page or Grandma’s recipe card</small></button>
+      <button data-nr="link"><span aria-hidden="true">\u{1F517}</span><b>From a website</b><small>Paste the link or the recipe text</small></button>
+      <button data-nr="type"><span aria-hidden="true">✏️</span><b>Type it in</b><small>If you’d rather</small></button></div>${trial()}</section>
+      <div class="add" style="margin-top:14px"><input id="qs" placeholder="Search your ${H.list('k.recipes').length} recipes" value="${esc(q)}" autocomplete="off"></div>
+      <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc([r.time, ...(r.tags || [])].filter(Boolean).join(' · '))}</small></div><span>&#8250;</span></div>`).join('') || '<p class="empty">No recipes match that.</p>'}</div>`;
+    const qs = m.querySelector('#qs'); qs.oninput = () => { q = qs.value; const p = qs.selectionStart; app.rerender(); const n = document.querySelector('#qs'); n.focus(); n.setSelectionRange(p, p); };
+    m.onclick = e => { const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r)); const n = e.target.closest('[data-nr]'); if (n) { HJoy.tick(n); return n.dataset.nr === 'type' ? editRecipe({}) : newRecipe(n.dataset.nr); } };
+  }
+  const MAKES = ['Budget dinner for 4, about $10, from pantry staples', 'Late-night snack for two in 10 minutes', 'Chicken, rice and broccoli, kid friendly, 30 minutes', 'Something cozy with what’s in my freezer', 'A dairy-free dessert for 8', 'Easy lunch I can pack for school'];
+  function shrinkPhoto(file) {
+    return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82).split(',')[1]); }; img.onerror = () => no(new Error('photo')); img.src = u; });
+  }
+  function newRecipe(mode) {
+    const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
+    const run = async (input, close) => { let res; try { res = await HSmart.run('recipe_new', { ...input, people, pantry }, mode === 'photo' ? 'Reading your recipe…' : 'Writing your recipe…'); } catch (e) { return; } close(); previewRecipe(res.result || {}, () => newRecipe(mode), res); };
+    if (mode === 'make') return U.sheet(`<h2>Make me a recipe ✨</h2><p class="note" style="margin-bottom:10px">Ingredients you have, a craving, a time limit, who it’s for. Anything goes.</p>
+      <label class="fld"><textarea id="tx" rows="3" placeholder="Chicken, rice and broccoli, kid friendly, 30 minutes"></textarea></label><div class="chips">${MAKES.map(x => `<button class="pill" data-mk="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <button class="btn smb w" id="go">Make it ✨</button>${trial()}`, (s, close) => {
+      s.addEventListener('click', e => { const k = e.target.closest('[data-mk]'); if (k) { s.querySelector('#tx').value = k.dataset.mk; HJoy.tick(k); } if (e.target.id === 'go') { const v = s.querySelector('#tx').value.trim(); if (!v) return s.querySelector('#tx').focus(); run({ mode: 'make', text: v }, close); } });
+      setTimeout(() => s.querySelector('#tx').focus(), 250);
+    });
+    if (mode === 'photo') return U.sheet(`<h2>Snap a recipe ✨</h2><p class="note" style="margin-bottom:12px">A cookbook page, a magazine, a handwritten card. One clear photo works best.</p>
+      <label class="btn smb w" style="display:block;text-align:center;cursor:pointer">\u{1F4F7} Take or choose a photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>${trial()}`, (s, close) => {
+      s.querySelector('#ph').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const data = await shrinkPhoto(f); run({ mode: 'photo', image: { data, media_type: 'image/jpeg' } }, close); } catch (x) { U.toast('That photo didn’t open. Try another.'); } };
+    });
+    if (mode === 'link') return U.sheet(`<h2>From a website ✨</h2><p class="note" style="margin-bottom:10px">Paste the link, or copy the whole recipe from the page and paste it here. We drop the life story and the ads.</p>
+      <label class="fld"><textarea id="tx" rows="4" placeholder="https://… or the recipe text"></textarea></label><button class="btn smb w" id="go">Get the recipe ✨</button>${trial()}`, (s, close) => {
+      s.querySelector('#go').onclick = () => { const v = s.querySelector('#tx').value.trim(); if (!v) return s.querySelector('#tx').focus(); const isUrl = /^https?:\/\/\S+$/i.test(v); run(isUrl ? { mode: 'link', url: v } : { mode: 'paste', text: v.slice(0, 12000) }, close); };
+      setTimeout(() => s.querySelector('#tx').focus(), 250);
+    });
+  }
+  // ---------- PLAN MY DAY: tell it what's happening, get a calm timeline ----------
+  const t12 = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const toMin = s => { const m = String(s || '').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])/i); if (!m) return null; let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h * 60 + (+m[2] || 0); };
+  function todayPlan() { return H.list('k.days').filter(d => d.date === U.iso(U.today())).sort((a, b) => (b._t || 0) - (a._t || 0))[0]; }
+  function dayPlanAsk(prefill) {
+    U.sheet(`<p class="sp-ic" aria-hidden="true">\u{1F5D3}️</p><h2 style="margin-top:0">Plan my day</h2><p class="note">Tell us what you want to make and what else is going on. You get a timeline that fits it all in, with every recipe.</p>
+      <label class="fld"><span>What’s today look like?</span><textarea id="rq" rows="5" placeholder="Bake cookies, make the frosting, and make pizzas. I have a haircut and errands from 1 to 4, and people come over at 5.">${esc(prefill || '')}</textarea></label>
+      <button class="btn w a" id="go">Line up my day ✨</button>`, (s, close) => {
+      s.querySelector('#go').onclick = async () => {
+        const request = s.querySelector('#rq').value.trim(); if (!request) return U.toast('Tell us a little about today');
+        const now = new Date(), recipes = H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [], time: r.time || '' }));
+        const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
+        let res; try { res = await HSmart.run('plan_day', { request, now: t12(now), date: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
+        const r = res.result || {}, tl = (Array.isArray(r.timeline) ? r.timeline : []).filter(x => x && x.task).map(x => ({ time: String(x.time || '').slice(0, 12), task: String(x.task).slice(0, 90), detail: String(x.detail || '').slice(0, 400), kind: String(x.kind || 'cook'), recipe: String(x.recipe || '').slice(0, 80) }));
+        if (!tl.length) return U.toast('That one didn’t come out right. Try again?');
+        const plan = H.put('k.days', { date: U.iso(U.today()), request, title: String(r.title || 'Today').slice(0, 60), note: String(r.note || '').slice(0, 300), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
+        close(); daySheet(plan);
+      };
+    });
+  }
+  function daySheet(p) {
+    const recBy = n => { const k = String(n || '').toLowerCase(); if (!k) return null; const own = H.list('k.recipes').find(r => r.name.toLowerCase() === k); if (own) return { own }; const nw = (p.recipes || []).find(r => String(r.name || '').toLowerCase() === k); return nw ? { nw } : null; };
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes(), done = new Set(p.done || []);
+    const nextI = p.timeline.findIndex((x, i) => !done.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nowM - 30));
+    const draw = () => `<p class="note" style="margin:0">${esc(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h2 style="margin-top:2px">${esc(p.title)}</h2>${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+      <div class="dtl">${p.timeline.map((x, i) => { const rb = recBy(x.recipe); return `<div class="dt k-${esc(x.kind)} ${done.has(i) ? 'dn' : ''} ${i === nextI ? 'nx' : ''}"><span class="dt-t">${esc(x.time)}</span><div class="dt-b"><b>${esc(x.task)}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ''}${rb ? `<button class="lk" data-rc="${esc(x.recipe)}">Open the recipe</button>` : ''}</div>${x.kind === 'away' ? '' : `<button class="dt-c" data-i="${i}" aria-pressed="${done.has(i)}" aria-label="Done: ${esc(x.task)}">${done.has(i) ? '✓' : ''}</button>`}</div>`; }).join('')}</div>
+      ${(p.need || []).length ? `<button class="btn w a" id="nd" style="margin-top:14px">Add what I’m missing to my lists</button>` : ''}
+      ${(p.recipes || []).length ? `<button class="btn w ghost" id="sv" style="margin-top:8px">Save ${p.recipes.length === 1 ? 'this recipe' : 'these ' + p.recipes.length + ' recipes'} to my recipes</button>` : ''}
+      <button class="btn w ghost" id="re" style="margin-top:8px">Change the plan</button>`;
+    U.sheet(draw(), (s, close) => {
+      s.addEventListener('click', e => {
+        const c = e.target.closest('[data-i]'); if (c) { const i = +c.dataset.i; done.has(i) ? done.delete(i) : done.add(i); p = H.put('k.days', { id: p.id, done: [...done] }); HJoy.tick(c); s.querySelector('.sh-in, .sheet-in') ? null : null; c.closest('.dt').classList.toggle('dn', done.has(i)); c.textContent = done.has(i) ? '✓' : ''; c.setAttribute('aria-pressed', done.has(i)); if (done.size === p.timeline.filter(x => x.kind !== 'away').length) { close(); HJoy.done('All done', 'Enjoy the evening.'); } return; }
+        const rc = e.target.closest('[data-rc]'); if (rc) { const rb = recBy(rc.dataset.rc); if (rb && rb.own) return recipeSheet(rb.own); if (rb && rb.nw) return previewRecipe(rb.nw, () => daySheet(p), {}); }
+        if (e.target.id === 'nd') { close(); return shopReview('Shopping for today', p.need.map(t => ({ text: t, from: p.title }))); }
+        if (e.target.id === 'sv') { (p.recipes || []).forEach(r => { if (H.list('k.recipes').some(x => x.name.toLowerCase() === String(r.name).toLowerCase())) return; H.put('k.recipes', { name: String(r.name).slice(0, 80), serves: String(r.serves || ''), time: String(r.time || ''), tags: strs(r.tags).map(x => x.toLowerCase()).slice(0, 6), ingredients: strs(r.ingredients).map(t => ({ t })), steps: strs(r.steps) }); }); e.target.textContent = 'Saved ✓'; e.target.disabled = true; return; }
+        if (e.target.id === 're') { close(); dayPlanAsk(p.request); }
+      });
+    });
+  }
+  function previewRecipe(r, again, res) {
+    const ings = strs(r.ingredients), steps = strs(r.steps); if (!r.name || !ings.length) { U.toast('That one didn’t come out right. Try again?'); return again(); }
+    U.sheet(`<p class="note" style="margin:0 0 4px">${esc([r.time, r.serves ? 'Serves ' + r.serves : ''].filter(Boolean).join(' · '))}</p><h2 style="margin-top:0">${esc(r.name)}</h2>${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+      <div class="card soft"><b class="f">Ingredients</b>${ings.map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>
+      <div class="card soft"><b class="f">Steps</b><ol class="stps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      <button class="btn w a" id="sv">Save to my recipes</button><div class="grid2" style="margin-top:8px"><button class="btn ghost" id="pl">Save and plan it</button><button class="btn ghost" id="ag">Try again</button></div>${smartFoot(res)}`, (s, close) => {
+      const save = () => H.put('k.recipes', { name: String(r.name).slice(0, 80), serves: String(r.serves || ''), time: String(r.time || ''), tags: strs(r.tags).map(x => x.toLowerCase()).slice(0, 6), ingredients: ings.map(t => ({ t })), steps });
+      s.querySelector('#sv').onclick = () => { save(); close(); HJoy.done('Saved to your recipes', String(r.name)); };
+      s.querySelector('#pl').onclick = () => { const id = save().id; close(); planPick(id); };
+      s.querySelector('#ag').onclick = () => { close(); again(); };
+    });
+  }
+  function planPick(rid) {
+    const t = U.today(), days = [...Array(8)].map((_, i) => U.iso(addDays(t, i)));
+    U.sheet(`<h2>When should we make it?</h2><div class="jpick">${days.map(di => { const d = dinnerOn(di); return `<button data-di="${di}">${di === U.iso(t) ? 'Tonight' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}<small>${d ? 'Swap out ' + esc(mealName(d)) : 'Dinner is open'}</small></button>`; }).join('')}</div>`, (s, close) => {
+      s.addEventListener('click', e => { const b = e.target.closest('[data-di]'); if (!b) return; const di = b.dataset.di, old = dinnerOn(di); if (old) H.del('k.meals', old.id); H.put('k.meals', { date: di, slot: 'd', recipe: rid }); close(); const r = rec(rid); HJoy.done('On the plan', di === U.iso(t) ? 'Tonight' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long' })); if (r) setTimeout(() => shopReview('Shopping for ' + r.name, [{ r }]), 700); });
+    });
+  }
+  function kidJobs(r) {
+    const kids = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; });
+    if (!kids.length) return '<p class="note">Add your kids and their birthdays under Settings &rarr; Your family to see a job for each of them here.</p>';
+    return kids.map((k, i) => { const b = L.band(U.age(k)); const pool = (r.jobs && r.jobs[b] && r.jobs[b].length ? r.jobs[b] : L.generic[b]); return `<div class="row"><span class="tag">${esc(k.name)}, ${U.age(k)}</span><div class="gr">${esc(pool[i % pool.length])}</div></div>`; }).join('') + '<p class="note">Always with a grown-up nearby.</p>';
+  }
+  function recipeSheet(r) {
+    if (!r) return;
+    U.sheet(`<h2>${esc(r.name)}</h2>${r.serves ? `<p class="note">Serves ${esc(r.serves)}${r.time ? ' · ' + esc(r.time) : ''}</p>` : ''}
+      <div class="h"><h2 style="font-size:20px">Ingredients</h2><small>Out of something? Tap it</small></div>
+      <div class="card soft">${(r.ingredients || []).map((g, i) => `<div class="row" data-ing="${i}" style="cursor:pointer"><div class="gr">${esc(g.t || g)}<small class="sw" hidden></small></div>${/^(\d[\d\/ ]*\s*(tsp|Tbsp)?\s*)?(fine |kosher |flaky )?(salt|black pepper|water)\b/i.test(g.t || g) ? '' : '<span class="tag">swap</span>'}</div>`).join('')}</div>
+      <div class="h"><h2 style="font-size:20px">Steps</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="empty">No steps yet</p>'}</div>
+      ${(r.tips || []).length ? `<div class="h"><h2 style="font-size:20px">Tips</h2></div><div class="card soft">${r.tips.map(t => `<div class="row"><div class="gr">${esc(t)}</div></div>`).join('')}</div>` : ''}
+      <div class="h"><h2 style="font-size:20px">Include the kids</h2></div><div class="card soft">${kidJobs(r)}</div>
+      <div class="card sm"><b class="f">&#10024; Make it your way</b><p class="note" style="margin:4px 0 10px">Pick one or more, or say it your way. A smart feature that rewrites this recipe for your family.</p>
+      <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+      <label class="fld"><input id="wayt" placeholder="Anything else? Like no mushrooms"></label>
+      <button class="btn smb w" id="waygo">Make it my way &#10024;</button>${trial()}</div>
+      <div class="grid2"><button class="btn a" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
+      s.addEventListener('click', e => { const g = e.target.closest('[data-ing]'); if (!g) return; const ing = r.ingredients[+g.dataset.ing]; if (e.target.closest('[data-ask]')) { const n = ing.t || ing; return yourWay(r, 'I am out of ' + n + '. Swap it for something common I likely have, and adjust the steps.'); } const sw = L.swap(ing.t || ing); const sm = g.querySelector('.sw'); sm.hidden = !sm.hidden; sm.innerHTML = sw ? 'Out of it? ' + esc(sw) : 'Out of it? <button class="lk" data-ask>Find me a swap ✨</button>'; });
+      s.querySelectorAll('[data-way]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+      s.querySelector('#waygo').onclick = () => { const ask = [...s.querySelectorAll('[data-way].on')].map(b => b.dataset.way).concat(s.querySelector('#wayt').value.trim() || []).join(', '); if (!ask) return U.toast('Pick a chip or type what you want.'); yourWay(r, ask); };
+      s.querySelector('#tl').onclick = () => { close(); shopReview('Shopping for ' + r.name, [{ r }]); };
+      s.querySelector('#ed').onclick = () => { close(); editRecipe(r); };
+    });
+  }
+  const WAYS = ['Dairy-free', 'Gluten-free', 'Meat-free', 'Naturally sweetened', 'Less spicy', 'Double it', 'Use my pantry'];
+  async function yourWay(r, ask) {
+    const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name);
+    const allergies = U.people().filter(p => p.note).map(p => p.name + ': ' + p.note);
+    const recipe = { name: r.name, ingredients: (r.ingredients || []).map(g => g.t || g), steps: r.steps || [], serves: r.serves || '' };
+    let res; try { res = await HSmart.run('recipe_transform', { recipe, ask, pantry, allergies }, 'Making it your way…'); } catch (e) { return; }
+    const x = res.result || {}, name = String(x.name || '').trim() || r.name + ' (your way)', ings = strs(x.ingredients), steps = strs(x.steps), changes = strs(x.changes), need = strs(x.still_need), serves = String(x.serves || r.serves || '');
+    if (!ings.length && !steps.length) return U.toast("That didn't work this time. Try again in a minute.");
+    const sec = (t, body) => `<div class="h"><h2 style="font-size:20px">${t}</h2></div><div class="card soft">${body}</div>`;
+    U.sheet(`<h2>${esc(name)}</h2><p class="note">${serves ? 'Serves ' + esc(serves) + ' · ' : ''}Asked for: ${esc(ask)}</p>
+      ${changes.length ? sec('What changed', changes.map(c => `<div class="row"><span class="tag">changed</span><div class="gr">${esc(c)}</div></div>`).join('')) : ''}
+      ${sec('Ingredients', ings.map(g => `<div class="row"><div class="gr">${esc(g)}</div></div>`).join('') || '<p class="empty">None listed</p>')}
+      ${sec('Steps', steps.map((t, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(t)}</div></div>`).join('') || '<p class="empty">None listed</p>')}
+      ${need.length ? sec('You still need', need.map(n => `<div class="row"><div class="gr">${esc(n)}</div></div>`).join('')) : ''}
+      <button class="btn w a" id="sv" style="margin-top:4px">Save as a new recipe</button>${need.length ? `<button class="btn w ghost" id="nd" style="margin-top:8px">Add what I still need to my list</button>` : ''}${smartFoot(res)}`, (s, close) => {
+      s.querySelector('#sv').onclick = e => { const nr = H.put('k.recipes', { name, serves, tags: (r.tags || []).filter(t => t !== 'your way').concat('your way'), ingredients: ings.map(t => ({ t })), steps, from: r.id }); e.target.disabled = true; e.target.textContent = 'Saved to your recipes'; U.toast('Saved. Find it under Recipes.'); };
+      const nd = s.querySelector('#nd'); if (nd) nd.onclick = () => { const open = H.list('k.items').filter(i => !i.done).map(i => i.text.toLowerCase()); let n = 0; need.forEach(t => { const nm = ingName(t) || t; if (open.includes(nm.toLowerCase())) return; H.put('k.items', { text: nm, store: stores()[0], from: name }); n++; }); nd.disabled = true; nd.textContent = n ? n + ' added to your list' : 'Already on your list'; U.toast(n ? n + ' added to your ' + stores()[0] + ' list' : 'Already on your list'); };
+    });
+  }
+  function editRecipe(r) {
+    U.sheet(`<h2>${r.id ? 'Edit recipe' : 'New recipe'}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(r.name)}"></label>
+      <div class="grid2"><label class="fld"><span>Serves</span><input name="serves" value="${esc(r.serves)}"></label><label class="fld"><span>Tags</span><input name="tags" value="${esc((r.tags || []).join(', '))}" placeholder="dinner, quick"></label></div>
+      <label class="fld"><span>Ingredients, one per line</span><textarea name="ing" rows="6">${esc((r.ingredients || []).map(g => g.t || g).join('\n'))}</textarea></label>
+      <label class="fld"><span>Steps, one per line</span><textarea name="st" rows="6">${esc((r.steps || []).join('\n'))}</textarea></label>
+      <button class="btn w a" id="sv">Save</button>${r.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete recipe</button>' : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return; H.put('k.recipes', { id: r.id, name: f.name, serves: f.serves, tags: f.tags.split(',').map(x => x.trim()).filter(Boolean), ingredients: f.ing.split('\n').map(x => x.trim()).filter(Boolean).map(t => ({ t })), steps: f.st.split('\n').map(x => x.trim()).filter(Boolean), jobs: r.jobs, edited: true }); close(); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('k.recipes', r.id); close(); };
+    });
+  }
+
+
+  // ---------- DISCARD SPINNER ----------
+  const DISCARD = [['Discard crackers', 'Thin, salty and crisp. A great snack to keep around.'], ['Sourdough pancakes', 'Fluffy with a little tang. Saturday morning sorted.'], ['Overnight waffles', 'Mix the batter tonight for extra-crisp waffles tomorrow.'], ['Banana bread', 'Moist, tangy and a good home for brown bananas.'], ['Pizza crust', 'A chewy, tangy crust for pizza night.'], ['Blueberry muffins', 'Soft and bakery-style.'], ['Skillet flatbread', 'Discard, flour and salt in a hot pan. Ten minutes.'], ['Chocolate cake', 'Discard keeps it extra moist. Nobody will guess.'], ['Cinnamon rolls', 'Soft, swirly and worth the wait.'], ['Soft pretzels', 'Chewy, salty and fun to twist with the kids.'], ['Chocolate chip cookies', 'Crisp edges, chewy middle, a hint of tang.'], ['Tortillas', 'Soft and bendy. Taco night upgrade.'], ['English muffins', 'All the nooks and crannies.'], ['Granola', 'Clusters that actually stick together.'], ['Biscuits', 'Flaky and buttery, great with soup.'], ['Crepes', 'Thin and tender, sweet or savory.']];
+  let spinPick = null;
+  const discFav = () => H.setting('k.discFav').list || [];
+  function spin(btn) {
+    const nm = document.getElementById('spn'), ds = document.getElementById('spd'), box = document.getElementById('spin');
+    const pool = DISCARD.filter(d => !spinPick || d[0] !== spinPick[0]), pick = pool[Math.floor(Math.random() * pool.length)];
+    HJoy.tick(btn); btn.disabled = true; box.classList.add('rolling');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { spinPick = pick; return app.rerender(); }
+    let k = 0; const steps = 14;
+    const go = () => { k++; const d = k < steps ? DISCARD[Math.floor(Math.random() * DISCARD.length)] : pick; nm.textContent = d[0]; ds.textContent = k < steps ? '' : d[1]; nm.classList.remove('tk'); void nm.offsetWidth; nm.classList.add('tk');
+      if (k < steps) setTimeout(go, 40 + k * k * 1.6); else { spinPick = pick; try { navigator.vibrate && navigator.vibrate([8, 30, 12]); } catch (e) { } setTimeout(() => app.rerender(), 650); } };
+    go();
+  }
+  function discardRecipe(d) {
+    const have = H.list('k.recipes').find(r => r.name.toLowerCase().includes(d[0].toLowerCase()) || d[0].toLowerCase().includes(r.name.toLowerCase().replace(/^sourdough\s+|^discard\s+/, '')));
+    if (have) return recipeSheet(have);
+    U.sheet(`<h2>${esc(d[0])}</h2><p class="note" style="margin-bottom:12px">This one isn’t in your recipes yet. We can write it up for you, sized for your discard, and you can save it and add what you’re out of to your list.</p><button class="btn smb w" id="go">Write the recipe ✨</button>${trial()}`, (s, close) => {
+      s.querySelector('#go').onclick = async () => { let res; try { res = await HSmart.run('recipe_new', { mode: 'make', text: 'A sourdough discard recipe: ' + d[0] + '. ' + d[1] + ' Uses about 1 cup of unfed sourdough discard.', people: U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' })) }, 'Writing your recipe…'); } catch (e) { return; } close(); const r = res.result || {}; r.tags = strs(r.tags).concat('sourdough', 'discard'); previewRecipe(r, () => discardRecipe(d), res); };
+    });
+  }
+  // ---------- SOURDOUGH ----------
+  function sour(m) {
+    const S = H.setting('k.sour'), logs = H.list('k.sourlog').sort((a, b) => b.at.localeCompare(a.at));
+    const disc = L.discard[(new Date().getDate()) % L.discard.length];
+    let h = '';
+    if (!S.active) {
+      const st = S.started ? Math.min(7, Math.floor((U.today() - U.pd(S.started)) / 864e5) + 1) : 0;
+      h += `<div class="card hero"><h1>${st ? 'Day ' + st + ' of your new starter' : 'Start a starter'}</h1><p>${st ? 'You\'re doing great. Here\'s today:' : 'No starter yet? We\'ll walk you through making one from scratch, day by day.'}</p></div>`;
+      if (!st) h += `<label class="fld"><span>Name your starter</span><input id="nm" placeholder="Bubbles"></label><button class="btn w" id="go">Start today</button><button class="btn w ghost" id="have" style="margin-top:8px">I already have a starter</button>`;
+      else h += `<div class="card soft">${L.starterPlan.map((d, i) => `<div class="row ${i + 1 < st ? 'done' : ''}" ${i + 1 === st ? 'style="background:color-mix(in srgb,var(--a) 10%,#fff);border-radius:12px;padding-left:8px"' : ''}><b class="f" style="width:54px">${d[0]}</b><div class="gr">${d[1]}</div></div>`).join('')}</div><button class="btn w a" id="rdy">It doubled. My starter is ready!</button>`;
+    } else {
+      const plan = S.bake ? L.bakePlan(S.bake) : null;
+      h += `<div class="card hero"><h1>${esc(S.name || 'Your starter')}</h1><p>${logs[0] ? 'Last fed ' + new Date(logs[0].at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : 'Not fed yet in the app'}</p></div>
+        <div class="grid2"><button class="btn a" id="fed">I just fed it</button><button class="btn ghost" id="bk">Plan a bake</button></div>
+        ${plan ? `<div class="h"><h2>Your bake</h2><small>${new Date(S.bake).toLocaleDateString('en-US', { weekday: 'long' })}</small></div><div class="card soft">${plan.map(([t, x]) => `<div class="row ${t < new Date() ? 'done' : ''}"><b class="f" style="width:96px;font-size:14px">${t.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</b><div class="gr">${x}</div></div>`).join('')}</div>` : ''}
+        <div class="h"><h2>Use your discard</h2></div><section class="spin" id="spin"><div class="sp-win" aria-live="polite"><b id="spn">${esc(spinPick ? spinPick[0] : 'What should we make?')}</b><p id="spd">${esc(spinPick ? spinPick[1] : 'Give it a spin. We\u2019ll pick something to make with your discard.')}</p></div>
+          <div class="sp-acts"><button class="btn a" id="roll"><span class="die" aria-hidden="true">\u{1F3B2}</span> ${spinPick ? 'Spin again' : 'Spin'}</button>${spinPick ? `<button class="btn ghost" id="getr">Get the recipe</button><button class="ib heart ${discFav().includes(spinPick[0]) ? 'on' : ''}" id="fav" aria-label="Save ${esc(spinPick[0])}">\u2665</button>` : ''}</div>
+          ${discFav().length ? `<div class="sp-fav"><small>Your favorites</small><div class="chips">${discFav().map(n => `<button class="pill" data-fv="${esc(n)}">\u2665 ${esc(n)}</button>`).join('')}</div></div>` : ''}</section>
+        <div class="h"><h2>Starter log</h2></div><div class="card soft">${logs.slice(0, 12).map(l => `<div class="row"><div class="gr">${esc(l.what)}<small>${new Date(l.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${l.note ? ' · ' + esc(l.note) : ''}</small></div></div>`).join('') || '<p class="empty">Your feedings and bakes show up here.</p>'}</div>`;
+    }
+    const sr = H.list('k.recipes').filter(r => (r.tags || []).some(t => /sourdough|discard/i.test(t)));
+    if (sr.length) h += `<div class="h"><h2>Sourdough recipes</h2></div><div class="card soft">${sr.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b></div><span>&#8250;</span></div>`).join('')}</div>`;
+    m.innerHTML = h;
+    m.onclick = e => {
+      const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r));
+      const id = e.target.id;
+      if (id === 'go') H.setting('k.sour', { started: U.iso(U.today()), name: (m.querySelector('#nm').value || 'Bubbles').trim() });
+      if (id === 'have' || id === 'rdy') H.setting('k.sour', { active: true });
+      if (e.target.closest('#roll')) return spin(e.target.closest('#roll'));
+      if (id === 'fav') { const n = spinPick[0], f = discFav(); H.setting('k.discFav', { list: f.includes(n) ? f.filter(x => x !== n) : f.concat(n) }); HJoy.tick(e.target); if (!f.includes(n)) U.toast(n + ' saved to your favorites'); return; }
+      const fv = e.target.closest('[data-fv]'); if (fv) { spinPick = DISCARD.find(d => d[0] === fv.dataset.fv) || [fv.dataset.fv, '']; return app.rerender(); }
+      if (id === 'getr') return discardRecipe(spinPick);
+      if (id === 'fed') { HJoy.tick(e.target); H.put('k.sourlog', { at: new Date().toISOString(), what: 'Fed' }); HJoy.done((S.name || 'Your starter') + ' is happy', disc.split(':')[0] + ' with the discard?'); }
+      if (id === 'bk') U.sheet(`<h2>When do you want fresh bread?</h2><label class="fld"><span>Bake day and time</span><input type="datetime-local" id="bt"></label><button class="btn w a" id="sv">Make my schedule</button>`, (s, close) => {
+        const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0); s.querySelector('#bt').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+        s.querySelector('#sv').onclick = () => { H.setting('k.sour', { bake: new Date(s.querySelector('#bt').value).toISOString() }); H.put('k.sourlog', { at: new Date().toISOString(), what: 'Planned a bake' }); close(); };
+      });
+    };
+  }
+
+  app.render = (t, m) => { runRepeats(); runEvents(); ({ week, list, pantry, recipes, sour }[t] || week)(m); };
+  U.shell(app);
+})();
+</script></body></html>
