@@ -374,13 +374,25 @@
     const by = {}; ts.forEach(t => { by[t.bizcat || 'Other'] = (by[t.bizcat || 'Other'] || 0) + (+t.amount || 0); });
     m.innerHTML = `<div class="card hero"><small style="opacity:.85;font-weight:600">Business expenses in ${yr}</small><h1>${$$(ts.reduce((a, t) => a + (+t.amount || 0), 0))}</h1><p style="margin:6px 0 0">Kept separate from your family spending.</p></div>
       <div class="grid2"><button class="btn" id="ab">+ Add expense</button><button class="btn a" id="ex">Export for my accountant</button></div>
-      <div class="h"><h2>By category</h2></div><div class="card soft">${bc.map(c => `<div class="row"><div class="gr">${esc(c)}</div><b>${$$(by[c] || 0)}</b></div>`).join('')}</div>
+      <div class="h"><h2>By category</h2><button class="btn ghost sm" id="ebc">Edit</button></div><div class="card soft">${bc.map(c => `<div class="row"><div class="gr">${esc(c)}</div><b>${$$(by[c] || 0)}</b></div>`).join('')}</div>
       <div class="h"><h2>Expenses</h2></div><div class="card soft">${ts.map(t => `<div class="row" data-bt="${t.id}" style="cursor:pointer"><div class="gr">${esc(t.note || t.bizcat)}<small>${esc(t.bizcat || 'Other')} · ${U.pd(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div><b>${$$(t.amount)}</b></div>`).join('') || '<p class="empty">Flip any spending to "business" and it shows up here.</p>'}</div>
       <p class="note">An organizing tool, not tax advice. Your accountant decides what counts as a write-off.</p>`;
     const sheet = t => U.sheet(`<h2>${t.id ? 'Edit' : 'Business expense'}</h2><label class="fld"><span>Amount</span><input name="amount" inputmode="decimal" value="${esc(t.amount || '')}"></label><div class="grid2"><label class="fld"><span>Category</span><select name="bizcat">${bc.map(c => `<option ${c === t.bizcat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>Date</span><input type="date" name="date" value="${t.date || U.iso(U.today())}"></label></div><label class="fld"><span>What was it?</span><input name="note" value="${esc(t.note || '')}"></label><button class="btn w a" id="sv">Save</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
       s.querySelector('#sv').onclick = () => { const f = U.form(s), a = parseFloat(f.amount); if (!a) return; H.put('b.tx', { id: t.id, amount: a, bizcat: f.bizcat, date: f.date, note: f.note, biz: true, cat: 'Business' }); close(); };
       const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('b.tx', t.id); close(); };
     });
+    m.querySelector('#ebc').onclick = () => { let L = bc.slice(); const row = (c, i) => `<div class="add" style="margin-bottom:8px"><input data-i="${i}" value="${esc(c)}" placeholder="Category name"><button class="btn ghost sm" data-x="${i}" aria-label="Remove">&#10005;</button></div>`;
+      U.sheet(`<h2>Business categories</h2><p class="note" style="margin-top:0">Rename, remove or add your own. Renaming moves past expenses with it.</p><div id="bcl">${L.map(row).join('')}</div><button class="btn ghost w" id="bca" style="margin:4px 0 14px">+ Add a category</button><button class="btn w" id="sv">Save</button>`, (s, close) => {
+        const box = s.querySelector('#bcl'), orig = L.slice();
+        const read = () => { box.querySelectorAll('input').forEach(i => { L[+i.dataset.i] = i.value; }); };
+        box.onclick = e => { const x = e.target.closest('[data-x]'); if (!x) return; read(); L[+x.dataset.x] = null; x.parentNode.remove(); };
+        s.querySelector('#bca').onclick = () => { read(); L.push(''); box.insertAdjacentHTML('beforeend', row('', L.length - 1)); box.lastElementChild.querySelector('input').focus(); };
+        s.querySelector('#sv').onclick = () => { read(); const out = [], ren = {};
+          L.forEach((v, i) => { if (v == null) return; v = v.trim(); if (!v || out.includes(v)) return; out.push(v); if (i < orig.length && orig[i] !== v) ren[orig[i]] = v; });
+          if (out.includes('Other')) out.splice(out.indexOf('Other'), 1); out.push('Other');
+          H.list('b.tx').filter(t => t.biz).forEach(t => { const c = t.bizcat || 'Other'; if (ren[c]) H.put('b.tx', Object.assign({}, t, { bizcat: ren[c] })); else if (!out.includes(c)) H.put('b.tx', Object.assign({}, t, { bizcat: 'Other' })); });
+          H.setting('b.settings', Object.assign({}, H.setting('b.settings'), { bizcats: out })); close(); U.toast('Categories saved'); app.rerender ? app.rerender() : biz(m); };
+      }); };
     m.querySelector('#ab').onclick = () => sheet({});
     m.querySelector('#ex').onclick = () => { const rows = [['Date', 'Category', 'Description', 'Amount']].concat(ts.map(t => [t.date, t.bizcat || 'Other', (t.note || '').replace(/"/g, "'"), (+t.amount).toFixed(2)])); const csv = rows.map(r => r.map(c => '"' + c + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'business-expenses-' + yr + '.csv'; a.click(); U.toast('Spreadsheet downloaded'); };
     m.onclick = e => { const b = e.target.closest('[data-bt]'); if (b) sheet(H.get('b.tx', b.dataset.bt)); };
