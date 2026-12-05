@@ -14,7 +14,9 @@
     const t = iso(today());
     return H.list('fam.people').filter(p => !p.guest || ((!p.from || p.from <= t) && (!p.to || p.to >= t)) || (opts && opts.all));
   }
-  function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+  function toast(m, o) { document.querySelectorAll('.toast.act').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast' + (o && o.act ? ' act' : ''); const sp = document.createElement('span'); sp.textContent = m; t.appendChild(sp);
+    if (o && o.act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.act; b.onclick = () => { t.remove(); try { o.fn && o.fn(); } catch (e) { } }; t.appendChild(b); }
+    document.body.appendChild(t); setTimeout(() => t.remove(), o && o.ms || (o && o.act ? 5000 : 2200)); }
   function sheet(html, onMount) {
     const bg = document.createElement('div'); bg.className = 'sheet-bg';
     bg.innerHTML = `<div class="sheet" role="dialog"><button class="ib x" data-close aria-label="Close">&times;</button>${html}</div>`;

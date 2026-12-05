@@ -121,3 +121,5 @@ main.jenter>*:nth-child(2){animation-delay:.05s}main.jenter>*:nth-child(3){anima
 .jweek b{font:600 14px Fredoka,sans-serif;width:100%}.jweek span{display:inline-flex;gap:5px;align-items:center;background:color-mix(in srgb,var(--b) 12%,#fff);border-radius:99px;padding:3px 10px 3px 4px;font-size:13.5px}
 .jweek i{font-style:normal;font:600 10px Fredoka,sans-serif;background:var(--ink);color:#fff;border-radius:99px;width:18px;height:18px;display:grid;place-items:center}.jweek .s-d{background:color-mix(in srgb,var(--a) 15%,#fff);font-weight:600}
 .jnow.jsm2{padding:12px 16px}.jnow.jsm2 h2{font-size:20px;margin-top:8px}.jnow.jsm2 .jwhy{display:none}.jnow.jsm2:before,.jnow.jsm2:after{transform:scale(.7);transform-origin:top right}
+
+.toast.act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px}.toast.act button{background:#fff;color:var(--ink);border:0;border-radius:99px;padding:8px 16px;font:700 14px Fredoka,sans-serif;cursor:pointer}
