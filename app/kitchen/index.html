@@ -68,6 +68,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .pday{display:grid;gap:12px}.pd-row b{display:block;font:600 16px Fredoka,sans-serif;margin-bottom:6px}.pd-row .chips{display:flex;flex-wrap:wrap;gap:6px}
 .kd-chip.ghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-weight:600}
 </style></head><body>
+<script src="icons.js"></script>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
 <script>
 (async function () {
@@ -850,7 +851,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <button data-nr="photo"><span aria-hidden="true">\u{1F4F7}</span><b>Snap a photo</b><small>A cookbook page or Grandma’s recipe card</small></button>
       <button data-nr="link"><span aria-hidden="true">\u{1F517}</span><b>From a website</b><small>Paste the link or the recipe text</small></button>
       <button data-nr="type"><span aria-hidden="true">✏️</span><b>Type it in</b><small>If you’d rather</small></button></div>${trial()}</section>
-      <section class="newrec" style="margin-top:12px"><b class="f">My appliances</b><p class="note" style="margin:2px 0 10px">Snap your slow cooker, Ninja or blender once. Then ask what settings to use any time.</p>
+      <section class="newrec" style="margin-top:12px"><b class="f">\u{1F372} My appliances</b><p class="note" style="margin:2px 0 10px">Snap your slow cooker, Ninja or blender once. Then ask what settings to use any time.</p>
       <div class="chips">${H.list('k.tools').map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}<button class="pill on" data-tl="new">\u{1F4F7} Snap my appliance</button></div></section>
       <div class="add" style="margin-top:14px"><input id="qs" placeholder="Search your ${H.list('k.recipes').length} recipes" value="${esc(q)}" autocomplete="off"></div>
       <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc([r.time, ...(r.tags || [])].filter(Boolean).join(' · '))}</small></div><span>&#8250;</span></div>`).join('') || '<p class="empty">No recipes match that.</p>'}</div>`;
@@ -883,7 +884,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   // ---------- MY APPLIANCES: snap the controls, get the exact settings ----------
   function applianceAsk(tool, what) {
     const tools = H.list('k.tools');
-    U.sheet(`<h2 style="margin-top:0">${tool ? esc(tool.nickname || tool.type) : 'Snap my appliance'}</h2>
+    U.sheet(`<h2 style="margin-top:0">\u{1F372} ${tool ? esc(tool.nickname || tool.type) : 'Snap my appliance'}</h2>
       <p class="note">${tool ? 'Tell us what you’re making and get the exact buttons, settings and times for this one.' : 'Take a photo of your slow cooker, Ninja, blender, air fryer or oven, showing the buttons and dials. You get exactly which settings to use.'}</p>
       <label class="fld"><span>What are you making? <small style="opacity:.6">(optional)</small></span><input id="wh" placeholder="Chili on slow cook for 4 hours" value="${esc(what || '')}"></label>
       ${tool ? `<button class="btn w a" id="go">Show me the settings ✨</button><label class="btn w ghost" style="display:block;text-align:center;cursor:pointer;margin-top:8px">\u{1F4F7} New photo of the controls<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>`
