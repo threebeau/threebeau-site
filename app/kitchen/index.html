@@ -227,7 +227,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       if (pantry.some(p => (+p.qty || 0) > 0 && p.name.toLowerCase().includes(key))) { tally.have++; return; }
       if (items.some(i => !i.done && i.text.toLowerCase().includes(key)) || tally.seen.has(key)) { tally.dupe++; return; }
       tally.seen.add(key);
-      const st = okStore(store || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store || stores()[0]);
+      const st = okStore(store || storeFor(name) || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store || stores()[0]);
       H.put('k.items', { text: name.charAt(0).toUpperCase() + name.slice(1), store: st, from: r ? r.name : 'the meal plan' });
       tally.by[st] = (tally.by[st] || 0) + 1; tally.added++;
     });
@@ -731,7 +731,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         const name = l.name.charAt(0).toUpperCase() + l.name.slice(1), key = name.toLowerCase().split(/[ ,]/)[0];
         if (!key || name.length < 2 || /discard|starter|^(warm |cold |hot |boiling |ice |lukewarm )?water$|^ice$|^(kosher |sea |fine |flaky )?salt$|^(ground |cracked )?black pepper$|^salt and pepper|^leftovers?\b|^takeout|eating out|breakfast for dinner/i.test(name) || seen.has(name.toLowerCase())) return; seen.add(name.toLowerCase());
         const nl = name.toLowerCase(), same = t => { t = t.toLowerCase(); return t === nl || t.includes(nl) || nl.includes(t); }, inP = pantry.find(p => (+p.qty || 0) > 0 && same(p.name)), onL = items.find(i => !i.done && same(i.text));
-        out.push({ name, from: l.from, store: okStore(l.store || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store), status: inP ? 'have' : onL ? 'listed' : 'need', where: inP ? inP.place || 'pantry' : onL ? onL.store : '' });
+        out.push({ name, from: l.from, store: okStore(l.store || storeFor(name) || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store), status: inP ? 'have' : onL ? 'listed' : 'need', where: inP ? inP.place || 'pantry' : onL ? onL.store : '' });
       });
     });
     return out;
@@ -813,9 +813,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const mine = H.list('k.items').filter(i => i.store === curStore), todo = mine.filter(i => !i.done), got = mine.filter(i => i.done);
     const cnt = s => H.list('k.items').filter(i => i.store === s && !i.done).length;
     const reps = H.list('k.repeat').sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
-    const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
+    const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr" data-mv="${i.id}" style="cursor:pointer">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
     m.innerHTML = `<div class="pills sp">${ss.map(s => `<button class="pill ${s === curStore ? 'on' : ''}" data-st="${esc(s)}">${esc(s)}${cnt(s) ? ` <b class="ct">${cnt(s)}</b>` : ''}</button>`).join('')}<button class="pill ghostp" id="stn">Edit stores</button></div>
       <div class="add"><input id="it" placeholder="Add to ${esc(curStore)}" autocomplete="off" enterkeyhint="done"><button class="btn" id="ia">Add</button></div>
+      ${ss.length > 1 && todo.length >= 2 ? `<button class="lk" id="sortst" style="margin:-4px 0 10px">\u21C4 Sort this list into stores</button>` : ''}
       <div class="card soft">${todo.length ? todo.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : 'Add something above, or plan your week and we’ll fill it in for you.'}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
         ${got.length ? `<details class="cart"><summary>In the cart (${got.length})</summary>${got.map(row).join('')}<button class="lk" id="cl" style="margin-top:10px">Clear the cart</button></details>` : ''}</div>
       <section class="card soft staples"><div class="h3"><b class="f">Weekly staples</b><button class="lk" id="rpn">+ Add one</button></div>
@@ -829,6 +830,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     m.querySelector('#askt').onkeydown = e => { if (e.key === 'Enter') askKitchen(e.target.value.trim()); };
     m.onclick = e => {
       const st = e.target.closest('[data-st]'); if (st) { curStore = st.dataset.st; return app.rerender(); }
+      if (e.target.closest('#sortst')) return sortStores(curStore);
+      const mv = e.target.closest('[data-mv]'); if (mv) return moveItem(H.get('k.items', mv.dataset.mv));
       const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('k.items', ck.dataset.ck); if (i.done) { H.put('k.items', { id: i.id, done: false }); return; }
         const last = H.list('k.items').filter(x => x.store === curStore && !x.done).length === 1;
         HJoy.check(ck, () => { H.put('k.items', { id: i.id, done: true }); U.toast('Checked off ' + i.text.charAt(0).toUpperCase() + i.text.slice(1), { act: 'Undo', fn: () => H.put('k.items', { id: i.id, done: false }) }); if (last) HJoy.done(curStore + ' list done', ['Enjoy the drive home.', 'Nice work. That’s everything.', 'All checked. Go put your feet up.'][new Date().getDate() % 3]); }); return; }
@@ -900,6 +903,26 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       s.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const [id, d] = b.dataset.c.split('|'); const p = H.get('k.pantry', id); const q = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: q }); s.querySelector('#pq' + id).textContent = q; HJoy.tick(b);
         if (+d < 0 && q <= (p.low == null ? 0 : +p.low) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is on your list.'); } });
       s.querySelector('#ok').onclick = () => { H.setting('k.pcheck', { at: Date.now() }); close(); app.rerender(); HJoy.done('Pantry checked', 'See you next week.'); };
+    });
+  }
+  // ---------- MOVING LIST ITEMS BETWEEN STORES ----------
+  // Remembers where each thing gets bought, so next time it lands on the right list by itself.
+  const rememberStore = (text, store) => { const k = String(text).toLowerCase().trim(); H.setting('k.smap', { [k]: store }); const p = H.list('k.pantry').find(x => x.name.toLowerCase() === k); if (p) H.put('k.pantry', { id: p.id, store }); };
+  const storeFor = text => (H.setting('k.smap') || {})[String(text).toLowerCase().trim()];
+  function moveItem(i) {
+    if (!i) return; const ss = stores();
+    U.sheet(`<h2 style="margin-top:0">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}</h2><p class="lbl2">Buy it at</p><div class="jpick">${ss.map(st => `<button class="${st === i.store ? 'on' : ''}" data-to="${esc(st)}">${esc(st)}${st === i.store ? '<small>On this list now</small>' : ''}</button>`).join('')}</div>
+      <p class="note" style="margin-top:10px">We’ll remember, so next time it goes on that list by itself.</p>`, (s, close) => {
+      s.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to; H.put('k.items', { id: i.id, store: to }); rememberStore(i.text, to); close(); app.rerender(); if (to !== i.store) U.toast('Moved to ' + to, { act: 'Undo', fn: () => H.put('k.items', { id: i.id, store: i.store }) }); });
+    });
+  }
+  function sortStores(from) {
+    const ss = stores(), its = H.list('k.items').filter(x => !x.done && x.store === from), pick = {}; its.forEach(x => pick[x.id] = x.store);
+    U.sheet(`<h2 style="margin-top:0">Sort into stores</h2><p class="note" style="margin-bottom:10px">Tap where you buy each one. We’ll remember for next time.</p>
+      <div class="card soft">${its.map(x => `<div class="row" style="flex-wrap:wrap"><div class="gr" style="min-width:100%"><b>${esc(x.text.charAt(0).toUpperCase() + x.text.slice(1))}</b></div><div class="chips" style="margin:6px 0 2px">${ss.map(st => `<button class="pill ${st === x.store ? 'on' : ''}" data-ps="${x.id}|${esc(st)}">${esc(st)}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="stick"><button class="btn w a" id="ok">Done</button></div>`, (s, close) => {
+      s.addEventListener('click', e => { const b = e.target.closest('[data-ps]'); if (!b) return; const [id, st] = b.dataset.ps.split('|'); pick[id] = st; b.parentNode.querySelectorAll('[data-ps]').forEach(x => x.classList.toggle('on', x === b)); HJoy.tick(b); });
+      s.querySelector('#ok').onclick = () => { let n = 0; its.forEach(x => { if (pick[x.id] !== x.store) { H.put('k.items', { id: x.id, store: pick[x.id] }); rememberStore(x.text, pick[x.id]); n++; } }); close(); app.rerender(); if (n) HJoy.done(n + ' moved', 'Each store’s list is ready.'); };
     });
   }
   // ---------- PANTRY: snap a shelf, and how much to keep of each ----------
