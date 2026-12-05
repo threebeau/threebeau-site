@@ -453,9 +453,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       build(o) {
         const M = { wings: ['Crispy oven wings', ['Chicken wings (3 lb)', 'Baking powder', 'Garlic powder', 'Buffalo sauce', 'Butter'], ['Wings: pat 3 lb wings very dry, toss with 1 Tbsp baking powder (not soda), 1 tsp salt and 1 tsp garlic powder. Bake on a rack at 250°F 30 minutes, then 425°F 40 to 45 minutes until crispy. Toss in 1/2 cup buffalo sauce melted with 3 Tbsp butter.']],
           meatballs: ['Slow cooker BBQ meatballs', ['Frozen meatballs (2 lb)', 'BBQ sauce', 'Grape jelly'], ['Meatballs: put 2 lb frozen meatballs in the slow cooker with 1 1/2 cups BBQ sauce and 1 cup grape jelly. Cook on LOW 4 hours (or HIGH 2), stirring once. Serve with toothpicks.']],
-          sliders: ['Cheeseburger sliders', ['Ground beef (1.5 lb)', 'Hawaiian rolls', 'American cheese', 'Onion', 'Butter', 'Pickles', 'Ketchup'], ['Sliders: brown 1 1/2 lb beef with a diced onion, salt and pepper; drain. Slice a 12-pack of Hawaiian rolls in half as one slab. Layer the bottom with beef, then cheese slices and pickles, and put the tops on. Brush with 3 Tbsp melted butter. Bake at 350°F 15 minutes, covered for the first 10.']],
+          sliders: ['Cheeseburger sliders', ['Ground beef (1.5 lb)', 'Hawaiian rolls', 'Sharp cheddar slices', 'Onion', 'Butter', 'Pickles', 'Ketchup'], ['Sliders: brown 1 1/2 lb beef with a diced onion, salt and pepper; drain. Slice a 12-pack of Hawaiian rolls in half as one slab. Layer the bottom with beef, then cheese slices and pickles, and put the tops on. Brush with 3 Tbsp melted butter. Bake at 350°F 15 minutes, covered for the first 10.']],
           nachos: ['Sheet pan nachos', ['Tortilla chips', 'Ground beef (1 lb)', 'Taco seasoning', 'Shredded Mexican cheese', 'Black beans', 'Pico de gallo', 'Sour cream', 'Jalapeños'], ['Nachos: brown 1 lb beef with taco seasoning. Spread chips on a lined sheet pan in one layer, top with beef, rinsed beans and 3 cups cheese, then a second layer of chips and cheese. Bake at 400°F 8 to 10 minutes. Top with pico, sour cream and jalapeños.']] }[o.main];
-        const D = { queso: ['Slow cooker queso', ['Processed cheese block (32 oz)', 'Diced tomatoes with green chiles'], 'Queso: cube a 32 oz block of processed cheese into the slow cooker with 2 cans diced tomatoes with green chiles (not drained). LOW 2 hours, stirring every 30 minutes, then Keep Warm.'],
+        const D = { queso: ['Slow cooker queso', ['Monterey Jack (1 lb block)', 'Sharp cheddar (8 oz block)', 'Evaporated milk (12 oz can)', 'Cornstarch', 'Diced green chiles (4 oz can)', 'Tomato', 'Jalapeño (optional)'], 'Queso: shred 1 lb Monterey Jack and 8 oz sharp cheddar yourself (bagged shreds turn grainy) and toss with 1 Tbsp cornstarch. Put it in the slow cooker with a 12 oz can of evaporated milk, a 4 oz can of green chiles, 1 diced tomato and a diced jalapeño if you like heat. LOW 1 1/2 to 2 hours, stirring every 30 minutes until smooth, then Keep Warm. Stir in a splash of milk if it gets thick.'],
           buffalo: ['Buffalo chicken dip', ['Rotisserie chicken', 'Cream cheese', 'Buffalo sauce', 'Ranch', 'Shredded mozzarella'], 'Buffalo dip: mix 2 cups shredded rotisserie chicken, 8 oz softened cream cheese, 1/2 cup buffalo sauce, 1/2 cup ranch and 1 cup mozzarella. Bake at 350°F 20 minutes until bubbly.'],
           seven: ['7-layer dip', ['Refried beans', 'Taco seasoning', 'Sour cream', 'Guacamole', 'Salsa', 'Shredded cheddar', 'Tomatoes', 'Green onions'], '7-layer dip: in a 9x13, layer refried beans, sour cream mixed with 1 Tbsp taco seasoning, guacamole, salsa, cheddar, diced tomatoes and green onions. Chill until kickoff.'],
           none: [null, [], null] }[o.dip];
@@ -502,11 +502,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     let di = (want == null ? null : days.find(x => U.pd(x).getDay() === want)) || days[1], weekly = false;
     const o = { tops: [...(sp.topsOn || [])] }; (sp.opts || []).forEach(q => o[q.id] = q.toggle ? false : q.choices[0][0]);
     const cur = () => sp.build ? sp.build(o) : { menu: sp.menu, items: sp.items, steps: [], plan: sp.plan };
-    const off = new Set();
+    const off = new Set(); let mine = null;
     const dynH = () => { if (!sp.dyn) return ''; const ch = sp.dyn.choicesFor(o); return `<p class="lbl2">${esc(sp.dyn.label)}</p><div class="jpick jcol">${ch.map(c => `<button class="${o[sp.dyn.id] === c[0] ? 'on' : ''}" data-dyn="${c[0]}">${esc(c[1])}<small>${esc(c[2] || '')}</small></button>`).join('')}</div>`; };
     if (sp.dyn) o[sp.dyn.id] = '0';
-    const body = () => { const c = cur(); const all = [...new Set(c.items.concat(o.tops))]; return `<p class="lbl2">On the menu</p><ul class="menu">${c.menu.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    const body = () => { const c = mine || cur(); const all = [...new Set(c.items.concat(o.tops))]; return `<p class="lbl2">On the menu</p><ul class="menu">${c.menu.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${c.steps.length ? `<details class="card soft" style="padding:10px 14px"><summary class="f">How to make it</summary><ol style="margin:8px 0 0 18px;padding:0">${c.steps.map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></details>` : ''}
+      ${mine ? `<div class="card soft" style="margin-top:8px"><b class="f">\u2728 Made your way</b>${mine.changes.length ? `<ul style="margin:6px 0 0 18px;padding:0">${mine.changes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<button class="btn ghost sm" id="undoway" style="margin-top:8px">Back to the original</button></div>` : ''}
+      <div class="card sm" style="margin-top:10px"><b class="f">\u2728 Make it your way</b><p class="note" style="margin:4px 0 10px">Pick one or more, or say it your way. We rewrite the menu, steps and shopping list.</p>
+      <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+      <label class="fld"><input id="wayt" placeholder="Like real cheese only, no processed foods"></label>
+      <button class="btn smb w" id="waygo">Make it my way \u2728</button>${trial()}</div>
       <p class="lbl2">Shopping list <small style="opacity:.6;font-weight:500">(tap to skip one. We also skip what your pantry has)</small></p><div class="chips">${all.map(x => `<button class="pill ${off.has(x) ? '' : 'on'}" data-it="${esc(x)}">${esc(x)}</button>`).join('')}</div>`; };
     U.sheet(`<p class="sp-ic" aria-hidden="true">${sp.ic}</p><h2 style="margin-top:0">${esc(sp.n)}</h2><p class="note">${esc(sp.d)}</p>
       ${(sp.opts || []).map(q => q.toggle ? `<label class="fld ck"><input type="checkbox" data-tog="${q.id}"><span>${esc(q.toggle)}</span></label>` : `<label class="fld"><span>${esc(q.label)}</span><select data-opt="${q.id}">${q.choices.map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>${sp.dyn && sp.dyn.reset === q.id ? '<div id="spdyn">' + dynH() + '</div>' : ''}`).join('')}
@@ -516,15 +521,23 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <label class="fld ck" style="margin-top:10px"><input type="checkbox" id="wk"><span>Make it a weekly thing</span></label>
       <button class="btn w a" id="go" style="margin-top:12px">Plan it and add to my lists</button>`, (s, close) => {
       const redraw = () => { s.querySelector('#spb').innerHTML = body(); const dd = s.querySelector('#spdyn'); if (dd) dd.innerHTML = dynH(); };
-      s.querySelectorAll('[data-tog]').forEach(c => c.onchange = () => { o[c.dataset.tog] = c.checked; redraw(); });
-      s.querySelectorAll('[data-opt]').forEach(sel => sel.onchange = () => { o[sel.dataset.opt] = sel.value; if (sp.dyn && sp.dyn.reset === sel.dataset.opt) o[sp.dyn.id] = '0'; redraw(); });
+      s.querySelectorAll('[data-tog]').forEach(c => c.onchange = () => { o[c.dataset.tog] = c.checked; mine = null; redraw(); });
+      s.querySelectorAll('[data-opt]').forEach(sel => sel.onchange = () => { mine = null; o[sel.dataset.opt] = sel.value; if (sp.dyn && sp.dyn.reset === sel.dataset.opt) o[sp.dyn.id] = '0'; redraw(); });
       s.addEventListener('click', e => {
         const d = e.target.closest('[data-di]'); if (d) { di = d.dataset.di; s.querySelectorAll('[data-di]').forEach(b => b.classList.toggle('on', b === d)); HJoy.tick(d); return; }
-        const dy = e.target.closest('[data-dyn]'); if (dy) { o[sp.dyn.id] = dy.dataset.dyn; HJoy.tick(dy); redraw(); return; }
+        const dy = e.target.closest('[data-dyn]'); if (dy) { mine = null; o[sp.dyn.id] = dy.dataset.dyn; HJoy.tick(dy); redraw(); return; }
         const tp = e.target.closest('[data-top]'); if (tp) { const x = tp.dataset.top; o.tops = o.tops.includes(x) ? o.tops.filter(y => y !== x) : sp.tops.filter(y => y === x || o.tops.includes(y)); tp.classList.toggle('on'); HJoy.tick(tp); redraw(); return; }
         const it = e.target.closest('[data-it]'); if (it) { const x = it.dataset.it; off.has(x) ? off.delete(x) : off.add(x); it.classList.toggle('on'); HJoy.tick(it); return; }
+        const wy = e.target.closest('[data-way]'); if (wy) { wy.classList.toggle('on'); return; }
+        if (e.target.id === 'undoway') { mine = null; redraw(); return; }
+        if (e.target.id === 'waygo') { const ask = [...s.querySelectorAll('[data-way].on')].map(b => b.dataset.way).concat(s.querySelector('#wayt').value.trim() || []).join(', '); if (!ask) return U.toast('Pick a chip or type what you want.');
+          const c = mine || cur(), pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), allergies = U.people().filter(p => p.note).map(p => p.name + ': ' + p.note);
+          (async () => { let res; try { res = await HSmart.run('recipe_transform', { recipe: { name: sp.n + ': ' + c.menu.join(', '), ingredients: [...new Set(c.items.concat(o.tops))], steps: c.steps, serves: '' }, ask: ask + '. This is a whole menu for a special night, so keep every dish, change them as asked, and keep one step per dish.', pantry, allergies }, 'Making it your way\u2026'); } catch (x) { return; }
+            const x = res.result || {}, ings = strs(x.ingredients), steps = strs(x.steps); if (!ings.length) return U.toast('That didn\u2019t work this time. Try again?');
+            mine = { menu: c.menu, items: ings, steps: steps.length ? steps : c.steps, plan: c.plan, changes: strs(x.changes).slice(0, 6) }; off.clear(); o.tops = []; s.querySelectorAll('[data-top]').forEach(b => b.classList.remove('on')); redraw(); HJoy.done('Made your way', 'The steps and shopping list are updated.'); })();
+          return; }
         if (e.target.id === 'go') {
-          const c = cur(); weekly = s.querySelector('#wk').checked; const items = [...new Set(c.items.concat(o.tops))].filter(x => !off.has(x)), wd = U.pd(di).getDay();
+          const c = mine || cur(); weekly = s.querySelector('#wk').checked; const items = [...new Set(c.items.concat(o.tops))].filter(x => !off.has(x)), wd = U.pd(di).getDay();
           H.put('k.events', { kind: sp.k, title: sp.n, icon: sp.ic, date: weekly ? null : di, every: weekly ? wd : null, from: di, menu: c.menu, items, plan: c.plan, steps: c.steps, lastAdded: weekly ? isoWeek(U.pd(di)) : '' });
           const tally = addItems(items, sp.n); close();
           HJoy.done(sp.n + (weekly ? ' every ' + DAYS[wd] : ', ' + (di === U.iso(t) ? 'tonight' : DAYS[wd])), tally.added ? tally.added + ' things on your lists' : 'You have everything already');
