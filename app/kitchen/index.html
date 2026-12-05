@@ -87,6 +87,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     H.setting('k.settings', { stores: d.stores || ['Groceries'] });
     (d.recipes || []).forEach(r => H.put('k.recipes', r));
     (d.pantry || []).forEach(p => H.put('k.pantry', p));
+    (d.tools || []).forEach(t => H.put('k.tools', { type: t.type || '', brand: t.brand || '', model: t.model || '', nickname: t.nickname || t.type || 'Appliance', controls: t.controls || [] }));
     (d.items || []).forEach(p => H.put('k.items', p));
     if (d.sour) H.setting('k.sour', d.sour);
     const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
@@ -848,7 +849,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   let q = '';
   function recipes(m) {
     const rs = H.list('k.recipes').filter(r => !q || (r.name + ' ' + (r.tags || []).join(' ')).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
-    m.innerHTML = `<section class="newrec apl" style="margin-bottom:12px"><b class="f">\u{1F372} My appliances</b><p class="note" style="margin:2px 0 8px">Snap it once, then ask what settings to use any time.</p>
+    m.innerHTML = `<section class="newrec apl" style="margin-bottom:12px"><b class="f">\u{1F372} My appliances</b><p class="note" style="margin:2px 0 8px">${H.list('k.tools').length ? 'Tap one to ask about it or remove it. Got a new one? Snap it.' : 'Snap it once, then ask what settings to use any time.'}</p>
       <div class="chips">${H.list('k.tools').map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}<button class="pill on" data-tl="new">\u{1F4F7} Snap my appliance</button></div></section>
       <section class="newrec"><b class="f">Add a recipe</b><p class="note" style="margin:2px 0 10px">No typing out recipes by hand. Pick the easy way.</p>
       <div class="nr-grid"><button data-nr="make"><span aria-hidden="true">✨</span><b>Make me a recipe</b><small>Tell us what you have or what you’re craving</small></button>
@@ -890,13 +891,13 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function applianceAsk(tool, what) {
     const tools = H.list('k.tools');
     U.sheet(`<h2 style="margin-top:0">\u{1F372} ${tool ? esc(tool.nickname || tool.type) : 'Snap my appliance'}</h2>
-      <p class="note">${tool ? 'Tell us what you’re making and get the exact buttons, settings and times for this one.' : 'Take a photo of your slow cooker, Ninja, blender, air fryer or oven, showing the buttons and dials. You get exactly which settings to use.'}</p>
-      <label class="fld"><span>What are you making? <small style="opacity:.6">(optional)</small></span><input id="wh" placeholder="Chili on slow cook for 4 hours" value="${esc(what || '')}"></label>
+      <p class="note">${tool ? 'Tell us what you’re making and get the exact buttons, settings and times for this one.' : 'Take a photo of your slow cooker, multi-cooker, blender, air fryer or oven, showing the buttons and dials. We save it, explain what each setting does, and every recipe can then be adjusted for it.'}</p>
+      ${tool ? `<label class="fld"><span>What are you making? <small style="opacity:.6">(optional)</small></span><input id="wh" placeholder="Chili on slow cook for 4 hours" value="${esc(what || '')}"></label>` : ''}
       ${tool ? `<button class="btn w a" id="go">Show me the settings ✨</button><label class="btn w ghost" style="display:block;text-align:center;cursor:pointer;margin-top:8px">\u{1F4F7} New photo of the controls<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>`
         : `<label class="btn w a" style="display:block;text-align:center;cursor:pointer">\u{1F4F7} Take or choose a photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>`}
-      ${!tool && tools.length ? `<p class="lbl2">Or pick one you’ve saved</p><div class="chips">${tools.map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}</div>` : ''}${trial()}`, (s, close) => {
+      ${tool ? `<button class="btn w ghost" id="rmtool" style="margin-top:14px;color:#B3261E">Remove this appliance</button>` : ''}${!tool && tools.length ? `<p class="lbl2">Or pick one you’ve saved</p><div class="chips">${tools.map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}</div>` : ''}${trial()}`, (s, close) => {
       const go = async image => {
-        const input = { what: s.querySelector('#wh').value.trim() };
+        const wh = s.querySelector('#wh'), input = { what: wh ? wh.value.trim() : '' };
         if (tool) input.saved = { type: tool.type, brand: tool.brand, model: tool.model, nickname: tool.nickname, controls: tool.controls };
         if (image) input.image = image;
         let res; try { res = await HSmart.run('appliance', input, image ? 'Reading your appliance…' : 'Looking up your settings…'); } catch (e) { return; }
@@ -911,8 +912,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       };
       s.addEventListener('click', e => {
         const tl = e.target.closest('[data-tl]');
-        if (tl) { const w = s.querySelector('#wh').value.trim(); close(); return applianceAsk(H.get('k.tools', tl.dataset.tl), w); }
+        if (tl) { const w = ''; close(); return applianceAsk(H.get('k.tools', tl.dataset.tl), w); }
         if (e.target.id === 'go') go(null);
+        if (e.target.id === 'rmtool') { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to remove ' + (tool.nickname || tool.type); return; } H.del('k.tools', tool.id); if ((H.setting('k.apdef') || {}).tool === tool.id) H.setting('k.apdef', { tool: '' }); close(); app.rerender(); HJoy.done('Removed', (tool.nickname || tool.type) + ' is off your list. Recipes go back to the original steps.'); }
       });
       const ph = s.querySelector('#ph');
       if (ph) ph.onchange = async e => { const f = e.target.files[0]; if (!f) return; let data; try { data = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn’t open. Try another.'); } go({ data, media_type: 'image/jpeg' }); };
