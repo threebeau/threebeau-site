@@ -998,12 +998,18 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (!kids.length) return '<p class="note">Add your kids and their birthdays under Settings &rarr; Your family to see a job for each of them here.</p>';
     return kids.map((k, i) => { const b = L.band(U.age(k)); const pool = (r.jobs && r.jobs[b] && r.jobs[b].length ? r.jobs[b] : L.generic[b]); return `<div class="row"><span class="tag">${esc(k.name)}, ${U.age(k)}</span><div class="gr">${esc(pool[i % pool.length])}</div></div>`; }).join('') + '<p class="note">Always with a grown-up nearby.</p>';
   }
-  function recipeSheet(r) {
+  function recipeSheet(r, view) {
     if (!r) return;
+    const tools = H.list('k.tools'), vers = r.versions || {}, def = (H.setting('k.apdef') || {}).tool;
+    if (view === undefined) view = def && vers[def] && H.get('k.tools', def) ? def : '';
+    const v = view && vers[view], vt = view && H.get('k.tools', view);
+    const stepsHTML = v ? `<div class="card soft">${strs(v.steps).map((x, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(x)}</div></div>`).join('')}</div>${(v.settings || []).length ? `<p class="lbl2">Settings on your ${esc(vt.nickname || vt.type)}</p><div class="card soft">${v.settings.map(x => `<div class="row"><div class="gr"><b>${esc(String(x.name || ''))}</b><small>${esc(String(x.what || ''))}</small></div></div>`).join('')}</div>` : ''}${strs(v.tips).length ? `<div class="card soft" style="margin-top:8px">${strs(v.tips).map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>` : ''}<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apdef" ${def === view ? 'checked' : ''}> Always open recipes on my ${esc(vt.nickname || vt.type)} when there's a version</label>`
+      : `<div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="empty">No steps yet</p>'}</div>`;
+    const apChips = tools.length ? `<div class="chips" style="margin:-4px 0 10px"><button class="pill ${view ? '' : 'on'}" data-vw="">Original</button>${tools.map(t => `<button class="pill ${view === t.id ? 'on' : ''}" data-vw="${t.id}">${vers[t.id] ? '' : '\u2728 '}On my ${esc(t.nickname || t.type)}</button>`).join('')}</div>` : '';
     U.sheet(`<h2>${esc(r.name)}</h2>${r.serves ? `<p class="note">Serves ${esc(r.serves)}${r.time ? ' · ' + esc(r.time) : ''}</p>` : ''}
       <div class="h"><h2 style="font-size:20px">Ingredients</h2><small>Out of something? Tap it</small></div>
       <div class="card soft">${(r.ingredients || []).map((g, i) => `<div class="row" data-ing="${i}" style="cursor:pointer"><div class="gr">${esc(g.t || g)}<small class="sw" hidden></small></div>${/^(\d[\d\/ ]*\s*(tsp|Tbsp)?\s*)?(fine |kosher |flaky )?(salt|black pepper|water)\b/i.test(g.t || g) ? '' : '<span class="tag">swap</span>'}</div>`).join('')}</div>
-      <div class="h"><h2 style="font-size:20px">Steps</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="empty">No steps yet</p>'}</div>
+      <div class="h"><h2 style="font-size:20px">Steps</h2></div>${apChips}${stepsHTML}
       ${r.source ? `<p class="note" style="margin-top:10px">From ${esc(r.source)}</p>` : ''}
       ${(r.tips || []).length ? `<div class="h"><h2 style="font-size:20px">Tips</h2></div><div class="card soft">${r.tips.map(t => `<div class="row"><div class="gr">${esc(t)}</div></div>`).join('')}</div>` : ''}
       <div class="h"><h2 style="font-size:20px">Include the kids</h2></div><div class="card soft">${kidJobs(r)}</div>
@@ -1011,9 +1017,18 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       <label class="fld"><input id="wayt" placeholder="Anything else? Like no mushrooms"></label>
       <button class="btn smb w" id="waygo">Make it my way &#10024;</button>${trial()}</div>
-      ${H.list('k.tools').length ? `<p class="lbl2" style="margin-top:14px">Make it on your appliance</p><div class="chips" style="margin-bottom:10px">${H.list('k.tools').map(t => `<button class="pill" data-ap="${t.id}">On my ${esc(t.nickname || t.type)}</button>`).join('')}</div>` : ''}
       <div class="grid2"><button class="btn a" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
-      s.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { close(); applianceAsk(H.get('k.tools', b.dataset.ap), r.name + ' (serves ' + (r.serves || 4) + '): ' + strs(r.ingredients).slice(0, 12).join(', ')); });
+      s.querySelectorAll('[data-vw]').forEach(b => b.onclick = async () => {
+        const id = b.dataset.vw; HJoy.tick(b);
+        if (!id || (r.versions || {})[id]) { close(); return recipeSheet(rec(r.id), id); }
+        const t = H.get('k.tools', id); if (!t) return;
+        const what = 'Adapt this whole recipe to this appliance. Recipe: ' + r.name + ' (serves ' + (r.serves || 4) + '). Ingredients: ' + (r.ingredients || []).map(g => g.t || g).join('; ') + '. Original steps: ' + (r.steps || []).join(' ');
+        let res; try { res = await HSmart.run('appliance', { what, saved: { type: t.type, brand: t.brand, model: t.model, nickname: t.nickname, controls: t.controls } }, 'Adjusting it for your ' + (t.nickname || t.type) + '\u2026'); } catch (e) { return; }
+        const x = res.result || {}; if (!strs(x.steps).length) return U.toast('That one didn’t come out right. Try again?');
+        const cur = rec(r.id); H.put('k.recipes', { id: r.id, versions: Object.assign({}, cur.versions || {}, { [id]: { steps: strs(x.steps).slice(0, 20), settings: (Array.isArray(x.settings) ? x.settings : []).slice(0, 8).map(y => ({ name: String(y && y.name || '').slice(0, 60), what: String(y && y.what || '').slice(0, 200) })), tips: strs(x.tips).slice(0, 6), at: Date.now() } }) });
+        close(); recipeSheet(rec(r.id), id); HJoy.done('Saved for your ' + (t.nickname || t.type), 'It’s on this recipe now. No need to ask again.');
+      });
+      const adb = s.querySelector('#apdef'); if (adb) adb.onchange = () => { H.setting('k.apdef', { tool: adb.checked ? view : '' }); U.toast(adb.checked ? 'Recipes will open on your ' + (vt.nickname || vt.type) + ' when there’s a version.' : 'Recipes will open as written.'); };
       s.addEventListener('click', e => { const g = e.target.closest('[data-ing]'); if (!g) return; const ing = r.ingredients[+g.dataset.ing]; if (e.target.closest('[data-ask]')) { const n = ing.t || ing; return yourWay(r, 'I am out of ' + n + '. Swap it for something common I likely have, and adjust the steps.'); } const sw = L.swap(ing.t || ing); const sm = g.querySelector('.sw'); sm.hidden = !sm.hidden; sm.innerHTML = sw ? 'Out of it? ' + esc(sw) : 'Out of it? <button class="lk" data-ask>Find me a swap ✨</button>'; });
       s.querySelectorAll('[data-way]').forEach(b => b.onclick = () => b.classList.toggle('on'));
       s.querySelector('#waygo').onclick = () => { const ask = [...s.querySelectorAll('[data-way].on')].map(b => b.dataset.way).concat(s.querySelector('#wayt').value.trim() || []).join(', '); if (!ask) return U.toast('Pick a chip or type what you want.'); yourWay(r, ask); };
