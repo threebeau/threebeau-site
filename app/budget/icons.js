@@ -5,7 +5,7 @@
     '\u{1F4C5}': 'calendar', '\u{1F4C6}': 'calendar', '\u{1F5D3}': 'calendar', '\u{1F437}': 'piggy', '\u{1F4BC}': 'briefcase',
     '\u{1F4A1}': 'bulb', '\u{1F4F7}': 'camera', '\u{1F4F1}': 'phone', '\u{1F697}': 'car', '✈': 'plane', '\u{1F951}': 'avocado',
     '\u{1F6D2}': 'avocado', '\u{1F9FB}': 'paper', '\u{1F9F8}': 'teddy', '\u{1F32E}': 'taco', '⛽': 'fuel', '\u{1F39F}': 'ticket',
-    '\u{1F3D5}': 'tent', '⛺': 'tent'
+    '\u{1F3D5}': 'tent', '⛺': 'tent', '\u{1F384}': 'tree', '\u{1F382}': 'cake', '☂': 'umbrella', '\u2614': 'umbrella', '⚙': 'gear'
   };
   var base = (document.currentScript && document.currentScript.src || '').replace(/icons\.js.*$/, '') + 'icons/';
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
