@@ -125,3 +125,4 @@ main.jenter>*:nth-child(2){animation-delay:.05s}main.jenter>*:nth-child(3){anima
 .toast.act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px}.toast.act button{background:#fff;color:var(--ink);border:0;border-radius:99px;padding:8px 16px;font:700 14px Fredoka,sans-serif;cursor:pointer}
 
 .fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;text-align:left;max-width:100%}.grid2>.fld{min-width:0}
+.tabs button[hidden]{display:none}

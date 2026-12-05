@@ -131,7 +131,8 @@
       <nav class="tabs">${app.tabs.map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
     let cur = sessionStorage.getItem('tab.' + app.key) || app.tabs[0][0];
     const go = t => { cur = t; sessionStorage.setItem('tab.' + app.key, t); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); const mm = $('#m'); mm.classList.remove('jenter'); void mm.offsetWidth; mm.classList.add('jenter'); clearTimeout(go.t); go.t = setTimeout(() => mm.classList.remove('jenter'), 900); render(); window.scrollTo(0, 0); };
-    const render = () => { const f = H.setting('fam.info'); $('#famname').textContent = f.name ? 'The ' + f.name + ' house' : ''; $('#m').innerHTML = ''; app.render(cur, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+    const render = () => { const f = H.setting('fam.info'); $('#famname').textContent = f.name ? 'The ' + f.name + ' house' : '';
+      if (app.hideTab) { document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!app.hideTab(b.dataset.t); }); if (app.hideTab(cur)) { cur = app.tabs.find(t => !app.hideTab(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); } } $('#m').innerHTML = ''; app.render(cur, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     let focus = null;
