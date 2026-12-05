@@ -97,7 +97,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   const stores = () => H.setting('k.settings').stores || ['Groceries'];
   const rec = id => H.get('k.recipes', id);
   const mealsOn = d => H.list('k.meals').filter(m => m.date === d);
-  const ingName = s => String(s).replace(/^[\d¼½¾⅓⅔⅛.\/\s-]+(cups?|c\.|tbsp|tsp|oz|lbs?|g|kg|ml|cans?|pkg|cloves?|large|small|medium)?\s*/i, '').trim();
+  const UNIT = '(cups?|c\\.|tbsps?\\.?|tsps?\\.?|tablespoons?|teaspoons?|ounces?|oz\\.?|pounds?|lbs?\\.?|g|grams?|kg|ml|l|liters?|quarts?|qts?|pints?|cans?|jars?|bottles?|bags?|boxes|box|packages?|pkgs?|sticks?|cloves?|heads?|bunch(es)?|stalks?|sprigs?|slices?|pieces?|pinch(es)?|dash(es)?|handfuls?|whole|large|small|medium|heaping|level)';
+  const ingName = s => { let x = String(s).trim().replace(/^(for (the )?)?[A-Za-z][A-Za-z ]{1,18}:\s*/i, '');
+    for (let i = 0; i < 4; i++) x = x.replace(/^\([^)]*\)\s*/, '').replace(new RegExp('^[\\d¼½¾⅓⅔⅛.\\/\\s-]+', 'i'), '').replace(new RegExp('^(a |an |about |of )', 'i'), '').replace(new RegExp('^' + UNIT + '\\b\\.?\\s*', 'i'), '').replace(/^\([^)]*\)\s*/, '').replace(/^of\s+/i, '');
+    x = x.replace(/^(juice|zest)( and (juice|zest))? of\s+(\d+\s+|a |an |half (a |an )?)?/i, '');
+    x = x.replace(/\s*\([^)]*\)/g, '');
+    x = x.replace(/\b(bone-in|skin-on|boneless|skinless|peeled|deveined|thick-cut|thin-sliced),\s*/gi, '$1 ');
+    x = x.split(/,|\s+or\s+|\s+to taste|\s+for (serving|garnish|topping)|\s*\(optional\)/i)[0].trim();
+    return x.charAt(0).toUpperCase() + x.slice(1); };
+  // Plain-text meals turn into what you'd actually buy for them.
+  const TEXTMEAL = { 'breakfast for dinner': 'Eggs, Bacon or sausage, Bread', 'rice and bean burritos': 'Rice, Black beans, Tortillas, Shredded cheese, Salsa', 'pasta with garlic and veggies': 'Pasta, Garlic, Frozen veggies, Parmesan', 'snack plates': 'Cheese, Crackers, Fruit, Veggies', 'sandwiches': 'Bread, Lunch meat, Cheese', 'soup and grilled cheese': 'Tomato soup, Bread, Cheddar', 'turkey wraps': 'Tortillas, Sliced turkey, Cheese, Lettuce', 'mac and cheese': 'Pasta, Cheddar, Milk, Butter', 'quesadillas': 'Tortillas, Shredded cheese', 'eggs and toast': 'Eggs, Bread', 'yogurt and fruit': 'Yogurt, Fruit', 'smoothies': 'Frozen fruit, Yogurt, Milk', 'cereal': 'Cereal, Milk', 'bagels': 'Bagels, Cream cheese' };
 
   // ---------- SMART + REPEAT HELPERS ----------
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -712,11 +721,14 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function shopLines(entries) {
     const pantry = H.list('k.pantry'), items = H.list('k.items'), seen = new Set(), out = [];
     entries.forEach(({ r, text, from }) => {
-      const lines = r ? (r.ingredients || []).map(i => ({ name: ingName(i.t || i), store: i.store || r.store, from: r.name })) : String(text).split(/\s+and\s+|,\s*/).map(x => ({ name: x.trim(), from: from || 'the plan' }));
+      if (!r && text) { const tr = H.list('k.recipes').find(x => x.name.toLowerCase() === String(text).toLowerCase().trim()); if (tr) r = tr; }
+      const tk = String(text || '').toLowerCase().trim();
+      if (!r && /^(leftover|eating out|takeout|take-out|out to eat|skip)/.test(tk)) return;
+      const lines = r ? (r.ingredients || []).map(i => ({ name: ingName(i.t || i), store: i.store || r.store, from: r.name })) : (TEXTMEAL[tk] ? TEXTMEAL[tk].split(/,\s*/) : String(text).split(/\s+and\s+|,\s*/)).map(x => ({ name: x.trim(), from: from || text || 'the plan' }));
       lines.forEach(l => {
         const name = l.name.charAt(0).toUpperCase() + l.name.slice(1), key = name.toLowerCase().split(/[ ,]/)[0];
-        if (!key || /discard|starter|^water$|^leftovers$|^takeout|eating out/i.test(name) || seen.has(key)) return; seen.add(key);
-        const inP = pantry.find(p => (+p.qty || 0) > 0 && p.name.toLowerCase().includes(key)), onL = items.find(i => !i.done && i.text.toLowerCase().includes(key));
+        if (!key || name.length < 2 || /discard|starter|^(warm |cold |hot |boiling |ice |lukewarm )?water$|^ice$|^(kosher |sea |fine |flaky )?salt$|^(ground |cracked )?black pepper$|^salt and pepper|^leftovers?\b|^takeout|eating out|breakfast for dinner/i.test(name) || seen.has(name.toLowerCase())) return; seen.add(name.toLowerCase());
+        const nl = name.toLowerCase(), same = t => { t = t.toLowerCase(); return t === nl || t.includes(nl) || nl.includes(t); }, inP = pantry.find(p => (+p.qty || 0) > 0 && same(p.name)), onL = items.find(i => !i.done && same(i.text));
         out.push({ name, from: l.from, store: okStore(l.store || (pantry.find(p => p.name.toLowerCase().includes(key)) || {}).store), status: inP ? 'have' : onL ? 'listed' : 'need', where: inP ? inP.place || 'pantry' : onL ? onL.store : '' });
       });
     });
