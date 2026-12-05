@@ -109,6 +109,16 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-wish>button:not(.hb-x){border:0;background:var(--bt);border-radius:99px;padding:6px 12px;font:600 13px Fredoka,sans-serif}
 .hb-wish.got{background:#EAF6EF}.hb-wish.got>button:not(.hb-x){background:#fff}
 .hb-claimf{flex:1 1 100%;margin-top:2px}
+.hb-mintro b{display:block;font:700 18px Fredoka,sans-serif}.hb-mintro p{margin:4px 0 0;font-size:14px;opacity:.85}
+.hb-rec{align-items:center;padding:0;overflow:hidden}.hb-recm{flex:1;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:12px;text-align:left;min-width:0}.hb-recm em{display:block;font:600 11.5px Fredoka,sans-serif;font-style:normal;opacity:.55;text-transform:uppercase;letter-spacing:.04em;margin:1px 0 2px}
+.hb-scr .hb-heart{border:0;background:var(--cr);width:42px;height:42px;border-radius:50%;font-size:20px;color:var(--tm);flex:none;margin-right:10px}.hb-scr .hb-heart.on{background:#FFE0D6}.hb-rhead .hb-heart{margin:0 0 0 auto}
+.hb-saved{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.hb-saved button{flex:none;border:0;background:#fff;border-radius:16px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12.5px Fredoka,sans-serif}.hb-saved i{font-style:normal;font-size:26px}
+.hb-wbtn{display:block;width:100%;margin-top:4px}
+.hb-steps{margin:6px 0 0;padding-left:22px;font-size:14.5px}.hb-steps li{margin:6px 0}
+.hb-kpan b,.hb-kup b{font:700 17px Fredoka,sans-serif}.hb-kup p{font-size:14px;margin:4px 0 10px}.hb-kup .hb-btn{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.hb-kr{padding:8px 0;border-bottom:1px dashed #EADBC0}.hb-kr>span{font:600 14px Fredoka,sans-serif}.hb-kr small{font:500 12px 'Hanken Grotesk';opacity:.6;margin-left:4px}
+.hb-kd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.hb-kd button{border:0;background:var(--cr);border-radius:10px;padding:5px 0;font:600 12px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center}.hb-kd button small{font-size:10.5px;opacity:.6;margin:0}.hb-kd button.on{background:var(--pl);color:var(--cr)}
+
 .hb-big{text-align:center}.hb-num{display:block;font:700 56px/1 Fredoka,sans-serif;margin:6px 0 2px}.hb-sub{margin:0 0 12px;opacity:.7;font-size:14px}
 .hb-tap{display:block;width:100%;border:0;background:var(--tm);color:#fff;border-radius:22px;padding:22px 12px;font:700 20px Fredoka,sans-serif!important;color:#fff!important;box-shadow:0 4px 0 color-mix(in srgb,var(--tm) 60%,#000)}.hb-tap:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--tm) 60%,#000)}.hb-tap.on{background:var(--pl);box-shadow:0 4px 0 #000}
 .hb-lrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #EADBC0;font-size:14px}.hb-lrow:last-of-type{border-bottom:0}.hb-lrow>span{flex:1;min-width:0}.hb-lrow b{font:600 14px Fredoka,sans-serif}.hb-lh{font:600 11px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.55}
@@ -300,17 +310,17 @@ const HB_WISH=[['Wooden play gym','85','Grandma Jo'],['All-terrain stroller (hel
 const HB_QS=['When is my next appointment, and what\u2019s it for?','Who do I call after hours?','How do I pre-register where I\u2019m delivering?','Is there a class you recommend for us?','Can my partner come to the next visit?','What should I bring to my next appointment?','Can we tour where we\u2019re delivering?'];
 const HB_STAGES=[['t1','1st tri','Queasy days'],['t2','2nd tri','Feeling better'],['t3','3rd tri','Smaller + often'],['frz','Freezer stash','Cook ahead'],['post','After baby','One-handed']];
 const HB_RECIPES=[
-{id:'soup',sh:'Soup',n:'Cozy chicken & rice soup',e:'🍲',sv:4,min:40,ing:[[1.5,'lb','chicken thighs'],[1,'cup','rice'],[3,'','carrots'],[2,'stalks','celery'],[1,'','onion'],[6,'cups','chicken broth'],[1,'','lemon']],
+{id:'soup',k:'d',st:["Brown the chicken thighs in a big pot, then set them aside.", "Soften the chopped onion, carrots and celery for about 5 minutes.", "Add the broth and chicken. Simmer 20 minutes, then shred the chicken.", "Stir in the rice and cook until tender, about 15 minutes.", "Squeeze in the lemon and season to taste."],sh:'Soup',n:'Cozy chicken & rice soup',e:'🍲',sv:4,min:40,ing:[[1.5,'lb','chicken thighs'],[1,'cup','rice'],[3,'','carrots'],[2,'stalks','celery'],[1,'','onion'],[6,'cups','chicken broth'],[1,'','lemon']],
  tip:{t1:'Skip the onion and go easy on seasoning for a plain, gentle bowl. Serve it warm, not hot.',t2:'Stir in a big handful of spinach at the end for extra greens.',t3:'Want it milder? Leave out the lemon and serve smaller bowls.',frz:'Make a triple batch. Freeze the soup without the rice (it gets mushy) in flat 2-cup bags.',post:'Pour it into a mug. One-handed dinner while you hold the baby.'}},
-{id:'salmon',sh:'Salmon',n:'Sheet-pan salmon & potatoes',e:'🐟',sv:4,min:30,ing:[[1.5,'lb','salmon fillets'],[1.5,'lb','baby potatoes'],[1,'lb','green beans'],[2,'tbsp','olive oil'],[1,'','lemon'],[1,'tsp','dried dill']],
+{id:'salmon',k:'d',st:["Heat the oven to 425°F.", "Halve the potatoes, toss with half the oil and a pinch of salt, and roast 15 minutes.", "Add the salmon and green beans with the rest of the oil, the dill and lemon slices.", "Roast 12 to 15 minutes, until the salmon flakes easily."],sh:'Salmon',n:'Sheet-pan salmon & potatoes',e:'🐟',sv:4,min:30,ing:[[1.5,'lb','salmon fillets'],[1.5,'lb','baby potatoes'],[1,'lb','green beans'],[2,'tbsp','olive oil'],[1,'','lemon'],[1,'tsp','dried dill']],
  tip:{t1:'Fish smell a no right now? Swap in chicken tenders: same pan, same timing.',t2:'Add a second sheet pan of veggies for easy lunches tomorrow.',t3:'Cut the potatoes small so dinner is done in 20 minutes on tired nights.',frz:'Not a freezer meal. Prep the potatoes and beans ahead, then roast fresh fish the night of.',post:'Everything on one pan, one cleanup. Perfect partner night.'}},
-{id:'bites',sh:'Energy bites',n:'No-bake oat energy bites',e:'🥜',sv:8,min:15,ing:[[1,'cup','rolled oats'],[0.5,'cup','peanut butter'],[0.33,'cup','honey'],[0.5,'cup','mini chocolate chips'],[2,'tbsp','ground flaxseed']],
+{id:'bites',k:'s',st:["Stir everything together in a bowl.", "Chill 20 minutes so it’s easier to roll.", "Roll into bite-size balls. Keep them in the fridge up to a week."],sh:'Energy bites',n:'No-bake oat energy bites',e:'🥜',sv:8,min:15,ing:[[1,'cup','rolled oats'],[0.5,'cup','peanut butter'],[0.33,'cup','honey'],[0.5,'cup','mini chocolate chips'],[2,'tbsp','ground flaxseed']],
  tip:{t1:'Keep a few by the bed for a before-you-get-up snack.',t2:'Swap half the chocolate for chopped dried apricots.',t3:'Roll them smaller so a snack is just a couple of bites.',frz:'Freeze on a tray, then bag. Grab-and-go for months.',post:'One-handed snack for long feeds. Keep a jar by the couch.'}},
-{id:'meatballs',sh:'Meatballs',n:'Turkey & veggie meatballs',e:'🍝',sv:4,min:35,ing:[[1,'lb','ground turkey'],[1,'','zucchini, grated'],[0.5,'cup','breadcrumbs'],[1,'','egg'],[0.5,'cup','grated parmesan'],[24,'oz','marinara'],[12,'oz','pasta']],
+{id:'meatballs',k:'d',st:["Heat the oven to 400°F and line a sheet pan.", "Squeeze the grated zucchini dry, then mix with the turkey, breadcrumbs, egg and parmesan.", "Roll into small balls and bake 18 to 20 minutes, until cooked through.", "Warm the marinara, add the meatballs and serve over the pasta."],sh:'Meatballs',n:'Turkey & veggie meatballs',e:'🍝',sv:4,min:35,ing:[[1,'lb','ground turkey'],[1,'','zucchini, grated'],[0.5,'cup','breadcrumbs'],[1,'','egg'],[0.5,'cup','grated parmesan'],[24,'oz','marinara'],[12,'oz','pasta']],
  tip:{t1:'Bake them instead of pan-frying to keep the kitchen smell down.',t2:'Roll them small so they bake fast and are easy to grab.',t3:'Skip the pasta and serve over greens or in a roll for a lighter plate.',frz:'Freeze cooked meatballs on a sheet pan, then bag. Reheat straight from frozen in sauce.',post:'Meatball subs: dinner everyone can eat on the couch.'}},
-{id:'chili',sh:'Chili',n:'Lentil & sweet potato chili',e:'🌶️',sv:6,min:45,ing:[[1,'cup','red lentils'],[2,'','sweet potatoes'],[1,'can','black beans'],[1,'can','diced tomatoes'],[1,'','onion'],[4,'cups','broth'],[2,'tsp','chili powder'],[1,'tsp','cumin']],
+{id:'chili',k:'d',st:["Soften the chopped onion in a big pot.", "Add the spices, diced sweet potatoes, lentils, tomatoes and broth.", "Simmer about 25 minutes, until the lentils and sweet potatoes are soft.", "Stir in the drained beans and warm through."],sh:'Chili',n:'Lentil & sweet potato chili',e:'🌶️',sv:6,min:45,ing:[[1,'cup','red lentils'],[2,'','sweet potatoes'],[1,'can','black beans'],[1,'can','diced tomatoes'],[1,'','onion'],[4,'cups','broth'],[2,'tsp','chili powder'],[1,'tsp','cumin']],
  tip:{t1:'Leave out the chili powder and cumin for a mild, cozy version.',t2:'Top with plain Greek yogurt for extra protein.',t3:'Want it milder? Skip the tomatoes and add extra sweet potato.',frz:'Freezes beautifully. Portion single servings so anyone can heat one.',post:'Make a pot on Sunday and you\u2019re set for easy lunches all week.'}},
-{id:'burritos',sh:'Burritos',n:'Freezer breakfast burritos',e:'🌯',sv:8,min:40,ing:[[8,'','eggs'],[1,'lb','breakfast sausage'],[2,'','potatoes, diced'],[1,'cup','shredded cheddar'],[8,'','large tortillas'],[0.5,'cup','salsa']],
+{id:'burritos',k:'b',st:["Cook the sausage and diced potatoes in a skillet until browned and cooked through.", "Scramble the eggs until set, then fold everything together with the cheese.", "Fill the tortillas, add a spoon of salsa and roll up tight.", "Wrap each in foil. Freeze, or eat warm now."],sh:'Burritos',n:'Freezer breakfast burritos',e:'🌯',sv:8,min:40,ing:[[8,'','eggs'],[1,'lb','breakfast sausage'],[2,'','potatoes, diced'],[1,'cup','shredded cheddar'],[8,'','large tortillas'],[0.5,'cup','salsa']],
  tip:{t1:'Plain egg and cheese in a tortilla is gentle on a queasy morning. Skip the salsa.',t2:'Add spinach or peppers to the eggs for some color.',t3:'Make them half-size for smaller, more frequent meals.',frz:'Wrap each in foil, freeze in a bag. Foil off, then microwave about 2 minutes from frozen.',post:'Hand one to whoever is up for the 6am feed.'}}];
 </script>
 <script>window.HB_BOOT=(function(){
@@ -331,8 +341,8 @@ function fresh(){const t=D0();return{due:iso(add(t,140)),set:'snacks',tab:'today
  need:{0:1,1:1,3:1,4:1,5:1},needX:[],wish:HB_WISH.map(w=>({id:uid(),n:w[0],p:w[1],by:w[2]})),
  votes:{me:{Juniper:'y',Hazel:'y',Henry:'m',Atlas:'n'},pt:{Juniper:'y',Henry:'y',Hazel:'m'}},voter:'me',ng:'all',ns:'all',last:'',myNames:[],nameTab:'deck',
  stage:null,plan:{0:'soup',2:'salmon',4:'chili'},serv:{},recipe:null,cal:null,calSel:null,listTab:'need',showSafety:false,showShop:false}}
-function mig(s){['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};return s}
-const UIK=['tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
+function mig(s){if(!s.saved||typeof s.saved!='object')s.saved={};if(!s.kDays||typeof s.kDays!='object')s.kDays={};['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};return s}
+const UIK=['kSend','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
 const LUI='heaps.baby.ui';
 function loadShared(){let s=null;try{const v=Heaps.setting('y.state').s;if(v)s=JSON.parse(v)}catch(e){}return s}
 let S=loadShared();
@@ -493,7 +503,7 @@ function today(P){const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(M
  <button class="hb-tile" data-go="lists" style="--b:#FFC4B5"><small>Must-haves</small><b>${nl} of ${nt}</b><span>checked off</span></button>
  <button class="hb-tile" data-go="names" style="--b:#F3D6C8"><small>Names you both love</small><b>${love.length}</b><span>${love.slice(0,2).join(', ')||'Start swiping'}</span></button></div>
  ${(()=>{const has=BURL[iso(D0())];return `<button class="hb-wide hb-wbump" data-go="bump">${has?`<img src="${has}" alt="">`:'<i>📸</i>'}<span><b>${has?'Bump photo: done today':'Take today\u2019s bump photo'}</b><small>${bumpStreak()} day streak · becomes your timelapse</small></span><em>›</em></button>`})()}<button class="hb-wide" data-go="nz"><i>🍋</i><span><b>How's your stomach today?</b><small>Log it and see what's been helping</small></span><em>›</em></button>
- <button class="hb-wide" data-go="meals"><i>🥣</i><span><b>This week's meals</b><small>${Object.keys(S.plan).length} dinners planned · tuned for ${HB_STAGES.find(x=>x[0]==stage())[1]}</small></span><em>›</em></button>
+ <button class="hb-wide" data-go="meals"><i>🥣</i><span><b>Meal ideas for ${HB_STAGES.find(x=>x[0]==stage())[1]}</b><small>${Object.keys(S.saved).length?Object.keys(S.saved).length+' saved · send them to heaps Kitchen':'Easy recipes for how you feel right now'}</small></span><em>›</em></button>
  <p class="hb-fine">Due ${nice(pd(S.due),{month:'long',day:'numeric',year:'numeric'})} </p><div class="hb-setrow"><label>Due date <input type="date" data-act="due" value="${S.due}"></label><button class="hb-link" data-act="reset">${S.resetAsk?'Tap again to reset':'Reset demo'}</button></div>`}
 function cal(P){const due=pd(S.due);if(!S.cal){const t=D0();S.cal={y:t.getFullYear(),m:t.getMonth()}}const{y,m}=S.cal;const f=new Date(y,m,1),start=add(f,-f.getDay());const ev=events();const by={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
  const lmp=P.lmp;let cells='';for(let i=0;i<42;i++){const d=add(start,i),k=iso(d),out=d.getMonth()!=m,gd=Math.round((d-lmp)/864e5),wk=Math.floor(gd/7),tr=gd<0||gd>287?0:tri(wk);
@@ -549,20 +559,37 @@ function names(){const V=S.votes,me=V[S.voter],pool=HB_NAMES.concat(S.myNames.ma
 function stage(){if(S.stage)return S.stage;const w=preg().w;return w<14?'t1':w<28?'t2':'t3'}
 function un(u,q){return q>1.01&&(u=='cup'||u=='can')?u+'s':u}
 function fq(q){const m={0.33:'⅓',0.5:'½',0.25:'¼',0.75:'¾',0.67:'⅔'};const w=Math.floor(q+1e-9),f=Math.round((q-w)*100)/100;let fr='';for(const k in m)if(Math.abs(f-k)<.05)fr=m[k];if(!fr&&f>.05)return(Math.round(q*10)/10)+'';return(w?w:'')+fr||'0'}
-function meals(){const st=stage();const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
- if(S.recipe){const r=HB_RECIPES.find(x=>x.id==S.recipe),sv=S.serv[r.id]||r.sv,mul=sv/r.sv;
-  return `<button class="hb-link hb-back" data-act="recipe" data-v="">‹ All meals</button><div class="hb-rhead"><i>${r.e}</i><div><b>${esc(r.n)}</b><small>${r.min} min</small></div></div>
-  <div class="hb-stages">${HB_STAGES.map(s=>`<button data-act="stage" data-v="${s[0]}" class="${st==s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
-  <div class="hb-tweak"><small>Tuned for ${HB_STAGES.find(s=>s[0]==st)[1].toLowerCase()}</small><p>${esc(r.tip[st])}</p></div>
+const KD={b:'Breakfast',l:'Lunch',d:'Dinner',s:'Snack'};
+function hasKitchen(){if(!Heaps.code)return true;try{return(Heaps.setting('fam.apps').list||[]).includes('kitchen')}catch(e){return false}}
+function nextDays(){const out=[];for(let i=0;i<7;i++)out.push(iso(add(D0(),i)));return out}
+function ingLines(r){const sv=S.serv[r.id]||r.sv,mul=sv/r.sv;return r.ing.map(i=>`${fq(i[0]*mul)}${i[1]?' '+un(i[1],i[0]*mul):''} ${i[2]}`.trim())}
+function toKitchen(ids,days,shop){let nR=0,nM=0,nI=0;const H=Heaps,st=(H.setting('k.settings').stores||['Groceries'])[0],open=new Set(H.list('k.items').filter(i=>!i.done).map(i=>String(i.text).toLowerCase()));
+ ids.forEach(id=>{const r=HB_RECIPES.find(x=>x.id==id);if(!r)return;const stg=stage();
+  let kr=H.list('k.recipes').find(x=>String(x.name).toLowerCase()==r.n.toLowerCase());
+  if(!kr){kr=H.put('k.recipes',{name:r.n,serves:String(S.serv[r.id]||r.sv),time:r.min+' min',tags:['heaps baby',KD[r.k].toLowerCase()],ingredients:ingLines(r).map(t=>({t})),steps:r.st.slice(),tips:[r.tip[stg]],source:'heaps Baby'});nR++}
+  (days[id]||[]).forEach(d=>{if(!H.list('k.meals').some(m=>m.date==d&&m.recipe==kr.id)){H.put('k.meals',{date:d,slot:r.k,recipe:kr.id});nM++}});
+  if(shop)r.ing.forEach(i=>{const t=i[2].replace(/,.*/,'');const T=t.charAt(0).toUpperCase()+t.slice(1);if(!open.has(T.toLowerCase())){open.add(T.toLowerCase());H.put('k.items',{text:T,store:st,from:r.n});nI++}})});
+ return[nR,nM,nI]}
+function sendPanel(ids){const days=nextDays(),one=ids.length==1;
+ if(!hasKitchen())return `<div class="hb-card hb-kup"><b>Plan it in heaps Kitchen</b><p>heaps Kitchen is where your family plans the week and keeps the grocery list. Add it and these ideas go straight onto your plan and list.</p><a class="hb-btn" href="../../heaps-kitchen.html" target="_blank" rel="noopener">See heaps Kitchen</a><button class="hb-btn alt" data-act="kcopy" data-v="${ids.join(',')}">Copy the ingredients</button></div>`;
+ return `<div class="hb-card hb-kpan"><b>Send to heaps Kitchen</b><p class="hb-hint" style="margin:2px 0 8px">${one?'It':'They'} land in your Kitchen recipes. Pick nights if you want ${one?'it':'them'} on the meal plan.</p>
+ ${ids.map(id=>{const r=HB_RECIPES.find(x=>x.id==id);return `<div class="hb-kr"><span>${r.e} ${esc(r.sh)} <small>${KD[r.k]}</small></span><div class="hb-kd">${days.map(d=>`<button data-act="kday" data-r="${id}" data-v="${d}" class="${(S.kDays[id]||[]).includes(d)?'on':''}">${nice(pd(d),{weekday:'short'}).slice(0,2)}<small>${pd(d).getDate()}</small></button>`).join('')}</div></div>`}).join('')}
+ <label class="hb-chk" style="border:0"><input type="checkbox" data-act="kshop" ${S.kShop!==false?'checked':''}><span>Add the ingredients to our grocery list</span></label>
+ <div class="hb-row2"><button class="hb-btn" data-act="ksend" data-v="${ids.join(',')}">Send to Kitchen</button><button class="hb-btn alt" data-act="kclose">Not now</button></div></div>`}
+function meals(){const st=stage(),saved=HB_RECIPES.filter(r=>S.saved[r.id]),stg=HB_STAGES.find(s=>s[0]==st);
+ const stagesH=`<div class="hb-stages">${HB_STAGES.map(s=>`<button data-act="stage" data-v="${s[0]}" class="${st==s[0]?'on':''}"><b>${s[1]}</b><small>${s[2]}</small></button>`).join('')}</div>`;
+ if(S.recipe){const r=HB_RECIPES.find(x=>x.id==S.recipe),sv=S.serv[r.id]||r.sv;
+  return `<button class="hb-link hb-back" data-act="recipe" data-v="">‹ All ideas</button><div class="hb-rhead"><i>${r.e}</i><div><b>${esc(r.n)}</b><small>${KD[r.k]} · ${r.min} min</small></div><button class="hb-heart ${S.saved[r.id]?'on':''}" data-act="save" data-v="${r.id}" aria-label="Save">${S.saved[r.id]?'♥':'♡'}</button></div>
+  ${stagesH}<div class="hb-tweak"><small>Tuned for ${stg[1].toLowerCase()}</small><p>${esc(r.tip[st])}</p></div>
   <div class="hb-serv"><span>Servings</span><button data-act="sv" data-v="-1" aria-label="Fewer">−</button><b>${sv}</b><button data-act="sv" data-v="1" aria-label="More">+</button>${st=='frz'?`<button class="hb-x3" data-act="sv3">Triple it</button>`:''}</div>
-  <ul class="hb-ing">${r.ing.map(i=>`<li><b>${fq(i[0]*mul)}${i[1]?' '+un(i[1],i[0]*mul):''}</b> ${esc(i[2])}</li>`).join('')}</ul>
-  <h4 class="hb-h4">Make it this week</h4><p class="hb-hint" style="margin:0 2px 6px">Tap a day to put it on that night\u2019s dinner plan. Tap again to take it off.</p><div class="hb-plan1">${days.map((d,i)=>`<button data-act="plan" data-d="${i}" data-v="${r.id}" class="${S.plan[i]==r.id?'on':''}">${d}${S.plan[i]==r.id?' ✓':''}</button>`).join('')}</div>${(()=>{const on=days.filter((d,i)=>S.plan[i]==r.id);return on.length?`<p class="hb-hint">On the menu: ${on.join(', ')}. It\u2019s on your <button class="hb-link" data-act="recipe" data-v="">week plan and grocery list</button>.</p>`:''})()}`}
- const shop={};Object.values(S.plan).forEach(id=>{const r=HB_RECIPES.find(x=>x.id==id),mul=(S.serv[id]||r.sv)/r.sv;r.ing.forEach(i=>{const k=i[2]+'|'+i[1];shop[k]=(shop[k]||0)+i[0]*mul})});
- return `<div class="hb-stages">${HB_STAGES.map(s=>`<button data-act="stage" data-v="${s[0]}" class="${st==s[0]?'on':''}"><b>${s[1]}</b><small>${s[2]}</small></button>`).join('')}</div>
- <h4 class="hb-h4">This week</h4><div class="hb-week">${days.map((d,i)=>{const r=HB_RECIPES.find(x=>x.id==S.plan[i]);return`<button data-act="cycle" data-d="${i}" class="${r?'has':''}"><small>${d}</small><i>${r?r.e:'+'}</i><span>${r?esc(r.sh):'Plan'}</span></button>`}).join('')}</div>
- <div class="hb-row2"><button class="hb-btn" data-act="auto">✨ Fill my week</button><button class="hb-btn alt" data-act="shop">${S.showShop?'Hide':'Grocery list'}</button></div>
- ${S.showShop?`<div class="hb-card"><b>Groceries for ${Object.keys(S.plan).length} dinners</b><ul class="hb-ing">${Object.entries(shop).map(([k,q])=>{const[n,u]=k.split('|');return`<li><b>${fq(q)}${u?' '+un(u,q):''}</b> ${esc(n)}</li>`}).join('')||'<li>Plan a dinner first.</li>'}</ul></div>`:''}
- <h4 class="hb-h4">Recipes, tuned for ${HB_STAGES.find(s=>s[0]==st)[1].toLowerCase()}</h4>${HB_RECIPES.map(r=>`<button class="hb-rec" data-act="recipe" data-v="${r.id}"><i>${r.e}</i><span><b>${esc(r.n)}</b><small>${esc(r.tip[st])}</small></span></button>`).join('')}
+  <h4 class="hb-h4">Ingredients</h4><ul class="hb-ing">${ingLines(r).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  <h4 class="hb-h4">How to make it</h4><ol class="hb-steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  ${S.kSend==r.id?sendPanel([r.id]):`<div class="hb-row2"><button class="hb-btn" data-act="kopen" data-v="${r.id}">🛒 Send to heaps Kitchen</button><button class="hb-btn alt" data-act="save" data-v="${r.id}">${S.saved[r.id]?'♥ Saved':'♡ Save idea'}</button></div>`}
+  <p class="hb-fine">Everyday home-cooking ideas, not a diet or nutrition advice. Ask your doctor or midwife what’s right for you.</p>`}
+ return `<div class="hb-card hb-mintro"><b>Meal ideas for ${stg[1].toLowerCase()}</b><p>Easy recipes picked for how you’re feeling right now. Save the ones you like, then send them to heaps Kitchen to plan your week and build the grocery list.</p></div>${stagesH}
+ ${saved.length?`<h4 class="hb-h4">♥ Saved ideas <small style="font:500 13px 'Hanken Grotesk';opacity:.6">${saved.length}</small></h4><div class="hb-saved">${saved.map(r=>`<button data-act="recipe" data-v="${r.id}"><i>${r.e}</i><span>${esc(r.sh)}</span></button>`).join('')}</div>
+  ${S.kSend=='all'?sendPanel(saved.map(r=>r.id)):`<button class="hb-btn hb-wbtn" data-act="kopen" data-v="all">🛒 Send ${saved.length==1?'it':'all '+saved.length} to heaps Kitchen</button>`}`:''}
+ <h4 class="hb-h4">Ideas for ${stg[1].toLowerCase()}</h4>${HB_RECIPES.map(r=>`<div class="hb-rec"><button class="hb-recm" data-act="recipe" data-v="${r.id}"><i>${r.e}</i><span><b>${esc(r.n)}</b><em>${KD[r.k]} · ${r.min} min</em><small>${esc(r.tip[st])}</small></span></button><button class="hb-heart ${S.saved[r.id]?'on':''}" data-act="save" data-v="${r.id}" aria-label="${S.saved[r.id]?'Unsave':'Save'}">${S.saved[r.id]?'♥':'♡'}</button></div>`).join('')}
  <p class="hb-fine">Recipes are everyday home-cooking ideas, not a diet, meal plan or nutrition advice. Ask your doctor or midwife about what’s right for you to eat and drink.</p>`}
 R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[data-act=need]');if(!b||!R.contains(b))return;
  if(b.matches('[data-tab]')){S.tab=b.dataset.tab;S.recipe=null;R._tabScroll=true;render();R.querySelector('.hb-body').scrollTop=0;return}
@@ -627,6 +654,13 @@ case'seg':S[b.dataset.k]=v;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
  case'mtshare':{const M=S.mt,st=M.start||S.due,ds=[];for(let i=0;i<(M.days||14);i++)ds.push(iso(add(pd(st),i)));
   hbShare('Meal train','Meal train'+(S.last?' for the '+S.last+' family':'')+(M.note?'\n'+M.note:'')+'\n\n'+ds.map(d=>{const xs=M.list.filter(x=>x.d==d);return nice(pd(d),{weekday:'short',month:'short',day:'numeric'})+': '+(xs.length?xs.map(x=>x.who+(x.what?' ('+x.what+')':'')).join(', '):'open')}).join('\n')+'\n\nText us which night you can take.');return}
  case'bornedit':S.bornEdit=!S.bornEdit;break;
+ case'save':{S.saved[v]=!S.saved[v];if(!S.saved[v])delete S.saved[v];else confetti(e.clientX,e.clientY);break}
+ case'kopen':S.kSend=S.kSend==v?null:v;break;
+ case'kclose':S.kSend=null;break;
+ case'kday':{const r=b.dataset.r,l=(S.kDays[r]||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);S.kDays[r]=l;break}
+ case'ksend':{const ids=v.split(','),[nR,nM,nI]=toKitchen(ids,S.kDays,S.kShop!==false);ids.forEach(id=>delete S.kDays[id]);S.kSend=null;
+  hbToast(nR||nM||nI?'Sent to heaps Kitchen: '+[nR?nR+(nR==1?' recipe':' recipes'):'',nM?nM+(nM==1?' night planned':' nights planned'):'',nI?nI+' grocery items':''].filter(Boolean).join(', '):'Already in heaps Kitchen');confetti(e.clientX,e.clientY);break}
+ case'kcopy':{const ids=v.split(',');hbShare('Groceries',ids.map(id=>{const r=HB_RECIPES.find(x=>x.id==id);return r.n+':\n'+ingLines(r).map(l=>'- '+l).join('\n')}).join('\n\n'));return}
  case'shop':S.showShop=!S.showShop;break;
  default:return}
  render()});
@@ -636,6 +670,7 @@ R.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a)return;R.
  else if(a=='pastfile'){const f=t.files[0],d=t.closest('form').elements.d.value;if(f&&d)shrink(f).then(b=>saveBump(d,b));return}
  else if(a=='due'){if(t.value){S.due=t.value;S.peek=null;S.cal=null}}
  else if(a=='bag'){if(t.checked){S.bag[t.dataset.v]=1;const r=t.getBoundingClientRect();setTimeout(()=>confetti(r.left+10,r.top),20)}else delete S.bag[t.dataset.v]}
+ else if(a=='kshop'){S.kShop=t.checked}
  else if(a=='first'){if(t.value){S.firsts[t.dataset.v]=t.value;const r=t.getBoundingClientRect();setTimeout(()=>confetti(r.left+10,r.top),20)}else delete S.firsts[t.dataset.v]}
  else if(a=='ng')S.ng=t.value;else if(a=='ns')S.ns=t.value;else return;
  render()});
