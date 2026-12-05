@@ -32,10 +32,11 @@
     } catch (e) { throw err('offline'); }
     let j = {}; try { j = await r.json(); } catch (e) { }
     if (r.status === 403 && j.error === 'not_member') { try { await H.join(); return ask(kind, input); } catch (e) { } }
-    if (!r.ok || !j.ok) throw err(j.error || 'ai_failed', j);
+    if (!r.ok || !j.ok) { if (j.error === 'cap' || j.error === 'budget') setTimeout(() => morePack(j, true), 300); throw err(j.error || 'ai_failed', j); }
     const st = j.status || {}; const ym = new Date().toISOString().slice(0, 7);
     if (j.uses == null) { j.uses = st.month === ym ? (st.uses || 0) : 0; j.trial_start = j.trial_start || st.trial_start || null; j.paid_until = j.paid_until || st.paid_until || null; }
-    try { localStorage.setItem('heaps.v1.smartuses', JSON.stringify({ uses: j.uses, cap: j.cap, at: Date.now(), trial_start: j.trial_start, paid_until: j.paid_until })); } catch (e) { }
+    try { localStorage.setItem('heaps.v1.smartuses', JSON.stringify({ uses: j.uses, cap: j.cap, ref: j.ref, at: Date.now(), trial_start: j.trial_start, paid_until: j.paid_until })); } catch (e) { }
+    setTimeout(() => nearCap(j), 900);
     return j; // { result, sources, uses, cap, trial_start, paid_until }
   }
   function err(code, extra) { const e = new Error(msgs[code] || msgs.ai_failed); e.code = code; e.extra = extra; return e; }
@@ -129,6 +130,25 @@
 
   function sourcesHTML(src) { if (!src || !src.length) return ''; const e = window.HUI ? HUI.esc : (s => s); return `<p class="sm-src">Sources: ${src.slice(0, 6).map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener">${e((s.title || s.url).slice(0, 40))}</a>`).join(' · ')}</p>`; }
 
+  // 100 more uses: a reminder at 90, and an offer when the month's uses run out.
+  const PACK = { price: '$4.99', n: 100 };
+  function packHref(ref) {
+    if (window.HEAPS_MORE_LINK) return window.HEAPS_MORE_LINK;
+    return 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('100 more smart uses') + '&body=' + encodeURIComponent('Please add 100 more smart uses for this month.\n\nFamily ref: ' + (ref || '') + '\n');
+  }
+  function morePack(j, out) {
+    if (!window.HUI) return; const ref = (j && j.ref) || (usage() || {}).ref || '';
+    HUI.sheet(`<h2>${out ? 'You\u2019ve used this month\u2019s smart uses' : 'Heads up: ' + (j.uses) + ' of ' + (j.cap) + ' smart uses'}</h2><p style="margin:0 0 10px">${out ? 'They come back on the 1st, and everything else in your app keeps working.' : 'Photos and lookups count toward your monthly ' + (j.cap) + '. Planning and typing don\u2019t.'} Need more before then?</p>
+      <div class="card soft" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b class="f" style="font-size:18px">${PACK.n} more this month</b><small style="display:block;opacity:.7">One-time ${PACK.price}. No subscription change.</small></div><b class="f" style="font-size:22px">${PACK.price}</b></div>
+      <a class="btn w a" href="${packHref(ref)}" target="_blank" rel="noopener" style="margin-top:12px;text-align:center;display:block;text-decoration:none">Get ${PACK.n} more</a><button class="btn w ghost" id="nn" style="margin-top:8px">${out ? 'I\u2019ll wait for the 1st' : 'Not now'}</button>
+      <p class="note" style="margin-top:8px">${ref ? 'Your family ref: <b>' + ref + '</b>. ' : ''}We add them within one business day.</p>`, (s, close) => { s.querySelector('#nn').onclick = close; });
+  }
+  function nearCap(j) {
+    if (!j || !j.cap || j.uses == null) return; const left = j.cap - j.uses, ym = new Date().toISOString().slice(0, 7), key = 'heaps.v1.capwarn';
+    if (left > 10 || left <= 0) return; let seen = {}; try { seen = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { }
+    if (seen[ym + ':' + j.cap]) return; seen[ym + ':' + j.cap] = 1; try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) { }
+    morePack(j, false);
+  }
   // Pick a photo, shrink it and run a photo kind. Resolves with the result, or null if cancelled or failed.
   function shrinkImg(file) {
     return new Promise((ok, no) => {
@@ -146,5 +166,5 @@
       f.click();
     });
   }
-  window.HSmart = { ask, run, snap, usage, trialLine, busy, sourcesHTML, DISCLAIM, mock: !!MOCK };
+  window.HSmart = { ask, run, snap, morePack, usage, trialLine, busy, sourcesHTML, DISCLAIM, mock: !!MOCK };
 })();
