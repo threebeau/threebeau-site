@@ -174,6 +174,13 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (hr >= 20 || hr < 2) { const ready = snackIdeas().filter(x => !x.miss.length); items.unshift({ key: 'snack', kick: 'Late night', icon: '\u{1F319}', title: 'Late-night snack?', body: ready.length ? 'You have what you need for ' + ready.slice(0, 3).map(x => x.n.toLowerCase()).join(', ') + '.' : 'A few ideas from your kitchen.', acts: [{ t: 'Show me', fn: snackSheet }] }); }
     if (thawT) items.push({ key: 'thaw' + td, icon: '❄️', title: 'Take the ' + thawT.item.toLowerCase() + ' out of the freezer', body: 'It’s for tonight’s ' + thawT.recipe.name.toLowerCase() + '.', acts: [{ t: 'Done, it’s out', fn: () => { HJoy.hide('thaw' + td); HJoy.done('Nice. Dinner’s a step closer.'); app.rerender(); } }] });
     if (thawM) items.push({ key: 'thaw' + tm, icon: '❄️', title: 'Move the ' + thawM.item.toLowerCase() + ' to the fridge tonight', body: 'Tomorrow is ' + thawM.recipe.name.toLowerCase() + '.', acts: [{ t: 'Done, it’s moved', fn: () => { HJoy.hide('thaw' + tm); HJoy.done('Tomorrow-you says thanks.'); app.rerender(); } }] });
+    const yd = U.iso(addDays(t, -1)), ydin = dinnerOn(yd), yr = ydin && rec(ydin.recipe), made = H.setting('k.made') || {};
+    if (yr && hr >= 6 && hr < 15 && !made[yd]) items.push({ key: 'made' + yd, kick: 'Last night', icon: '\u{1F37D}', title: 'Did you make ' + yr.name.toLowerCase() + '?', body: 'Tap yes and we\u2019ll take what you used out of the pantry. If plans changed, nothing comes out.', acts: [
+      { t: 'Yes, we made it', fn: () => { const n = usePantry(yr); H.setting('k.made', { [yd]: 'yes' }); HJoy.done(n ? n + ' thing' + (n === 1 ? '' : 's') + ' updated in the pantry' : 'Got it', 'Your pantry is up to date.'); app.rerender(); } },
+      { t: 'No, move it to tonight', fn: () => { H.setting('k.made', { [yd]: 'moved' }); const old = dinnerOn(td); if (!old) { H.put('k.meals', { date: td, slot: 'd', recipe: yr.id }); HJoy.done('Moved to tonight', yr.name); } else HJoy.done('Tonight already has ' + mealName(old).toLowerCase(), 'Pick a new night for it on the Week tab.'); app.rerender(); } },
+      { t: 'No, skip it', fn: () => { H.setting('k.made', { [yd]: 'no' }); HJoy.hide('made' + yd); app.rerender(); } }] });
+    const pc = H.setting('k.pcheck') || {}, pl = H.list('k.pantry');
+    if (pl.length >= 3 && hr >= 9 && hr < 20 && (!pc.at || Date.now() - pc.at > 7 * 864e5)) items.push({ key: 'pcheck' + U.iso(t), icon: '\u{1F96B}', title: 'Quick pantry check', body: 'Two minutes to fix any counts that drifted, so your lists stay right.', acts: [{ t: 'Check it now', fn: () => pantryCheck() }, { t: 'Later', fn: () => { H.setting('k.pcheck', { at: Date.now() - 6 * 864e5 }); HJoy.hide('pcheck' + U.iso(t)); app.rerender(); } }] });
     if (hr < 11) { const b = mealsOn(td).find(x => x.slot === 'b'); items.push({ key: 'morning', kick: 'Good morning', icon: '☀️', title: b ? 'Breakfast: ' + mealName(b) : (tonight ? 'Tonight is ' + mealName(tonight).toLowerCase() : 'A fresh ' + wd), body: b ? (tonight ? 'And tonight is ' + mealName(tonight).toLowerCase() + '.' : '') : (tonight ? 'Nothing to do yet. Just so you know.' : 'Dinner’s open tonight. Want to pick one now?'), acts: b ? (rec(b.recipe) ? [{ t: 'Open the recipe', fn: () => recipeSheet(rec(b.recipe)) }] : []) : (tonight ? [] : [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td], ['d']) }]) }); }
     if (od.days.length >= 2) items.push({ key: 'plan', icon: '\u{1F5D3}️', title: od.days.length + ' dinners to plan ' + (od.next ? 'for next week' : 'this week'), body: 'One night at a time, from your own recipes. About a minute.', acts: [{ t: 'Plan my week', fn: () => planMyWeek() }] });
     if (byStore.length) items.push({ key: 'shop', icon: '\u{1F6D2}', title: open.length + ' thing' + (open.length > 1 ? 's' : '') + ' on your lists', body: byStore.map(([s, n]) => s + ' ' + n).join(' · '), acts: [{ t: 'Open my list', fn: () => { curStore = byStore[0][0]; app.go('list'); } }] });
@@ -827,14 +834,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function pantry(m) {
     const ps = H.list('k.pantry'), places = ['Fridge', 'Freezer', 'Pantry'];
     const onList = n => H.list('k.items').find(i => !i.done && i.text.toLowerCase() === n.toLowerCase());
-    let h = `<p class="note">Tap &minus; as you use things up. When something runs low, it goes on that store\u2019s shopping list by itself. Tap &#8942; to change the store or when it counts as low.</p><div class="add"><input id="pn" placeholder="Add to the pantry"><button class="btn" id="pa">Add</button></div>`;
+    let h = `${!(H.setting('k.lowset') || {}).done && ps.length ? `<button class="tool" id="kp1" style="margin-bottom:10px"><span aria-hidden="true">\u{1FAD9}</span><span><b>How much do you like to keep?</b><small>Extra butter, but flour can run out? Set it once and your lists take care of themselves.</small></span></button>` : ''}<div class="grid2" style="margin-bottom:12px"><button class="btn ghost" id="psnap">\u{1F4F7} Snap a shelf</button><button class="btn ghost" id="pkeep">How much to keep</button></div><p class="note">Tap &minus; as you use things up. When something runs low, it goes on that store\u2019s shopping list by itself. Tap &#8942; to change the store or when it counts as low.</p><div class="add"><input id="pn" placeholder="Add to the pantry"><button class="btn" id="pa">Add</button></div>`;
     places.forEach(pl => {
       const its = ps.filter(p => (p.place || 'Pantry') === pl).sort((a, b) => a.name.localeCompare(b.name));
-      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), low = (+p.qty || 0) <= (+p.low || 0); return li ? '\u2713 On your ' + esc(li.store) + ' list' : (low ? 'Running low \u00b7 ' : '') + 'Goes on your ' + esc(st) + ' list at ' + (+p.low || 0); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
+      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : (low ? 'Running low \u00b7 ' : '') + (lw === 0 ? 'Goes on your ' + esc(st) + ' list when it\u2019s gone' : 'Goes on your ' + esc(st) + ' list at ' + lw); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
     });
     m.innerHTML = h;
     m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) H.put('k.pantry', { name: v, qty: 1, low: 0, place: 'Pantry' }); };
     m.onclick = e => {
+      if (e.target.closest('#psnap')) return pantrySnap();
+      if (e.target.closest('#kp1') || e.target.closest('#pkeep')) return keepSheet();
       const q = e.target.closest('[data-q]'); if (q) { const [id, d] = q.dataset.q.split('|'); const p = H.get('k.pantry', id); const n = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: n });
         if (+d < 0 && n <= (+p.low || 0) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is low, so it\u2019s on your ' + okStore(p.store) + ' list'); } return; }
       const pe = e.target.closest('[data-pe]'); if (pe) { const p = H.get('k.pantry', pe.dataset.pe);
@@ -843,6 +852,61 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
           s.querySelector('#rm').onclick = () => { H.del('k.pantry', p.id); close(); };
         }); }
     };
+  }
+
+  // Takes 1 of each pantry item the recipe uses, and puts anything that hits its keep level on the list.
+  function usePantry(r) {
+    const ings = ingsOf(r); let n = 0;
+    H.list('k.pantry').filter(p => (+p.qty || 0) > 0).forEach(p => { const k = p.name.toLowerCase(); if (!ings.some(i => i.includes(k) || k.includes(i))) return;
+      const q = (+p.qty || 0) - 1; H.put('k.pantry', { id: p.id, qty: q }); n++;
+      if (q <= (p.low == null ? 0 : +p.low) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === k)) H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); });
+    return n;
+  }
+  function pantryCheck() {
+    const ps = H.list('k.pantry').sort((a, b) => (a.place || '').localeCompare(b.place || '') || a.name.localeCompare(b.name));
+    U.sheet(`<h2 style="margin-top:0">Quick pantry check</h2><p class="note">Fix any count that’s off. Anything you used up goes on your list.</p>
+      ${['Fridge', 'Freezer', 'Pantry'].map(pl => { const its = ps.filter(p => (p.place || 'Pantry') === pl); return its.length ? `<p class="lbl2">${pl}</p><div class="card soft">${its.map(p => `<div class="row"><div class="gr">${esc(p.name)}</div><div class="qty"><button data-c="${p.id}|-1" aria-label="Less">&minus;</button><b id="pq${p.id}">${+p.qty || 0}</b><button data-c="${p.id}|1" aria-label="More">+</button></div></div>`).join('')}</div>` : ''; }).join('')}
+      <button class="btn w a" id="ok" style="margin-top:12px">Looks right</button>`, (s, close) => {
+      s.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const [id, d] = b.dataset.c.split('|'); const p = H.get('k.pantry', id); const q = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: q }); s.querySelector('#pq' + id).textContent = q; HJoy.tick(b);
+        if (+d < 0 && q <= (p.low == null ? 0 : +p.low) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is on your list.'); } });
+      s.querySelector('#ok').onclick = () => { H.setting('k.pcheck', { at: Date.now() }); close(); app.rerender(); HJoy.done('Pantry checked', 'See you next week.'); };
+    });
+  }
+  // ---------- PANTRY: snap a shelf, and how much to keep of each ----------
+  const pmatch = (list, n) => { const k = n.toLowerCase().trim(); return list.find(p => p.name.toLowerCase() === k) || list.find(p => { const a = p.name.toLowerCase(); return (k.endsWith(' ' + a) || a.endsWith(' ' + k)); }); };
+  function pantrySnap() {
+    U.sheet(`<h2 style="margin-top:0">\u{1F4F7} Snap your fridge or pantry</h2><p class="note">Take a photo of one shelf at a time. We list what we see, you uncheck anything that’s wrong, and it’s added with counts.</p>
+      <p class="lbl2">Where is it?</p><div class="chips" id="plc">${['Fridge', 'Freezer', 'Pantry'].map((x, i) => `<button class="pill ${i ? '' : 'on'}" data-pl="${x}">${x}</button>`).join('')}</div>
+      <label class="btn w a" style="display:block;text-align:center;cursor:pointer;margin-top:18px">\u{1F4F7} Take or choose a photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>${trial()}`, (s, close) => {
+      let place = 'Fridge';
+      s.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; place = b.dataset.pl; s.querySelectorAll('[data-pl]').forEach(x => x.classList.toggle('on', x === b)); HJoy.tick(b); });
+      s.querySelector('#ph').onchange = async e => { const f = e.target.files[0]; if (!f) return; let data; try { data = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn’t open. Try another.'); }
+        let res; try { res = await HSmart.run('pantry_photo', { image: { data, media_type: 'image/jpeg' }, place }, 'Looking at your shelves…'); } catch (x) { return; }
+        const its = (Array.isArray((res.result || {}).items) ? res.result.items : []).filter(x => x && x.name).slice(0, 40).map(x => ({ name: String(x.name).slice(0, 50), qty: Math.max(1, Math.min(99, Math.round(+x.qty || 1))), place: ['Fridge', 'Freezer', 'Pantry'].includes(x.place) ? x.place : place }));
+        close(); if (!its.length) return U.toast('We couldn’t make out the food in that one. Try a closer photo.');
+        pantryReview(its); };
+    });
+  }
+  function pantryReview(its) {
+    const have = H.list('k.pantry');
+    U.sheet(`<h2 style="margin-top:0">Here’s what we see</h2><p class="note">Uncheck anything that’s wrong and fix the counts. Things you already have get their counts updated.</p>
+      <div class="card soft">${its.map((x, i) => { const ex = pmatch(have, x.name); return `<div class="row"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" data-ck="${i}" checked><span class="gr">${esc(x.name)}<small>${x.place}${ex ? ' · already have ' + (+ex.qty || 0) : ''}</small></span></label><input data-qn="${i}" type="number" min="0" value="${x.qty}" style="width:64px"></div>`; }).join('')}</div>
+      <button class="btn w a" id="add" style="margin-top:12px">Add to my pantry</button>`, (s, close) => {
+      s.querySelector('#add').onclick = () => { let n = 0;
+        its.forEach((x, i) => { if (!s.querySelector(`[data-ck="${i}"]`).checked) return; const q = Math.max(0, +s.querySelector(`[data-qn="${i}"]`).value || 0); const ex = pmatch(H.list('k.pantry'), x.name);
+          if (ex) H.put('k.pantry', { id: ex.id, qty: q }); else H.put('k.pantry', { name: x.name, qty: q, low: 0, place: x.place, store: stores()[0] }); n++; });
+        close(); app.rerender(); HJoy.done(n + ' thing' + (n === 1 ? '' : 's') + ' in your pantry', 'Next: set how much of each you like to keep.'); if (!(H.setting('k.lowset') || {}).done) setTimeout(keepSheet, 900); };
+    });
+  }
+  const KEEP = [[-1, 'Don’t restock'], [0, 'When it’s gone'], [1, 'Keep 1 spare'], [2, 'Keep 2'], [3, 'Keep 3+']];
+  function keepSheet() {
+    const ps = H.list('k.pantry').sort((a, b) => (a.place || '').localeCompare(b.place || '') || a.name.localeCompare(b.name));
+    U.sheet(`<h2 style="margin-top:0">How much do you like to keep?</h2><p class="note">Some things you want extra of, like butter. Others can run out before you rebuy. When something gets down to this, it goes on that store’s list by itself.</p>
+      ${['Fridge', 'Freezer', 'Pantry'].map(pl => { const its = ps.filter(p => (p.place || 'Pantry') === pl); return its.length ? `<p class="lbl2">${pl}</p><div class="card soft">${its.map(p => `<div class="row" style="flex-wrap:wrap"><div class="gr" style="min-width:100%"><b>${esc(p.name)}</b></div><div class="chips" style="margin:6px 0 2px">${KEEP.map(([v, t]) => `<button class="pill ${(p.low == null ? 0 : +p.low) === v ? 'on' : ''}" data-kp="${p.id}|${v}">${t}</button>`).join('')}</div></div>`).join('')}</div>` : ''; }).join('')}
+      <button class="btn w a" id="ok" style="margin-top:12px">Done</button>`, (s, close) => {
+      s.addEventListener('click', e => { const b = e.target.closest('[data-kp]'); if (!b) return; const [id, v] = b.dataset.kp.split('|'); H.put('k.pantry', { id, low: +v }); b.parentNode.querySelectorAll('[data-kp]').forEach(x => x.classList.toggle('on', x === b)); HJoy.tick(b); });
+      s.querySelector('#ok').onclick = () => { H.setting('k.lowset', { done: true }); close(); app.rerender(); };
+    });
   }
 
   // ---------- RECIPES ----------

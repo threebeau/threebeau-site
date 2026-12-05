@@ -172,6 +172,7 @@ footer a{font-weight:600}
     <input type="hidden" name="kitchen_sourdough">
     <textarea hidden name="kitchen_appliances"></textarea>
     <textarea hidden name="kitchen_recipe_links"></textarea>
+    <textarea hidden name="kitchen_pantry"></textarea>
     <input type="hidden" name="kitchen_recipe_photos">
     <textarea hidden name="budget_categories"></textarea>
     <textarea hidden name="budget_goals"></textarea>
@@ -230,7 +231,7 @@ footer a{font-weight:600}
   var PLUM='#3A2140';
 
   var RP=[];
-  var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',
+  var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
     due:'',partner:'',theme:'',helpers:[{n:'',x:''}],email:'',notes:''};
@@ -300,6 +301,10 @@ footer a{font-weight:600}
       body:function(){return fld('f_avoid','Foods to avoid',S.avoid,{ta:1,ph:'No pork, nothing too spicy for the little one, Dad won’t eat olives'})}},
     {id:'k_appl',sec:'Kitchen',k:'kitchen',h:'Which kitchen appliances do you use?',sub:'Slow cooker, multi-cooker, air fryer, blender, bread machine, stand mixer. Add the brand and model if you know it, and your recipes can show the exact settings for each one.',
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('appl',[{f:'n',l:'Appliance',ph:'Slow cooker'},{f:'x',l:'Brand and model (optional)',ph:'6-quart programmable',wide:1}])+more('appl','Add an appliance')+'</div>'}},
+    {id:'k_stock',sec:'Kitchen',k:'kitchen',h:'What do you always keep stocked?',sub:'Tap what&rsquo;s usually in your kitchen. Your pantry starts out right, and you can set how much of each you like to keep later.',
+      body:function(){return '<p style="margin:0 0 6px;font-weight:800">Fridge</p>'+chips('stockF',['Eggs','Milk','Butter','Cheese','Yogurt','Lunch meat','Tortillas','Fruit','Veggies','Salsa'],'Something else in the fridge')+
+        '<p style="margin:16px 0 6px;font-weight:800">Freezer</p>'+chips('stockZ',['Ground beef','Chicken','Frozen veggies','Frozen fruit','Waffles','Ice cream','Bread'],'Something else in the freezer')+
+        '<p style="margin:16px 0 6px;font-weight:800">Pantry</p>'+chips('stockP',['Rice','Pasta','Flour','Sugar','Oats','Canned beans','Canned tomatoes','Broth','Peanut butter','Cereal','Crackers','Olive oil'],'Something else in the pantry')}},
     {id:'k_sour',sec:'Kitchen',k:'kitchen',h:'One very important question: sourdough?',sub:'Your heaps Kitchen can track a starter, with feeding reminders. Want it turned on?',
       body:function(){return tiles('sour',[{v:'Yes, I bake',em:'🍞',s:'Turn on the starter tracker'},{v:'I want to start',em:'🫙',s:'Turn it on with beginner tips'},{v:'No thanks',em:'👋',s:'Keep it hidden'}],false)}},
 
@@ -372,7 +377,7 @@ footer a{font-weight:600}
   }
   function filled(st){switch(st.id){
     case 'family':return S.family||S.me;case 'people':return cnt(S.people);case 'guests':return cnt(S.guests);
-    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_recipes':return S.rlinks||RP.length;case 'k_sour':return S.sour;
+    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_recipes':return S.rlinks||RP.length;case 'k_stock':return S.stockF.length+S.stockZ.length+S.stockP.length;case 'k_sour':return S.sour;
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
@@ -422,7 +427,7 @@ footer a{font-weight:600}
     set('people',lines(S.people,function(p){return p.n.trim()+(p.b?' · born '+p.b+ageOf(p.b):'')+(p.x.trim()?' · '+p.x.trim():'')}));
     set('guests',lines(S.guests,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}));
     var K=has('kitchen'),B=has('budget'),T=has('trips'),C=has('camp'),Y=has('baby');
-    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
+    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_pantry',K?[['Fridge',S.stockF],['Freezer',S.stockZ],['Pantry',S.stockP]].filter(function(x){return x[1].length}).map(function(x){return x[0]+': '+x[1].join(', ')}).join('\n'):'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
     set('budget_categories',B?S.catOrder.map(function(n){return n+(S.cats[n]?': $'+S.cats[n]+'/mo':'')}).join('\n'):'');
     set('budget_goals',B?lines(S.goals,function(g){return g.n.trim()+(g.a.trim()?': '+g.a.trim():'')}):'');set('budget_kids',B?S.kids:'');
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');

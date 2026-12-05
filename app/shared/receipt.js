@@ -17,10 +17,10 @@
     const byCat = {}; r.lines.forEach(x => { byCat[x.cat] = (byCat[x.cat] || 0) + (+x.price || 0); });
     Object.entries(byCat).forEach(([cat, amt]) => H.put('b.tx', { date: r.date, amount: Math.round(amt * 100) / 100, cat, note: r.store + ' receipt', receipt: rid }));
     let pantry = 0, crossed = 0;
-    r.lines.filter(x => x.food).forEach(x => {
+    r.lines.filter(x => x.food && x.pantry !== false).forEach(x => {
       const key = x.name.toLowerCase().split(/\s+/)[0];
       const p = H.list('k.pantry').find(p => p.name.toLowerCase().includes(key));
-      if (p) H.put('k.pantry', { id: p.id, qty: (+p.qty || 0) + 1 }); else { const ks = (H.setting('k.settings').stores || ['Groceries']); H.put('k.pantry', { name: x.name, qty: 1, low: 1, place: 'Pantry', store: ks.includes(r.store) ? r.store : ks[0] }); }
+      if (p) H.put('k.pantry', { id: p.id, qty: (+p.qty || 0) + 1 }); else { const ks = (H.setting('k.settings').stores || ['Groceries']); H.put('k.pantry', { name: x.name, qty: 1, low: 0, place: 'Pantry', store: ks.includes(r.store) ? r.store : ks[0] }); }
       pantry++;
       const it = H.list('k.items').find(i => !i.done && i.text.toLowerCase().includes(key)); if (it) { H.put('k.items', { id: it.id, done: true }); crossed++; }
     });
@@ -38,11 +38,21 @@
       ta.oninput = () => { const ls = parse(ta.value); pv.innerHTML = ls.length ? `<div class="card soft">${ls.map(x => `<div class="row"><div class="gr">${U.esc(x.name)}<small>${x.cat}${x.food ? ' · to pantry' : ''}</small></div><b>${U.money(x.price)}</b></div>`).join('')}</div>` : ''; };
       s.querySelector('#go').onclick = () => {
         const f = U.form(s), lines = parse(f.txt); if (!lines.length) return;
-        const res = apply({ store: f.store, date: f.date, lines }); close();
-        U.toast(`Added. ${res.pantry} to pantry, ${res.crossed} off the list, ${Object.keys(res.cats).length} budget ${Object.keys(res.cats).length === 1 ? 'category' : 'categories'}.`);
-        onDone && onDone();
+        close(); confirm({ store: f.store, date: f.date, lines }, res => {
+          U.toast(`Added. ${res.pantry} to pantry, ${res.crossed} off the list, ${Object.keys(res.cats).length} budget ${Object.keys(res.cats).length === 1 ? 'category' : 'categories'}.`);
+          onDone && onDone(); });
       };
     });
   }
-  window.HReceipt = { open, parse, apply };
+  // Before anything lands in the pantry, the family picks which food is actually for home (not the work lunch or a gift).
+  function confirm(r, done) {
+    const food = r.lines.map((x, i) => [x, i]).filter(([x]) => x.food);
+    if (!food.length) return done(apply(r));
+    U.sheet(`<h2>Which of these are for home?</h2><p class="note" style="margin-bottom:10px">Checked items go in your pantry. Uncheck anything that isn\u2019t, like a work lunch or a gift. Everything still counts in your budget.</p>
+      <div class="card soft">${food.map(([x, i]) => `<label class="row" style="cursor:pointer"><input type="checkbox" data-pi="${i}" checked style="margin-right:10px"><div class="gr">${U.esc(x.name)}</div></label>`).join('')}</div>
+      <button class="btn w a" id="ok" style="margin-top:12px">Add it</button>`, (s, close) => {
+      s.querySelector('#ok').onclick = () => { s.querySelectorAll('[data-pi]').forEach(c => { r.lines[+c.dataset.pi].pantry = c.checked; }); close(); done(apply(r)); };
+    });
+  }
+  window.HReceipt = { open, parse, apply, confirm };
 })();

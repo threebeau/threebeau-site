@@ -98,9 +98,9 @@
         const out = ls.map(l => { const p = l.tax ? null : HReceipt.parse(l.name.replace(/[\d.\s$]+$/, '') + ' 0')[0]; return { name: l.name, price: l.price, cat: p ? p.cat : null, food: p ? p.food : false, tax: l.tax }; });
         const top = Object.entries(out.reduce((a, l) => (l.cat && (a[l.cat] = (a[l.cat] || 0) + l.price), a), {})).sort((a, b) => b[1] - a[1]);
         out.forEach(l => { if (!l.cat) l.cat = top.length ? top[0][0] : 'Groceries'; delete l.tax; });
-        const res2 = HReceipt.apply({ store: st, date: f.date || U.iso(U.today()), lines: out }); close();
+        close(); HReceipt.confirm({ store: st, date: f.date || U.iso(U.today()), lines: out }, res2 => {
         const nc = Object.keys(res2.cats).length;
-        U.toast(`Added. ${res2.pantry} to pantry, ${res2.crossed} off the list, ${nc} budget ${nc === 1 ? 'category' : 'categories'}.`);
+        U.toast(`Added. ${res2.pantry} to pantry, ${res2.crossed} off the list, ${nc} budget ${nc === 1 ? 'category' : 'categories'}.`); });
       };
     });
   }
