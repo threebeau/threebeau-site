@@ -990,7 +990,8 @@ var s=document.getElementById('sky'),orb=document.getElementById('orb'),day=t>=6
 var P=day?['linear-gradient(180deg,#7EC8F2,#CFEFFF)','#5D7C8F','#3E5B52','#2B4038',0]:dusk?['linear-gradient(180deg,#3B3A78,#F08A5D 70%,#FFD08A)','#4A3F5C','#2E3348','#1E2430',.3]:['linear-gradient(180deg,#0B1530,#1D2C55)','#26365C','#1A2645','#101A32',1];
 s.style.setProperty('--sky',P[0]);s.style.setProperty('--m1',P[1]);s.style.setProperty('--m2',P[2]);s.style.setProperty('--m3',P[3]);s.style.setProperty('--st',P[4]);
 var a=day?(t-6.5)/11:0.5;orb.setAttribute('cx',40+a*320);orb.setAttribute('cy',day?(210-Math.sin(a*Math.PI)*110):165);if(!day)orb.setAttribute('cx',330);orb.setAttribute('fill',day?'#FFE59A':dusk?'#FFB36B':'#F4F1E6');orb.setAttribute('r',day?26:dusk?30:20);
-var H,Pp,dot='#7BC6A4';if(!wk){H="It's the weekend in Bend";Pp="We're probably out exploring or camping with the kids. Leave a note and we'll answer Monday.";dot='#FFD66B'}
+var H,Pp,dot='#7BC6A4',late=t>=21.5||t<6.5;if(late){H="We're asleep (hopefully)";Pp=wk&&o.weekday!=='Fri'||(o.weekday==='Fri'&&t<6.5)?"Your note will be waiting with our morning coffee. You'll hear from us tomorrow.":"Your note will be waiting for us. We'll answer Monday.";dot='#9AA6C8'}
+else if(!wk){H="It's the weekend in Bend";Pp="We're probably out exploring or camping with the kids. Leave a note and we'll answer Monday.";dot='#FFD66B'}
 else if(t>=8&&t<17){H='School is in session';Pp="We homeschool our kids during the day and check messages between lessons. You'll hear from us within one business day."}
 else if(t>=17&&t<21){H='Family dinner time';Pp="We'll read your note tonight and answer by tomorrow.";dot='#FFD66B'}
 else{H="We're asleep (hopefully)";Pp="Your note will be waiting with our morning coffee. You'll hear from us tomorrow.";dot='#9AA6C8'}
