@@ -925,7 +925,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       ${sets.length ? `<p class="lbl2">What the settings do</p><div class="card soft">${sets.map(x => `<div class="row"><div class="gr"><b>${esc(String(x.name || ''))}</b><small>${esc(String(x.what || ''))}</small></div></div>`).join('')}</div>` : ''}
       ${strs(r.tips).length ? `<p class="lbl2">Good to know</p><ul style="margin:0 0 0 18px;padding:0">${strs(r.tips).map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>` : ''}
       ${r.note ? `<p class="note" style="margin-top:10px">${esc(String(r.note))}</p>` : ''}
-      ${t ? `<p class="note" style="margin-top:12px">✓ Saved to My appliances. Next time just pick it, no photo needed.</p><button class="btn w ghost" id="ag">Ask about something else on it</button>` : ''}`, (s, close) => {
+      ${t ? `<p class="note" style="margin-top:12px">✓ Saved to My appliances. Now any recipe can be adjusted for it: open a recipe and tap \u201COn my ${esc(t.nickname || t.type)}\u201D above the steps. It\u2019s saved on the recipe after that.</p><button class="btn w ghost" id="ag">Ask about something else on it</button>` : ''}`, (s, close) => {
       const b = s.querySelector('#ag'); if (b) b.onclick = () => { close(); applianceAsk(t); };
     });
   }
