@@ -1532,8 +1532,9 @@ nm.addEventListener('input',function(){upd(0)});if(app)app.addEventListener('cha
 var d=tbLiveBy(am?14:7);c.querySelector('.ic-date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});upd(0)});
 })();</script>
 <script id="mobnavjs">(function(){var y=scrollY,b=document.body,n=document.querySelector('.nl');
-addEventListener('scroll',function(){var c=scrollY;if(innerWidth>900){b.classList.remove('nav-up');y=c;return}
-if(c>160&&c-y>6)b.classList.add('nav-up');else if(y-c>6||c<120)b.classList.remove('nav-up');y=c},{passive:true});
+addEventListener('scroll',function(){var c=scrollY,now=Date.now(),mx=document.documentElement.scrollHeight-innerHeight;if(innerWidth>900){b.classList.remove('nav-up');y=c;return}
+if(c<0||c>mx-2){return}if(now<(window._nvL||0)){y=c;return}var d=c-y,up=b.classList.contains('nav-up'),t=null;if(c<120)t=false;else if(!up&&c>160&&d>40)t=true;else if(up&&d<-40)t=false;else if(Math.abs(d)<40){return}
+if(t!==null&&t!==up){b.classList.toggle('nav-up',t);window._nvL=now+450}y=c},{passive:true});
 if(n){var f=function(){n.classList.toggle('end',n.scrollLeft+n.clientWidth>=n.scrollWidth-4);n.classList.toggle('st',n.scrollLeft>4)};n.addEventListener('scroll',f,{passive:true});f();
 var on=n.querySelector('a.on');if(on&&on.offsetLeft+on.offsetWidth>n.clientWidth)n.scrollLeft=on.offsetLeft-20}})();</script><style id="fx1202">
 /* phone nav: shorter, pills fade at both edges instead of hard-cutting */
