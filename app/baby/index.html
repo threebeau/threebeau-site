@@ -108,6 +108,19 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-wish>button:not(.hb-x){border:0;background:var(--bt);border-radius:99px;padding:6px 12px;font:600 13px Fredoka,sans-serif}
 .hb-wish.got{background:#EAF6EF}.hb-wish.got>button:not(.hb-x){background:#fff}
 .hb-claimf{flex:1 1 100%;margin-top:2px}
+.hb-big{text-align:center}.hb-num{display:block;font:700 56px/1 Fredoka,sans-serif;margin:6px 0 2px}.hb-sub{margin:0 0 12px;opacity:.7;font-size:14px}
+.hb-tap{display:block;width:100%;border:0;background:var(--tm);color:#fff;border-radius:22px;padding:22px 12px;font:700 20px Fredoka,sans-serif!important;color:#fff!important;box-shadow:0 4px 0 color-mix(in srgb,var(--tm) 60%,#000)}.hb-tap:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--tm) 60%,#000)}.hb-tap.on{background:var(--pl);box-shadow:0 4px 0 #000}
+.hb-lrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #EADBC0;font-size:14px}.hb-lrow:last-of-type{border-bottom:0}.hb-lrow>span{flex:1;min-width:0}.hb-lrow b{font:600 14px Fredoka,sans-serif}.hb-lh{font:600 11px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.55}
+.hb-call b{display:block;font:600 16px/1.3 Fredoka,sans-serif;margin-top:2px}
+.hb-nbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.hb-nbg button{border:0;background:var(--cr);border-radius:16px;padding:12px 4px;font:600 14px Fredoka,sans-serif!important;min-height:52px}.hb-nbg button:active{background:var(--bt)}.hb-nbg button.on{background:var(--pl);color:var(--cr)!important}.hb-nbg small{display:block;font-size:12px;opacity:.8}
+.hb-nt{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;opacity:.75;margin-top:10px}.hb-nt input{border:1.5px solid #E5D6BA;border-radius:10px;padding:3px 6px;font:inherit;background:#fff;color:var(--pl)}
+.hb-wsum span{min-width:0}
+.hb-mt{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:18px;padding:10px 12px;margin-top:8px}.hb-mt.got{background:#EAF6EF}.hb-mtd{width:46px;flex:none;text-align:center}.hb-mtd b{display:block;font:700 15px Fredoka,sans-serif}.hb-mtd small{font-size:11.5px;opacity:.65}.hb-open{display:inline-block;font:600 12px Fredoka,sans-serif;background:var(--bt);border-radius:99px;padding:2px 9px;margin:2px 0 4px}
+.hb-mt .hb-add input{padding:7px 9px}
+.hb-mtset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px}.hb-mtset label{display:grid;gap:2px;font-weight:600}.hb-mtset input,.hb-mtset select{border:1.5px solid #E5D6BA;border-radius:10px;padding:7px 8px;font:500 14px "Hanken Grotesk",sans-serif;background:var(--cr);color:var(--pl);min-width:0}.hb-mtset>input{grid-column:1/-1}.hb-mtset button{grid-column:1/-1;border:0;background:var(--pl);color:var(--cr);border-radius:12px;min-height:40px;font:600 14px Fredoka,sans-serif}
+.hb-g2,.hb-g3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hb-g3{grid-template-columns:1fr 1fr 1fr}.hb-born input{border:1.5px solid #E5D6BA;border-radius:12px;padding:9px 10px;font:500 14px "Hanken Grotesk",sans-serif;background:var(--cr);color:var(--pl);min-width:0}.hb-born>b{display:block;font:700 24px Fredoka,sans-serif;margin-top:2px}
+.hb-first input{border:1.5px solid #E5D6BA;border-radius:10px;padding:4px 6px;font:500 13px "Hanken Grotesk",sans-serif;background:var(--cr);color:var(--pl);max-width:150px}.hb-first.got span{font-weight:700}
+
 .hb-wform input[name=p]{flex:0 0 64px}
 .hb-voter{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:8px}
 .hb-voter button{border:1.5px solid #E5D6BA;background:#fff;border-radius:99px;padding:4px 12px;font:600 13px Fredoka,sans-serif}.hb-voter button.on{background:var(--li);border-color:var(--li)}
@@ -316,16 +329,18 @@ function fresh(){const t=D0();return{due:iso(add(t,140)),set:'snacks',tab:'today
  need:{0:1,1:1,3:1,4:1,5:1},needX:[],wish:HB_WISH.map(w=>({id:uid(),n:w[0],p:w[1],by:w[2]})),
  votes:{me:{Juniper:'y',Hazel:'y',Henry:'m',Atlas:'n'},pt:{Juniper:'y',Henry:'y',Hazel:'m'}},voter:'me',ng:'all',ns:'all',last:'',myNames:[],nameTab:'deck',
  stage:null,plan:{0:'soup',2:'salmon',4:'chili'},serv:{},recipe:null,cal:null,calSel:null,listTab:'need',showSafety:false,showShop:false}}
-const UIK=['tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
+function mig(s){['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};return s}
+const UIK=['tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
 const LUI='heaps.baby.ui';
 function loadShared(){let s=null;try{const v=Heaps.setting('y.state').s;if(v)s=JSON.parse(v)}catch(e){}return s}
 let S=loadShared();
 if(!S||!S.due){S=fresh();if(Heaps.code){S.appts=[];S.qs=[];S.notes=[];S.nz={tried:{},mine:[],log:{}};S.need={};S.votes={me:{},pt:{}};}}
+mig(S);
 try{const u=JSON.parse(localStorage.getItem(LUI)||'{}');UIK.forEach(k=>{if(k in u)S[k]=u[k]})}catch(e){}
 let svT=0;
 const save=()=>{const ui={},sh={};Object.keys(S).forEach(k=>{(UIK.includes(k)?ui:sh)[k]=S[k]});try{localStorage.setItem(LUI,JSON.stringify(ui))}catch(e){}
  const js=JSON.stringify(sh);if(js===save._last)return;save._last=js;clearTimeout(svT);svT=setTimeout(()=>Heaps.setting('y.state',{s:js}),400)};
-Heaps.on(w=>{if(w!=='remote')return;const s=loadShared();if(!s||!s.due)return;const js=JSON.stringify(s);if(js===save._last)return;save._last=js;UIK.forEach(k=>{if(k in S)s[k]=S[k]});S=s;if(!document.querySelector('.hb-ov')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()});
+Heaps.on(w=>{if(w!=='remote')return;const s=loadShared();if(!s||!s.due)return;const js=JSON.stringify(s);if(js===save._last)return;save._last=js;UIK.forEach(k=>{if(k in S)s[k]=S[k]});S=mig(s);if(!document.querySelector('.hb-ov')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()});
 function preg(){const t=D0(),due=pd(S.due),gd=280-Math.round((due-t)/864e5);return{gd,w:Math.floor(gd/7),d:((gd%7)+7)%7,left:Math.round((due-t)/864e5),lmp:add(due,-280)}}
 const tri=w=>w<14?1:w<28?2:3;
 function size(w){w=Math.max(4,Math.min(40,w));const r=HB_SIZE[w-4],set=HB_SETS[S.set];const inch=r[1]/2.54,lb=r[2]/453.6;
@@ -402,11 +417,63 @@ async function openTL(sample){const keys=Object.keys(BURL).sort();let frames;
 let HBPICK=null;
 function dropOn(day,l,e){const id=uid();S.appts.push({id,d:day,t:'',e,w:l=='Custom'?'':l,loc:'',note:''});S.editAp=id;S.tab='cal';{const D=pd(day);S.cal={y:D.getFullYear(),m:D.getMonth()}}S.calSel=day;HBPICK=null;R._keep=true;render();const c=R.querySelector('.hb-d.sel');if(c){const q=c.getBoundingClientRect();confetti(q.left+q.width/2,q.top+q.height/2)}focusEdit()}
 function focusEdit(){const f=R.querySelector('form[data-form=editap]');if(!f)return;f.scrollIntoView({block:'center'});const i=f.elements.w;i.focus();i.select()}
-const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣']];
+// ===== timers, hospital bag, newborn log, meal train, firsts =====
+const HB_BAG=[['For you',['ID, insurance card and hospital papers','Birth plan, a couple of copies','Phone charger with a long cord','Robe and slip-on shoes','Comfy nursing tops or bras','Big comfy underwear','Toiletries and lip balm','Hair ties','Going-home clothes, still maternity size','Snacks and a water bottle with a straw']],['For your support person',['Change of clothes','Pillow and a blanket','Snacks for the long night','Their own phone charger','Cash or card for parking']],['For baby',['Car seat installed in the car','Going-home outfit','Swaddle or soft blanket','Hat and socks','A few newborn diapers']]];
+const HB_FIRSTS=['First smile','First laugh','Rolled over','Slept through the night','First bath at home','First tooth','Sat up','First food','Crawled','First word','First steps'];
+const mmss=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const mins=ms=>{const m=Math.round(ms/6e4);return m<1?Math.round(ms/1000)+' sec':m<60?m+' min':Math.floor(m/60)+' hr '+(m%60?m%60+' min':'')};
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' hr '+(m%60)+' min ago'};
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','');
+function hbToast(msg){const sc=R.querySelector('.hb-scr');if(!sc)return;const t=document.createElement('div');t.className='hb-toast';t.textContent=msg;sc.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function hbShare(title,text){if(navigator.share)return navigator.share({title,text}).catch(()=>{});try{navigator.clipboard.writeText(text);hbToast('Copied. Paste it in a text.')}catch(e){hbToast('Could not copy')}}
+function seg(key,opts){return `<div class="hb-seg">${opts.map(([v,l])=>`<button data-act="seg" data-k="${key}" data-v="${v}" class="${S[key]==v?'on':''}">${l}</button>`).join('')}</div>`}
+function callCard(){return `<div class="hb-card hb-call"><p class="hb-k">When your doctor or midwife wants a call</p>${S.callNote?`<b>${esc(S.callNote)}</b>`:'<p class="hb-hint" style="margin:2px 0 0">Ask at your next visit and write it here, so it’s right where you need it.</p>'}<form class="hb-add" data-form="call"><input name="v" value="${esc(S.callNote||'')}" placeholder="Write what they told you" maxlength="140"><button>Save</button></form></div>`}
+function timers(P){S.tmTab=S.tmTab||'kick';let h=seg('tmTab',[['kick','⏱ Kick count'],['ctr','⏰ Contractions']]);
+ if(S.tmTab=='kick'){const k=S.kick,hist=S.kicks.slice(-7).reverse();
+  h+=`<div class="hb-card hb-big"><p class="hb-k">Kick count</p>${k?`<b class="hb-num">${k.n}</b><p class="hb-sub">${k.n==1?'move':'moves'} · <span data-tick="${k.s}">${mmss(Date.now()-k.s)}</span></p><button class="hb-tap" data-act="kick">👣 Tap for each move</button><div class="hb-row2"><button class="hb-btn alt" data-act="kickundo" ${k.n?'':'disabled'}>Undo</button><button class="hb-btn alt" data-act="kickx">Cancel</button><button class="hb-btn" data-act="kickdone">Done</button></div>`
+   :`<p class="hb-hint" style="margin:4px 0 12px">Get comfy on your side, then tap each time you feel baby move. We keep the count and the time.</p><button class="hb-tap" data-act="kickgo">Start counting</button>${P.w<28?`<p class="hb-hint">Many doctors and midwives ask you to start counting around week 28. Ask yours.</p>`:''}`}</div>`;
+  if(hist.length)h+=`<h4 class="hb-h4">Recent counts</h4><div class="hb-card">${hist.map(x=>`<div class="hb-lrow"><span>${nice(new Date(x.s),{weekday:'short',month:'short',day:'numeric'})} · ${clock(x.s)}</span><b>${x.n} in ${mins(x.e-x.s)}</b><button class="hb-x" data-act="delkick" data-v="${x.s}" aria-label="Delete">✕</button></div>`).join('')}</div>`;
+  return h+callCard()+`<p class="hb-fine">This only counts and times. It can’t tell how baby is doing. If moves feel different or slower, call your doctor or midwife right away.</p>`}
+ const c=S.ctr,open=c.length&&!c[c.length-1].e,now=Date.now(),hr=c.filter(x=>x.e&&x.s>now-36e5),avgL=hr.length?hr.reduce((a,x)=>a+(x.e-x.s),0)/hr.length:0,gaps=[];
+ c.forEach((x,i)=>{if(i&&x.s>now-36e5)gaps.push(x.s-c[i-1].s)});const avgG=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0;
+ h+=`<div class="hb-card hb-big"><p class="hb-k">Contraction timer</p>${open?`<b class="hb-num" data-tick="${c[c.length-1].s}">${mmss(now-c[c.length-1].s)}</b><p class="hb-sub">Tap when it ends</p><button class="hb-tap on" data-act="ctrstop">It ended</button>`:`<p class="hb-hint" style="margin:4px 0 12px">Tap when one starts, and again when it ends. We work out how long and how far apart.</p><button class="hb-tap" data-act="ctrgo">One started</button>`}
+  <div class="hb-wsum" style="margin-top:12px"><span><b>${hr.length}</b>in the last hour</span><span><b>${avgL?mins(avgL):'–'}</b>average length</span><span><b>${avgG?mins(avgG):'–'}</b>average apart</span></div></div>`;
+ if(c.length){const rows=c.map((x,i)=>({x,gap:i?x.s-c[i-1].s:0})).slice(-15).reverse();
+  h+=`<div class="hb-card"><div class="hb-lrow hb-lh"><span>Started</span><span>Length</span><span>Apart</span></div>${rows.map(r=>`<div class="hb-lrow"><span>${clock(r.x.s)}</span><span>${r.x.e?mins(r.x.e-r.x.s):'going'}</span><span>${r.gap?mins(r.gap):'–'}</span></div>`).join('')}<div class="hb-row2"><button class="hb-btn alt" data-act="ctrshare">Share the list</button><button class="hb-btn alt" data-act="ctrclr">${S.clrAsk?'Tap again to clear':'Clear all'}</button></div></div>`}
+ return h+callCard()+`<p class="hb-fine">This only times. Your doctor or midwife decides when it’s time. In an emergency, call 911.</p>`}
+function bagH(){const all=[];HB_BAG.forEach(([g,its],gi)=>its.forEach((n,i)=>all.push({g,n,k:'b'+gi+'-'+i})));S.bagX.forEach(x=>all.push({g:'Your extras',n:x.n,k:x.id,x:1}));
+ const done=all.filter(i=>S.bag[i.k]).length,groups=[...new Set(all.map(i=>i.g))];
+ return `<div class="hb-prog"><i style="width:${done/all.length*100}%"></i><span>${done} of ${all.length} packed</span></div>${groups.map(g=>`<h4 class="hb-h4">${g=='For baby'?'🍼':g=='For you'?'👜':'💛'} ${esc(g)}</h4><div class="hb-card">${all.filter(i=>i.g==g).map(i=>`<label class="hb-chk ${S.bag[i.k]?'done':''}"><input type="checkbox" data-act="bag" data-v="${i.k}" ${S.bag[i.k]?'checked':''}><span>${esc(i.n)}</span>${i.x?`<button class="hb-x" data-act="delbag" data-v="${i.k}" aria-label="Delete">✕</button>`:''}</label>`).join('')}</div>`).join('')}
+ <form class="hb-card hb-add" data-form="bag"><input name="v" placeholder="Add to the bag…" required maxlength="60"><button>Add</button></form><p class="hb-fine">Lots of families have the bag by the door around week 36. Your hospital or birth center may have its own list too.</p>`}
+const NK={fl:['🍼','Fed, left side'],fr:['🍼','Fed, right side'],fb:['🍼','Bottle'],dw:['🧷','Wet diaper'],dd:['🧷','Dirty diaper'],sl:['🌙','Sleep']};
+function newborn(P){S.nbTab=S.nbTab||'log';let h=seg('nbTab',[['log','Log'],['train','Meal train'],['firsts','Firsts']]);
+ if(S.nbTab=='log'){const L=S.nlog,t0=D0().getTime(),today=L.filter(x=>x.t>=t0).slice().reverse(),rev=L.slice().reverse(),lf=rev.find(x=>x.k[0]=='f'),ls=rev.find(x=>x.k=='fl'||x.k=='fr'),asleep=S.asleep;
+  const slp=L.filter(x=>x.k=='sl'&&x.e&&x.e>=t0).reduce((a,x)=>a+(x.e-Math.max(x.t,t0)),0)+(asleep?Date.now()-Math.max(asleep,t0):0);
+  h+=`<div class="hb-card hb-big"><p class="hb-k">Last feed</p>${lf?`<b class="hb-num" style="font-size:30px" data-ago="${lf.t}">${ago(lf.t)}</b><p class="hb-sub">${NK[lf.k][1]} at ${clock(lf.t)}${ls?` · next side: ${ls.k=='fl'?'right':'left'}`:''}</p>`:'<p class="hb-hint">Nothing logged yet. Tap below after a feed, a diaper or a nap.</p>'}
+   <div class="hb-nbg"><button data-act="nlog" data-v="fl">🍼 Left</button><button data-act="nlog" data-v="fr">🍼 Right</button><button data-act="nlog" data-v="fb">🍼 Bottle</button><button data-act="nlog" data-v="dw">🧷 Wet</button><button data-act="nlog" data-v="dd">🧷 Dirty</button><button data-act="nsleep" class="${asleep?'on':''}">${asleep?`☀️ Woke up <small data-tick="${asleep}">${mmss(Date.now()-asleep)}</small>`:'🌙 Fell asleep'}</button></div>
+   <label class="hb-nt">Logging something from earlier? <input type="time" id="hbNT" aria-label="Time it happened"></label></div>
+   <div class="hb-wsum" style="margin-top:10px"><span><b>${today.filter(x=>x.k[0]=='f').length}</b>feeds today</span><span><b>${today.filter(x=>x.k=='dw').length}</b>wet</span><span><b>${today.filter(x=>x.k=='dd').length}</b>dirty</span><span><b>${(slp/36e5).toFixed(1)}</b>hrs sleep</span></div>
+   ${today.length?`<div class="hb-card">${today.map(x=>`<div class="hb-lrow"><span>${clock(x.t)}</span><span style="flex:2">${NK[x.k][0]} ${NK[x.k][1]}${x.k=='sl'&&x.e?' · '+mins(x.e-x.t):''}</span><button class="hb-x" data-act="delnl" data-v="${x.id}" aria-label="Delete">✕</button></div>`).join('')}</div>`:''}
+   <p class="hb-fine">Bring this to checkups. Your pediatrician will tell you what’s normal for your baby.</p>`;return h}
+ if(S.nbTab=='train'){const M=S.mt,start=M.start||S.due,days=[];for(let i=0;i<(M.days||14);i++)days.push(iso(add(pd(start),i)));
+  const taken=days.filter(d=>M.list.some(x=>x.d==d)).length;
+  h+=`<div class="hb-card"><p class="hb-k">Meal train</p><p style="margin:2px 0 0">Friends and family sign up to bring dinner after baby comes. ${taken} of ${days.length} nights covered.</p>
+   <form class="hb-mtset" data-form="mtset"><label>Starts <input type="date" name="s" value="${esc(start)}"></label><label>For <select name="n">${[7,14,21,28].map(n=>`<option value="${n}" ${n==(M.days||14)?'selected':''}>${n} days</option>`).join('')}</select></label><input name="note" value="${esc(M.note||'')}" placeholder="Allergies, likes, where to drop off" maxlength="160"><button>Save</button></form>
+   <div class="hb-row2"><button class="hb-btn" data-act="mtshare">Share the sign-up list</button></div></div>
+   ${days.map(d=>{const xs=M.list.filter(x=>x.d==d);return `<div class="hb-mt ${xs.length?'got':''}"><div class="hb-mtd"><b>${nice(pd(d),{weekday:'short'})}</b><small>${nice(pd(d))}</small></div><div style="flex:1;min-width:0">${xs.length?xs.map(x=>`<div class="hb-lrow" style="border:0;padding:2px 0"><span style="flex:3">🥣 <b>${esc(x.who)}</b>${x.what?' · '+esc(x.what):''}</span><button class="hb-x" data-act="delmt" data-v="${x.id}" aria-label="Remove">✕</button></div>`).join(''):`<span class="hb-open">Open</span>`}
+    ${S.mtFill==d?`<form class="hb-add" data-form="mt" data-v="${d}"><input name="who" placeholder="Who" required maxlength="30"><input name="what" placeholder="Bringing" maxlength="40"><button>Save</button></form>`:`<button class="hb-link" data-act="mtfill" data-v="${d}" style="font-size:13px">${xs.length?'+ Another':'+ Sign someone up'}</button>`}</div></div>`}).join('')}`;return h}
+ const B=S.born||{};
+ h+=`<div class="hb-card hb-born"><p class="hb-k">🎁 Birth day</p>${B.d?`<b>${esc(B.name||'Baby')}</b><p style="margin:2px 0 0">${nice(pd(B.d),{weekday:'long',month:'long',day:'numeric',year:'numeric'})}${B.t?' at '+tm12(B.t):''}${B.lb?` · ${esc(B.lb)} lb ${esc(B.oz||0)} oz`:''}${B.len?` · ${esc(B.len)} in`:''}</p><button class="hb-link" data-act="bornedit" style="font-size:13px;margin-top:6px">Edit</button>`:''}
+  ${!B.d||S.bornEdit?`<form class="hb-noteform" data-form="born" style="margin-top:8px"><input name="name" value="${esc(B.name||'')}" placeholder="Baby’s name" maxlength="40"><div class="hb-g2"><input type="date" name="d" value="${esc(B.d||'')}" aria-label="Birth date"><input type="time" name="t" value="${esc(B.t||'')}" aria-label="Birth time"></div><div class="hb-g3"><input name="lb" inputmode="numeric" value="${esc(B.lb||'')}" placeholder="lb" maxlength="2"><input name="oz" inputmode="numeric" value="${esc(B.oz||'')}" placeholder="oz" maxlength="2"><input name="len" inputmode="decimal" value="${esc(B.len||'')}" placeholder="inches" maxlength="4"></div><button>Save</button></form>`:''}</div>
+  <h4 class="hb-h4">🏅 Firsts</h4><div class="hb-card">${HB_FIRSTS.concat(S.firstX).map(n=>`<div class="hb-lrow hb-first ${S.firsts[n]?'got':''}"><span style="flex:2">${S.firsts[n]?'⭐ ':''}${esc(n)}</span><input type="date" data-act="first" data-v="${esc(n)}" value="${esc(S.firsts[n]||'')}" aria-label="${esc(n)} date"></div>`).join('')}
+  <form class="hb-add" data-form="first"><input name="v" placeholder="Add your own first…" required maxlength="40"><button>Add</button></form></div>
+  <p class="hb-fine">Every baby has their own timeline. These are just for remembering.</p>`;return h}
+setInterval(()=>{if(!R.isConnected)return;R.querySelectorAll('[data-tick]').forEach(el=>el.textContent=mmss(Date.now()- +el.dataset.tick));R.querySelectorAll('[data-ago]').forEach(el=>el.textContent=ago(+el.dataset.ago))},1000);
+const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['newborn','Newborn','👣']];
 function render(){const P=preg();const sc=R.querySelector('.hb-body');const st=sc?sc.scrollTop:0;
  R.innerHTML=`<div class="hb-phone"><div class="hb-scr"><div class="hb-isl"></div><header class="hb-hd"><div><small style="text-transform:none;letter-spacing:0">heaps Baby</small><b>${P.w<0?'Not started':`Week ${P.w}`}<span>${P.w>=0?` + ${P.d} day${P.d==1?'':'s'}`:''}</span></b></div><div class="hb-ring" style="--p:${Math.max(0,Math.min(100,P.gd/280*100))}"><span>${Math.max(0,P.left)}<small>days to go</small></span></div></header>
  <nav class="hb-tabs">${TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[1]}</button>`).join('')}</nav>
- <div class="hb-body">${({today,bump,cal,nz,visits,lists,names,meals})[S.tab](P)}<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p></div></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
+ <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,newborn}[S.tab]||today)(P)}<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p></div></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
  const nb=R.querySelector('.hb-body');if(R._keep)nb.scrollTop=st;R._keep=false;
  const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
  document.querySelectorAll('[data-hbgo]').forEach(b=>b.classList.toggle('on',b.dataset.hbgo==S.tab));save()}
@@ -458,8 +525,8 @@ function visits(){const nxt=S.appts.filter(a=>a.d>=iso(D0())).sort((a,b)=>a.d<b.
  ${S.notes.slice().sort((a,b)=>a.d<b.d?1:-1).map(n=>`<div class="hb-note"><small>${nice(pd(n.d),{month:'short',day:'numeric',year:'numeric'})}</small><b>${esc(n.t)}</b><p>${esc(n.x)}</p><button class="hb-x" data-act="delnote" data-v="${n.id}" aria-label="Delete">✕</button></div>`).join('')}`}
 function lists(){const all=HB_NEED.map((n,i)=>({n,k:String(i)})).concat(S.needX.map(x=>({n:x.n,k:x.id,x:1})));const done=all.filter(i=>S.need[i.k]).length;
  const tot=S.wish.reduce((a,w)=>a+(parseFloat(w.p)||0),0),gift=S.wish.filter(w=>w.by).length;
- return `<div class="hb-seg"><button data-act="ltab" data-v="need" class="${S.listTab=='need'?'on':''}">Must-haves</button><button data-act="ltab" data-v="wish" class="${S.listTab=='wish'?'on':''}">Wish list</button></div>
- ${S.listTab=='need'?`<div class="hb-prog"><i style="width:${done/all.length*100}%"></i><span>${done} of ${all.length} ready</span></div><div class="hb-card">${all.map(i=>`<label class="hb-chk ${S.need[i.k]?'done':''}"><input type="checkbox" data-act="need" data-v="${i.k}" ${S.need[i.k]?'checked':''}><span>${esc(i.n)}</span>${i.x?`<button class="hb-x" data-act="delneed" data-v="${i.k}" aria-label="Delete">✕</button>`:''}</label>`).join('')}
+ return `<div class="hb-seg"><button data-act="ltab" data-v="need" class="${S.listTab=='need'?'on':''}">Must-haves</button><button data-act="ltab" data-v="bag" class="${S.listTab=='bag'?'on':''}">Hospital bag</button><button data-act="ltab" data-v="wish" class="${S.listTab=='wish'?'on':''}">Wish list</button></div>
+ ${S.listTab=='bag'?bagH():S.listTab=='need'?`<div class="hb-prog"><i style="width:${done/all.length*100}%"></i><span>${done} of ${all.length} ready</span></div><div class="hb-card">${all.map(i=>`<label class="hb-chk ${S.need[i.k]?'done':''}"><input type="checkbox" data-act="need" data-v="${i.k}" ${S.need[i.k]?'checked':''}><span>${esc(i.n)}</span>${i.x?`<button class="hb-x" data-act="delneed" data-v="${i.k}" aria-label="Delete">✕</button>`:''}</label>`).join('')}
  <form class="hb-add" data-form="need"><input name="v" placeholder="Add a must-have…" required maxlength="60"><button>Add</button></form></div>`
  :`<div class="hb-wsum"><span><b>${S.wish.length}</b> wishes</span><span><b>${gift}</b> claimed</span><span><b>$${Math.round(tot)}</b> total</span></div>${S.wish.map(w=>`<div class="hb-wish ${w.by?'got':''}"><div><b>${esc(w.n)}</b><small>${w.p?'$'+esc(w.p):''}${w.by?' · 🎁 '+esc(w.by)+' is getting this':''}</small></div><button data-act="claim" data-v="${w.id}">${w.by?'Unclaim':'Claim'}</button><button class="hb-x" data-act="delwish" data-v="${w.id}" aria-label="Delete">✕</button>${S.claiming==w.id?`<form class="hb-add hb-claimf" data-form="claim" data-v="${w.id}"><input name="v" placeholder="Who's getting it? (e.g. Grandma)" required maxlength="24"><button>Save</button></form>`:''}</div>`).join('')}
  <form class="hb-card hb-add hb-wform" data-form="wish"><input name="n" placeholder="Something you'd love…" required maxlength="60"><input name="p" inputmode="decimal" placeholder="$" maxlength="7"><button>Add</button></form><p class="hb-fine">Share the link and family can claim gifts, so nobody buys three swings.</p>`}`}
@@ -504,7 +571,7 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'peek':{const cur=S.peek??P.w;S.peek=v=='0'?null:Math.max(4,Math.min(40,cur+ +v));break}
  case'set':S.set=v;break;
  case'boop':{b.classList.remove('bop');void b.offsetWidth;b.classList.add('bop');confetti(e.clientX,e.clientY);return}
- case'reset':if(S.resetAsk){S=fresh();render();return}S.resetAsk=true;setTimeout(()=>{S.resetAsk=false},4000);break;
+ case'reset':if(S.resetAsk){S=mig(fresh());render();return}S.resetAsk=true;setTimeout(()=>{S.resetAsk=false},4000);break;
  case'mon':{let m=S.cal.m+ +v,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};break}
  case'pick':{HBPICK=v?(HBPICK&&HBPICK.l==v?null:{l:v,e:b.dataset.e}):null;break}
  case'day':{if(HBPICK&&S.tab=='cal'){dropOn(v,HBPICK.l,HBPICK.e);return}S.editAp=null;S.calSel=S.calSel==v?null:v;if(S.tab!='cal'){S.tab='cal';const d=pd(v);S.cal={y:d.getFullYear(),m:d.getMonth()}}break}
@@ -536,6 +603,28 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'plan':{const d=b.dataset.d;S.plan[d]=S.plan[d]==v?undefined:v;if(!S.plan[d])delete S.plan[d];break}
  case'cycle':{const d=b.dataset.d,ids=HB_RECIPES.map(r=>r.id),i=ids.indexOf(S.plan[d]);if(i==ids.length-1)delete S.plan[d];else S.plan[d]=ids[i+1];break}
  case'auto':{const st=stage();const pick={t1:['soup','bites','burritos','soup','meatballs'],t2:['salmon','chili','meatballs','soup','burritos'],t3:['soup','salmon','meatballs','burritos','chili'],frz:['chili','meatballs','burritos','soup','bites'],post:['soup','chili','burritos','meatballs','salmon']}[st];S.plan={};[0,1,2,3,4].forEach((d,i)=>S.plan[d]=pick[i]);confetti(e.clientX,e.clientY);break}
+case'seg':S[b.dataset.k]=v;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
+ case'kickgo':S.kick={s:Date.now(),n:0};break;
+ case'kick':{const x=e.clientX,y=e.clientY;S.kick.n++;setTimeout(()=>confetti(x,y),20);break}
+ case'kickundo':S.kick.n=Math.max(0,S.kick.n-1);break;
+ case'kickx':S.kick=null;break;
+ case'kickdone':if(S.kick.n){S.kicks.push({s:S.kick.s,e:Date.now(),n:S.kick.n});if(S.kicks.length>60)S.kicks=S.kicks.slice(-60)}S.kick=null;break;
+ case'delkick':S.kicks=S.kicks.filter(x=>x.s!=+v);break;
+ case'ctrgo':S.ctr.push({s:Date.now()});if(S.ctr.length>60)S.ctr=S.ctr.slice(-60);break;
+ case'ctrstop':S.ctr[S.ctr.length-1].e=Date.now();break;
+ case'ctrclr':if(S.clrAsk){S.ctr=[];S.clrAsk=false}else{S.clrAsk=true;setTimeout(()=>{S.clrAsk=false},4000)}break;
+ case'ctrshare':hbShare('Contractions',S.ctr.map((x,i)=>clock(x.s)+(x.e?', '+mins(x.e-x.s)+' long':'')+(i?', '+mins(x.s-S.ctr[i-1].s)+' apart':'')).join('\n'));return;
+ case'delbag':S.bagX=S.bagX.filter(x=>x.id!=v);delete S.bag[v];break;
+ case'nlog':case'nsleep':{const tt=R.querySelector('#hbNT');let t=Date.now();if(tt&&tt.value){const d=new Date();const[hh,mm]=tt.value.split(':');d.setHours(+hh,+mm,0,0);t=d.getTime()>Date.now()?d.getTime()-864e5:d.getTime()}
+  if(a=='nsleep'){if(S.asleep){S.nlog.push({id:uid(),t:S.asleep,e:Math.max(t,S.asleep+6e4),k:'sl'});S.asleep=null;hbToast('Nap logged')}else{S.asleep=t;hbToast('Asleep at '+clock(t))}}
+  else{S.nlog.push({id:uid(),t,k:v});hbToast(NK[v][1]+' at '+clock(t))}
+  S.nlog.sort((x,y)=>x.t-y.t);if(S.nlog.length>800)S.nlog=S.nlog.slice(-800);break}
+ case'delnl':S.nlog=S.nlog.filter(x=>x.id!=v);break;
+ case'mtfill':S.mtFill=S.mtFill==v?null:v;break;
+ case'delmt':S.mt.list=S.mt.list.filter(x=>x.id!=v);break;
+ case'mtshare':{const M=S.mt,st=M.start||S.due,ds=[];for(let i=0;i<(M.days||14);i++)ds.push(iso(add(pd(st),i)));
+  hbShare('Meal train','Meal train'+(S.last?' for the '+S.last+' family':'')+(M.note?'\n'+M.note:'')+'\n\n'+ds.map(d=>{const xs=M.list.filter(x=>x.d==d);return nice(pd(d),{weekday:'short',month:'short',day:'numeric'})+': '+(xs.length?xs.map(x=>x.who+(x.what?' ('+x.what+')':'')).join(', '):'open')}).join('\n')+'\n\nText us which night you can take.');return}
+ case'bornedit':S.bornEdit=!S.bornEdit;break;
  case'shop':S.showShop=!S.showShop;break;
  default:return}
  render()});
@@ -544,6 +633,8 @@ R.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a)return;R.
  else if(a=='need'){if(t.checked){S.need[t.dataset.v]=1;const r=t.getBoundingClientRect();confetti(r.left+10,r.top)}else delete S.need[t.dataset.v]}
  else if(a=='pastfile'){const f=t.files[0],d=t.closest('form').elements.d.value;if(f&&d)shrink(f).then(b=>saveBump(d,b));return}
  else if(a=='due'){if(t.value){S.due=t.value;S.peek=null;S.cal=null}}
+ else if(a=='bag'){if(t.checked){S.bag[t.dataset.v]=1;const r=t.getBoundingClientRect();setTimeout(()=>confetti(r.left+10,r.top),20)}else delete S.bag[t.dataset.v]}
+ else if(a=='first'){if(t.value){S.firsts[t.dataset.v]=t.value;const r=t.getBoundingClientRect();setTimeout(()=>confetti(r.left+10,r.top),20)}else delete S.firsts[t.dataset.v]}
  else if(a=='ng')S.ng=t.value;else if(a=='ns')S.ns=t.value;else return;
  render()});
 R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form,g=n=>(f.elements[n]&&f.elements[n].value||'').trim();R._keep=true;
@@ -555,6 +646,12 @@ R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.
  if(k=='need'&&g('v'))S.needX.push({id:'x'+uid(),n:g('v')});
  if(k=='wish'&&g('n'))S.wish.push({id:uid(),n:g('n'),p:g('p').replace(/[^\d.]/g,''),by:''});
  if(k=='last')S.last=g('v');
+ if(k=='call')S.callNote=g('v');
+ if(k=='bag'&&g('v'))S.bagX.push({id:'x'+uid(),n:g('v')});
+ if(k=='mtset'){S.mt.start=g('s');S.mt.days=+g('n')||14;S.mt.note=g('note')}
+ if(k=='mt'&&g('who')){S.mt.list.push({id:uid(),d:f.dataset.v,who:g('who'),what:g('what')});S.mtFill=null}
+ if(k=='born'){S.born={name:g('name'),d:g('d'),t:g('t'),lb:g('lb'),oz:g('oz'),len:g('len')};S.bornEdit=false}
+ if(k=='first'&&g('v')&&!S.firstX.includes(g('v')))S.firstX.push(g('v'));
  if(k=='claim'&&g('v')){const w=S.wish.find(x=>x.id==f.dataset.v);w.by=g('v');S.claiming=null;const r=f.getBoundingClientRect();setTimeout(()=>confetti(r.left+r.width/2,r.top),30)}
  if(k=='myname'&&g('v')){const n=g('v').replace(/^./,c=>c.toUpperCase());if(!S.myNames.includes(n))S.myNames.unshift(n);S.ns='all'}
  render()});
