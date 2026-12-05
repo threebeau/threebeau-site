@@ -189,7 +189,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (S.active && (!lastFed || Date.now() - new Date(lastFed.at) > 36 * 3600e3)) items.push({ key: 'sour', icon: '\u{1FAD9}', title: (S.name || 'Your starter') + ' is hungry', body: lastFed ? 'Last fed ' + new Date(lastFed.at).toLocaleDateString('en-US', { weekday: 'long' }) + '.' : 'Log a feeding so we can keep track.', acts: [{ t: 'I just fed it', fn: () => { H.put('k.sourlog', { at: new Date().toISOString(), what: 'Fed' }); HJoy.done((S.name || 'Your starter') + ' is happy', 'Feeding logged.'); } }] });
     if (!items.length) items.push({ compact: 1, key: 'calm', icon: '✨', title: 'You’re all set', body: tmr ? 'Tomorrow is ' + mealName(tmr).toLowerCase() + '. Lists are clear.' : 'Lists are clear and the week is planned.', acts: [] });
     const must = items.filter(x => /^eve-sour|^eve-plan/.test(x.key) && /^Tonight|sourdough/i.test(x.title));
-    HJoy.now(m, must.concat(items.filter(x => !must.includes(x))), app.rerender);
+    const thaw = items.filter(x => /^thaw/.test(x.key)), first = thaw.concat(must.filter(x => !thaw.includes(x)));
+    HJoy.now(m, first.concat(items.filter(x => !first.includes(x))), app.rerender);
   }
 
   // ---------- PLAN MY WEEK: breakfasts, lunches, dinners and snacks, guided ----------
