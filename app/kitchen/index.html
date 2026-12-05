@@ -63,6 +63,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .jcol button{flex-direction:column;align-items:flex-start;gap:2px}
 .pmd{display:block;width:100%;margin-top:10px;text-align:left;border:2.5px dashed color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 6%,#fff);border-radius:18px;padding:12px 14px;color:var(--ink)}.pmd b{font:600 18px Fredoka,sans-serif}.pmd small{display:block;opacity:.7;font-size:14px;margin-top:2px}
 .dtl{display:grid;gap:0;margin-top:6px}.dt{display:grid;grid-template-columns:74px 1fr 34px;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);align-items:start}.dt-t{font:600 15px Fredoka,sans-serif;color:var(--a)}.dt-b b{font-size:16px}.dt-b p{margin:2px 0 0;font-size:14px;opacity:.8}.dt-c{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-weight:700}.dt.dn{opacity:.45}.dt.dn .dt-c{background:var(--a);border-color:var(--a);color:#fff}.dt.nx{background:color-mix(in srgb,var(--a) 8%,transparent);border-radius:12px;padding:10px 8px;margin:0 -8px}.dt.k-away{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--ink) 5%,transparent) 8px 16px);border-radius:12px;padding:10px 8px;margin:0 -8px}.dt.k-away .dt-t{color:var(--ink);opacity:.6}.dt.k-wait .dt-b b{font-weight:600;opacity:.8}
+.apst{margin:6px 0 0 20px;padding:0}.apst li{margin:8px 0;font-size:16px;line-height:1.4}
 .hz2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.hz2 button{border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);background:#fff;border-radius:16px;padding:12px;text-align:left;font:600 18px Fredoka,sans-serif;color:var(--ink)}.hz2 button small{display:block;font:500 13px "Hanken Grotesk",sans-serif;opacity:.65}.hz2 button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,#fff)}
 .pday{display:grid;gap:12px}.pd-row b{display:block;font:600 16px Fredoka,sans-serif;margin-bottom:6px}.pd-row .chips{display:flex;flex-wrap:wrap;gap:6px}
 .kd-chip.ghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-weight:600}
@@ -153,7 +154,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const dp = todayPlan();
     if (dp) { const nm2 = now.getHours() * 60 + now.getMinutes(), dn = new Set(dp.done || []), nx = dp.timeline.map((x, i) => [x, i]).find(([x, i]) => !dn.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nm2 - 30));
       if (nx) items.push({ key: 'day-' + nx[1], kick: dp.title, icon: '\u{1F5D3}\uFE0F', title: (nx[0].time ? nx[0].time + ': ' : '') + nx[0].task, body: nx[0].detail, acts: [{ t: 'Open my day', fn: () => daySheet(dp) }, { t: 'Done', fn: () => { H.put('k.days', { id: dp.id, done: [...dn, nx[1]] }); app.rerender(); } }] }); }
-    if (hr >= 15 && hr < 21) {
+    const mins = hr * 60 + now.getMinutes(), afterDinner = mins >= 19 * 60 + 30 || hr < 2;
+    if (afterDinner) {
+      const r2 = tmr && rec(tmr.recipe), sour = tmr && /sourdough|levain|starter/i.test(mealName(tmr) + ' ' + (r2 ? (r2.tags || []).join(' ') + ' ' + strs(r2.ingredients).join(' ') : ''));
+      const tp = H.list('k.days').filter(d => d.date === tm).sort((a, b) => (b._t || 0) - (a._t || 0))[0];
+      if (tp) { const pre = tp.timeline.find(x => /before/i.test(x.time)) || tp.timeline[0]; items.push({ key: 'eve-plan' + tp.id, kick: 'Tomorrow', icon: '\u{1F5D3}\uFE0F', title: /before/i.test(pre.time) ? 'Tonight: ' + pre.task : 'Tomorrow starts with: ' + pre.task, body: pre.detail, acts: [{ t: 'Open tomorrow’s plan', fn: () => daySheet(tp) }] }); }
+      if (sour) items.push({ key: 'eve-sour' + tm, kick: 'Before bed', icon: '\u{1FAD9}', title: 'Get the sourdough going tonight', body: 'Tomorrow is ' + mealName(tmr).toLowerCase() + '. Feed your starter (or mix the dough) before bed so it’s ready when you need it.', acts: [r2 ? { t: 'See the steps', fn: () => recipeSheet(r2) } : null, { t: 'Done', fn: () => { HJoy.hide('eve-sour' + tm); HJoy.done('Tomorrow-you says thanks.'); app.rerender(); } }].filter(Boolean) });
+      else if (tmr && !thawM) items.push({ key: 'eve' + tm, kick: 'Tomorrow', icon: '\u{1F37D}', title: 'Tomorrow: ' + mealName(tmr), body: r2 && r2.time ? r2.time + '. Nothing to do tonight.' : 'Nothing to do tonight.', acts: r2 ? [{ t: 'Open the recipe', fn: () => recipeSheet(r2) }] : [] });
+      else if (!tmr) items.push({ key: 'eve-open' + tm, kick: 'Tomorrow', icon: '\u{1F914}', title: 'Tomorrow’s dinner is open', body: 'Pick one now and it’s one less thing in the morning.', acts: [{ t: 'Pick tomorrow’s dinner', fn: () => planMyWeek([tm], ['d']) }] });
+    }
+    if (hr >= 15 && !afterDinner) {
       if (tonight) { const r = rec(tonight.recipe); items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F37D}', title: 'Tonight: ' + mealName(tonight), body: r ? (r.time ? r.time + '. ' : '') + 'Everything you need is in the recipe.' : 'It’s on the plan.', acts: [r ? { t: 'Open the recipe', fn: () => recipeSheet(r) } : null, { t: 'Too much tonight?', alt: 1, fn: () => quickSwap(tonight) }].filter(Boolean) }); }
       else items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F914}', title: 'What sounds good tonight?', body: 'Nothing’s planned yet. Pick one of your favorites and it’s handled.', acts: [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td]) }] });
     }
@@ -169,7 +179,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (tmrRep.length) items.push({ key: 'rep', icon: '\u{1F501}', title: tmrRep.map(r => r.text).join(', ') + ' goes on your list tomorrow', body: 'Your weekly repeat. Nothing to do.', acts: [{ t: 'See repeats', fn: () => app.go('list') }] });
     if (S.active && (!lastFed || Date.now() - new Date(lastFed.at) > 36 * 3600e3)) items.push({ key: 'sour', icon: '\u{1FAD9}', title: (S.name || 'Your starter') + ' is hungry', body: lastFed ? 'Last fed ' + new Date(lastFed.at).toLocaleDateString('en-US', { weekday: 'long' }) + '.' : 'Log a feeding so we can keep track.', acts: [{ t: 'I just fed it', fn: () => { H.put('k.sourlog', { at: new Date().toISOString(), what: 'Fed' }); HJoy.done((S.name || 'Your starter') + ' is happy', 'Feeding logged.'); } }] });
     if (!items.length) items.push({ compact: 1, key: 'calm', icon: '✨', title: 'You’re all set', body: tmr ? 'Tomorrow is ' + mealName(tmr).toLowerCase() + '. Lists are clear.' : 'Lists are clear and the week is planned.', acts: [] });
-    HJoy.now(m, items, app.rerender);
+    const must = items.filter(x => /^eve-sour|^eve-plan/.test(x.key) && /^Tonight|sourdough/i.test(x.title));
+    HJoy.now(m, must.concat(items.filter(x => !must.includes(x))), app.rerender);
   }
 
   // ---------- PLAN MY WEEK: breakfasts, lunches, dinners and snacks, guided ----------
@@ -201,9 +212,14 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
   function planMyWeek(onlyDays, onlySlots) {
     const R = weekRange(), late = new Date().getHours() >= 19;
-    const span = n => [...Array(n)].map((_, i) => U.iso(addDays(U.today(), i + (late ? 1 : 0))));
-    let horizon = onlyDays ? 0 : (+(H.setting('k.planPrefs').days) || 7);
+    const start0 = addDays(U.today(), late ? 1 : 0), dow0 = (start0.getDay() + 6) % 7, sun0 = addDays(start0, 6 - dow0);
+    const range = (a, b) => { const out = []; for (let d = new Date(a); d <= b; d = addDays(d, 1)) out.push(U.iso(d)); return out; };
+    const HZ = { '3': ['Next 3 days', 'Just the next few'], week: ['This week', 'Through Sunday'], next: ['Next week', 'Monday to Sunday'], month: ['A month', 'The next 4 weeks'] };
+    const span = h => h === '3' ? range(start0, addDays(start0, 2)) : h === 'next' ? range(addDays(sun0, 1), addDays(sun0, 7)) : h === 'month' ? range(start0, addDays(sun0, dow0 >= 3 ? 28 : 21)) : range(start0, dow0 >= 5 ? addDays(sun0, 7) : sun0);
+    const hz0 = String(H.setting('k.planPrefs').hz || (H.setting('k.planPrefs').days === 3 ? '3' : 'week'));
+    let horizon = onlyDays ? '' : (HZ[hz0] ? hz0 : 'week');
     let days = onlyDays || span(horizon);
+    const big = () => days.length > 9;
     const all = H.list('k.recipes'), tagged = (r, re) => (r.tags || []).some(t => re.test(t));
     const cheap = r => (r.tags || []).some(t => /budget|cheap|beans|pantry/i.test(t)) ? 0 : 1;
     const forSlot0 = sl => sl === 'b' ? all.filter(r => tagged(r, /breakfast/i)) : sl === 'l' ? all.filter(r => tagged(r, /lunch/i)) : sl === 's' ? all.filter(r => tagged(r, /snack/i)) : all.filter(r => !tagged(r, /breakfast|lunch|snack|bread|dessert|side/i) || tagged(r, /dinner/i));
@@ -218,10 +234,11 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     // Each day gets its own choice. Picks are suggested in turn, and leftovers only show when there was a dinner the night before.
     function perDay(el, sl, list, open, next, back) {
       const pickOf = {}; open.forEach((di, i) => pickOf[di] = i % list.length);
+      if (sl === 'd') { const eo = list.findIndex(o => o.t === 'Eating out'), real = list.map((_, k) => k).filter(k => k !== eo); if (real.length) open.forEach((di, i) => pickOf[di] = real[i % real.length]); }
       const lbl = di => U.pd(di).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
       const draw = () => {
         el.innerHTML = `<p class="jq">Your ${SLOTWORD[sl]}, day by day</p><p class="jsub">Tap to change any day.</p>
-          <div class="pday">${open.map(di => { const lo = sl === 'l' ? dinnerBefore(di) : null; return `<div class="pd-row"><b>${lbl(di)}</b><div class="chips">${list.map((o, k) => `<button class="pill ${pickOf[di] === k ? 'on' : ''}" data-di="${di}" data-k="${k}">${esc(o.n)}</button>`).join('')}${lo ? `<button class="pill ${pickOf[di] === 'lo' ? 'on' : ''}" data-di="${di}" data-k="lo">Leftover ${esc(lo.toLowerCase())}</button>` : ''}<button class="pill ${pickOf[di] === 'x' ? 'on' : ''}" data-di="${di}" data-k="x">Skip</button></div></div>`; }).join('')}</div>
+          <div class="pday">${open.map((di, i) => { const wk = big() && (i === 0 || U.pd(di).getDay() === 1) ? `<p class="lbl2" style="margin:${i ? 18 : 4}px 0 2px">Week of ${U.pd(di).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>` : ''; const lo = sl === 'l' ? dinnerBefore(di) : null; return `${wk}<div class="pd-row"><b>${lbl(di)}</b><div class="chips">${list.map((o, k) => `<button class="pill ${pickOf[di] === k ? 'on' : ''}" data-di="${di}" data-k="${k}">${esc(o.n)}</button>`).join('')}${lo ? `<button class="pill ${pickOf[di] === 'lo' ? 'on' : ''}" data-di="${di}" data-k="lo">Leftover ${esc(lo.toLowerCase())}</button>` : ''}<button class="pill ${pickOf[di] === 'x' ? 'on' : ''}" data-di="${di}" data-k="x">Skip</button></div></div>`; }).join('')}</div>
           <div class="stick"><button class="btn w a" id="ok">Looks good \u2192</button></div>
           <div class="jnav"><button data-back="1">\u2039 Back</button><span></span></div>`;
       };
@@ -233,9 +250,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       };
     }
     const rotation = sl => ({ render(el, next, back) {
-      const rs = forSlot(sl), opts = rs.map(r => ({ r: r.id, n: r.name, sub: [(r.tags || []).includes('easy') ? 'Easy' : '', r.time || ''].filter(Boolean).join(' · ') || 'Your recipe' })).concat(QUICK[sl].filter(t => !rs.some(r => r.name.toLowerCase() === t.toLowerCase())).map(t => ({ t, n: t, sub: 'Quick idea' })));
+      const rs = forSlot(sl), opts = rs.map(r => ({ r: r.id, n: r.name, sub: [(r.tags || []).includes('easy') ? 'Easy' : '', r.time || ''].filter(Boolean).join(' · ') || 'Your recipe' })).concat((QUICK[sl] || []).filter(t => !rs.some(r => r.name.toLowerCase() === t.toLowerCase())).map(t => ({ t, n: t, sub: 'Quick idea' })));
       const open = days.filter(di => !mealsOn(di).some(x => x.slot === sl)), chosen = new Set();
-      el.innerHTML = `<p class="jq">Pick your ${SLOTWORD[sl]}</p><p class="jsub">${sl === 's' ? 'Pick a few favorites. Next you choose one for each day.' : 'Pick 2 or 3 favorites. Next you choose one for each day.'}</p>
+      if (sl === 'd') opts.push({ t: 'Eating out', n: 'Eating out', sub: 'A night off' });
+      el.innerHTML = `<p class="jq">Pick your ${SLOTWORD[sl]}</p><p class="jsub">${sl === 'd' ? 'Pick the dinners you’d like this month. 6 to 10 works well. Next you choose one for each night.' : sl === 's' ? 'Pick a few favorites. Next you choose one for each day.' : big() ? 'Pick 3 to 5 favorites. Next you choose one for each day.' : 'Pick 2 or 3 favorites. Next you choose one for each day.'}</p>
         <div class="jpick jgrid">${opts.map((o, k) => `<button data-o="${k}" aria-pressed="false">${esc(o.n)}<small>${esc(o.sub)}</small></button>`).join('')}</div>
         <div class="add" style="margin-top:10px"><input id="own" placeholder="Something else? Type it"><button class="btn" id="oa">Add</button></div>
         <div class="stick"><button class="btn w a" id="go">Skip ${SLOTWORD[sl]}</button></div>
@@ -267,15 +285,15 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const choose = { render(el, next, back, close, goto) {
       const sel = new Set(slots);
       const rng = days.length ? U.pd(days[0]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' to ' + U.pd(days[days.length - 1]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-      el.innerHTML = `<p class="jq">Let’s plan your meals</p>${horizon ? `<div class="hz2"><button class="${horizon === 3 ? 'on' : ''}" data-hz="3"><b>3 days</b><small>Just the next few</small></button><button class="${horizon === 7 ? 'on' : ''}" data-hz="7"><b>7 days</b><small>The whole week</small></button></div><p class="jsub" style="margin-top:8px">${rng}</p>` : ''}
-        <div class="jpick">${[['d', 'Dinners', 'One night at a time'], ['b', 'Breakfasts', 'Pick favorites, then choose each day'], ['l', 'Lunches', 'Pick favorites, then choose each day'], ['s', 'Snacks', 'Pick favorites, then choose each day']].map(([k, n, sub]) => `<button data-s="${k}" class="${sel.has(k) ? 'on' : ''}" aria-pressed="${sel.has(k)}">${n}<small>${sub}</small></button>`).join('')}</div>
+      el.innerHTML = `<p class="jq">Let’s plan your meals</p>${horizon ? `<div class="hz2">${Object.entries(HZ).map(([k, [t, sub]]) => `<button class="${horizon === k ? 'on' : ''}" data-hz="${k}"><b>${t}</b><small>${sub}</small></button>`).join('')}</div><p class="jsub" style="margin-top:8px">${rng} \u00B7 ${days.length} days</p>` : ''}
+        <div class="jpick">${[['d', 'Dinners', big() ? 'Pick favorites, then choose each night' : 'One night at a time'], ['b', 'Breakfasts', 'Pick favorites, then choose each day'], ['l', 'Lunches', 'Pick favorites, then choose each day'], ['s', 'Snacks', 'Pick favorites, then choose each day']].map(([k, n, sub]) => `<button data-s="${k}" class="${sel.has(k) ? 'on' : ''}" aria-pressed="${sel.has(k)}">${n}<small>${sub}</small></button>`).join('')}</div>
         <button class="bud ${budget.on ? 'on' : ''}" id="bud" aria-pressed="${budget.on}"><span aria-hidden="true">\u{1F4B2}</span><span><b>Budget-friendly week</b><small>Cheaper meals first and use up the pantry</small></span><i aria-hidden="true">${budget.on ? '\u2713' : ''}</i></button>
         ${budget.on ? `<label class="fld" style="margin-top:8px"><span>Grocery budget for the week (optional)</span><input id="bamt" inputmode="numeric" placeholder="$100" value="${budget.amt || ''}"></label>` : ''}
         <p class="note" style="margin-top:10px">Anything already planned stays put. At the end, everything you need goes on your lists, split by store.</p>
         <button class="btn w a" id="go" style="margin-top:8px">I\u2019ll pick, one step at a time \u2192</button>
-        <div class="card sm" style="margin-top:14px"><b class="f">\u2728 Or let us fill it in</b><label class="fld" style="margin-top:8px"><span>Anything happening this week? (optional)</span><textarea id="nt" rows="2" placeholder="Soccer Tuesday, cookie decorating Saturday, Grandma visits Sunday"></textarea></label><button class="btn smb w" id="ai">Fill in my week \u2728</button>${trial()}</div>`;
+        <div class="card sm" style="margin-top:14px"><b class="f">\u2728 Or let us fill it in</b><label class="fld" style="margin-top:8px"><span>Anything happening ${horizon === 'month' ? 'this month' : horizon === 'next' ? 'next week' : 'this week'}? (optional)</span><textarea id="nt" rows="2" placeholder="Soccer Tuesday, cookie decorating Saturday, Grandma visits Sunday"></textarea></label><button class="btn smb w" id="ai">Fill in my ${horizon === 'month' ? 'month' : horizon === '3' ? 'next 3 days' : 'week'} \u2728</button>${trial()}</div>`;
       const bamt = () => { const i = el.querySelector('#bamt'); if (i) budget.amt = (i.value.match(/\d+/) || [''])[0]; H.setting('k.planPrefs', { budget }); };
-      el.onclick = e => { const hz = e.target.closest('[data-hz]'); if (hz) { horizon = +hz.dataset.hz; days = span(horizon); H.setting('k.planPrefs', { days: horizon }); HJoy.tick(hz); return this.render(el, next, back, close, goto); }
+      el.onclick = e => { const hz = e.target.closest('[data-hz]'); if (hz) { horizon = hz.dataset.hz; days = span(horizon); H.setting('k.planPrefs', { hz: horizon }); HJoy.tick(hz); return this.render(el, next, back, close, goto); }
         if (e.target.closest('#bud')) { bamt(); budget.on = !budget.on; H.setting('k.planPrefs', { budget }); HJoy.tick(e.target.closest('#bud')); const scr = el.closest('.sheet') && el.closest('.sheet').scrollTop; this.render(el, next, back, close, goto); return; }
         if (e.target.id === 'go' || e.target.id === 'ai') bamt();
         const b = e.target.closest('[data-s]'); if (b) { HJoy.tick(b); sel.has(b.dataset.s) ? sel.delete(b.dataset.s) : sel.add(b.dataset.s); b.classList.toggle('on'); b.setAttribute('aria-pressed', sel.has(b.dataset.s)); return; }
@@ -288,9 +306,15 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const existing = H.list('k.meals').filter(x => days.includes(x.date)).map(x => ({ date: x.date, slot: x.slot }));
       const people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
       const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name);
-      let res; try { res = await HSmart.run('plan_week', { recipes, days, slots, existing, people, pantry, notes: (budget.on ? 'Budget-friendly week. ' : '') + notes, budget: budget.on ? (+budget.amt || 'as low as is practical') : undefined }, 'Planning your week\u2026'); } catch (e) { return; }
-      const r = res.result || {}, taken = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot));
-      (Array.isArray(r.meals) ? r.meals : []).forEach(x => { if (!x || !days.includes(x.date) || /leftover/i.test(String(x.text || ''))) return; const sl = okSlot(x.slot); if (!slots.includes(sl) || taken.has(x.date + '|' + sl)) return; taken.add(x.date + '|' + sl);
+      const chunks = []; for (let i = 0; i < days.length; i += 7) chunks.push(days.slice(i, i + 7));
+      const r = { meals: [], extras: [], note: '' };
+      for (let c = 0; c < chunks.length; c++) {
+        const ds = chunks[c], prev = r.meals.filter(x => x && x.slot === 'd').map(x => x.recipe_id || x.text).slice(-10);
+        let res; try { res = await HSmart.run('plan_week', { recipes, days: ds, slots, existing: existing.filter(x => ds.includes(x.date)), people, pantry, notes: (budget.on ? 'Budget-friendly week. ' : '') + notes + (prev.length ? ' Earlier weeks already have these dinners, so vary from them: ' + prev.join(', ') + '.' : ''), budget: budget.on ? (+budget.amt || 'as low as is practical') : undefined }, chunks.length > 1 ? 'Planning week ' + (c + 1) + ' of ' + chunks.length + '\u2026' : 'Planning your week\u2026'); } catch (e) { if (!c) return; break; }
+        const x = res.result || {}; r.meals.push(...(Array.isArray(x.meals) ? x.meals : [])); r.extras.push(...(Array.isArray(x.extras) ? x.extras : [])); if (!r.note) r.note = x.note || '';
+      }
+      const taken = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot));
+      r.meals.forEach(x => { if (!x || !days.includes(x.date) || /leftover/i.test(String(x.text || ''))) return; const sl = okSlot(x.slot); if (!slots.includes(sl) || taken.has(x.date + '|' + sl)) return; taken.add(x.date + '|' + sl);
         const rid = x.recipe_id || x.recipe; if (rid && rec(rid)) put(x.date, sl, { r: rid }); else if (x.text) put(x.date, sl, { t: String(x.text).slice(0, 80) }); });
       extras = (Array.isArray(r.extras) ? r.extras : []).map(x => ({ text: String(x && (x.text || x.name) || '').slice(0, 60), for: String(x && x.for || '').slice(0, 40) })).filter(x => x.text);
       aiNote = String(r.note || '').slice(0, 300);
@@ -299,18 +323,20 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const finish = { render(el, next, back, close) {
       const n = made.length, byDay = days.map(di => [di, made.filter(m => m.di === di)]).filter(x => x[1].length);
       const name = m => m.r ? (rec(m.r) || {}).name : m.t, IC = { b: 'B', l: 'L', d: 'D', s: 'S' };
-      el.innerHTML = `<p class="jq">${n ? (horizon === 3 ? 'Your next 3 days are planned.' : 'Your week is planned.') : 'All good.'}</p><p class="jsub">${n ? n + ' meal' + (n > 1 ? 's' : '') + ' across ' + byDay.length + ' day' + (byDay.length > 1 ? 's' : '') + '.' : 'Nothing changed.'}</p>${aiNote ? `<p style="margin:-6px 0 12px">${esc(aiNote)}</p>` : ''}
+      el.innerHTML = `<p class="jq">${n ? ({ '3': 'Your next 3 days are planned.', next: 'Next week is planned.', month: 'Your month is planned.' }[horizon] || 'Your week is planned.') : 'All good.'}</p><p class="jsub">${n ? n + ' meal' + (n > 1 ? 's' : '') + ' across ' + byDay.length + ' day' + (byDay.length > 1 ? 's' : '') + '.' : 'Nothing changed.'}</p>${aiNote ? `<p style="margin:-6px 0 12px">${esc(aiNote)}</p>` : ''}
         ${extras.length ? `<div class="card soft" style="margin-bottom:10px"><b class="f">Extras for this week</b>${extras.map(x => `<div class="row"><div class="gr">${esc(x.text)}${x.for ? `<small>for ${esc(x.for)}</small>` : ''}</div></div>`).join('')}</div>` : ''}
-        ${n || extras.length ? `<div class="jweek">${byDay.map(([di, ms]) => `<div><b>${U.pd(di).toLocaleDateString('en-US', { weekday: 'short' })}</b>${['b', 'l', 'd', 's'].map(sl => ms.filter(m => m.sl === sl).map(m => `<span class="s-${sl}"><i>${IC[sl]}</i>${esc(name(m))}</span>`).join('')).join('')}</div>`).join('')}</div>
-        <button class="btn w a" id="ing" style="margin-top:12px">See what I need to buy</button>` : ''}
+        ${n || extras.length ? `<div class="jweek">${byDay.map(([di, ms]) => `<div><b>${U.pd(di).toLocaleDateString('en-US', big() ? { weekday: 'short', month: 'numeric', day: 'numeric' } : { weekday: 'short' })}</b>${['b', 'l', 'd', 's'].map(sl => ms.filter(m => m.sl === sl).map(m => `<span class="s-${sl}"><i>${IC[sl]}</i>${esc(name(m))}</span>`).join('')).join('')}</div>`).join('')}</div>
+        ${big() ? `<button class="btn w a" id="ing1" style="margin-top:12px">Shop for the first week</button><button class="btn w ghost" id="ing" style="margin-top:8px">Everything for the month</button><p class="note" style="margin-top:6px">Most families shop a week at a time. Each week, tap \u201CWhat do I need to buy?\u201D on the Week tab.</p>` : `<button class="btn w a" id="ing" style="margin-top:12px">See what I need to buy</button>`}` : ''}
         <button class="btn w ghost" id="fin" style="margin-top:8px">${n ? 'Not now' : 'Done'}</button>`;
-      const ing = el.querySelector('#ing'); if (ing) ing.onclick = () => { close(); shopReview('Shopping for your week', made.map(m => m.r ? { r: rec(m.r) } : { text: m.t, from: m.t }).filter(x => x.r || x.text).concat(extras.map(x => ({ text: x.text, from: x.for || 'this week' })))); };
-      el.querySelector('#fin').onclick = () => { close(); if (n) HJoy.done('Week planned', n + ' meals on the calendar.'); };
+      const toShop = ms => ms.map(m => m.r ? { r: rec(m.r) } : { text: m.t, from: m.t }).filter(x => (x.r || x.text) && !/eating out|leftover/i.test(x.text || ''));
+      const ing1 = el.querySelector('#ing1'); if (ing1) ing1.onclick = () => { close(); const wk1 = days.slice(0, days.findIndex((d, i) => i && U.pd(d).getDay() === 1) + 1 || 7).slice(0, -1); shopReview('Shopping for the first week', toShop(made.filter(m => wk1.includes(m.di) || m.di === days[0])).concat(extras.map(x => ({ text: x.text, from: x.for || 'this week' })))); };
+      const ing = el.querySelector('#ing'); if (ing) ing.onclick = () => { close(); shopReview(big() ? 'Shopping for the month' : 'Shopping for your week', made.map(m => m.r ? { r: rec(m.r) } : { text: m.t, from: m.t }).filter(x => x.r || x.text).concat(extras.map(x => ({ text: x.text, from: x.for || 'this week' })))); };
+      el.querySelector('#fin').onclick = () => { close(); if (n) HJoy.done(horizon === 'month' ? 'Month planned' : 'Week planned', n + ' meals on the calendar.'); };
     } };
     const flow = [];
-    function build() { flow.length = 0; flow.push(choose); if (slots.includes('d')) flow.push(...nightlyFor()); slots.filter(sl => sl !== 'd').forEach(sl => flow.push(rotation(sl))); flow.push(finish); }
+    function build() { flow.length = 0; flow.push(choose); if (slots.includes('d')) { if (big()) flow.push(rotation('d')); else flow.push(...nightlyFor()); } slots.filter(sl => sl !== 'd').forEach(sl => flow.push(rotation(sl))); flow.push(finish); }
     if (onlySlots) { build(); flow.shift(); } else build();
-    HJoy.steps('Plan my week', flow);
+    HJoy.steps('Plan my meals', flow);
   }
 
   const DATE_MAINS = {
@@ -545,7 +571,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         <div class="kd-sm">${[['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack']].map(([sl, n]) => { const ms = mealsOn(di).filter(x => x.slot === sl); return ms.length ? ms.map(x => `<button class="kd-chip" data-meal="${x.id}"><small>${n}</small>${nm(x)}</button>`).join('') : `<button class="kd-chip ghost" data-plan="${di}|${sl}">+ ${n}</button>`; }).join('')}</div>
       </div></section>`;
     }
-    h += `<div class="grid2"><button class="btn a" id="pmw">Plan my week</button><button class="btn ghost" id="wl">What do I need to buy?</button></div><button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
+    h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div><button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
     const dow = (t.getDay() + 6) % 7;
 
     m.innerHTML = h; if (wkOff === 0) guide(m);
@@ -554,7 +580,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }
       const evb = e.target.closest('[data-ev]'); if (evb) return eventSheet(H.get('k.events', evb.dataset.ev));
       if (e.target.closest('#pmd')) return dayPlanAsk();
-      if (e.target.id === 'pmw') return planMyWeek(wkOff === 0 ? null : [...Array(7)].map((_, i) => U.iso(addDays(mon, i))));
+      if (e.target.id === 'pmw') return planMyWeek(wkOff <= 1 ? null : [...Array(7)].map((_, i) => U.iso(addDays(mon, i))));
       const pw = e.target.closest('[data-pw]'); if (pw) { planWhen = pw.dataset.pw; m.querySelectorAll('[data-pw]').forEach(b => b.classList.toggle('on', b === pw)); return; }
       if (e.target.id === 'pwgo') return planWeek((m.querySelector('#pwn') || {}).value || '', dow < 6 ? planWhen : 'next');
       const w = e.target.closest('[data-wk]'); if (w) { wkOff += +w.dataset.wk; return app.rerender(); }
@@ -824,10 +850,12 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <button data-nr="photo"><span aria-hidden="true">\u{1F4F7}</span><b>Snap a photo</b><small>A cookbook page or Grandma’s recipe card</small></button>
       <button data-nr="link"><span aria-hidden="true">\u{1F517}</span><b>From a website</b><small>Paste the link or the recipe text</small></button>
       <button data-nr="type"><span aria-hidden="true">✏️</span><b>Type it in</b><small>If you’d rather</small></button></div>${trial()}</section>
+      <section class="newrec" style="margin-top:12px"><b class="f">My appliances</b><p class="note" style="margin:2px 0 10px">Snap your slow cooker, Ninja or blender once. Then ask what settings to use any time.</p>
+      <div class="chips">${H.list('k.tools').map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}<button class="pill on" data-tl="new">\u{1F4F7} Snap my appliance</button></div></section>
       <div class="add" style="margin-top:14px"><input id="qs" placeholder="Search your ${H.list('k.recipes').length} recipes" value="${esc(q)}" autocomplete="off"></div>
       <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc([r.time, ...(r.tags || [])].filter(Boolean).join(' · '))}</small></div><span>&#8250;</span></div>`).join('') || '<p class="empty">No recipes match that.</p>'}</div>`;
     const qs = m.querySelector('#qs'); qs.oninput = () => { q = qs.value; const p = qs.selectionStart; app.rerender(); const n = document.querySelector('#qs'); n.focus(); n.setSelectionRange(p, p); };
-    m.onclick = e => { const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r)); const n = e.target.closest('[data-nr]'); if (n) { HJoy.tick(n); return n.dataset.nr === 'type' ? editRecipe({}) : newRecipe(n.dataset.nr); } };
+    m.onclick = e => { const tl = e.target.closest('[data-tl]'); if (tl) return applianceAsk(tl.dataset.tl === 'new' ? null : H.get('k.tools', tl.dataset.tl)); const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r)); const n = e.target.closest('[data-nr]'); if (n) { HJoy.tick(n); return n.dataset.nr === 'type' ? editRecipe({}) : newRecipe(n.dataset.nr); } };
   }
   const MAKES = ['Budget dinner for 4, about $10, from pantry staples', 'Late-night snack for two in 10 minutes', 'Chicken, rice and broccoli, kid friendly, 30 minutes', 'Something cozy with what’s in my freezer', 'A dairy-free dessert for 8', 'Easy lunch I can pack for school'];
   function shrinkPhoto(file) {
@@ -852,22 +880,72 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       setTimeout(() => s.querySelector('#tx').focus(), 250);
     });
   }
+  // ---------- MY APPLIANCES: snap the controls, get the exact settings ----------
+  function applianceAsk(tool, what) {
+    const tools = H.list('k.tools');
+    U.sheet(`<h2 style="margin-top:0">${tool ? esc(tool.nickname || tool.type) : 'Snap my appliance'}</h2>
+      <p class="note">${tool ? 'Tell us what you’re making and get the exact buttons, settings and times for this one.' : 'Take a photo of your slow cooker, Ninja, blender, air fryer or oven, showing the buttons and dials. You get exactly which settings to use.'}</p>
+      <label class="fld"><span>What are you making? <small style="opacity:.6">(optional)</small></span><input id="wh" placeholder="Chili on slow cook for 4 hours" value="${esc(what || '')}"></label>
+      ${tool ? `<button class="btn w a" id="go">Show me the settings ✨</button><label class="btn w ghost" style="display:block;text-align:center;cursor:pointer;margin-top:8px">\u{1F4F7} New photo of the controls<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>`
+        : `<label class="btn w a" style="display:block;text-align:center;cursor:pointer">\u{1F4F7} Take or choose a photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>`}
+      ${!tool && tools.length ? `<p class="lbl2">Or pick one you’ve saved</p><div class="chips">${tools.map(t => `<button class="pill" data-tl="${t.id}">${esc(t.nickname || t.type)}</button>`).join('')}</div>` : ''}${trial()}`, (s, close) => {
+      const go = async image => {
+        const input = { what: s.querySelector('#wh').value.trim() };
+        if (tool) input.saved = { type: tool.type, brand: tool.brand, model: tool.model, nickname: tool.nickname, controls: tool.controls };
+        if (image) input.image = image;
+        let res; try { res = await HSmart.run('appliance', input, image ? 'Reading your appliance…' : 'Looking up your settings…'); } catch (e) { return; }
+        const r = res.result || {}, a = r.appliance || {};
+        let t = tool;
+        if (a.type || a.nickname) {
+          const rec = { type: String(a.type || '').slice(0, 40), brand: String(a.brand || '').slice(0, 40), model: String(a.model || '').slice(0, 60), nickname: String(a.nickname || a.type || 'My appliance').slice(0, 50), controls: strs(a.controls).slice(0, 30) };
+          const same = t || H.list('k.tools').find(x => (x.nickname || '').toLowerCase() === rec.nickname.toLowerCase());
+          t = H.put('k.tools', same ? { id: same.id, ...rec, nickname: same.nickname || rec.nickname, controls: rec.controls.length ? rec.controls : same.controls } : rec);
+        }
+        close(); applianceResult(t, r);
+      };
+      s.addEventListener('click', e => {
+        const tl = e.target.closest('[data-tl]');
+        if (tl) { const w = s.querySelector('#wh').value.trim(); close(); return applianceAsk(H.get('k.tools', tl.dataset.tl), w); }
+        if (e.target.id === 'go') go(null);
+      });
+      const ph = s.querySelector('#ph');
+      if (ph) ph.onchange = async e => { const f = e.target.files[0]; if (!f) return; let data; try { data = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn’t open. Try another.'); } go({ data, media_type: 'image/jpeg' }); };
+    });
+  }
+  function applianceResult(t, r) {
+    const sets = Array.isArray(r.settings) ? r.settings.filter(x => x && (x.name || x.what)) : [];
+    U.sheet(`<p class="note" style="margin:0">${esc(t ? (t.nickname || t.type) : 'Your appliance')}${t && t.model ? ' · ' + esc(t.model) : ''}</p><h2 style="margin-top:2px">${esc(r.title || 'How to use it')}</h2>
+      ${strs(r.steps).length ? `<ol class="apst">${strs(r.steps).map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${sets.length ? `<p class="lbl2">What the settings do</p><div class="card soft">${sets.map(x => `<div class="row"><div class="gr"><b>${esc(String(x.name || ''))}</b><small>${esc(String(x.what || ''))}</small></div></div>`).join('')}</div>` : ''}
+      ${strs(r.tips).length ? `<p class="lbl2">Good to know</p><ul style="margin:0 0 0 18px;padding:0">${strs(r.tips).map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${r.note ? `<p class="note" style="margin-top:10px">${esc(String(r.note))}</p>` : ''}
+      ${t ? `<p class="note" style="margin-top:12px">✓ Saved to My appliances. Next time just pick it, no photo needed.</p><button class="btn w ghost" id="ag">Ask about something else on it</button>` : ''}`, (s, close) => {
+      const b = s.querySelector('#ag'); if (b) b.onclick = () => { close(); applianceAsk(t); };
+    });
+  }
   // ---------- PLAN MY DAY: tell it what's happening, get a calm timeline ----------
   const t12 = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const toMin = s => { const m = String(s || '').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])/i); if (!m) return null; let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h * 60 + (+m[2] || 0); };
   function todayPlan() { return H.list('k.days').filter(d => d.date === U.iso(U.today())).sort((a, b) => (b._t || 0) - (a._t || 0))[0]; }
   function dayPlanAsk(prefill) {
     U.sheet(`<p class="sp-ic" aria-hidden="true">\u{1F5D3}️</p><h2 style="margin-top:0">Plan my day</h2><p class="note">Tell us what you want to make and what else is going on. You get a timeline that fits it all in, with every recipe.</p>
-      <label class="fld"><span>What’s today look like?</span><textarea id="rq" rows="5" placeholder="Bake cookies, make the frosting, and make pizzas. I have a haircut and errands from 1 to 4, and people come over at 5.">${esc(prefill || '')}</textarea></label>
+      ${(() => { const up = H.list('k.days').filter(d => d.date >= U.iso(U.today())).sort((a, b) => a.date.localeCompare(b.date)); return up.length ? `<p class="lbl2">Your saved plans</p><div class="chips" style="margin-bottom:8px">${up.map(d => `<button class="pill" data-open="${d.id}">${d.date === U.iso(U.today()) ? 'Today' : U.pd(d.date).toLocaleDateString('en-US', { weekday: 'long' })}: ${esc(d.title)}</button>`).join('')}</div>` : ''; })()}
+      <p class="lbl2">Which day?</p><div class="chips" id="dch">${[...Array(7)].map((_, i) => { const d = addDays(U.today(), i); return `<button class="pill ${i ? '' : 'on'}" data-dd="${U.iso(d)}">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'long' })}</button>`; }).join('')}</div>
+      <label class="fld"><span id="dql">What’s today look like?</span><textarea id="rq" rows="5" placeholder="Bake cookies, make the frosting, and make pizzas. I have a haircut and errands from 1 to 4, and people come over at 5.">${esc(prefill || '')}</textarea></label>
       <button class="btn w a" id="go">Line up my day ✨</button>`, (s, close) => {
+      let day = U.iso(U.today());
+      s.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) { close(); return daySheet(H.get('k.days', o.dataset.open)); }
+        const b = e.target.closest('[data-dd]'); if (!b) return; day = b.dataset.dd; s.querySelectorAll('[data-dd]').forEach(x => x.classList.toggle('on', x === b)); HJoy.tick(b);
+        s.querySelector('#dql').textContent = day === U.iso(U.today()) ? 'What’s today look like?' : 'What’s ' + (b.textContent === 'Tomorrow' ? 'tomorrow' : b.textContent) + ' look like?'; });
       s.querySelector('#go').onclick = async () => {
-        const request = s.querySelector('#rq').value.trim(); if (!request) return U.toast('Tell us a little about today');
+        const request = s.querySelector('#rq').value.trim(); if (!request) return U.toast('Tell us a little about the day');
+        const isToday = day === U.iso(U.today()), dayName = U.pd(day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
         const now = new Date(), recipes = H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [], time: r.time || '' }));
         const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
-        let res; try { res = await HSmart.run('plan_day', { request, now: t12(now), date: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
+        let res; try { res = await HSmart.run('plan_day', { request: isToday ? request : request + ' (This plan is for ' + dayName + ', not today. Start the timeline in the morning. If anything should be prepped ahead, put it first with time "The night before" or "The day before". Make the morning before the main plans realistic.)', now: isToday ? t12(now) : '7:00 AM on ' + dayName, date: dayName, recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
         const r = res.result || {}, tl = (Array.isArray(r.timeline) ? r.timeline : []).filter(x => x && x.task).map(x => ({ time: String(x.time || '').slice(0, 12), task: String(x.task).slice(0, 90), detail: String(x.detail || '').slice(0, 400), kind: String(x.kind || 'cook'), recipe: String(x.recipe || '').slice(0, 80) }));
         if (!tl.length) return U.toast('That one didn’t come out right. Try again?');
-        const plan = H.put('k.days', { date: U.iso(U.today()), request, title: String(r.title || 'Today').slice(0, 60), note: String(r.note || '').slice(0, 300), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
+        const plan = H.put('k.days', { date: day, request, title: String(r.title || 'Today').slice(0, 60), note: String(r.note || '').slice(0, 300), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
         close(); daySheet(plan);
       };
     });
@@ -875,8 +953,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function daySheet(p) {
     const recBy = n => { const k = String(n || '').toLowerCase(); if (!k) return null; const own = H.list('k.recipes').find(r => r.name.toLowerCase() === k); if (own) return { own }; const nw = (p.recipes || []).find(r => String(r.name || '').toLowerCase() === k); return nw ? { nw } : null; };
     const nowM = new Date().getHours() * 60 + new Date().getMinutes(), done = new Set(p.done || []);
-    const nextI = p.timeline.findIndex((x, i) => !done.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nowM - 30));
-    const draw = () => `<p class="note" style="margin:0">${esc(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h2 style="margin-top:2px">${esc(p.title)}</h2>${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+    const nextI = p.date !== U.iso(U.today()) ? -1 : p.timeline.findIndex((x, i) => !done.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nowM - 30));
+    const draw = () => `<p class="note" style="margin:0">${esc(U.pd(p.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h2 style="margin-top:2px">${esc(p.title)}</h2>${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
       <div class="dtl">${p.timeline.map((x, i) => { const rb = recBy(x.recipe); return `<div class="dt k-${esc(x.kind)} ${done.has(i) ? 'dn' : ''} ${i === nextI ? 'nx' : ''}"><span class="dt-t">${esc(x.time)}</span><div class="dt-b"><b>${esc(x.task)}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ''}${rb ? `<button class="lk" data-rc="${esc(x.recipe)}">Open the recipe</button>` : ''}</div>${x.kind === 'away' ? '' : `<button class="dt-c" data-i="${i}" aria-pressed="${done.has(i)}" aria-label="Done: ${esc(x.task)}">${done.has(i) ? '✓' : ''}</button>`}</div>`; }).join('')}</div>
       ${(p.need || []).length ? `<button class="btn w a" id="nd" style="margin-top:14px">Add what I’m missing to my lists</button>` : ''}
       ${(p.recipes || []).length ? `<button class="btn w ghost" id="sv" style="margin-top:8px">Save ${p.recipes.length === 1 ? 'this recipe' : 'these ' + p.recipes.length + ' recipes'} to my recipes</button>` : ''}
@@ -893,11 +971,11 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
   function previewRecipe(r, again, res) {
     const ings = strs(r.ingredients), steps = strs(r.steps); if (!r.name || !ings.length) { U.toast('That one didn’t come out right. Try again?'); return again(); }
-    U.sheet(`<p class="note" style="margin:0 0 4px">${esc([r.time, r.serves ? 'Serves ' + r.serves : ''].filter(Boolean).join(' · '))}</p><h2 style="margin-top:0">${esc(r.name)}</h2>${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+    U.sheet(`<p class="note" style="margin:0 0 4px">${esc([r.time, r.serves ? 'Serves ' + r.serves : ''].filter(Boolean).join(' · '))}</p><h2 style="margin-top:0">${esc(r.name)}</h2>${r.source ? `<p class="note" style="margin-top:-4px">From ${esc(String(r.source).slice(0, 80))}</p>` : ''}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
       <div class="card soft"><b class="f">Ingredients</b>${ings.map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>
       <div class="card soft"><b class="f">Steps</b><ol class="stps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <button class="btn w a" id="sv">Save to my recipes</button><div class="grid2" style="margin-top:8px"><button class="btn ghost" id="pl">Save and plan it</button><button class="btn ghost" id="ag">Try again</button></div>${smartFoot(res)}`, (s, close) => {
-      const save = () => H.put('k.recipes', { name: String(r.name).slice(0, 80), serves: String(r.serves || ''), time: String(r.time || ''), tags: strs(r.tags).map(x => x.toLowerCase()).slice(0, 6), ingredients: ings.map(t => ({ t })), steps });
+      const save = () => H.put('k.recipes', { name: String(r.name).slice(0, 80), serves: String(r.serves || ''), time: String(r.time || ''), tags: strs(r.tags).map(x => x.toLowerCase()).slice(0, 6), ingredients: ings.map(t => ({ t })), steps, source: String(r.source || '').slice(0, 80) });
       s.querySelector('#sv').onclick = () => { save(); close(); HJoy.done('Saved to your recipes', String(r.name)); };
       s.querySelector('#pl').onclick = () => { const id = save().id; close(); planPick(id); };
       s.querySelector('#ag').onclick = () => { close(); again(); };
@@ -920,13 +998,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="h"><h2 style="font-size:20px">Ingredients</h2><small>Out of something? Tap it</small></div>
       <div class="card soft">${(r.ingredients || []).map((g, i) => `<div class="row" data-ing="${i}" style="cursor:pointer"><div class="gr">${esc(g.t || g)}<small class="sw" hidden></small></div>${/^(\d[\d\/ ]*\s*(tsp|Tbsp)?\s*)?(fine |kosher |flaky )?(salt|black pepper|water)\b/i.test(g.t || g) ? '' : '<span class="tag">swap</span>'}</div>`).join('')}</div>
       <div class="h"><h2 style="font-size:20px">Steps</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="empty">No steps yet</p>'}</div>
+      ${r.source ? `<p class="note" style="margin-top:10px">From ${esc(r.source)}</p>` : ''}
       ${(r.tips || []).length ? `<div class="h"><h2 style="font-size:20px">Tips</h2></div><div class="card soft">${r.tips.map(t => `<div class="row"><div class="gr">${esc(t)}</div></div>`).join('')}</div>` : ''}
       <div class="h"><h2 style="font-size:20px">Include the kids</h2></div><div class="card soft">${kidJobs(r)}</div>
       <div class="card sm"><b class="f">&#10024; Make it your way</b><p class="note" style="margin:4px 0 10px">Pick one or more, or say it your way. A smart feature that rewrites this recipe for your family.</p>
       <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       <label class="fld"><input id="wayt" placeholder="Anything else? Like no mushrooms"></label>
       <button class="btn smb w" id="waygo">Make it my way &#10024;</button>${trial()}</div>
+      ${H.list('k.tools').length ? `<p class="lbl2" style="margin-top:14px">Make it on your appliance</p><div class="chips" style="margin-bottom:10px">${H.list('k.tools').map(t => `<button class="pill" data-ap="${t.id}">On my ${esc(t.nickname || t.type)}</button>`).join('')}</div>` : ''}
       <div class="grid2"><button class="btn a" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
+      s.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { close(); applianceAsk(H.get('k.tools', b.dataset.ap), r.name + ' (serves ' + (r.serves || 4) + '): ' + strs(r.ingredients).slice(0, 12).join(', ')); });
       s.addEventListener('click', e => { const g = e.target.closest('[data-ing]'); if (!g) return; const ing = r.ingredients[+g.dataset.ing]; if (e.target.closest('[data-ask]')) { const n = ing.t || ing; return yourWay(r, 'I am out of ' + n + '. Swap it for something common I likely have, and adjust the steps.'); } const sw = L.swap(ing.t || ing); const sm = g.querySelector('.sw'); sm.hidden = !sm.hidden; sm.innerHTML = sw ? 'Out of it? ' + esc(sw) : 'Out of it? <button class="lk" data-ask>Find me a swap ✨</button>'; });
       s.querySelectorAll('[data-way]').forEach(b => b.onclick = () => b.classList.toggle('on'));
       s.querySelector('#waygo').onclick = () => { const ask = [...s.querySelectorAll('[data-way].on')].map(b => b.dataset.way).concat(s.querySelector('#wayt').value.trim() || []).join(', '); if (!ask) return U.toast('Pick a chip or type what you want.'); yourWay(r, ask); };
