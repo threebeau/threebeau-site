@@ -5,6 +5,7 @@
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const part = (d = new Date()) => { const h = d.getHours(); return h < 5 ? 'Late night' : h < 11 ? 'Good morning' : h < 15 ? 'Afternoon' : h < 20 ? 'This evening' : 'Tonight'; };
   const dayKey = () => new Date().toISOString().slice(0, 10);
+  try { if (/[?&]showall=1/.test(location.search)) { localStorage.removeItem('heaps.joy.hide'); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) { }
   const hidden = k => { try { return (JSON.parse(localStorage.getItem('heaps.joy.hide') || '{}')[k] || '') === dayKey(); } catch (e) { return false; } };
   const unhide = ks => { try { const o = JSON.parse(localStorage.getItem('heaps.joy.hide') || '{}'); ks.forEach(k => delete o[k]); localStorage.setItem('heaps.joy.hide', JSON.stringify(o)); } catch (e) { } };
   const hide = k => { try { const o = JSON.parse(localStorage.getItem('heaps.joy.hide') || '{}'); o[k] = dayKey(); localStorage.setItem('heaps.joy.hide', JSON.stringify(o)); } catch (e) { } };
