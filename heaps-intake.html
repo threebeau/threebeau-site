@@ -171,6 +171,8 @@ footer a{font-weight:600}
     <textarea hidden name="kitchen_avoid"></textarea>
     <input type="hidden" name="kitchen_sourdough">
     <textarea hidden name="kitchen_appliances"></textarea>
+    <textarea hidden name="kitchen_recipe_links"></textarea>
+    <input type="hidden" name="kitchen_recipe_photos">
     <textarea hidden name="budget_categories"></textarea>
     <textarea hidden name="budget_goals"></textarea>
     <input type="hidden" name="budget_kids">
@@ -227,7 +229,8 @@ footer a{font-weight:600}
   var ALIAS={campfire:'camp','campfire-crew':'camp',campfirecrew:'camp',crew:'camp',trip:'trips',food:'kitchen'};
   var PLUM='#3A2140';
 
-  var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],
+  var RP=[];
+  var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
     due:'',partner:'',theme:'',helpers:[{n:'',x:''}],email:'',notes:''};
@@ -289,6 +292,10 @@ footer a{font-weight:600}
       body:function(){return chips('stores',STORES,'Another store')}},
     {id:'k_meals',sec:'Kitchen',k:'kitchen',h:'What does everyone love to eat?',sub:'Weeknight wins, family classics, the thing you make when nobody can decide. We load these into your recipes and meal plan.',
       body:function(){return fld('f_meals','Favorite meals',S.meals,{ta:1,ph:'Taco Tuesday, Grandma’s lasagna, sheet pan chicken, breakfast for dinner'})}},
+    {id:'k_recipes',sec:'Kitchen',k:'kitchen',h:'Got recipes you already love?',sub:'Paste links, or snap photos of recipe cards and cookbook pages. We turn them into recipes in your app, then delete the photos.',
+      body:function(){return fld('f_rlinks','Links or notes',S.rlinks,{ta:1,ph:'A link to the chili we make every week, Grandma’s cinnamon rolls (photo below)'})+
+        '<label class="btn ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px">&#128247; Add photos<input type="file" accept="image/*" multiple id="rphotos" hidden></label>'+
+        '<p class="note" id="rpN" style="margin-top:8px">'+(RP.length?RP.length+' photo'+(RP.length>1?'s':'')+' ready to send':'Optional. Up to 40 photos.')+'</p>'}},
     {id:'k_avoid',sec:'Kitchen',k:'kitchen',h:'Anything off the menu?',sub:'Allergies, dislikes, the vegetable that started a family argument. We keep these out of suggestions.',
       body:function(){return fld('f_avoid','Foods to avoid',S.avoid,{ta:1,ph:'No pork, nothing too spicy for the little one, Dad won’t eat olives'})}},
     {id:'k_appl',sec:'Kitchen',k:'kitchen',h:'Which kitchen appliances do you use?',sub:'Slow cooker, multi-cooker, air fryer, blender, bread machine, stand mixer. Add the brand and model if you know it, and your recipes can show the exact settings for each one.',
@@ -365,7 +372,7 @@ footer a{font-weight:600}
   }
   function filled(st){switch(st.id){
     case 'family':return S.family||S.me;case 'people':return cnt(S.people);case 'guests':return cnt(S.guests);
-    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_sour':return S.sour;
+    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_recipes':return S.rlinks||RP.length;case 'k_sour':return S.sour;
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
@@ -382,7 +389,8 @@ footer a{font-weight:600}
   }
 
   // ---------- input wiring ----------
-  var MAP={f_family:'family',f_me:'me',f_meals:'meals',f_avoid:'avoid',f_tnext:'tNext',f_twhen:'tWhen',f_tair:'tAir',f_cfav:'campFav',f_cdream:'campDream',f_due:'due',f_partner:'partner',f_email:'email',f_notes:'notes'};
+  var MAP={f_family:'family',f_me:'me',f_meals:'meals',f_rlinks:'rlinks',f_avoid:'avoid',f_tnext:'tNext',f_twhen:'tWhen',f_tair:'tAir',f_cfav:'campFav',f_cdream:'campDream',f_due:'due',f_partner:'partner',f_email:'email',f_notes:'notes'};
+  $('wzStep').addEventListener('change',function(e){if(e.target.id!=='rphotos')return;RP=RP.concat([].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)})).slice(0,40);var n=$('rpN');if(n)n.textContent=RP.length+' photo'+(RP.length>1?'s':'')+' ready to send';label()});
   $('wzStep').addEventListener('input',function(e){var t=e.target;
     if(MAP[t.id]){S[MAP[t.id]]=t.value;t.classList.remove('err-on');var er=$(t.id+'Err');if(er)er.hidden=true}
     else if(t.dataset.rk){S[t.dataset.rk][+t.dataset.i][t.dataset.f]=t.value;t.classList.remove('err-on');var re=$('err_'+t.dataset.rk+'_'+t.dataset.i);if(re)re.hidden=true}
@@ -414,7 +422,7 @@ footer a{font-weight:600}
     set('people',lines(S.people,function(p){return p.n.trim()+(p.b?' · born '+p.b+ageOf(p.b):'')+(p.x.trim()?' · '+p.x.trim():'')}));
     set('guests',lines(S.guests,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}));
     var K=has('kitchen'),B=has('budget'),T=has('trips'),C=has('camp'),Y=has('baby');
-    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
+    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
     set('budget_categories',B?S.catOrder.map(function(n){return n+(S.cats[n]?': $'+S.cats[n]+'/mo':'')}).join('\n'):'');
     set('budget_goals',B?lines(S.goals,function(g){return g.n.trim()+(g.a.trim()?': '+g.a.trim():'')}):'');set('budget_kids',B?S.kids:'');
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');
@@ -426,7 +434,7 @@ footer a{font-weight:600}
   function send(){if(sending)return;sending=true;var b=$('wzNext'),fb=$('failBox');b.disabled=true;b.innerHTML='Sending&hellip;';if(fb)fb.hidden=true;
     var arrive=fmt(addBizDays(new Date(),3));
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:payload(arrive)})
-      .then(function(r){if(!r.ok)throw new Error('status '+r.status);done(arrive)})
+      .then(function(r){if(!r.ok)throw new Error('status '+r.status);if(RP.length&&window.tbSendIntakePhotos)window.tbSendIntakePhotos(RP,function(){RP=[]});done(arrive)})
       .catch(function(){sending=false;b.disabled=false;label();if(!fb)return;
         fb.className='fail';fb.innerHTML='<b>Hmm, that didn&rsquo;t send.</b> Your answers are saved on this device, so nothing is lost. Try again in a minute, or email <a href="mailto:hello@threebeau.com?subject='+encodeURIComponent('heaps setup form for '+(S.family||'my family'))+'">hello@threebeau.com</a> and we&rsquo;ll sort it out.';fb.hidden=false;fb.setAttribute('role','alert')})}
   function done(arrive){
