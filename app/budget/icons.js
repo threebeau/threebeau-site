@@ -1,0 +1,42 @@
+// heaps Budget: swaps emoji for the custom brand icons wherever they appear on screen.
+(function () {
+  var MAP = {
+    '✨': 'sparkle', '\u{1F389}': 'party', '\u{1F9FE}': 'receipt', '\u{1F3AF}': 'target', '\u{1F4B2}': 'coins', '\u{1F4B0}': 'coins',
+    '\u{1F4C5}': 'calendar', '\u{1F4C6}': 'calendar', '\u{1F5D3}': 'calendar', '\u{1F437}': 'piggy', '\u{1F4BC}': 'briefcase',
+    '\u{1F4A1}': 'bulb', '\u{1F4F7}': 'camera', '\u{1F4F1}': 'phone', '\u{1F697}': 'car', '✈': 'plane', '\u{1F951}': 'avocado',
+    '\u{1F6D2}': 'avocado', '\u{1F9FB}': 'paper', '\u{1F9F8}': 'teddy', '\u{1F32E}': 'taco', '⛽': 'fuel', '\u{1F39F}': 'ticket',
+    '\u{1F3D5}': 'tent', '⛺': 'tent'
+  };
+  var base = (document.currentScript && document.currentScript.src || '').replace(/icons\.js.*$/, '') + 'icons/';
+  var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
+  var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')️?', 'gu');
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1 };
+  var st = document.createElement('style');
+  st.textContent = 'img.hi{width:1.25em;height:1.25em;vertical-align:-.28em;display:inline-block;object-fit:contain}';
+  document.head.appendChild(st);
+  function fix(t) {
+    var p = t.parentNode; if (!p || SKIP[p.nodeName] || p.isContentEditable) return;
+    var v = t.nodeValue; RE.lastIndex = 0; if (!RE.test(v)) return; RE.lastIndex = 0;
+    var f = document.createDocumentFragment(), last = 0, m;
+    while ((m = RE.exec(v))) {
+      if (m.index > last) f.appendChild(document.createTextNode(v.slice(last, m.index)));
+      var img = document.createElement('img'); img.className = 'hi'; img.alt = ''; img.src = base + MAP[m[1]] + '.webp'; img.decoding = 'async';
+      f.appendChild(img); last = RE.lastIndex;
+    }
+    if (last < v.length) f.appendChild(document.createTextNode(v.slice(last)));
+    p.replaceChild(f, t);
+  }
+  function walk(n) {
+    if (n.nodeType === 3) return fix(n);
+    if (n.nodeType !== 1 || SKIP[n.nodeName]) return;
+    var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = [], x;
+    while ((x = w.nextNode())) a.push(x);
+    a.forEach(fix);
+  }
+  function start() {
+    walk(document.body);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); }); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
