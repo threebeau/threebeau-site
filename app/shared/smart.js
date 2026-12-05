@@ -11,7 +11,9 @@
     local: 'Smart features work once your family code is set up. Open the invite link from your welcome email.',
     not_ready: 'Smart features are almost ready. Check back soon.',
     trial_over: 'Your 30 free days of smart features are up. Turn them on for $7.99/mo in Settings, or keep using everything else free.',
-    cap: "You've used this month's 100 smart requests. They come back on the 1st. Everything else keeps working.",
+    cap: "You've used this month's 100 photo and lookup smart uses. They come back on the 1st. Everything else keeps working.",
+    budget: "You've used this month's smart features. They come back on the 1st. Everything else keeps working.",
+    light_cap: "That's a lot of planning this month! Smart features come back on the 1st. Everything else keeps working.",
     offline: "You're offline. Smart features need a connection.",
     signin: 'Please reopen the app and try again.',
     not_member: 'This phone is not part of the family yet. Open your invite link again.',
@@ -39,8 +41,8 @@
   function err(code, extra) { const e = new Error(msgs[code] || msgs.ai_failed); e.code = code; e.extra = extra; return e; }
   function usage() { try { return JSON.parse(localStorage.getItem('heaps.v1.smartuses')) || null; } catch (e) { return null; } }
   function trialLine() {
-    const u = usage(); if (!u) return 'Smart features: 30 days free, then $7.99/mo if you want them. 100 uses a month.';
-    let t = `${u.uses} of ${u.cap} smart uses this month.`;
+    const u = usage(); if (!u) return 'Smart features: 30 days free, then $7.99/mo if you want them. Planning and typed recipes don\u2019t count; photos and lookups use 1 of 100 a month.';
+    let t = `${u.uses} of ${u.cap} photo and lookup uses this month. Planning doesn\u2019t count.`;
     if (u.trial_start && !u.paid_until) { const left = Math.max(0, 30 - Math.floor((Date.now() - Date.parse(u.trial_start)) / 864e5)); t += ` ${left} free day${left === 1 ? '' : 's'} left.`; }
     return t;
   }

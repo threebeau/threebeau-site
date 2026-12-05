@@ -110,6 +110,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 
   // ---------- SMART + REPEAT HELPERS ----------
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // Shortens long text at a word, never mid-word.
+  const clip = (x, n) => { x = String(x || '').trim(); if (x.length <= n) return x; const c = x.slice(0, n); return c.slice(0, Math.max(c.lastIndexOf(' '), n - 20)).replace(/[,;:\-\s]+$/, '') + '\u2026'; };
   const strs = x => (Array.isArray(x) ? x : x ? [x] : []).map(v => typeof v === 'string' || typeof v === 'number' ? String(v) : v && (v.t || v.text || v.name || v.item) || '').map(v => String(v).trim()).filter(Boolean);
   const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(U.pd(s));
   const okSlot = s => SLOTS.some(x => x[0] === s) ? s : 'd';
@@ -336,9 +338,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       }
       const taken = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot));
       r.meals.forEach(x => { if (!x || !days.includes(x.date) || /leftover/i.test(String(x.text || ''))) return; const sl = okSlot(x.slot); if (!slots.includes(sl) || taken.has(x.date + '|' + sl)) return; taken.add(x.date + '|' + sl);
-        const rid = x.recipe_id || x.recipe; if (rid && rec(rid)) put(x.date, sl, { r: rid }); else if (x.text) put(x.date, sl, { t: String(x.text).slice(0, 80) }); });
-      extras = (Array.isArray(r.extras) ? r.extras : []).map(x => ({ text: String(x && (x.text || x.name) || '').slice(0, 60), for: String(x && x.for || '').slice(0, 40) })).filter(x => x.text);
-      aiNote = String(r.note || '').slice(0, 300);
+        const rid = x.recipe_id || x.recipe; if (rid && rec(rid)) put(x.date, sl, { r: rid }); else if (x.text) put(x.date, sl, { t: clip(x.text, 120) }); });
+      extras = (Array.isArray(r.extras) ? r.extras : []).map(x => ({ text: clip(x && (x.text || x.name), 100), for: clip(x && x.for, 60) })).filter(x => x.text);
+      aiNote = clip(r.note, 500);
       build(); goto(-1);
     }
     const finish = { render(el, next, back, close) {
@@ -566,7 +568,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         let res; try { res = await HSmart.run('plan_week', { recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [] })), days, slots: ['s', 'd'], existing: H.list('k.meals').filter(x => days.includes(x.date)).map(x => ({ date: x.date, slot: x.slot })), people: U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' })), notes: 'Plan ONLY this one occasion, nothing else: ' + v + '. Put its food as text meals on the day it happens (pick the most likely day if none is given). Put everything to buy in extras.' }, 'Planning it…'); } catch (x) { return; }
         const r = res.result || {}, ms = (Array.isArray(r.meals) ? r.meals : []).filter(m => m && days.includes(m.date)), di = (ms[0] && ms[0].date) || days[1];
         const items = strs((r.extras || []).map(x => x && (x.text || x.name)));
-        H.put('k.events', { kind: 'dream', title: v.slice(0, 60), icon: '✨', date: di, menu: ms.map(m => m.text || (rec(m.recipe_id) || {}).name).filter(Boolean), items, plan: [], note: String(r.note || '').slice(0, 300) });
+        H.put('k.events', { kind: 'dream', title: v.slice(0, 60), icon: '✨', date: di, menu: ms.map(m => m.text || (rec(m.recipe_id) || {}).name).filter(Boolean), items, plan: [], note: clip(r.note, 500) });
         const tally = addItems(items, v.slice(0, 40)); close();
         HJoy.done('Planned for ' + DAYS[U.pd(di).getDay()], tally.added ? tally.added + ' things on your lists' : 'Nothing new to buy');
       });
@@ -1043,9 +1045,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         const now = new Date(), recipes = H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [], time: r.time || '' }));
         const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
         let res; try { res = await HSmart.run('plan_day', { request: isToday ? request : request + ' (This plan is for ' + dayName + ', not today. Start the timeline in the morning. If anything should be prepped ahead, put it first with time "The night before" or "The day before". Make the morning before the main plans realistic.)', now: isToday ? t12(now) : '7:00 AM on ' + dayName, date: dayName, recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
-        const r = res.result || {}, tl = (Array.isArray(r.timeline) ? r.timeline : []).filter(x => x && x.task).map(x => ({ time: String(x.time || '').slice(0, 12), task: String(x.task).slice(0, 90), detail: String(x.detail || '').slice(0, 400), kind: String(x.kind || 'cook'), recipe: String(x.recipe || '').slice(0, 80) }));
+        const r = res.result || {}, tl = (Array.isArray(r.timeline) ? r.timeline : []).filter(x => x && x.task).map(x => ({ time: String(x.time || '').slice(0, 12), task: clip(x.task, 160), detail: clip(x.detail, 700), kind: String(x.kind || 'cook'), recipe: String(x.recipe || '').slice(0, 80) }));
         if (!tl.length) return U.toast('That one didn’t come out right. Try again?');
-        const plan = H.put('k.days', { date: day, request, title: String(r.title || 'Today').slice(0, 60), note: String(r.note || '').slice(0, 300), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
+        const plan = H.put('k.days', { date: day, request, title: String(r.title || 'Today').slice(0, 60), note: clip(r.note, 500), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
         close(); daySheet(plan);
       };
     });
@@ -1082,9 +1084,24 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     });
   }
   function planPick(rid) {
-    const t = U.today(), days = [...Array(8)].map((_, i) => U.iso(addDays(t, i)));
-    U.sheet(`<h2>When should we make it?</h2><div class="jpick">${days.map(di => { const d = dinnerOn(di); return `<button data-di="${di}">${di === U.iso(t) ? 'Tonight' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}<small>${d ? 'Swap out ' + esc(mealName(d)) : 'Dinner is open'}</small></button>`; }).join('')}</div>`, (s, close) => {
-      s.addEventListener('click', e => { const b = e.target.closest('[data-di]'); if (!b) return; const di = b.dataset.di, old = dinnerOn(di); if (old) H.del('k.meals', old.id); H.put('k.meals', { date: di, slot: 'd', recipe: rid }); close(); const r = rec(rid); HJoy.done('On the plan', di === U.iso(t) ? 'Tonight' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long' })); if (r) setTimeout(() => shopReview('Shopping for ' + r.name, [{ r }]), 700); });
+    const r = rec(rid); if (!r) return;
+    const t = U.today(), days = [...Array(10)].map((_, i) => U.iso(addDays(t, i))), tg = (r.tags || []).join(' ');
+    let sl = /breakfast/i.test(tg) ? 'b' : /lunch/i.test(tg) ? 'l' : /snack|dessert|bread|discard/i.test(tg) ? 's' : 'd';
+    const picked = new Set(), SL = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
+    const dayBtns = () => days.map(di => { const m = mealsOn(di).find(x => x.slot === sl); return `<button class="${picked.has(di) ? 'on' : ''}" data-di="${di}">${di === U.iso(t) ? 'Today' : U.pd(di).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}<small>${m ? 'Swap out ' + esc(mealName(m)) : 'Open'}</small></button>`; }).join('');
+    U.sheet(`<h2 style="margin-top:0">Add ${esc(r.name)} to your week</h2>
+      <p class="lbl2">For</p><div class="chips" id="pps">${SL.map(([k, n]) => `<button class="pill ${k === sl ? 'on' : ''}" data-sl="${k}">${n}</button>`).join('')}</div>
+      <p class="lbl2">Which days? <small style="opacity:.6;font-weight:500">(pick as many as you like, great for a loaf that lasts)</small></p><div class="jpick" id="ppd">${dayBtns()}</div>
+      <div class="stick"><button class="btn w a" id="ok">Pick a day</button></div>`, (s, close) => {
+      const upd = () => { s.querySelector('#ok').textContent = picked.size ? 'Add to ' + picked.size + ' day' + (picked.size > 1 ? 's' : '') : 'Pick a day'; };
+      s.addEventListener('click', e => {
+        const a = e.target.closest('[data-sl]'); if (a) { sl = a.dataset.sl; s.querySelectorAll('[data-sl]').forEach(x => x.classList.toggle('on', x === a)); s.querySelector('#ppd').innerHTML = dayBtns(); HJoy.tick(a); return; }
+        const b = e.target.closest('[data-di]'); if (b) { const di = b.dataset.di; picked.has(di) ? picked.delete(di) : picked.add(di); b.classList.toggle('on', picked.has(di)); HJoy.tick(b); upd(); return; }
+        if (e.target.id === 'ok') { if (!picked.size) return U.toast('Tap a day first');
+          picked.forEach(di => { mealsOn(di).filter(x => x.slot === sl).forEach(x => H.del('k.meals', x.id)); H.put('k.meals', { date: di, slot: sl, recipe: rid }); });
+          close(); const n = picked.size, word = SL.find(x => x[0] === sl)[1].toLowerCase(); HJoy.done('On the plan', n === 1 ? 'For ' + word + ' ' + (picked.has(U.iso(t)) ? 'today' : U.pd([...picked][0]).toLocaleDateString('en-US', { weekday: 'long' })) : 'For ' + word + ' on ' + n + ' days');
+          app.rerender(); setTimeout(() => shopReview('Shopping for ' + r.name, [{ r }]), 700); }
+      });
     });
   }
   function kidJobs(r) {
@@ -1111,7 +1128,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       <label class="fld"><input id="wayt" placeholder="Anything else? Like no mushrooms"></label>
       <button class="btn smb w" id="waygo">Make it my way &#10024;</button>${trial()}</div>
-      <div class="grid2"><button class="btn a" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
+      <button class="btn w a" id="pk" style="margin-bottom:8px">\u{1F5D3} Add to my week</button>
+      <div class="grid2"><button class="btn ghost" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
+      s.querySelector('#pk').onclick = () => { close(); planPick(r.id); };
       s.querySelectorAll('[data-vw]').forEach(b => b.onclick = async () => {
         const id = b.dataset.vw; HJoy.tick(b);
         if (!id || (r.versions || {})[id]) { close(); return recipeSheet(rec(r.id), id); }
