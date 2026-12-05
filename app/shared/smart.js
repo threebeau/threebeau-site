@@ -131,7 +131,7 @@
   function sourcesHTML(src) { if (!src || !src.length) return ''; const e = window.HUI ? HUI.esc : (s => s); return `<p class="sm-src">Sources: ${src.slice(0, 6).map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener">${e((s.title || s.url).slice(0, 40))}</a>`).join(' · ')}</p>`; }
 
   // 100 more uses: a reminder at 90, and an offer when the month's uses run out.
-  const PACK = { price: '$4.99', n: 100 };
+  const PACK = { price: '$7.99', n: 100 };
   function packHref(ref) {
     if (window.HEAPS_MORE_LINK) return window.HEAPS_MORE_LINK;
     return 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('100 more smart uses') + '&body=' + encodeURIComponent('Please add 100 more smart uses for this month.\n\nFamily ref: ' + (ref || '') + '\n');
