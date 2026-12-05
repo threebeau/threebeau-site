@@ -659,10 +659,12 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
 
   // ---------- LATE-NIGHT SNACKS ----------
-  const SNACKS = [['Nachos', 'chips|cheese'], ['Cheese quesadilla', 'tortilla|cheese'], ['Popcorn', 'popcorn'], ['Cinnamon sugar toast', 'bread|butter'], ['Yogurt and berries', 'yogurt|berr'], ['Cheese and crackers', 'cheese|cracker'], ['Apples and peanut butter', 'apple|peanut'], ['Hot cocoa', 'milk|cocoa'], ['Berry smoothie', 'berr|milk'], ['Egg and toast', 'egg|bread'], ['Discard crackers', 'cracker'], ['Ice cream sundae', 'ice cream']];
+  const SNACKS = [['Nachos', 'chips|cheese'], ['Cheese quesadilla', 'tortilla|cheese'], ['Popcorn', 'popcorn'], ['Cinnamon sugar toast', 'bread|butter'], ['Yogurt and berries', 'yogurt|berr'], ['Cheese and crackers', 'cheese|cracker'], ['Apples and nut or seed butter', 'apple|peanut butter/almond butter/cashew butter/nut butter/seed butter/sunflower butter/sunbutter/tahini'], ['Hot cocoa', 'milk|cocoa'], ['Berry smoothie', 'berr|milk'], ['Egg and toast', 'egg|bread'], ['Discard crackers', 'flour|olive oil/oil', 'sour'], ['Ice cream sundae', 'ice cream']];
   function snackIdeas() {
     const have = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name.toLowerCase());
-    return SNACKS.map(([n, need]) => { const miss = need.split('|').filter(k => !have.some(h => h.includes(k))); return { n, miss }; }).sort((a, b) => a.miss.length - b.miss.length);
+    const NICE = { apple: 'apples', berr: 'berries', cracker: 'crackers', chips: 'tortilla chips', egg: 'eggs', 'peanut butter': 'nut or seed butter', 'olive oil': 'olive oil' };
+    const sourOn = !!(H.setting('k.sour') || {}).active;
+    return SNACKS.filter(([, , only]) => only !== 'sour' || sourOn).map(([n, need]) => { const miss = need.split('|').filter(k => !k.split('/').some(a => have.some(h => h.includes(a)))).map(k => NICE[k.split('/')[0]] || k.split('/')[0]); return { n, miss }; }).sort((a, b) => a.miss.length - b.miss.length);
   }
   function snackSheet() {
     const ideas = snackIdeas(), ready = ideas.filter(x => !x.miss.length), close2 = ideas.filter(x => x.miss.length === 1);
@@ -672,7 +674,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <button class="btn smb w" id="mk" style="margin-top:12px">Dream up a snack ✨</button>`, (s, close) => {
       s.addEventListener('click', e => {
         const n = e.target.closest('[data-n]'); if (n) { close(); return HJoy.done('Enjoy your ' + n.dataset.n.toLowerCase(), 'You earned it.'); }
-        const m = e.target.closest('[data-miss]'); if (m) { const it = ideas.find(x => x.n === m.dataset.miss); H.put('k.items', { text: it.miss[0].replace(/^berr$/, 'berries').replace(/^cracker$/, 'crackers').replace(/^chips$/, 'tortilla chips'), store: stores()[0], from: it.n }); HJoy.tick(m); m.querySelector('small').textContent = 'On your list'; return; }
+        const m = e.target.closest('[data-miss]'); if (m) { const it = ideas.find(x => x.n === m.dataset.miss); H.put('k.items', { text: it.miss[0].charAt(0).toUpperCase() + it.miss[0].slice(1), store: stores()[0], from: it.n }); HJoy.tick(m); m.querySelector('small').textContent = 'On your list'; return; }
         if (e.target.id === 'mk') { close(); newRecipeWith('A quick late-night snack for two, 10 minutes, from what I have: ' + H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name).slice(0, 25).join(', ')); }
       });
     });
