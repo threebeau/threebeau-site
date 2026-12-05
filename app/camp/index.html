@@ -28,7 +28,7 @@
 .who{border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);background:#fff;border-radius:99px;padding:3px 10px;font:600 13px Fredoka,sans-serif;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .who.none{opacity:.55;border-style:dotted}
 .lbar{height:8px;margin-top:6px}
-.slot{font:600 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.55;width:74px;flex:none}
+.slot{font:600 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.55;width:84px;flex:none}
 .x2{font:600 12px Fredoka,sans-serif;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);border-radius:99px;padding:2px 8px;white-space:nowrap}
 .layer{border-radius:14px;padding:10px 12px;margin-bottom:6px;background:color-mix(in srgb,var(--b) calc(8% + var(--i) * 7%),#fff)}
 .layer b{font:600 13px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:.7;display:block}
@@ -80,8 +80,12 @@ a.btn{text-decoration:none;display:inline-block}
 .nres a.btn{text-decoration:none}
 .tg2{display:inline-block;font:600 11.5px Fredoka,sans-serif;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);margin-left:4px;vertical-align:1px}
 .fromwx{display:block;font-size:12px;opacity:.6}
+.tm{width:62px;flex:none;font:600 14px Fredoka,sans-serif;opacity:.75}
+.code{font:700 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;word-break:break-all}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.hgrid .btn{margin:0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center}
 @media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:12px}.two>*{margin-bottom:0}}
-</style></head><body>
+</style><script src="icons.js"></script>
+</head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
 <script>
 (async function () {
@@ -395,7 +399,7 @@ a.btn{text-decoration:none;display:inline-block}
   function tripCard(t) {
     const st = status(t), d = diff(todayI(), t.start), spent = spentOn(t);
     return `<div class="card soft trip" data-open="${t.id}"><div class="em">${setupOf(t.setup)[2]}</div><div class="gr"><b class="f" style="font-size:18px">${esc(tname(t))}</b> ${t.example ? '<span class="eg">Example</span>' : ''}
-      <small>${range(t)}${t.site ? ' · site ' + esc(t.site) : ''} · ${plural(headcount(t), 'person')}${spent ? ' · ' + U.money(spent) + ' spent' : ''}</small></div>
+      <small>${range(t)}${t.site ? ' · site ' + esc(t.site) : ''} · ${plural(headcount(t), 'person')}${spent ? ' · ' + U.money(spent) + ' spent' : ''}${t.rate ? ' · <span class="stars">' + '&#9733;'.repeat(t.rate) + '</span>' : ''}</small></div>
       <span class="tag">${st === 'now' ? 'Now' : st === 'past' ? 'Done' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d + ' days'}</span></div>`;
   }
   const spentOn = t => H.list('b.tx').filter(x => x.trip === t.id).reduce((a, x) => a + (+x.amount || 0), 0);
@@ -405,7 +409,7 @@ a.btn{text-decoration:none;display:inline-block}
     U.sheet(`<h2>${esc(tname(t))}</h2>
       <dl class="facts"><dt>Where</dt><dd>${esc(t.camp || '')}${t.site ? ', site ' + esc(t.site) : ''} ${t.camp ? `<a class="lk" href="${maps(t.camp + (sp && sp.area ? ', ' + sp.area : ''))}" target="_blank" rel="noopener">Map</a>` : ''}</dd>
       <dt>When</dt><dd>${range(t)} · ${plural(nights(t), 'night')}</dd><dt>Setup</dt><dd>${setupOf(t.setup)[2]} ${setupOf(t.setup)[1]}</dd>
-      <dt>Crew</dt><dd>${c.length ? c.map(p => esc(p.name) + (p.age != null ? ' (' + p.age + ')' : '')).join(', ') : 'No one picked yet'}</dd>${t.notes ? `<dt>Notes</dt><dd>${esc(t.notes)}</dd>` : ''}</dl>
+      ${t.conf ? `<dt>Confirmation</dt><dd>${esc(t.conf)}</dd>` : ''}${t.checkin ? `<dt>Check-in</dt><dd>${esc(t.checkin)}</dd>` : ''}<dt>Crew</dt><dd>${c.length ? c.map(p => esc(p.name) + (p.age != null ? ' (' + p.age + ')' : '')).join(', ') : 'No one picked yet'}</dd>${t.notes ? `<dt>Notes</dt><dd>${esc(t.notes)}</dd>` : ''}</dl>
       <div class="grid2" style="margin-bottom:8px"><button class="btn a" id="ed">Edit trip</button><button class="btn ghost" id="sp">Log spending</button></div>
       <div class="grid2"><button class="btn ghost sm" id="gm">Meal plan</button><button class="btn ghost sm" id="gr">Get ready</button></div>
       <div class="h"><h2 style="font-size:19px">Camp spending</h2><small>${U.money(spentOn(t))}</small></div>
@@ -574,6 +578,7 @@ a.btn{text-decoration:none;display:inline-block}
       const id = e.target.closest('button') && e.target.closest('button').id;
       if (id === 'fill') { const c = fillMeals(t); return U.toast(c ? plural(c, 'meal') + ' added for ' + KIND[k] : 'Every meal is already planned'); }
       if (id === 'nr') return editRecipe({ serves: 4, fits: [k] });
+      if (id === 'menu') return menuSheet(t);
       if (id === 'build') { const c = buildShop(t); return U.toast(c ? plural(c, 'item') + ' on your camp list' : 'Your list already has everything'); }
       if (id === 'toK') return sendKitchen(t);
       if (id === 'clr') return H.list('c.shop').filter(i => i.trip === t.id && i.done).forEach(i => H.del('c.shop', i.id));
@@ -584,7 +589,8 @@ a.btn{text-decoration:none;display:inline-block}
   }
   function planH(t, k, n) {
     const days = nights(t) + 1, ms = tripMeals(t); let empty = 0;
-    let h = `<div class="card soft" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">${setupOf(t.setup)[2]}</div><div style="flex:1"><b class="f">Feeding ${plural(n, 'person')}</b><small style="display:block;opacity:.65">${esc(crew(t).map(c => c.name).join(', ') || 'Add who\'s coming to the trip')} · cooking on a ${KIND[k]}</small></div></div>`;
+    let h = `<div class="card soft" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">${setupOf(t.setup)[2]}</div><div style="flex:1"><b class="f">Feeding ${plural(n, 'person')}</b><small style="display:block;opacity:.65">${esc(crew(t).map(c => c.name).join(', ') || 'Add who\'s coming to the trip')} · cooking on a ${KIND[k]}</small></div></div>
+    <div class="card sm"><div class="smh"><b class="f">&#10024; Crew menu</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 10px">A whole menu for everyone coming, around allergies and how long the ice lasts. Comes with a shopping list and what to make at home.</p><button class="btn w smb" id="menu">Plan the crew menu &#10024;</button>${smartFoot()}</div>`;
     for (let i = 0; i < days; i++) {
       const di = addD(t.start, i);
       h += `<div class="card soft"><b class="f">${fd(di, { weekday: 'long' })} <small style="opacity:.55;font-weight:500">${fd(di, { month: 'short', day: 'numeric' })} · ${i === 0 ? 'arrival day' : i === days - 1 ? 'pack-up day' : 'day ' + (i + 1)}</small></b>`;
@@ -634,6 +640,7 @@ a.btn{text-decoration:none;display:inline-block}
     U.sheet(`<h2>${esc(r ? r.name : x.text)}</h2><p class="note">${SLOTS.find(s => s[0] === x.slot)[1]}, ${fd(x.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
       <div class="card soft" style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="gr" style="flex:1"><b class="f">Feeding</b><small id="fx" style="display:block;opacity:.6"></small></div><div class="qty"><button data-n="-1" aria-label="Fewer">&minus;</button><b id="hc"></b><button data-n="1" aria-label="More">+</button></div></div>
       ${r ? `<div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl" id="il"></div><div class="h"><h2 style="font-size:19px">At camp</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:20px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="note">No steps.</p>'}</div>` : ''}
+      ${!r && (x.ing || []).length ? `<div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl">${x.ing.map(g => `<div class="row"><div class="gr">${esc(g)}</div>${!x.nc && isCold(g) ? '<span class="tag">cooler</span>' : ''}</div>`).join('')}</div>${x.prep ? `<div class="bt">At home: ${esc(x.prep)}</div>` : ''}` : ''}
       <label class="fld"><span>Move to</span><div class="grid2"><input type="date" id="dt" value="${x.date}" min="${t.start}" max="${t.end}"><select id="sl">${SLOTS.map(s => `<option value="${s[0]}" ${s[0] === x.slot ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div></label>
       <button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove from the plan</button>`, (s, close) => {
       draw(s);
@@ -645,7 +652,7 @@ a.btn{text-decoration:none;display:inline-block}
   function coolerH(t, k, n) {
     const ms = tripMeals(t).sort((a, b) => a.date.localeCompare(b.date) || 'bld'.indexOf(a.slot) - 'bld'.indexOf(b.slot));
     const byDay = {};
-    ms.forEach(x => { const r = rec(x.recipe); if (!r) return; const f = factor(r, +x.n || n); (r.ing || []).forEach(g => { const p = parseIng(g); if (k === 'pack' ? true : isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(fmtIng(p, f) + ' (' + r.name.toLowerCase() + ')'); }); });
+    ms.forEach(x => { const r = rec(x.recipe); if (!r) { if (!x.nc) (x.ing || []).forEach(g => { if (k === 'pack' || isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(g + ' (' + String(x.text || '').toLowerCase() + ')'); }); return; } const f = factor(r, +x.n || n); (r.ing || []).forEach(g => { const p = parseIng(g); if (k === 'pack' ? true : isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(fmtIng(p, f) + ' (' + r.name.toLowerCase() + ')'); }); });
     const days = Object.keys(byDay).sort(), nn = Math.max(1, nights(t)), d0 = t.start;
     const when = (d, txt) => `<div class="row"><span class="tag" style="flex:none;width:96px;text-align:center">${fd(d, { weekday: 'short', month: 'short', day: 'numeric' })}</span><div class="gr">${txt}</div></div>`;
     let h = '';
@@ -740,6 +747,7 @@ a.btn{text-decoration:none;display:inline-block}
     const c = crew(t), out = t.rotOut || [], rot = c.filter(p => !out.includes(p.name)), chores = S().chores || CHORES;
     const st = status(t), night = st === 'now' ? diff(t.start, todayI()) : st === 'past' ? nights(t) : 0, shift = (+t.rot || 0) + night;
     let h = tripBar(t);
+    h += campCardH(t) + helpersH(t);
     h += `<div class="card"><div class="h" style="margin:0 0 4px"><h2 style="font-size:21px">&#128293; ${st === 'now' ? 'Tonight\'s jobs' : 'Camp jobs'}</h2><span><button class="btn ghost sm" id="sh">Rotate</button><button class="btn ghost sm" id="ce">Edit</button></span></div>
       ${rot.length && chores.length ? chores.map((ch, i) => `<div class="chore"><div class="gr">${esc(ch)}</div><span class="nm">${esc(rot[(i + shift) % rot.length].name)}</span></div>`).join('') : `<p class="note">${c.length ? 'Pick who\'s in the rotation under Edit.' : 'Add who\'s coming to the trip, and the jobs rotate each night.'}</p>`}
       <p class="note">${st === 'now' ? '' : 'Shown for night 1. '}Jobs rotate on their own each night. Parents: read them out at dinner. Fire jobs always with a grown-up.</p></div>`;
@@ -750,13 +758,16 @@ a.btn{text-decoration:none;display:inline-block}
       <div class="smore"><div><b>${tot}</b><small>s'mores for ${plural(c.length, 'person')}</small></div><div><b>${Math.ceil(tot / 24) || 0}</b><small>${Math.ceil(tot / 24) === 1 ? 'bag' : 'bags'} of marshmallows</small></div><div><b>${Math.ceil(tot / 3) || 0}</b><small>chocolate ${Math.ceil(tot / 3) === 1 ? 'bar' : 'bars'}</small></div></div>
       <p class="note" style="margin-top:-2px">Plus ${plural(Math.ceil(tot / 27) || 0, 'box')} of graham crackers. One full cracker, a third of a bar and one marshmallow each. Plus a couple spare.</p>
       <button class="btn sm a" id="smAdd" style="margin-top:8px" ${tot ? '' : 'disabled'}>Add to camp shopping</button></div>`;
-    h += checkCard('first', '&#9978; First-night setup', firstFor(t.setup), t) + `</div>`;
-    h += `<div class="two">${checkCard('lnt', '&#127794; Leave no trace pack-out', LNT, t)}<div class="card"><b class="f" style="font-size:20px">&#128176; Camp spending</b><p class="note">${spentOn(t) ? U.money(spentOn(t)) + ' so far on this trip.' : 'Firewood, ice, the camp store.'} It goes to heaps Budget under Camping.</p><button class="btn sm" id="spd" style="margin-top:10px">Log spending</button></div></div>`;
+    h += supplyH(t) + `</div><div class="two">` + checkCard('first', '&#9978; First-night setup', firstFor(t.setup), t) + checkCard('lnt', '&#127794; Leave no trace pack-out', LNT, t) + `</div>`;
+    h += `<div class="two">${checkCard('pk', '&#127890; Pack-up morning', PACKUP, t)}<div class="card"><b class="f" style="font-size:20px">&#128176; Camp spending</b><p class="note">${spentOn(t) ? U.money(spentOn(t)) + ' so far on this trip.' : 'Firewood, ice, the camp store.'} It goes to heaps Budget under Camping.</p><button class="btn sm" id="spd" style="margin-top:10px">Log spending</button></div></div>`;
+    h += gamesH() + (status(t) !== 'soon' ? journalH(t) : '');
     { const sp = spotOf(t); h += nearSmartH(t) + (sp ? ideasH(sp.ideas, 'c.spots|' + sp.id) : '') + ideasH(t.ideas, 'c.trips|' + t.id); }
     m.innerHTML = h;
     const nq = m.querySelector('#nq'); nq.oninput = () => { NB[t.id].ask = nq.value; }; nq.onkeydown = e => { if (e.key === 'Enter') findNear(t); };
+    const jri = m.querySelector('#jri'); if (jri) jri.onkeydown = e => { if (e.key === 'Enter') m.querySelector('#jrs').click(); };
     m.onclick = e => {
       if (common(e)) return;
+      if (campExtrasClick(e, t)) return;
       const id = (e.target.closest('button') || {}).id;
       if (id === 'nbGo') return findNear(t);
       const nc = e.target.closest('[data-nch]'); if (nc) { const st = NB[t.id], c = nc.dataset.nch; st.chips = st.chips.includes(c) ? st.chips.filter(x => x !== c) : st.chips.concat(c); return keepY(app.rerender); }
@@ -767,7 +778,7 @@ a.btn{text-decoration:none;display:inline-block}
       if (id === 'spd') return spendSheet(t);
       if (id === 'smAdd') { const q = (n, a, b) => n + ' ' + (n === 1 ? a : b); const add = [q(Math.ceil(tot / 24), 'bag', 'bags') + ' marshmallows', q(Math.ceil(tot / 27), 'box', 'boxes') + ' graham crackers', q(Math.ceil(tot / 3), 'chocolate bar', 'chocolate bars')]; H.list('c.shop').filter(i => i.trip === t.id && i.smores && !i.done).forEach(i => H.del('c.shop', i.id)); add.forEach(x => H.put('c.shop', { trip: t.id, text: x, from: 'added', for: "s'mores", smores: true })); return U.toast("S'mores stuff is on your camp list"); }
       const sm = e.target.closest('[data-sm]'); if (sm) { const [k, d] = sm.dataset.sm.split('|'); const cur = k === 'smPer' ? per : sn; return H.put('c.trips', { id: t.id, [k]: Math.max(k === 'smPer' ? 0 : 1, Math.min(20, cur + +d)) }); }
-      const ck = e.target.closest('[data-cc]'); if (ck) { const [k, i] = ck.dataset.cc.split('|'); const set = new Set(t[k] || []); const txt = (k === 'lnt' ? LNT : firstFor(t.setup))[+i]; set.has(txt) ? set.delete(txt) : set.add(txt); return H.put('c.trips', { id: t.id, [k]: [...set] }); }
+      const ck = e.target.closest('[data-cc]'); if (ck) { const [k, i] = ck.dataset.cc.split('|'); const set = new Set(t[k] || []); const txt = (k === 'lnt' ? LNT : k === 'pk' ? PACKUP : firstFor(t.setup))[+i]; set.has(txt) ? set.delete(txt) : set.add(txt); return H.put('c.trips', { id: t.id, [k]: [...set] }); }
       const rs = e.target.closest('[data-crs]'); if (rs) return H.put('c.trips', { id: t.id, [rs.dataset.crs]: [] });
     };
   }
@@ -775,7 +786,7 @@ a.btn{text-decoration:none;display:inline-block}
     const on = new Set(t[k] || []), n = items.filter(x => on.has(x)).length;
     return `<div class="card"><div class="h" style="margin:0 0 2px"><b class="f" style="font-size:20px">${title}</b><small>${n}/${items.length}</small></div>
       ${items.map((x, i) => `<div class="row ${on.has(x) ? 'done' : ''}" style="padding:8px 0"><button class="chk ${on.has(x) ? 'on' : ''}" data-cc="${k}|${i}" aria-label="Check off"></button><div class="gr">${esc(x)}</div></div>`).join('')}
-      ${n === items.length ? `<p class="note" style="color:var(--b);opacity:1;font-weight:700">${k === 'lnt' ? 'Site looks better than you found it. Nice work, crew.' : 'Camp is set. Time for the fire.'}</p>` : ''}${n ? `<button class="btn ghost sm" data-crs="${k}" style="margin-top:6px">Start over</button>` : ''}</div>`;
+      ${n === items.length ? `<p class="note" style="color:var(--b);opacity:1;font-weight:700">${k === 'lnt' ? 'Site looks better than you found it. Nice work, crew.' : k === 'pk' ? 'All packed. Drive safe.' : 'Camp is set. Time for the fire.'}</p>` : ''}${n ? `<button class="btn ghost sm" data-crs="${k}" style="margin-top:6px">Start over</button>` : ''}</div>`;
   }
   function choreSheet(t) {
     const c = crew(t), out = t.rotOut || [];
@@ -786,6 +797,189 @@ a.btn{text-decoration:none;display:inline-block}
       s.querySelector('#sv').onclick = () => { H.setting('c.settings', { chores: s.querySelector('[name=ch]').value.split('\n').map(x => x.trim()).filter(Boolean) }); H.put('c.trips', { id: t.id, rotOut: [...s.querySelectorAll('[data-in]')].filter(i => !i.checked).map(i => i.dataset.in) }); close(); };
     });
   }
+
+  // ======================= CAMP CARD, SMART HELPERS, EXTRAS =======================
+  const tm = s => { if (!/^\d{1,2}:\d{2}$/.test(s || '')) return s || ''; let [h, mm] = s.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (mm ? ':' + String(mm).padStart(2, '0') : '') + ap; };
+  const bands = t => crew(t).map(p => ({ name: p.name, age: p.age, band: bandOf(p.age), guest: !!p.guest }));
+  function shareText(title, text) {
+    if (navigator.share) return navigator.share({ title, text }).catch(() => { });
+    try { navigator.clipboard.writeText(text); U.toast('Copied. Paste it in a text.'); } catch (e) { U.toast('Could not copy'); }
+  }
+  const CC = [['conf', 'Confirmation'], ['checkin', 'Check-in'], ['checkout', 'Check-out'], ['gate', 'Gate or door code'], ['quiet', 'Quiet hours'], ['phone', 'Campground phone'], ['er', 'Nearest urgent care'], ['water', 'Water and dump station']];
+  function campCardH(t) {
+    const has = CC.filter(([k]) => t[k]);
+    return `<div class="card"><div class="h" style="margin:0 0 4px"><b class="f" style="font-size:20px">&#128205; Camp card</b><span><button class="btn ghost sm" id="ccSh">Share</button> <button class="btn ghost sm" id="ccEd">Edit</button></span></div>
+      <dl class="facts"><dt>Where</dt><dd>${esc(t.camp || '')}${t.site ? ', site ' + esc(t.site) : ''}</dd>${has.map(([k, n]) => `<dt>${n}</dt><dd>${k === 'phone' && /\d{3}/.test(t[k]) ? `<a class="lk" href="tel:${esc(String(t[k]).replace(/[^\d+]/g, ''))}">${esc(t[k])}</a>` : k === 'conf' ? `<span class="code">${esc(t[k])}</span>` : esc(t[k])}</dd>`).join('')}</dl>
+      ${has.length < 3 ? `<p class="note" style="margin:2px 0 8px">Everything you need at the gate in one spot: confirmation, check-in time, gate code, campground phone and the nearest urgent care.</p>` : ''}
+      <button class="btn sm smb" id="ccSnap">&#128247; Snap the reservation &#10024;</button></div>`;
+  }
+  function campCardText(t) {
+    return [tname(t), range(t), (t.camp || '') + (t.site ? ', site ' + t.site : '')].concat(CC.filter(([k]) => t[k]).map(([k, n]) => n + ': ' + t[k])).concat(crew(t).length ? ['Crew: ' + crew(t).map(p => p.name).join(', ')] : []).join('\n');
+  }
+  function campCardSheet(t, pre, note) {
+    const v = k => pre && pre[k] != null && pre[k] !== '' ? pre[k] : t[k] || '';
+    U.sheet(`<h2>${pre ? 'Check what we read' : 'Camp card'}</h2>${note ? `<p class="note" style="margin-bottom:10px">${esc(note)}</p>` : ''}
+      <div class="grid2"><label class="fld"><span>Site number</span><input name="site" value="${esc(v('site'))}" placeholder="14"></label><label class="fld"><span>Confirmation</span><input name="conf" value="${esc(v('conf'))}" placeholder="RA-48213"></label></div>
+      <div class="grid2"><label class="fld"><span>Check-in</span><input name="checkin" value="${esc(v('checkin'))}" placeholder="After 2pm"></label><label class="fld"><span>Check-out</span><input name="checkout" value="${esc(v('checkout'))}" placeholder="By 1pm"></label></div>
+      <div class="grid2"><label class="fld"><span>Gate or door code</span><input name="gate" value="${esc(v('gate'))}" placeholder="4471"></label><label class="fld"><span>Quiet hours</span><input name="quiet" value="${esc(v('quiet'))}" placeholder="10pm to 7am"></label></div>
+      <label class="fld"><span>Campground phone</span><input name="phone" inputmode="tel" value="${esc(v('phone'))}" placeholder="541-555-0100"></label>
+      <label class="fld"><span>Nearest urgent care or ER</span><input name="er" value="${esc(v('er'))}" placeholder="St. Charles, 20 min"></label>
+      <label class="fld"><span>Water and dump station</span><input name="water" value="${esc(v('water'))}" placeholder="Spigot by the host site"></label>
+      <button class="btn w a" id="sv">Save</button>${pre ? `<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>` : ''}`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); H.put('c.trips', Object.assign({ id: t.id }, f)); close(); U.toast('Camp card saved'); };
+    });
+  }
+  async function snapCamp(t) {
+    const res = await HSmart.snap('conf_photo', { year: U.pd(t.start || todayI()).getFullYear() }, 'Reading your reservation…'); if (!res) return;
+    const its = (Array.isArray((res.result || {}).items) ? res.result.items : []).filter(x => x && (x.title || x.code));
+    if (!its.length) return U.toast('We couldn’t read a reservation in that photo. Try a clearer screenshot.');
+    const x = its.find(i => i.kind === 'campsite') || its.find(i => i.kind === 'lodging') || its[0];
+    campCardSheet(t, { site: x.site || '', conf: x.code || '', checkin: x.time ? 'After ' + tm(x.time) : '', phone: x.phone || '', water: '' }, 'Read from your photo. Check the code against your email before you rely on it.' + (x.notes ? ' Also on it: ' + x.notes : ''));
+  }
+  // smart: fire and conditions check
+  async function checkCond(t) {
+    let res; try { res = await HSmart.run('camp_conditions', { place: whereOf(t) || t.camp, dates: t.start + ' to ' + (t.end || t.start), setup: setupOf(t.setup)[1] }, 'Checking fire rules and alerts…'); } catch (e) { return; }
+    const r = res.result || {};
+    H.put('c.trips', { id: t.id, cond: { fire: String(r.fire || ''), alerts: (Array.isArray(r.alerts) ? r.alerts : []).map(String).slice(0, 6), weather: String(r.weather || ''), note: String(r.note || ''), at: todayI(), src: (Array.isArray(res.sources) ? res.sources : []).filter(s => s && safeUrl(s.url)).slice(0, 4) } });
+  }
+  function condH(t) {
+    const c = t.cond; if (!c) return '';
+    const old = diff(c.at, todayI());
+    return `<div class="plist"><b>&#128293; Fire and conditions</b> <small style="opacity:.6">checked ${old === 0 ? 'today' : old === 1 ? 'yesterday' : fd(c.at)}</small>
+      ${c.fire ? `<p style="margin:4px 0;font-size:14.5px"><b>Campfires:</b> ${esc(c.fire)}</p>` : ''}${c.alerts.length ? `<ul>${c.alerts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="note" style="margin:2px 0">No closures or alerts found.</p>'}
+      ${c.weather ? `<p style="margin:4px 0;font-size:14.5px"><b>Weather:</b> ${esc(c.weather)}</p>` : ''}${old > 2 ? '<p class="note" style="color:#B23A17;opacity:1">This is a few days old. Fire rules change fast, so check again.</p>' : ''}
+      ${HSmart.sourcesHTML(c.src)}<p class="note" style="font-weight:700;opacity:.8">${esc(c.note || 'Call the campground or ranger station to confirm before you light a fire.')}</p></div>`;
+  }
+  // smart: plan a camp day
+  function campDay(t) {
+    const n = nights(t) + 1, ds = []; for (let i = 0; i < n; i++) ds.push(addD(t.start, i));
+    const def = ds.includes(todayI()) ? todayI() : ds[Math.min(1, ds.length - 1)];
+    U.sheet(`<h2>Plan a camp day</h2><p class="note" style="margin-bottom:10px">We'll build an easy timeline around your meals, with quiet time, jobs and a fire.</p>
+      <label class="fld"><span>Which day</span><select name="date">${ds.map((d, i) => `<option value="${d}" ${d === def ? 'selected' : ''}>${fd(d, { weekday: 'long', month: 'short', day: 'numeric' })}${i === 0 ? ' · arrival' : i === n - 1 && n > 1 ? ' · pack-up' : ''}</option>`).join('')}</select></label>
+      <label class="fld"><span>Anything you want to fit in?</span><input name="act" placeholder="Swim at the lake, bike the loop"></label>
+      <label class="fld"><span>Notes</span><input name="notes" placeholder="Nap at 1 for the baby, grandparents arrive at 3"></label>
+      <button class="btn w smb" id="go">Plan the day &#10024;</button>`, (s, close) => {
+      s.querySelector('#go').onclick = async () => { const f = U.form(s); close();
+        const ms = tripMeals(t).filter(x => x.date === f.date).map(x => ({ slot: (SLOTS.find(z => z[0] === x.slot) || [0, 'Meal'])[1], name: rec(x.recipe) ? rec(x.recipe).name : x.text }));
+        let res; try { res = await HSmart.run('camp_day', { date: f.date, meals: ms, activities: f.act, people: bands(t), notes: f.notes, setup: setupOf(t.setup)[1], place: t.camp }, 'Planning an easy day…'); } catch (e) { return; }
+        const r = res.result || {}, st = (r.steps || []).filter(x => x && x.what);
+        if (!st.length) return U.toast('Nothing came back. Try again in a minute.');
+        U.sheet(`<h2>${esc(r.title || 'Camp day')}</h2><p class="note">${fd(f.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p><div class="card soft">${st.map(x => `<div class="row"><span class="tm">${tm(x.time)}</span><div class="gr">${esc(x.what)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div></div>`).join('')}</div>${(r.tips || []).length ? `<ul style="margin:8px 0 12px 18px;padding:0">${r.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<button class="btn w a" id="sv">Save to At Camp</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s2, c2) => {
+          s2.querySelector('#sv').onclick = () => { H.put('c.trips', { id: t.id, days: Object.assign({}, t.days || {}, { [f.date]: { title: String(r.title || 'Camp day'), steps: st.map(x => ({ time: String(x.time || ''), what: String(x.what), note: String(x.note || '') })) } }) }); c2(); U.toast('Saved'); };
+        });
+      };
+    });
+  }
+  function dayH(t) {
+    const all = t.days || {}, ks = Object.keys(all).sort(); if (!ks.length) return '';
+    const d = dayPick && all[dayPick] ? dayPick : ks.includes(todayI()) ? todayI() : ks.find(k => k >= todayI()) || ks[ks.length - 1], p = all[d];
+    return `<div class="plist"><div class="smh"><b>&#128336; ${esc(p.title)} · ${fd(d)}</b><button class="ib" data-dyx="${d}" aria-label="Remove">&times;</button></div>${ks.length > 1 ? `<div class="chips">${ks.map(k => `<button class="pill ${k === d ? 'on' : ''}" data-dyv="${k}">${fd(k, { weekday: 'short' })}</button>`).join('')}</div>` : ''}
+      ${p.steps.map(x => `<div class="row" style="padding:6px 0"><span class="tm">${tm(x.time)}</span><div class="gr">${esc(x.what)}${x.note ? `<small style="display:block;opacity:.65">${esc(x.note)}</small>` : ''}</div></div>`).join('')}</div>`;
+  }
+  async function askCamp(t, q) {
+    if (!q) return U.sheet(`<h2>Ask about camp</h2><label class="fld"><input id="q" placeholder="What do we do with the cooler water?"></label><div class="chips">${['Rain all afternoon, now what?', 'How do we keep the raccoons out?', 'Easy breakfast with no dishes?'].map(x => `<button class="pill" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn w smb" id="go">Ask &#10024;</button>`, (s, close) => { const go = v => { v = (v || '').trim(); if (v) { close(); askCamp(t, v); } }; s.querySelector('#go').onclick = () => go(s.querySelector('#q').value); s.querySelector('#q').onkeydown = e => { if (e.key === 'Enter') go(s.querySelector('#q').value); }; s.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) go(b.dataset.q); }); });
+    let res; try { res = await HSmart.run('trip_ask', { question: q, trip: { name: tname(t), place: whereOf(t) || t.camp, start: t.start, end: t.end, stay: setupOf(t.setup)[1] + ' camping' }, plan: tripMeals(t).map(x => ({ date: x.date, text: rec(x.recipe) ? rec(x.recipe).name : x.text })), places: ((spotOf(t) || {}).ideas || []).concat(t.ideas || []).map(x => x.name), people: bands(t) }, 'Thinking…'); } catch (e) { return; }
+    const r = res.result || {};
+    U.sheet(`<p class="note" style="margin:0">${esc(q)}</p><h2 style="margin-top:4px;font-size:20px">${esc(r.reply || '')}</h2>${(r.ideas || []).length ? `<div class="card soft">${r.ideas.map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>` : ''}<button class="btn w ghost" id="more">Ask something else</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => { s.querySelector('#more').onclick = () => { close(); askCamp(t); }; });
+  }
+  function helpersH(t) {
+    return `<div class="card sm"><div class="smh"><b class="f">&#10024; Camp helpers</b><span class="smt">Smart features</span></div>
+      <div class="hgrid"><button class="btn sm smb" id="hCond">&#128293; Fire and conditions</button><button class="btn sm smb" id="hDay">&#128336; Plan a camp day</button><button class="btn sm smb" id="hAsk">&#129300; Ask about camp</button><button class="btn sm smb" id="hSnap">&#128247; Snap reservation</button></div>
+      ${condH(t)}${dayH(t)}${smartFoot()}</div>`;
+  }
+  // smart: crew menu
+  function menuSheet(t) {
+    const k = kind(t.setup), c = crew(t), allergies = c.map(p => p.note).filter(Boolean).join('; ');
+    const cookDef = k === 'pack' ? 'stove' : k === 'fridge' ? 'stove' : 'both';
+    U.sheet(`<h2>Plan the crew menu</h2><p class="note" style="margin-bottom:10px">A full menu for ${plural(nights(t) + 1, 'day')} and ${plural(headcount(t), 'person')}, cold stuff first, with a shopping list and what to prep at home.</p>
+      <div class="grid2"><label class="fld"><span>Cooking on</span><select name="cook">${[['both', 'Stove and fire'], ['stove', 'Stove only'], ['fire', 'Fire only'], ['no-cook', 'No cooking']].map(([a, b]) => `<option value="${a}" ${a === cookDef ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label class="fld"><span>${k === 'fridge' ? 'Fridge' : 'Cooler'} stays cold</span><select name="cd">${[1, 2, 3, 4, 5].map(d => `<option value="${d}" ${d === (k === 'fridge' ? 5 : k === 'pack' ? 1 : 3) ? 'selected' : ''}>${plural(d, 'day')}</option>`).join('')}</select></label></div>
+      <label class="fld"><span>Allergies or food rules</span><input name="al" value="${esc(allergies)}" placeholder="No nuts, one vegetarian"></label>
+      <label class="fld"><span>Favorites</span><input name="likes" placeholder="Pancakes, hot dogs, anything with cheese"></label>
+      <label class="fld"><span>Anything else?</span><input name="notes" placeholder="Picky 4-year-old, big appetites"></label>
+      <button class="btn w smb" id="go">Plan the menu &#10024;</button>`, (s, close) => {
+      s.querySelector('#go').onclick = async () => { const f = U.form(s); close();
+        let res; try { res = await HSmart.run('camp_menu', { nights: nights(t), people: bands(t), allergies: f.al, cook: f.cook, cooler_days: +f.cd, likes: f.likes, notes: f.notes, setup: setupOf(t.setup)[1] }, 'Planning the camp menu…'); } catch (e) { return; }
+        menuReview(t, res.result || {});
+      };
+    });
+  }
+  function menuReview(t, r) {
+    const days = nights(t) + 1, ms = (r.meals || []).filter(x => x && x.name && +x.day >= 1 && +x.day <= days);
+    if (!ms.length) return U.toast('Nothing came back. Try again in a minute.');
+    const SN = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snack' }, have = tripMeals(t).length;
+    let body = ''; for (let d = 1; d <= days; d++) { const xs = ms.map((x, i) => [x, i]).filter(([x]) => +x.day === d).sort((a, b) => 'blds'.indexOf(a[0].slot) - 'blds'.indexOf(b[0].slot)); if (!xs.length) continue;
+      body += `<div class="card soft"><b class="f">${fd(addD(t.start, d - 1), { weekday: 'long' })}</b>${xs.map(([x, i]) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" data-i="${i}" checked style="margin-top:4px"><span class="slot">${SN[x.slot] || 'Meal'}</span><div class="gr"><b>${esc(x.name)}</b>${x.no_cooler ? ' <span class="tg2">No cooler</span>' : ''}<small style="display:block;opacity:.65">${esc((x.ingredients || []).join(', '))}</small>${x.prep_home ? `<small style="display:block;color:var(--b)">At home: ${esc(x.prep_home)}</small>` : ''}</div></label>`).join('')}</div>`; }
+    U.sheet(`<h2>Your crew menu</h2><p class="note" style="margin-bottom:10px">Uncheck anything you don't want.</p>${body}${r.tip ? `<div class="bt" style="margin:4px 0 10px">${esc(r.tip)}</div>` : ''}
+      ${have ? '<label class="fld ck"><input type="checkbox" id="rpl"><span>Replace the meals already planned</span></label>' : ''}<label class="fld ck"><input type="checkbox" id="shp" checked><span>Add ingredients to camp shopping</span></label><label class="fld ck"><input type="checkbox" id="prp" checked><span>Add make-at-home prep to the House list</span></label>
+      <button class="btn w a" id="sv">Add to the meal plan</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => {
+        const pick = [...s.querySelectorAll('[data-i]')].filter(c => c.checked).map(c => ms[+c.dataset.i]);
+        if (s.querySelector('#rpl') && s.querySelector('#rpl').checked) tripMeals(t).forEach(x => H.del('c.meals', x.id));
+        const shopHave = new Set(H.list('c.shop').filter(i => i.trip === t.id).map(i => i.text.toLowerCase())), prepHave = new Set(H.list('c.ready').map(i => i.text.toLowerCase())); let n = 0;
+        pick.forEach(x => {
+          const ing = (x.ingredients || []).map(String);
+          if (x.slot !== 's') { H.put('c.meals', { trip: t.id, date: addD(t.start, +x.day - 1), slot: SLOTS.some(z => z[0] === x.slot) ? x.slot : 'd', text: String(x.name), ing, prep: String(x.prep_home || ''), nc: !!x.no_cooler, src: 'menu' }); n++; }
+          if (s.querySelector('#shp').checked) ing.forEach(g => { if (!shopHave.has(g.toLowerCase())) { shopHave.add(g.toLowerCase()); H.put('c.shop', { trip: t.id, text: g, from: 'menu', for: String(x.name) }); } });
+          if (x.prep_home && s.querySelector('#prp').checked) { const tx = 'Prep for camp: ' + x.prep_home; if (!prepHave.has(tx.toLowerCase())) H.put('c.ready', { list: 'house', text: tx, who: '', sort: Date.now() + n }); }
+        });
+        close(); U.toast(plural(n, 'meal') + ' added to the plan');
+      };
+    });
+  }
+  // water and firewood
+  function supplyH(t) {
+    const c = headcount(t), d = nights(t) + 1, nn = Math.max(1, nights(t)), wOn = !!t.waterOn, fb = t.fwN == null ? 2 : +t.fwN;
+    const gal = wOn ? Math.ceil(c * d * 0.5) : Math.ceil(c * d + d), jugs = Math.ceil(gal / 7), bundles = fb * nn;
+    return `<div class="card"><b class="f" style="font-size:20px">&#129717; Water and firewood</b>
+      <label class="fld ck" style="margin:8px 0 4px"><input type="checkbox" id="wOn" ${wOn ? 'checked' : ''}><span>There's drinking water at the site</span></label>
+      <div class="row" style="padding:6px 0"><div class="gr">Firewood bundles a night</div><div class="qty"><button data-fw="-1" aria-label="Fewer">&minus;</button><b>${fb}</b><button data-fw="1" aria-label="More">+</button></div></div>
+      <div class="smore"><div><b>${gal}</b><small>gallons ${wOn ? 'to start with' : 'of water'}</small></div><div><b>${jugs}</b><small>7-gallon ${jugs === 1 ? 'jug' : 'jugs'}</small></div><div><b>${bundles}</b><small>firewood ${bundles === 1 ? 'bundle' : 'bundles'}</small></div></div>
+      <p class="note" style="margin-top:-2px">${wOn ? 'Half a gallon each per day to carry around, and refill at the spigot.' : 'About a gallon per person per day for drinking and cooking, plus a gallon a day for dishes.'} Buy firewood near camp. Moving wood spreads tree pests, and many parks don't allow it.</p>
+      <button class="btn sm a" id="wfAdd" style="margin-top:8px">Add to camp shopping</button></div>`;
+  }
+  const GAMES = ['Nature bingo: pinecone, feather, smooth rock, Y-shaped stick, something red', 'Who spots the first star tonight?', 'Story chain by the fire: everyone adds one sentence', 'Flashlight tag after dark, inside the campsite', 'Shadow puppets on the tent wall', 'Rock skipping contest at the water', 'Stick boat races down the creek', 'Build a tiny fairy house from moss and twigs', 'Twenty questions, animals only', 'Leaf rubbings with crayons and paper', 'I spy, camp edition', 'Charades around the fire', 'Glow stick ring toss onto a stake', 'Make a trail of rocks for someone to follow', 'Count the different bird calls you hear at breakfast', 'Tallest pinecone tower wins', 'Best marshmallow roasting technique, judged by Grandpa', 'Cloud shapes from the hammock', 'Nighttime sound check: everyone lies still and names what they hear', 'Draw a map of the campsite with secret spots', 'Silly camp song contest', 'Find 5 kinds of leaves and match them to trees', 'Scavenger hunt for a heart-shaped rock', 'Sunrise club: who\'s up to watch it?', 'Hide a "treasure" and give hot-and-cold clues', 'Card game in the tent: Go Fish or Uno', 'Tell the story of the best camping trip ever, made up', 'Stargazing: find the Big Dipper', 'Guess how many steps to the bathroom, then count', 'Walk the loop and rate everyone\'s camp setup'];
+  let gOff = 0;
+  function gamesH() {
+    const pick = [0, 1, 2].map(i => GAMES[(gOff * 3 + i) % GAMES.length]);
+    return `<div class="card"><div class="h" style="margin:0 0 4px"><b class="f" style="font-size:20px">&#127922; No-screen camp fun</b><button class="btn ghost sm" id="gNext">Show me 3 others</button></div>${pick.map(x => `<div class="chore"><div class="gr">${esc(x)}</div></div>`).join('')}<p class="note">${GAMES.length} ideas. Nothing to charge, nothing to pack but a flashlight.</p></div>`;
+  }
+  const PACKUP = ['Breakfast with no dishes on the last morning', 'Sleeping bags and pads packed first', 'Tent shaken out and dried in the sun', 'Cooler drained where the park says, leftovers eaten or tossed', 'Last load in the car is what you need first at home', 'Checked out by the posted time', 'Damp tent? Set it up at home to dry'];
+  // journal and rating
+  function journalH(t) {
+    const jr = (t.jr || []).slice().sort((a, b) => a.d.localeCompare(b.d)), sp = spotOf(t), r = t.rate || 0;
+    return `<div class="card"><b class="f" style="font-size:20px">&#127957; Trip journal</b>
+      ${jr.length ? jr.map((j, i) => `<div class="row" style="padding:7px 0"><span class="tag" style="flex:none">${fd(j.d, { weekday: 'short' })}</span><div class="gr">${esc(j.text)}</div><button class="ib" data-jx="${i}" aria-label="Remove">&times;</button></div>`).join('') : '<p class="note" style="margin:4px 0">The funny thing someone said, the best meal, who saw the deer. Write a line each night.</p>'}
+      <div class="add" style="margin:8px 0"><input id="jri" placeholder="${status(t) === 'past' ? 'Best part of the trip' : 'Tonight\'s best moment'}"><button class="btn" id="jrs">Add</button></div>
+      <div class="row" style="padding:6px 0"><div class="gr"><b class="f">Rate the trip</b><small style="display:block;opacity:.6">${sp ? 'Updates ' + esc(sp.name) + ' in Spots' : 'Saves the campground to Spots'}</small></div><div class="stars">${[1, 2, 3, 4, 5].map(i => `<button data-rt="${i}" aria-label="${i} stars" style="font-size:26px;opacity:${i <= r ? 1 : .25}">&#9733;</button>`).join('')}</div></div>
+      ${jr.length ? `<button class="btn ghost sm" id="jrSh">Share the journal</button>` : ''}</div>`;
+  }
+  function campExtrasClick(e, t) {
+    const id = (e.target.closest('button') || {}).id;
+    if (id === 'ccEd') { campCardSheet(t); return true; }
+    if (id === 'ccSh') { shareText(tname(t), campCardText(t)); return true; }
+    if (id === 'ccSnap' || id === 'hSnap') { snapCamp(t); return true; }
+    if (id === 'hCond') { checkCond(t); return true; }
+    if (id === 'hDay') { campDay(t); return true; }
+    if (id === 'hAsk') { askCamp(t); return true; }
+    const dx = e.target.closest('[data-dyx]'); if (dx) { const d = Object.assign({}, t.days); delete d[dx.dataset.dyx]; H.put('c.trips', { id: t.id, days: d }); return true; }
+    const dv = e.target.closest('[data-dyv]'); if (dv) { dayPick = dv.dataset.dyv; keepY(app.rerender); return true; }
+    if (id === 'wfAdd') { const wOn = !!t.waterOn, c = headcount(t), d = nights(t) + 1, fb = t.fwN == null ? 2 : +t.fwN, gal = wOn ? Math.ceil(c * d * 0.5) : Math.ceil(c * d + d), nn = Math.max(1, nights(t));
+      H.list('c.shop').filter(i => i.trip === t.id && i.wf && !i.done).forEach(i => H.del('c.shop', i.id));
+      H.put('c.shop', { trip: t.id, text: gal + ' gallons of water', from: 'added', wf: 1 }); if (fb) H.put('c.shop', { trip: t.id, text: plural(fb * nn, 'bundle') + ' of firewood (buy near camp)', from: 'added', wf: 1 });
+      U.toast('Added to camp shopping'); return true; }
+    const fw = e.target.closest('[data-fw]'); if (fw) { H.put('c.trips', { id: t.id, fwN: Math.max(0, Math.min(8, (t.fwN == null ? 2 : +t.fwN) + +fw.dataset.fw)) }); return true; }
+    if (e.target.id === 'wOn') { H.put('c.trips', { id: t.id, waterOn: e.target.checked }); return true; }
+    if (id === 'gNext') { gOff++; keepY(app.rerender); return true; }
+    if (id === 'jrs') { const v = document.getElementById('jri').value.trim(); if (!v) return true; const d = status(t) === 'now' ? todayI() : status(t) === 'past' ? (t.end || t.start) : t.start; H.put('c.trips', { id: t.id, jr: (t.jr || []).concat({ d, text: v }) }); return true; }
+    const jx = e.target.closest('[data-jx]'); if (jx) { const jr = (t.jr || []).slice().sort((a, b) => a.d.localeCompare(b.d)); jr.splice(+jx.dataset.jx, 1); H.put('c.trips', { id: t.id, jr }); return true; }
+    if (id === 'jrSh') { shareText(tname(t), tname(t) + ' · ' + range(t) + '\n\n' + (t.jr || []).slice().sort((a, b) => a.d.localeCompare(b.d)).map(j => fd(j.d) + ': ' + j.text).join('\n')); return true; }
+    const rt = e.target.closest('[data-rt]'); if (rt) { const n = +rt.dataset.rt === (t.rate || 0) ? 0 : +rt.dataset.rt; H.put('c.trips', { id: t.id, rate: n });
+      const sp = spotOf(t); if (sp) H.put('c.spots', { id: sp.id, rating: n }); else if (n && t.camp) { const ns = H.put('c.spots', { name: t.camp, rating: n }); H.put('c.trips', { id: t.id, spot: ns.id }); U.toast(t.camp + ' saved to Spots'); }
+      return true; }
+    return false;
+  }
+  let dayPick = null;
 
   // ======================= SPOTS =======================
   function spots(m) {
@@ -798,7 +992,6 @@ a.btn{text-decoration:none;display:inline-block}
       ${s.notes ? `<p style="margin:4px 0 0;font-size:14.5px">${esc(s.notes)}</p>` : ''}${ideasH(s.ideas, 'c.spots|' + s.id)}
       <div class="ln"><a class="btn sm a" href="${maps(s.name + (s.area ? ', ' + s.area : ''))}" target="_blank" rel="noopener">Open in Maps</a><button class="btn sm" data-tp="${s.id}">Plan a trip</button><button class="btn sm ghost" data-bk="${s.id}">Booking reminder</button><button class="btn sm ghost" data-es="${s.id}">Edit</button></div></div>`;
     }).join('') : `<div class="card soft empty" style="opacity:1"><p style="font-size:40px;margin:0">&#127794;</p><b class="f" style="font-size:20px">Keep your favorite spots</b><p class="note" style="max-width:34ch;margin:6px auto 14px">Save campgrounds with the stuff you'll want to remember next time: shade, water, bathrooms, the best sites for your setup and whether your phone works.</p><button class="btn a" id="ns2">Add a campground</button></div>`;
-    h += `<div class="card sm" style="margin-top:12px"><b class="f">&#10024; Best sites for your setup</b><p class="note">A smart feature: points out the sites in each park that fit your tent, trailer, camper or backpack. Comes with your smart features trial.</p></div>`;
     m.innerHTML = h;
     m.onclick = e => {
       const id = (e.target.closest('button') || {}).id;
