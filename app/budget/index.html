@@ -54,7 +54,13 @@ main>.card.soft:first-of-type{}</style><script src="icons.js"></script>
   }
   // ---------- WHERE IT WENT ----------
   const FC = { spend: ['Everyday spending', '#2E8C7A'], bills: ['Bills', '#E8B64C'], save: ['Saving', '#4A86C5'], debt: ['Debt payoff', '#E8957F'] };
+  const SAMPLE = /[?&]sample=1/.test(location.search);
+  function sampleFlow(mo) { const n = (+mo.slice(5) * 7 + +mo.slice(2, 4)) % 5, w = 1 + (n - 2) * 0.06;
+    const mk = (k, it) => { const items = it.map(([a, v]) => [a, Math.round(v * w)]); return { k, name: FC[k][0], color: FC[k][1], items, total: items.reduce((x, [, v]) => x + v, 0) }; };
+    const gs = [mk('spend', [['Groceries', 905], ['Eating out', 210], ['Gas', 240], ['Kids', 165], ['Fun', 120], ['Household', 95]]), mk('bills', [['House', 1900], ['Car', 420], ['Utilities', 185], ['Insurance', 160], ['Phone & internet', 140], ['Subscriptions', 48]]), mk('save', [['Vacation', 300], ['Emergency fund', 200], ['Holidays', 100]]), mk('debt', [['Visa', 250], ['Car loan extra', 100]])];
+    return { gs, total: gs.reduce((a, g) => a + g.total, 0) }; }
   function flow(mo) {
+    if (SAMPLE) return sampleFlow(mo);
     const add = (o, k, v) => { if (v) o[k] = (o[k] || 0) + v; };
     const sp = {}, bl = {}, sv = {}, db = {};
     tx(mo).filter(x => !x.bill).forEach(x => add(sp, x.cat || 'Other', +x.amount || 0));
@@ -69,7 +75,7 @@ main>.card.soft:first-of-type{}</style><script src="icons.js"></script>
   const mShort = mo => new Date(+mo.slice(0, 4), +mo.slice(5) - 1, 1).toLocaleDateString('en-US', { month: 'short' });
   function flowSection(mo) {
     const F = flow(mo), P = flow(prevM(mo, 1)), view = H.setting('b.settings').flowView || 'month';
-    let h = `<div class="h"><h2>Where it went</h2><div class="seg" id="fv"><button class="${view === 'month' ? 'on' : ''}" data-v="month">This month</button><button class="${view === 'trend' ? 'on' : ''}" data-v="trend">6 months</button></div></div><div class="card soft fl">`;
+    let h = (SAMPLE ? `<p class="note" style="margin:18px 0 -6px;font-weight:600;color:#B23A17">Sample numbers, just for this preview. Your real data isn\u2019t changed.</p>` : '') + `<div class="h"><h2>Where it went</h2><div class="seg" id="fv"><button class="${view === 'month' ? 'on' : ''}" data-v="month">This month</button><button class="${view === 'trend' ? 'on' : ''}" data-v="trend">6 months</button></div></div><div class="card soft fl">`;
     if (view === 'trend') {
       const ms = [5, 4, 3, 2, 1, 0].map(n => prevM(mo, n)), data = ms.map(x => flow(x)), mx = Math.max(1, ...data.map(d => d.total));
       h += `<div class="fbars">${data.map((d, i) => `<button class="fcol${ms[i] === mo ? ' on' : ''}" data-fm="${ms[i]}"><small>${d.total ? $$(Math.round(d.total)) : ''}</small><span class="fstack" style="height:${Math.max(2, d.total / mx * 150)}px">${d.gs.filter(g => g.total).map(g => `<i style="flex:${g.total};background:${g.color}"></i>`).join('')}</span><b>${mShort(ms[i])}</b></button>`).join('')}</div>`;
