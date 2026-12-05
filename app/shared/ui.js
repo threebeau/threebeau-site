@@ -25,12 +25,14 @@
   }
   function form(el) { const o = {}; el.querySelectorAll('[name]').forEach(i => { o[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return o; }
 
-  function familySheet() {
+  function familySheet(ak) {
+    ak = ak || (document.body.dataset.app || '');
+    const food = !['budget', 'baby'].includes(ak), guests = ['kitchen', 'camp', 'trips'].includes(ak) || !ak;
     const draw = (s) => {
       const ps = H.list('fam.people');
       s.querySelector('#fl').innerHTML = ps.length ? ps.map(p => `<div class="row"><div class="gr"><b class="f">${esc(p.name)}</b><small>${age(p) != null ? age(p) + ' yrs' : 'Grown-up'}${p.guest ? ' · staying ' + (p.from || '') + ' to ' + (p.to || '') : ''}${p.note ? ' · ' + esc(p.note) : ''}</small></div><button class="btn ghost sm" data-ed="${p.id}">Edit</button></div>`).join('') : '<p class="empty">No one yet.</p>';
     };
-    sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every Heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button>`, (s) => {
+    sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button>`, (s) => {
       draw(s);
       s.addEventListener('click', e => {
         const ed = e.target.closest('[data-ed]'); if (!ed && e.target.id !== 'fadd') return;
@@ -38,11 +40,12 @@
         sheet(`<h2>${ed ? 'Edit' : 'Add someone'}</h2>
           <label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label>
           <label class="fld"><span>Birthday (keeps ages up to date)</span><input type="date" name="bday" value="${esc(p.bday)}"></label>
-          <label class="fld"><span>Allergies or notes</span><input name="note" value="${esc(p.note)}" placeholder="Peanuts, picky about onions..."></label>
-          <label class="fld" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="guest" ${p.guest ? 'checked' : ''} style="width:auto"> <span style="margin:0">Just staying for a while (a guest)</span></label>
-          <div class="grid2"><label class="fld"><span>From</span><input type="date" name="from" value="${esc(p.from)}"></label><label class="fld"><span>Until</span><input type="date" name="to" value="${esc(p.to)}"></label></div>
+          ${food ? `<label class="fld"><span>Allergies or food notes</span><input name="note" value="${esc(p.note)}" placeholder="Peanuts, picky about onions..."></label>` : ''}
+          ${guests ? `<label class="fld ck"><input type="checkbox" name="guest" ${p.guest ? 'checked' : ''}><span>Just staying for a while (a guest)</span></label>
+          <div class="grid2" id="gd" style="${p.guest ? '' : 'display:none'}"><label class="fld"><span>From</span><input type="date" name="from" value="${esc(p.from)}"></label><label class="fld"><span>Until</span><input type="date" name="to" value="${esc(p.to)}"></label></div>` : ''}
           <button class="btn w a" id="sv">Save</button>${ed ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>' : ''}`, (s2, close) => {
-          s2.querySelector('#sv').onclick = () => { const f = form(s2); if (!f.name) return; H.put('fam.people', Object.assign({ id: p.id }, f)); close(); draw(s); };
+          const gc = s2.querySelector('[name=guest]'); if (gc) gc.onchange = () => { s2.querySelector('#gd').style.display = gc.checked ? '' : 'none'; };
+          s2.querySelector('#sv').onclick = () => { const f = form(s2); if (!f.name) return; H.put('fam.people', Object.assign({ id: p.id }, p, f)); close(); draw(s); };
           const rm = s2.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('fam.people', p.id); close(); draw(s); };
         });
       });
@@ -101,7 +104,7 @@
       <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
       const cp = s.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Invite link copied')); };
       s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { close(); addSheet(app, b.dataset.add); });
-      s.querySelector('#fm').onclick = () => { close(); familySheet(); };
+      s.querySelector('#fm').onclick = () => { close(); familySheet(app); };
       s.querySelector('#dl').onclick = () => { const b = new Blob([H.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'heaps-' + app + '-' + iso(today()) + '.json'; a.click(); };
       s.querySelector('#tw').onclick = () => { close(); sheet(`<h2>Ask for a change</h2><p class="note" style="margin-bottom:10px">Tell us what to add or change. We'll take care of it.</p><label class="fld"><textarea name="t" rows="4" placeholder="Add Grandma's lasagna, move swim to Tuesdays..."></textarea></label><label class="fld"><span>Your email, so we can reply (optional)</span><input name="em" type="email" autocomplete="email"></label><button class="btn w a" id="go">Send</button>`, (s3, c3) => { s3.querySelector('#go').onclick = () => { const t = s3.querySelector('textarea').value.trim(); if (!t) return; H.put('fam.requests', { app, text: t, at: new Date().toISOString(), status: 'new' }); const fam = (H.setting('fam.info').name || ''); fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'heaps-change', app, family: fam, request: t, email: (s3.querySelector('[name=em]') || {}).value || '' }).toString() }).then(r => { if (!r.ok) throw 0; c3(); toast('Sent. We\'ll take care of it.'); }).catch(() => toast('Couldn\'t send. Email hello@threebeau.com')); }; }); };
       s.querySelector('#lv').onclick = () => { if (confirmIn(s, 'Leave on this phone? Your family keeps everything.')) H.leave(); };
