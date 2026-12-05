@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baby"><meta name="theme-color" content="#FFF6E5">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baby"><meta name="theme-color" content="#FFF6EC">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Baby</title>
 <link rel="stylesheet" href="../shared/ui.css">
-<style>.hb{--pl:#3A2140;--cr:#FFF6E5;--bt:#FFD66B;--tm:#FF6B4A;--sg:#7BC6A4;--bl:#FFC4B5;--li:#C9B6F2}
+<style>.hb{--pl:#3E2C23;--cr:#FFF6EC;--bt:#FFD66B;--tm:#E8957F;--sg:#9DBF9E;--bl:#FFC4B5;--li:#F3D6C8}
 #hbApp{display:flex;justify-content:center}
-.hb-phone{width:400px;max-width:100%;height:820px;background:#3A2140;border-radius:54px;padding:12px;box-shadow:0 30px 60px -20px rgba(58,33,64,.45),0 0 0 2px #5a3b62 inset;position:relative}
+.hb-phone{width:400px;max-width:100%;height:820px;background:#3E2C23;border-radius:54px;padding:12px;box-shadow:0 30px 60px -20px rgba(62,44,35,.45),0 0 0 2px #5a3b62 inset;position:relative}
 .hb-scr{position:relative;background:var(--cr);border-radius:43px;height:100%;overflow:hidden;display:flex;flex-direction:column;font:15px/1.45 "Hanken Grotesk",sans-serif;color:var(--pl)}
-.hb-isl{position:absolute;top:10px;left:50%;width:96px;height:26px;margin-left:-48px;background:#3A2140;border-radius:20px;z-index:3}
+.hb-isl{position:absolute;top:10px;left:50%;width:96px;height:26px;margin-left:-48px;background:#3E2C23;border-radius:20px;z-index:3}
 .hb-scr button{font:inherit;color:inherit;cursor:pointer}
 .hb-scr h3,.hb-scr b,.hb-hd b{font-family:Fredoka,sans-serif}
 .hb-hd{display:flex;justify-content:space-between;align-items:center;padding:46px 20px 10px}
@@ -16,11 +16,11 @@
 .hb-ring span{width:54px;height:54px;border-radius:50%;background:var(--cr);display:grid;place-content:center;text-align:center;font:700 18px/1 Fredoka,sans-serif}
 .hb-ring small{display:block;font:600 8.5px/1.1 "Hanken Grotesk",sans-serif;margin-top:2px;opacity:.7;max-width:44px}
 .hb-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;flex:none}.hb-tabs::-webkit-scrollbar{display:none}
-.hb-tabs button{flex:none;display:flex;align-items:center;gap:5px;border:0;background:#fff;border-radius:99px;padding:8px 12px;font:600 14px Fredoka,sans-serif;box-shadow:0 2px 0 rgba(58,33,64,.08)}
+.hb-tabs button{flex:none;display:flex;align-items:center;gap:5px;border:0;background:#fff;border-radius:99px;padding:8px 12px;font:600 14px Fredoka,sans-serif;box-shadow:0 2px 0 rgba(62,44,35,.08)}
 .hb-tabs button.on{background:var(--pl);color:var(--cr)}
 .hb-tabs i{font-style:normal}
 .hb-body{flex:1;overflow-y:auto;padding:6px 16px 26px;scrollbar-width:thin}
-.hb-size{background:#fff;border-radius:28px;padding:16px;text-align:center;box-shadow:0 3px 0 rgba(58,33,64,.08);position:relative}
+.hb-size{background:#fff;border-radius:28px;padding:16px;text-align:center;box-shadow:0 3px 0 rgba(62,44,35,.08);position:relative}
 .hb-sz-top{display:flex;justify-content:space-between;align-items:center}
 .hb-pill{background:var(--c);color:#fff;font:600 12px Fredoka,sans-serif;padding:5px 10px;border-radius:99px}
 .hb-peek{display:flex;gap:4px}.hb-peek button{border:0;background:var(--cr);border-radius:99px;min-width:30px;height:30px;font:700 14px Fredoka,sans-serif;padding:0 8px}
@@ -38,14 +38,14 @@
 .hb-tile{border:0;text-align:left;background:var(--b);border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:1px;min-height:96px}
 .hb-tile small{font:600 11px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
 .hb-tile b{font-size:22px;line-height:1.1}.hb-tile span{font-size:12.5px;line-height:1.3;opacity:.8}
-.hb-wide{width:100%;display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:20px;padding:12px 14px;margin-top:10px;text-align:left;box-shadow:0 2px 0 rgba(58,33,64,.07)}
+.hb-wide{width:100%;display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:20px;padding:12px 14px;margin-top:10px;text-align:left;box-shadow:0 2px 0 rgba(62,44,35,.07)}
 .hb-wide i{font-style:normal;font-size:24px;width:42px;height:42px;border-radius:50%;background:var(--cr);display:grid;place-items:center;flex:none}
 .hb-wide span{flex:1}.hb-wide b{display:block;font-size:16px}.hb-wide small{font-size:12.5px;opacity:.7}.hb-wide em{font-style:normal;font:700 20px Fredoka,sans-serif;opacity:.5}
 .hb-fine{font-size:12px;opacity:.6;margin:14px 0 0;text-align:center}
 .hb-setrow{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px;font-size:12.5px}
 .hb-setrow input{font:inherit;border:1.5px solid #E5D6BA;border-radius:10px;padding:4px 6px;background:#fff;color:var(--pl)}
 .hb-link{border:0;background:none;padding:0;text-decoration:underline;font-size:inherit}
-.hb-card{background:#fff;border-radius:22px;padding:14px;margin-top:10px;box-shadow:0 2px 0 rgba(58,33,64,.07)}
+.hb-card{background:#fff;border-radius:22px;padding:14px;margin-top:10px;box-shadow:0 2px 0 rgba(62,44,35,.07)}
 .hb-h4{font:700 18px Fredoka,sans-serif;margin:20px 2px 2px}
 .hb-hint{font-size:13px;opacity:.65;margin:8px 0 0}
 .hb-add{display:flex;gap:6px;margin-top:10px}
@@ -88,7 +88,7 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-next{background:var(--sg);border-radius:24px;padding:16px}
 .hb-next small{font:600 11px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.7}.hb-next b{display:block;font-size:22px;line-height:1.15}.hb-next span{font-size:14px}
 #hbApp .hb-chk{display:flex!important;flex-direction:row!important;font-weight:500!important;margin:0;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed #EADBC0;cursor:pointer;font-size:14.5px}
-#hbApp .hb-chk input{appearance:auto;-webkit-appearance:checkbox;width:20px;height:20px;min-height:0;padding:0;margin:1px 0 0;accent-color:#3A2140;flex:none;border:0;box-shadow:none}#hbApp .hb-chk span{flex:1;display:block;margin:0}
+#hbApp .hb-chk input{appearance:auto;-webkit-appearance:checkbox;width:20px;height:20px;min-height:0;padding:0;margin:1px 0 0;accent-color:#3E2C23;flex:none;border:0;box-shadow:none}#hbApp .hb-chk span{flex:1;display:block;margin:0}
 .hb-chk.done span{text-decoration:line-through;opacity:.5}
 .hb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .hb-chips button,.hb-chip{border:1.5px dashed #D9C6A3;background:var(--cr);border-radius:14px;padding:6px 10px;font-size:13px;text-align:left}
@@ -131,7 +131,7 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-ncard em{display:block;font-style:normal;font-size:12.5px;opacity:.6;margin-top:6px;min-height:1em}
 .hb-ncard.go-y{transform:translateX(120%) rotate(14deg);opacity:0}.hb-ncard.go-n{transform:translateX(-120%) rotate(-14deg);opacity:0}.hb-ncard.go-m{transform:translateY(-40px) scale(.9);opacity:0}
 .hb-nbtns{display:flex;justify-content:center;gap:16px;margin-top:14px}
-.hb-nbtns button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;font:700 24px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(58,33,64,.1)}
+.hb-nbtns button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;font:700 24px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(62,44,35,.1)}
 .hb-nbtns button:last-child{background:var(--tm);color:#fff;width:66px;height:66px;margin-top:-4px}
 .hb-match{display:grid;gap:8px}.hb-match div{background:var(--bt);border-radius:20px;padding:14px}.hb-match b{font-size:24px;display:block}.hb-match b span{font-size:16px;opacity:.6}.hb-match small{font-size:12.5px}
 .hb-toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pl);color:var(--cr);padding:10px 16px;border-radius:99px;font:600 14px Fredoka,sans-serif;white-space:nowrap;z-index:5;animation:hbt .5s}
@@ -188,7 +188,7 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 
 #hbApp .hb-setrow label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
 
-.hb-bump{position:relative;border-radius:26px;overflow:hidden;background:#fff;aspect-ratio:3/4;max-height:340px;margin:0 auto;box-shadow:0 3px 0 rgba(58,33,64,.08)}
+.hb-bump{position:relative;border-radius:26px;overflow:hidden;background:#fff;aspect-ratio:3/4;max-height:340px;margin:0 auto;box-shadow:0 3px 0 rgba(62,44,35,.08)}
 .hb-bump img{width:100%;height:100%;object-fit:cover;display:block}
 .hb-bwk{position:absolute;left:12px;bottom:12px;background:var(--pl);color:var(--cr);font:600 13px Fredoka,sans-serif;padding:6px 12px;border-radius:99px}
 .hb-bempty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;border:3px dashed #EAD6B5;border-radius:26px}
@@ -203,7 +203,7 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-btnf{display:inline-flex!important;flex-direction:row!important;align-items:center;background:var(--pl);color:var(--cr);border-radius:12px;padding:0 14px;min-height:40px;font:600 14px Fredoka,sans-serif!important;cursor:pointer}
 .hb-ready{background:var(--bt);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-size:14px}
 .hb-wbump img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
-.hb-ov{position:absolute;inset:0;z-index:8;background:#1b1020;color:#FFF6E5;display:flex;flex-direction:column}
+.hb-ov{position:absolute;inset:0;z-index:8;background:#1b1020;color:#FFF6EC;display:flex;flex-direction:column}
 .hb-cam{position:relative;flex:1;overflow:hidden}
 .hb-cam video{width:100%;height:100%;object-fit:cover;display:block}.hb-cam video.mir{transform:scaleX(-1)}
 .hb-ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;pointer-events:none}
@@ -212,14 +212,14 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-camtop button{border:0;background:rgba(255,246,229,.85);color:var(--pl);border-radius:99px;min-width:40px;height:40px;padding:0 12px;font:600 14px Fredoka,sans-serif}
 .hb-camtop button[data-c=g]{margin-left:auto}.hb-camtop button[data-c=g]:not(.on){opacity:.5}
 .hb-camtip{position:absolute;left:0;right:0;bottom:118px;text-align:center;font:600 14px Fredoka,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.6);margin:0}
-.hb-shut{position:absolute;left:50%;bottom:30px;width:76px;height:76px;margin-left:-38px;border-radius:50%;border:5px solid #FFF6E5;background:var(--tm);box-shadow:0 0 0 4px rgba(0,0,0,.25)}
+.hb-shut{position:absolute;left:50%;bottom:30px;width:76px;height:76px;margin-left:-38px;border-radius:50%;border:5px solid #FFF6EC;background:var(--tm);box-shadow:0 0 0 4px rgba(0,0,0,.25)}
 .hb-tl{flex:1;overflow-y:auto;padding:44px 16px 20px;display:flex;flex-direction:column;gap:10px}
-.hb-tlh{display:flex;justify-content:space-between;align-items:center}.hb-tlh b{font-size:19px;color:#FFF6E5}
-.hb-tlh button{border:0;background:rgba(255,246,229,.15);color:#FFF6E5;width:36px;height:36px;border-radius:50%}
+.hb-tlh{display:flex;justify-content:space-between;align-items:center}.hb-tlh b{font-size:19px;color:#FFF6EC}
+.hb-tlh button{border:0;background:rgba(255,246,229,.15);color:#FFF6EC;width:36px;height:36px;border-radius:50%}
 .hb-tl canvas{width:100%;border-radius:22px;background:#000}
 .hb-tlc{display:flex;align-items:center;gap:10px}
 .hb-play{border:0;background:var(--tm);color:#fff;width:46px;height:46px;border-radius:50%;font:700 16px Fredoka,sans-serif}
-.hb-spd{flex:1;display:flex;background:rgba(255,246,229,.12);border-radius:99px;padding:3px}.hb-spd button{flex:1;border:0;background:none;color:#FFF6E5;border-radius:99px;padding:7px;font:600 13px Fredoka,sans-serif}.hb-spd button.on{background:#FFF6E5;color:var(--pl)}
+.hb-spd{flex:1;display:flex;background:rgba(255,246,229,.12);border-radius:99px;padding:3px}.hb-spd button{flex:1;border:0;background:none;color:#FFF6EC;border-radius:99px;padding:7px;font:600 13px Fredoka,sans-serif}.hb-spd button.on{background:#FFF6EC;color:var(--pl)}
 .hb-savev{flex:none}.hb-vout video{width:100%;border-radius:16px;margin-top:4px}.hb-vout .hb-btn{display:block;text-align:center;text-decoration:none;margin-top:8px}
 
 #hbApp nav.hb-tabs{position:relative;top:auto;z-index:1;margin:0;background:none;box-shadow:none;border:0;width:auto;max-width:none;height:auto}
@@ -229,7 +229,7 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-szfine{font-size:11.5px;opacity:.55;margin:4px 0 0}
 u.fun{background:#FFD66B}
 
-.hb-tray{background:#fff;border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 2px 0 rgba(58,33,64,.07)}
+.hb-tray{background:#fff;border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 2px 0 rgba(62,44,35,.07)}
 .hb-tray b{font-size:16px;display:block}.hb-tray small{display:block;font-size:12px;opacity:.65;line-height:1.35;margin-top:2px}
 .hb-trc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hb-trc button{border:1.5px solid #E5D6BA;background:var(--cr);border-radius:99px;padding:5px 10px;font:600 13px Fredoka,sans-serif;cursor:grab;touch-action:manipulation}
@@ -250,14 +250,14 @@ u.fun{background:#FFD66B}
 
 #hbApp .hb-edit textarea{height:64px;min-height:44px}
 
-:root{--bg:#FFF6E5;--ink:#3A2140;--a:#FF6B4A;--b:#7BC6A4}
-html,body{background:#FFF6E5}body{padding:0!important;margin:0}
+:root{--bg:#FFF6EC;--ink:#3E2C23;--a:#E8957F;--b:#9DBF9E}
+html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 #hbApp{display:block}
-.hb-phone{width:100%!important;max-width:none!important;height:100dvh!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:#FFF6E5!important}
+.hb-phone{width:100%!important;max-width:none!important;height:100dvh!important;border-radius:0!important;padding:0!important;box-shadow:none!important;background:#FFF6EC!important}
 .hb-scr{border-radius:0!important;max-width:760px;margin:0 auto}
 .hb-isl{display:none!important}
 .hb-hd{padding-top:calc(14px + env(safe-area-inset-top))!important}
-.hb-gear{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(12px,calc(50% - 368px));z-index:8;border:0;background:rgba(58,33,64,.08);width:38px;height:38px;border-radius:12px;font-size:17px;cursor:pointer}
+.hb-gear{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(12px,calc(50% - 368px));z-index:8;border:0;background:rgba(62,44,35,.08);width:38px;height:38px;border-radius:12px;font-size:17px;cursor:pointer}
 .hb-hd{padding-right:64px!important}
 </style><script src="icons.js"></script>
 </head><body class="hb">
@@ -266,7 +266,7 @@ html,body{background:#FFF6E5}body{padding:0!important;margin:0}
 <script>const HB_SIZE=[ // week, cm, g
 [4,.1,0],[5,.2,0],[6,.6,0],[7,1.3,0],[8,1.6,1],[9,2.3,2],[10,3.1,4],[11,4.1,7],[12,5.4,14],[13,7.4,23],[14,8.7,43],[15,10.1,70],[16,11.6,100],[17,13,140],[18,14.2,190],[19,15.3,240],[20,25.6,300],[21,26.7,360],[22,27.8,430],[23,28.9,501],[24,30,600],[25,34.6,660],[26,35.6,760],[27,36.6,875],[28,37.6,1005],[29,38.6,1153],[30,39.9,1319],[31,41.1,1502],[32,42.4,1702],[33,43.7,1918],[34,45,2146],[35,46.2,2383],[36,47.4,2622],[37,48.6,2859],[38,49.8,3083],[39,50.7,3288],[40,51.2,3462]];
 const HB_SETS={
-snacks:{n:'Classic (fruit & veggies)',e:'🍓',c:'#FF6B4A',l:['a poppy seed','a sesame seed','a lentil','a blueberry','a raspberry','a cherry','a strawberry','a fig','a lime','a lemon','a peach','an apple','an avocado','a pear','a sweet potato','a mango','a banana','a carrot','a spaghetti squash','a grapefruit','an ear of corn','a head of cauliflower','a zucchini','a head of lettuce','an eggplant','a butternut squash','a cabbage','a coconut','a jicama','a pineapple','a cantaloupe','a honeydew melon','a head of romaine','a bunch of Swiss chard','a leek','a mini watermelon','a small pumpkin']},
+snacks:{n:'Classic (fruit & veggies)',e:'🍓',c:'#E8957F',l:['a poppy seed','a sesame seed','a lentil','a blueberry','a raspberry','a cherry','a strawberry','a fig','a lime','a lemon','a peach','an apple','an avocado','a pear','a sweet potato','a mango','a banana','a carrot','a spaghetti squash','a grapefruit','an ear of corn','a head of cauliflower','a zucchini','a head of lettuce','an eggplant','a butternut squash','a cabbage','a coconut','a jicama','a pineapple','a cantaloupe','a honeydew melon','a head of romaine','a bunch of Swiss chard','a leek','a mini watermelon','a small pumpkin']},
 crafty:{n:'Crafts',e:'🧶',c:'#C77DBA',l:['a fleck of glitter','a seed bead','a sequin','a shirt button','a sewing-machine bobbin','a thimble','a craft cork','a spool of thread','a glue stick','a mini skein of embroidery floss','a pincushion','a ball of yarn','a skein of yarn','a small embroidery hoop','a crochet hook','a half-knit sock','a pair of fabric shears','a knitting needle','a granny square','a hand-knit beanie','a 12-inch ruler','a quilt block','a canvas tote bag','a sewing basket','a sweater sleeve','a sewing machine','a project bag full of yarn','a throw pillow','a folded hand-knit sweater','a big basket of yarn','a rolled-up lap quilt','a giant crocheted bear','a pillowcase','a folded baby blanket','a stuffed knitting bag','a folded quilt','a giant ball of chunky yarn']},
 outdoors:{n:'Camp gear',e:'🏕️',c:'#4F9A6E',l:['a speck of tinder','a match head','a split shot sinker','a zipper pull','a tent-stake hook','a fire starter cube','a campfire marshmallow','a fishing bobber','a tube of lip balm','a camp spork','a pocket compass','a carabiner','a headlamp','a bag of trail mix','an open pocketknife','a s’mores kit','a camp mug','a water bottle','a hiking boot','a backpacking stove','a camp lantern','a rolled sleeping pad','a daypack','a stuffed sleeping bag','a bundle of firewood','a cast-iron skillet','a lunch cooler','a tackle box','a packed tent','a bear canister','a rolled-up hammock','a 25-quart cooler','a pair of collapsed trekking poles','a folded camp chair','a half-packed hiking backpack','a pair of snowshoes','a fully packed backpacking pack']},
 sporty:{n:'Sports',e:'⚽',c:'#3E7BFA',l:['a grain of infield dirt','a speck of climbing chalk','a dugout sunflower seed','a bike-chain link','a cleat stud','a sports-drink bottle cap','a ping-pong ball','a golf ball','a whistle','a pool ball','a tennis ball','a baseball','a softball','a toddler’s running shoe','a skateboard truck','a shin guard','a football','a soccer ball','a basketball','a bike helmet','a ski boot','a bowling pin','a pickleball paddle','a pair of boxing gloves','a rugby ball','a pair of cleats','a basketball net','a small gym bag','a foam roller','a 4-pound medicine ball','a 5-pound dumbbell','a 5-pound weight plate','a rolled-up yoga mat','a 6-pound medicine ball','a 7-pound kettlebell','an 8-pound bowling ball','a bag of 8 soccer balls']},
@@ -354,7 +354,7 @@ function tm12(t){if(!t)return'';const[h,m]=t.split(':').map(Number);if(isNaN(h))
 function apName(a){return(a.e?a.e+' ':'')+(a.w||'Appointment')}
 function apSub(a){return[tm12(a.t),a.loc].filter(Boolean).join(' · ')}
 function events(){return milestones().map(m=>({d:iso(m.d),t:m.t,k:m.k})).concat(S.appts.map(a=>({d:a.d,t:apName(a)+(apSub(a)?' · '+apSub(a):''),k:'ap',id:a.id})))}
-function confetti(x,y){const c=['#FF6B4A','#7BC6A4','#FFD66B','#FFC4B5','#3A2140'];const sc=R.querySelector('.hb-scr'),b=sc.getBoundingClientRect();for(let i=0;i<18;i++){const p=document.createElement('i');p.className='hb-cf';p.style.left=(x-b.left)+'px';p.style.top=(y-b.top)+'px';p.style.background=c[i%5];p.style.setProperty('--x',(Math.random()*160-80)+'px');p.style.setProperty('--y',(-Math.random()*120-40)+'px');p.style.setProperty('--r',(Math.random()*540)+'deg');sc.appendChild(p);setTimeout(()=>p.remove(),900)}}
+function confetti(x,y){const c=['#E8957F','#9DBF9E','#FFD66B','#FFC4B5','#3E2C23'];const sc=R.querySelector('.hb-scr'),b=sc.getBoundingClientRect();for(let i=0;i<18;i++){const p=document.createElement('i');p.className='hb-cf';p.style.left=(x-b.left)+'px';p.style.top=(y-b.top)+'px';p.style.background=c[i%5];p.style.setProperty('--x',(Math.random()*160-80)+'px');p.style.setProperty('--y',(-Math.random()*120-40)+'px');p.style.setProperty('--r',(Math.random()*540)+'deg');sc.appendChild(p);setTimeout(()=>p.remove(),900)}}
 const HBDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);if(!window.indexedDB)return rej('no idb');const r=indexedDB.open('heaps-baby',1);r.onupgradeneeded=()=>r.result.createObjectStore('bump');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
  async all(){const db=await this.open();return new Promise(res=>{const out={},rq=db.transaction('bump').objectStore('bump').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})},
  async put(k,v){const db=await this.open();return new Promise(res=>{const tx=db.transaction('bump','readwrite');tx.objectStore('bump').put(v,k);tx.oncomplete=res;tx.onerror=res})},
@@ -388,28 +388,28 @@ async function openCam(){const last=Object.keys(BURL).sort().filter(k=>k!=iso(D0
   if(c=='g'){b.classList.toggle('on');o.querySelector('.hb-ghost').hidden=!b.classList.contains('on')}
   if(c=='f'){facing=facing=='user'?'environment':'user';try{await start()}catch(e){}}
   if(c=='s'){o.querySelector('.hb-cam').classList.add('flash');const blob=await shrink(v,facing=='user');stream.getTracks().forEach(t=>t.stop());o.remove();await saveBump(iso(D0()),blob);const r=R.querySelector('.hb-bump');if(r){const q=r.getBoundingClientRect();confetti(q.left+q.width/2,q.top+q.height/2)}}})}
-function sampleFrames(){const out=[],pal=['#FFC4B5','#FFD66B','#7BC6A4','#C9B6F2'];for(let w=6;w<=40;w++){const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
-  x.fillStyle='#FFF6E5';x.fillRect(0,0,720,960);
-  x.globalAlpha=.35;x.fillStyle='#FFD66B';x.beginPath();x.arc(110,150,90,0,7);x.fill();x.fillStyle='#7BC6A4';x.beginPath();x.arc(640,780,120,0,7);x.fill();x.globalAlpha=1;
+function sampleFrames(){const out=[],pal=['#FFC4B5','#FFD66B','#9DBF9E','#F3D6C8'];for(let w=6;w<=40;w++){const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
+  x.fillStyle='#FFF6EC';x.fillRect(0,0,720,960);
+  x.globalAlpha=.35;x.fillStyle='#FFD66B';x.beginPath();x.arc(110,150,90,0,7);x.fill();x.fillStyle='#9DBF9E';x.beginPath();x.arc(640,780,120,0,7);x.fill();x.globalAlpha=1;
   const s=size(w),col=pal[Math.floor((w-6)/9)%4],r=36+Math.sqrt(s.cm)*28;
   const g=x.createRadialGradient(330,290,10,360,330,r);g.addColorStop(0,'#fff');g.addColorStop(1,col);x.fillStyle=g;x.beginPath();x.arc(360,330,r,0,7);x.fill();
-  x.fillStyle='#3A2140';x.textAlign='center';x.globalAlpha=.6;x.font='600 26px Fredoka,sans-serif';x.fillText('ABOUT THE SIZE OF',360,640);x.globalAlpha=1;
+  x.fillStyle='#3E2C23';x.textAlign='center';x.globalAlpha=.6;x.font='600 26px Fredoka,sans-serif';x.fillText('ABOUT THE SIZE OF',360,640);x.globalAlpha=1;
   x.font='700 44px Fredoka,sans-serif';const t=s.item;x.fillText(t.length>26?t.slice(0,26)+'…':t,360,695);
   out.push({img:c,w,d:null})}return out}
 async function openTL(sample){const keys=Object.keys(BURL).sort();let frames;
  if(sample)frames=sampleFrames();else{frames=await Promise.all(keys.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:wkOf(k),d:k});i.onerror=()=>r(null);i.src=BURL[k]}))).then(a=>a.filter(Boolean))}
- const o=overlay(`<div class="hb-tl"><div class="hb-tlh"><b>${sample?'Sample timelapse':'Your bump timelapse'}</b><button data-c="x" aria-label="Close">✕</button></div><canvas width="720" height="960"></canvas><div class="hb-tlc"><button data-c="p" class="hb-play">❚❚</button><div class="hb-spd">${[['Slow',3],['Normal',6],['Fast',12]].map((s,i)=>`<button data-c="v" data-f="${s[1]}" class="${i==1?'on':''}">${s[0]}</button>`).join('')}</div></div>${sample?'<p class="hb-hint" style="text-align:center;color:#FFF6E5">Yours will use your real daily photos.</p>':`<button class="hb-btn hb-savev" data-c="r">⬇ Save as a video</button><div class="hb-vout"></div>`}</div>`);
+ const o=overlay(`<div class="hb-tl"><div class="hb-tlh"><b>${sample?'Sample timelapse':'Your bump timelapse'}</b><button data-c="x" aria-label="Close">✕</button></div><canvas width="720" height="960"></canvas><div class="hb-tlc"><button data-c="p" class="hb-play">❚❚</button><div class="hb-spd">${[['Slow',3],['Normal',6],['Fast',12]].map((s,i)=>`<button data-c="v" data-f="${s[1]}" class="${i==1?'on':''}">${s[0]}</button>`).join('')}</div></div>${sample?'<p class="hb-hint" style="text-align:center;color:#FFF6EC">Yours will use your real daily photos.</p>':`<button class="hb-btn hb-savev" data-c="r">⬇ Save as a video</button><div class="hb-vout"></div>`}</div>`);
  const cv=o.querySelector('canvas'),x=cv.getContext('2d');let fps=6,i=0,playing=true,tm=null,rec=null;
- const draw=f=>{x.fillStyle='#000';x.fillRect(0,0,720,960);if(!f){x.fillStyle='#3A2140';x.fillRect(0,0,720,960);x.fillStyle='#FFD66B';x.font='700 64px Fredoka,sans-serif';x.textAlign='center';x.fillText(sample?'40 weeks':frames.length+' days',360,440);x.fillStyle='#FFF6E5';x.font='600 40px Fredoka,sans-serif';x.fillText('of you 💛',360,510);x.font='600 26px Fredoka,sans-serif';x.globalAlpha=.7;x.fillText('heaps baby',360,880);x.globalAlpha=1;return}
-  coverDraw(x,f.img,720,960);const g=x.createLinearGradient(0,760,0,960);g.addColorStop(0,'rgba(58,33,64,0)');g.addColorStop(1,'rgba(58,33,64,.75)');x.fillStyle=g;x.fillRect(0,760,720,200);
-  x.textAlign='left';x.fillStyle='#FFF6E5';x.font='700 58px Fredoka,sans-serif';x.fillText(f.w!=null?'Week '+f.w:'',36,900);x.textAlign='right';x.font='600 24px Fredoka,sans-serif';x.globalAlpha=.85;x.fillText('heaps baby',684,900);if(f.d){x.fillText(nice(pd(f.d),{month:'short',day:'numeric'}),684,860)}x.globalAlpha=1};
+ const draw=f=>{x.fillStyle='#000';x.fillRect(0,0,720,960);if(!f){x.fillStyle='#3E2C23';x.fillRect(0,0,720,960);x.fillStyle='#FFD66B';x.font='700 64px Fredoka,sans-serif';x.textAlign='center';x.fillText(sample?'40 weeks':frames.length+' days',360,440);x.fillStyle='#FFF6EC';x.font='600 40px Fredoka,sans-serif';x.fillText('of you 💛',360,510);x.font='600 26px Fredoka,sans-serif';x.globalAlpha=.7;x.fillText('heaps baby',360,880);x.globalAlpha=1;return}
+  coverDraw(x,f.img,720,960);const g=x.createLinearGradient(0,760,0,960);g.addColorStop(0,'rgba(62,44,35,0)');g.addColorStop(1,'rgba(62,44,35,.75)');x.fillStyle=g;x.fillRect(0,760,720,200);
+  x.textAlign='left';x.fillStyle='#FFF6EC';x.font='700 58px Fredoka,sans-serif';x.fillText(f.w!=null?'Week '+f.w:'',36,900);x.textAlign='right';x.font='600 24px Fredoka,sans-serif';x.globalAlpha=.85;x.fillText('heaps baby',684,900);if(f.d){x.fillText(nice(pd(f.d),{month:'short',day:'numeric'}),684,860)}x.globalAlpha=1};
  const seq=frames.concat([null,null,null]);
  const tick=()=>{draw(seq[i]);i++;if(i>=seq.length){if(rec){rec.stop();rec=null;playing=false;o.querySelector('.hb-play').textContent='▶';return}i=0}tm=setTimeout(tick,1000/fps)};tick();
  o.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
   if(c=='x'){clearTimeout(tm);closeOv(o)}
   if(c=='p'){playing=!playing;b.textContent=playing?'❚❚':'▶';clearTimeout(tm);if(playing)tick()}
   if(c=='v'){fps=+b.dataset.f;o.querySelectorAll('.hb-spd button').forEach(z=>z.classList.toggle('on',z==b))}
-  if(c=='r'){if(!window.MediaRecorder||!cv.captureStream){o.querySelector('.hb-vout').innerHTML='<p class="hb-hint" style="color:#FFF6E5">This browser can’t save video. Try Chrome or Safari.</p>';return}
+  if(c=='r'){if(!window.MediaRecorder||!cv.captureStream){o.querySelector('.hb-vout').innerHTML='<p class="hb-hint" style="color:#FFF6EC">This browser can’t save video. Try Chrome or Safari.</p>';return}
    const ty=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));const chunks=[];rec=new MediaRecorder(cv.captureStream(30),ty?{mimeType:ty}:{});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
    rec.onstop=()=>{const bl=new Blob(chunks,{type:rec&&rec.mimeType||ty||'video/webm'}),u=URL.createObjectURL(bl),ext=(ty||'').includes('mp4')?'mp4':'webm';o.querySelector('.hb-vout').innerHTML=`<video src="${u}" controls playsinline></video><a class="hb-btn" download="heaps-baby-bump-timelapse.${ext}" href="${u}">Download video</a>`;b.textContent='⬇ Save again'};
    b.textContent='Recording…';clearTimeout(tm);i=0;playing=true;o.querySelector('.hb-play').textContent='❚❚';rec.start();tick()}})}
@@ -487,9 +487,9 @@ function today(P){const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(M
  <p class="hb-k">Baby is about the size of</p><h3>${esc(s.item)}</h3><p class="hb-meas">${s.len}${s.wt?' · '+s.wt:''}${w>=20&&w<=21?' <em>(now measured head to heel)</em>':''}</p><p class="hb-szfine">Rough averages, just for fun. Every baby grows differently.</p>
  <div class="hb-sets" role="group" aria-label="Compare sizes to">${Object.entries(HB_SETS).map(([k,v])=>`<button data-act="set" data-v="${k}" class="${S.set==k?'on':''}">${v.e} ${v.n}</button>`).join('')}</div></section>
  <div class="hb-tiles"><button class="hb-tile" data-go="cal" style="--b:#FFD66B"><small>Trimester</small><b>${['1st','2nd','3rd'][T-1]}</b><span>${ev?esc(ev.t.replace(/ \(.*/,''))+' · '+nice(ev.d):''}</span></button>
- <button class="hb-tile" data-go="visits" style="--b:#7BC6A4"><small>Next visit</small><b>${nxt?nice(pd(nxt.d)):'None yet'}</b><span>${nxt?esc(apName(nxt)):'Add one'} · ${open} question${open==1?'':'s'}</span></button>
+ <button class="hb-tile" data-go="visits" style="--b:#9DBF9E"><small>Next visit</small><b>${nxt?nice(pd(nxt.d)):'None yet'}</b><span>${nxt?esc(apName(nxt)):'Add one'} · ${open} question${open==1?'':'s'}</span></button>
  <button class="hb-tile" data-go="lists" style="--b:#FFC4B5"><small>Must-haves</small><b>${nl} of ${nt}</b><span>checked off</span></button>
- <button class="hb-tile" data-go="names" style="--b:#C9B6F2"><small>Names you both love</small><b>${love.length}</b><span>${love.slice(0,2).join(', ')||'Start swiping'}</span></button></div>
+ <button class="hb-tile" data-go="names" style="--b:#F3D6C8"><small>Names you both love</small><b>${love.length}</b><span>${love.slice(0,2).join(', ')||'Start swiping'}</span></button></div>
  ${(()=>{const has=BURL[iso(D0())];return `<button class="hb-wide hb-wbump" data-go="bump">${has?`<img src="${has}" alt="">`:'<i>📸</i>'}<span><b>${has?'Bump photo: done today':'Take today\u2019s bump photo'}</b><small>${bumpStreak()} day streak · becomes your timelapse</small></span><em>›</em></button>`})()}<button class="hb-wide" data-go="nz"><i>🍋</i><span><b>How's your stomach today?</b><small>Log it and see what's been helping</small></span><em>›</em></button>
  <button class="hb-wide" data-go="meals"><i>🥣</i><span><b>This week's meals</b><small>${Object.keys(S.plan).length} dinners planned · tuned for ${HB_STAGES.find(x=>x[0]==stage())[1]}</small></span><em>›</em></button>
  <p class="hb-fine">Due ${nice(pd(S.due),{month:'long',day:'numeric',year:'numeric'})} </p><div class="hb-setrow"><label>Due date <input type="date" data-act="due" value="${S.due}"></label><button class="hb-link" data-act="reset">${S.resetAsk?'Tap again to reset':'Reset demo'}</button></div>`}
@@ -511,7 +511,7 @@ function cal(P){const due=pd(S.due);if(!S.cal){const t=D0();S.cal={y:t.getFullYe
 function nz(){const t=iso(D0()),lv=S.nz.log[t];const faces=['😊','🙂','😐','😣','🤢'];
  const days=[...Array(7)].map((_,i)=>add(D0(),i-6));const work=HB_NAUSEA.map((n,i)=>[n,i]).filter(([n,i])=>S.nz.tried[i]=='y');
  return `<div class="hb-card"><b class="hb-q">How's your stomach today?</b><div class="hb-faces">${faces.map((f,i)=>`<button data-act="nzlog" data-v="${i+1}" class="${lv==i+1?'on':''}" aria-label="Level ${i+1}">${f}</button>`).join('')}</div>
- <div class="hb-bars">${days.map(d=>{const v=S.nz.log[iso(d)];return`<span><i style="height:${v?v*20:4}%;background:${v?['#7BC6A4','#A8D5A0','#FFD66B','#FFA27F','#FF6B4A'][v-1]:'#eee2cd'}"></i><small>${'SMTWTFS'[d.getDay()]}</small></span>`}).join('')}</div></div>
+ <div class="hb-bars">${days.map(d=>{const v=S.nz.log[iso(d)];return`<span><i style="height:${v?v*20:4}%;background:${v?['#9DBF9E','#A8D5A0','#FFD66B','#FFA27F','#E8957F'][v-1]:'#eee2cd'}"></i><small>${'SMTWTFS'[d.getDay()]}</small></span>`}).join('')}</div></div>
  <h4 class="hb-h4">What's working for you</h4><div class="hb-card">${work.length||S.nz.mine.length?`<ul class="hb-work">${work.map(([n])=>`<li>${n[0]} ${esc(n[1])}</li>`).join('')}${S.nz.mine.map((m,i)=>`<li>⭐ ${esc(m)} <button class="hb-x" data-act="delmine" data-v="${i}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:'<p class="hb-hint">Mark tips below as “Helped” and they’ll collect here.</p>'}
  <form class="hb-add" data-form="mine"><input name="v" placeholder="Something that works for you…" required maxlength="70"><button>Save</button></form></div>
  <h4 class="hb-h4">Comfort ideas to try</h4>${HB_NAUSEA.map((n,i)=>{const v=S.nz.tried[i];return`<div class="hb-tip ${v=='y'?'y':v=='n'?'n':''}"><i>${n[0]}</i><div><b>${esc(n[1])}</b><p>${esc(n[2])}</p><div class="hb-tb"><button data-act="nz" data-i="${i}" data-v="y" class="${v=='y'?'on':''}">Helped</button><button data-act="nz" data-i="${i}" data-v="n" class="${v=='n'?'on':''}">Not for me</button></div></div></div>`}).join('')}
@@ -667,7 +667,7 @@ loadBump();
 <script>
 (async function(){
   await Heaps.start({});
-  if (Heaps.status==='wrongcode') return HUI.lockScreen({key:'baby',name:'Baby',a:'#FF6B4A',b:'#7BC6A4',ink:'#3A2140',bg:'#FFF6E5'});
+  if (Heaps.status==='wrongcode') return HUI.lockScreen({key:'baby',name:'Baby',a:'#E8957F',b:'#9DBF9E',ink:'#3E2C23',bg:'#FFF6EC'});
   document.title='heaps Baby';
   document.getElementById('hbGear').onclick=()=>HUI.settingsSheet('baby');
   window.HB_BOOT();
