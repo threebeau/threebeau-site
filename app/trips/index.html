@@ -65,7 +65,7 @@
 .tg2{display:inline-block;font:600 11.5px Fredoka,sans-serif;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);margin-left:4px;vertical-align:1px}
 .fromwx{display:block;font-size:12px;opacity:.6}
 @media(min-width:700px){.wide2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide2>.card{margin-bottom:0}}
-</style></head><body>
+.jr{border-top:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);margin-top:10px;padding-top:10px}.card.today .dayh{margin-bottom:4px}</style></head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
 <script>
 (async function () {
@@ -349,8 +349,14 @@
     let h = `<div class="card hero"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="sub">${st.k === 'now' ? 'On the trip' : st.k === 'past' ? 'Past trip' : 'Next up'}</small><h1>${esc(t.emoji || '')} ${esc(t.name)}</h1><div class="sub">${esc(t.place || '')}${t.place ? ' · ' : ''}${range(t)}</div></div><button class="btn sm" id="et">Edit</button></div>
       <div class="big">${st.big}</div><div class="sub">${st.sub}</div>
       <div class="who">${g.map(p => `<span>${esc(p.name)}${p.guest ? ' (guest)' : ''}</span>`).join('') || '<span>Add who\'s going</span>'}</div></div>`;
+    // today on the trip
+    if (st.k === 'now') {
+      const td = H.list('t.plan').filter(p => p.trip === t.id && p.date === t0()).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')), nowT = new Date().toTimeString().slice(0, 5), nx = td.find(p => p.time && p.time >= nowT), jr = H.list('t.journal').find(j => j.trip === t.id && j.date === t0());
+      h += `<div class="card today"><div class="dayh"><b class="f">Today \u00B7 Day ${diff(t.from, t0()) + 1}</b>${nx ? `<span class="tag">Next: ${tm(nx.time)}</span>` : ''}</div>${td.map(p => `<div class="row click" data-tpi="${p.id}"><span class="tm">${tm(p.time) || 'Any time'}</span><div class="em">${(PK[p.kind] || PK.other)[0]}</div><div class="gr">${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`).join('') || '<p class="note" style="margin:4px 0">Nothing planned today. Enjoy it.</p>'}
+        <div class="jr"><b class="f" style="font-size:15px">Best part of today?</b><div class="add" style="margin-top:6px"><input id="jri" value="${esc(jr ? jr.text : '')}" placeholder="Saw a sea turtle at the beach"><button class="btn sm a" id="jrs">${jr ? 'Update' : 'Save'}</button></div></div></div>`;
+    }
     // confirmations
-    h += `<div class="h"><h2>Confirmations</h2><button class="btn sm a" id="ac">+ Add</button></div>`;
+    h += `<div class="h"><h2>Confirmations</h2><div style="display:flex;gap:6px"><button class="btn sm smb" id="snc">&#128247; Snap &#10024;</button><button class="btn sm a" id="ac">+ Add</button></div></div>`;
     h += confs.length ? confs.map(c => { const k = CK[c.kind] || CK.other, q = c.addr || c.title;
       return `<div class="card cf"><div class="trow" style="margin-bottom:8px"><div class="em">${k[0]}</div><div class="gr" style="flex:1;min-width:0"><b class="f">${esc(c.title || k[1])}</b><small style="display:block;opacity:.6">${k[1]}</small></div><button class="ib" data-ec="${c.id}" aria-label="Edit">&#9998;</button></div>
       ${c.code ? `<div class="ln"><div class="gr"><small>Confirmation</small><span class="code">${esc(c.code)}</span></div><button class="cpy go" data-cp="${esc(c.code)}" data-w="Confirmation">Copy</button></div>` : ''}
@@ -358,6 +364,12 @@
       ${c.phone ? `<div class="ln"><div class="gr"><small>Phone</small>${esc(c.phone)}</div><button class="cpy" data-cp="${esc(c.phone)}" data-w="Phone">Copy</button><a class="cpy" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">Call</a></div>` : ''}
       ${c.note ? `<p class="note" style="margin-top:4px">${esc(c.note)}</p>` : ''}</div>`; }).join('')
       : `<div class="card soft"><p class="empty" style="padding:14px 6px">Add flight, rental car and lodging confirmation numbers here. One tap copies them. No more digging through email at the rental car counter.</p></div>`;
+    // documents
+    const docs = H.list('t.docs'), ppl = g, endD = t.to || t.from;
+    const docRows = ppl.map(p => { const dd = docs.filter(d => d.who === p.key); return { p, dd }; });
+    const warn = d => { if (!d.exp) return ''; if (endD && d.exp < endD) return 'bad'; if (t.intl && endD && diff(endD, d.exp) < 183) return 'bad'; if (diff(t0(), d.exp) < 120) return 'soon'; return ''; };
+    const bad = docs.filter(d => ppl.some(p => d.who === p.key) && warn(d) === 'bad');
+    h += `<div class="h"><h2>IDs and documents</h2><button class="btn ghost sm" id="dcs">${t.intl ? 'International' : 'In the US'}</button></div><div class="card soft">${bad.length ? `<p class="note" style="color:#B23A17;font-weight:600;margin:0 0 6px">${bad.length} document${bad.length > 1 ? 's' : ''} expire${bad.length > 1 ? '' : 's'} too soon for this trip${t.intl ? ' (many countries want 6 months left)' : ''}.</p>` : ''}${docRows.map(({ p, dd }) => `<div class="row click" data-doc="${esc(p.key)}"><div class="gr">${esc(p.name)}<small>${dd.length ? dd.map(d => esc(d.kind) + (d.exp ? ' \u00B7 ' + (warn(d) === 'bad' ? 'expires ' + fmt(d.exp, { month: 'short', year: 'numeric' }) : 'good until ' + fmt(d.exp, { month: 'short', year: 'numeric' })) : '')).join(' \u2022 ') : (t.intl ? 'Add passport' : 'Add ID or REAL ID')}</small></div>${dd.some(d => warn(d) === 'bad') ? '<span class="tag" style="background:#FBE3DC;color:#B23A17">Check</span>' : dd.length ? '<span class="tag">Set</span>' : '<span class="prog">Add</span>'}</div>`).join('') || '<p class="note">Add who\u2019s going to track IDs and passports.</p>'}<p class="note" style="margin:6px 0 0">Just the type and expiration date. Keep document numbers in a safe place, not here.</p></div>`;
     // budget + snacks
     const spent = H.list('b.tx').filter(x => x.trip === t.id), tot = spent.reduce((a, x) => a + (+x.amount || 0), 0), bud = +t.budget || 0;
     h += `<div class="h"><h2>Trip budget</h2>${bud ? `<small>${$$(bud)}</small>` : ''}</div><div class="card soft">
@@ -371,9 +383,11 @@
       <button class="btn w" id="snk">Send ${snacks.filter(s => !off.includes(s)).length} to heaps Kitchen</button></div>`;
     // smart features
     h += `<div class="card sm"><div class="smh"><h3 style="margin:0">&#10024; Smart features</h3><span class="smt">Smart feature</span></div>
-      <ul><li><b>Pack for the forecast.</b> Checks the real weather where you're going and adds rain jackets or swimsuits to everyone's list.</li><li><b>Find things near you.</b> Food and things to do near where you're staying, free and paid, picked for your kids' ages. "It's raining, what's indoors?" works too.</li></ul>
-      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button></div>
+      <ul><li><b>Snap a confirmation.</b> Screenshot the booking email and the codes, dates and addresses fill in.</li><li><b>Travel-day plan.</b> Works back from your flight or drive so you leave on time, with snacks and car seats handled.</li><li><b>Plan our days.</b> Fills open days around naps, using places you saved. Rainy-day swaps too.</li><li><b>Pack for the forecast.</b> Checks the real weather and adds rain jackets or swimsuits to everyone's list.</li><li><b>Find things near you.</b> Food and things to do near where you're staying, picked for your kids' ages.</li><li><b>Ask about the trip.</b> "Where can we go if it rains Thursday?"</li></ul>
+      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a confirmation &#10024;</button><button class="btn smb sm" id="tdy">Travel-day plan &#10024;</button><button class="btn smb sm" id="goPd">Plan our days &#10024;</button><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button><button class="btn smb sm" id="goAsk">Ask about the trip &#10024;</button></div>
       <p class="note">Smart features are automated (AI) and optional. Trips works great without them.</p>${smartFoot()}</div>`;
+    const jl = H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date));
+    if (jl.length) h += `<div class="h"><h2>Trip memories</h2><button class="btn ghost sm" id="shm">Share</button></div><div class="card soft">${jl.map(j => `<div class="row"><div class="gr"><small>Day ${diff(t.from, j.date) + 1} \u00B7 ${fmt(j.date)}</small>${esc(j.text)}</div></div>`).join('')}</div>`;
     // all trips
     h += `<div class="h"><h2>All trips</h2><button class="btn sm a" id="nt">+ New trip</button></div><div class="card soft">${ts.map(x => { const s2 = status(x); return `<div class="row click" data-tr="${x.id}"><div class="em">${esc(x.emoji || '&#129523;')}</div><div class="gr"><b class="f">${esc(x.name)}</b><small>${range(x)}${s2.k === 'soon' ? ' · in ' + diff(t0(), x.from) + ' day' + (diff(t0(), x.from) === 1 ? '' : 's') : s2.k === 'now' ? ' · happening now' : s2.k === 'past' ? ' · done' : ''}</small></div>${x.id === t.id ? '<span class="tag">Showing</span>' : '<span class="prog">Open</span>'}</div>`; }).join('')}</div>`;
     m.innerHTML = h;
@@ -387,6 +401,15 @@
       if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return; }
       if (id === 'snk') return sendSnacks(t);
       if (id === 'goPk') return app.go('pack');
+      if (id === 'snc' || id === 'snc2') return snapConf(t);
+      if (id === 'tdy') return travelDay(t);
+      if (id === 'shm') return shareText(t.name + ' memories', H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date)).map(j => 'Day ' + (diff(t.from, j.date) + 1) + ': ' + j.text).join('\n'));
+      if (id === 'goPd') return fillDays(t, false);
+      if (id === 'goAsk') return askTrip(t);
+      if (id === 'dcs') { H.put('t.trips', { id: t.id, intl: !t.intl }); return U.toast(!t.intl ? 'Marked international. Passports need 6 months left.' : 'Marked in the US'); }
+      if (id === 'jrs') { const v = m.querySelector('#jri').value.trim(); const jr = H.list('t.journal').find(j => j.trip === t.id && j.date === t0()); if (!v) return; H.put('t.journal', { id: jr && jr.id, trip: t.id, date: t0(), text: v }); return U.toast('Saved to your trip memories'); }
+      const tpi = e.target.closest('[data-tpi]'); if (tpi) return planSheet(H.get('t.plan', tpi.dataset.tpi), t);
+      const dc = e.target.closest('[data-doc]'); if (dc) return docSheet(dc.dataset.doc, (g.find(p => p.key === dc.dataset.doc) || {}).name || '', t);
       if (id === 'goMp') return app.go('map');
       if (id === 'sne') return U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { H.setting('t.settings', { snacks: s.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; });
       const cp = e.target.closest('[data-cp]'); if (cp) return copy(cp.dataset.cp, cp.dataset.w);
@@ -464,13 +487,19 @@
     for (let i = 0; i < n; i++) days.push(addDays(t.from, i));
     const sorted = d => items.filter(p => p.date === d).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
     const row = p => { const k = PK[p.kind] || PK.other; return `<div class="row click" data-pi="${p.id}"><span class="tm">${tm(p.time) || 'Any time'}</span><div class="em">${k[0]}</div><div class="gr">${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`; };
-    let h = `<div class="h"><h2>${esc(t.name)} plan</h2><small>${n} day${n > 1 ? 's' : ''}</small></div><button class="btn w a" id="ap" style="margin-bottom:12px">+ Add to the plan</button>`;
+    let h = `<div class="h"><h2>${esc(t.name)} plan</h2><button class="btn ghost sm" id="shp">Share plan</button></div><div class="grid2" style="margin-bottom:12px"><button class="btn a" id="ap">+ Add to the plan</button><button class="btn smb" id="fd">Plan open days &#10024;</button></div>
+      <div class="add" style="margin-bottom:14px"><input id="tq" placeholder="Ask about the trip: What if it rains Thursday?"><button class="btn smb" id="tqg">Ask &#10024;</button></div>`;
     const loose = items.filter(p => !days.includes(p.date));
     if (loose.length) h += `<div class="card"><div class="dayh"><b class="f">Needs a day</b><small>Dates changed</small></div>${loose.map(row).join('')}</div>`;
-    h += days.map((d, i) => { const its = sorted(d); return `<div class="card ${d === t0() ? 'today' : 'soft'}"><div class="dayh"><b class="f">Day ${i + 1} · ${fmt(d)}</b>${d === t0() ? '<span class="tag">Today</span>' : `<button class="btn ghost sm" data-ad="${d}">+ Add</button>`}</div>${its.map(row).join('') || `<p class="note" style="margin:2px 0 4px">${i === 0 ? 'Travel day. Add flights, the drive or check-in.' : i === n - 1 && n > 1 ? 'Heading home. Add check-out and the trip back.' : 'Nothing planned yet. Downtime counts too.'}</p>`}</div>`; }).join('');
+    h += days.map((d, i) => { const its = sorted(d); return `<div class="card ${d === t0() ? 'today' : 'soft'}"><div class="dayh"><b class="f">Day ${i + 1} · ${fmt(d)}</b><span style="display:flex;gap:6px">${d === t0() ? '<span class="tag">Today</span>' : ''}<button class="btn ghost sm" data-rain="${d}" title="Rainy-day plan">&#9748;&#10024;</button><button class="btn ghost sm" data-ad="${d}">+ Add</button></span></div>${its.map(row).join('') || `<p class="note" style="margin:2px 0 4px">${i === 0 ? 'Travel day. Add flights, the drive or check-in.' : i === n - 1 && n > 1 ? 'Heading home. Add check-out and the trip back.' : 'Nothing planned yet. Downtime counts too.'}</p>`}</div>`; }).join('');
     h += `<p class="note">Tap anything to edit it or move it to another day.</p>`;
     m.innerHTML = h;
+    m.querySelector('#tq').onkeydown = e => { if (e.key === 'Enter') m.querySelector('#tqg').click(); };
     m.onclick = e => {
+      if (e.target.id === 'fd') return fillDays(t, false);
+      if (e.target.id === 'tqg') { const q = m.querySelector('#tq').value.trim(); if (q) askTrip(t, q); return; }
+      if (e.target.id === 'shp') return shareText(t.name + ' plan', days.map((d, i) => 'Day ' + (i + 1) + ', ' + fmt(d) + '\n' + (sorted(d).map(p => '  ' + (p.time ? tm(p.time) + '  ' : '') + p.text + (p.note ? ' (' + p.note + ')' : '')).join('\n') || '  Free day')).join('\n\n'));
+      const rn = e.target.closest('[data-rain]'); if (rn) return fillDays(t, true, [rn.dataset.rain]);
       if (e.target.id === 'ap') return planSheet({ trip: t.id, date: t0() >= t.from && t0() <= t.to ? t0() : t.from }, t);
       const ad = e.target.closest('[data-ad]'); if (ad) return planSheet({ trip: t.id, date: ad.dataset.ad }, t);
       const pi = e.target.closest('[data-pi]'); if (pi) planSheet(H.get('t.plan', pi.dataset.pi), t);
@@ -491,6 +520,79 @@
       if (!p.id) s.querySelector('[name=text]').focus();
       s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return s.querySelector('[name=text]').focus(); H.put('t.plan', { id: p.id, trip: p.trip, text: f.text, date: f.date, time: f.time, note: f.note, kind }); close(); };
       const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete', () => { H.del('t.plan', p.id); close(); });
+    });
+  }
+
+  // ---------- SMART + EXTRAS ----------
+  function shareText(title, text) {
+    if (navigator.share) return navigator.share({ title, text }).catch(() => { });
+    copy(text, title);
+  }
+  function peopleBands(t) { return going(t).map(p => ({ name: p.name, age: p.age == null ? null : p.age, band: band(p.age), guest: !!p.guest })); }
+  async function snapConf(t) {
+    const res = await HSmart.snap('conf_photo', { year: U.pd(t.from || t0()).getFullYear() }, 'Reading your confirmation…'); if (!res) return;
+    const its = (Array.isArray((res.result || {}).items) ? res.result.items : []).filter(x => x && (x.title || x.code));
+    if (!its.length) return U.toast('We couldn’t read a confirmation in that photo. Try a clearer screenshot.');
+    const KM = { flight: 'flight', lodging: 'stay', car: 'car', activity: 'fun', campsite: 'stay', other: 'other' };
+    U.sheet(`<h2>Found ${its.length === 1 ? 'this' : 'these'}</h2><p class="note" style="margin-bottom:10px">Check the codes against your email before you rely on them.</p>${its.map((x, i) => `<label class="card soft" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" data-i="${i}" checked style="margin-top:4px"><span style="flex:1"><b class="f">${esc(x.title || 'Confirmation')}</b>${x.code ? `<span class="code" style="display:block;font-size:18px">${esc(x.code)}</span>` : ''}<small style="display:block;opacity:.7">${[x.date ? fmt(x.date) + (x.time ? ' ' + tm(x.time) : '') : '', x.address, x.phone, x.site ? 'Site ' + x.site : '', x.notes].filter(Boolean).map(esc).join(' · ')}</small></span></label>`).join('')}
+      <label class="fld ck"><input type="checkbox" id="toplan" checked><span>Add dates and times to the plan too</span></label><button class="btn w a" id="sv">Save</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { let n = 0; const tp = s.querySelector('#toplan').checked;
+        s.querySelectorAll('[data-i]').forEach(cb => { if (!cb.checked) return; const x = its[+cb.dataset.i]; n++;
+          H.put('t.conf', { trip: t.id, kind: KM[x.kind] || 'other', title: x.title || '', code: x.code || '', addr: x.address || '', phone: x.phone || '', note: [x.site ? 'Site ' + x.site : '', x.notes].filter(Boolean).join(' · ') });
+          if (tp && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) H.put('t.plan', { trip: t.id, date: x.date, time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', text: x.kind === 'lodging' ? 'Check in: ' + (x.title || '') : x.title || 'Confirmation', note: x.code ? 'Confirmation ' + x.code : '', kind: KM[x.kind] || 'other' });
+          if (tp && x.kind === 'lodging' && /^\d{4}-\d{2}-\d{2}$/.test(x.end_date || '')) H.put('t.plan', { trip: t.id, date: x.end_date, time: '', text: 'Check out: ' + (x.title || ''), note: '', kind: 'stay' });
+        }); close(); U.toast(n + ' saved'); };
+    });
+  }
+  function travelDay(t) {
+    const fl = H.list('t.plan').filter(p => p.trip === t.id && p.date === t.from && p.kind === 'flight').sort((a, b) => (a.time || '').localeCompare(b.time || ''))[0];
+    U.sheet(`<h2>Travel-day plan</h2><p class="note" style="margin-bottom:10px">Tell us when you leave and we’ll work backward.</p>
+      <div class="pills" id="md"><button type="button" class="pill ${fl || !t.drive ? 'on' : ''}" data-m="fly">&#9992;&#65039; Flying</button><button type="button" class="pill ${!fl && t.drive ? 'on' : ''}" data-m="drive">&#128663; Driving</button></div>
+      <div class="grid2"><label class="fld"><span>Date</span><input type="date" name="date" value="${t.from || t0()}"></label><label class="fld"><span>Flight time or when to hit the road</span><input type="time" name="time" value="${fl && fl.time || '08:00'}"></label></div>
+      <div class="grid2"><label class="fld"><span>Airport or starting point</span><input name="from" placeholder="RDM" value="${esc(t.airport || '')}"></label><label class="fld"><span>Minutes to the airport</span><input name="mins" inputmode="numeric" value="${esc(t.driveMins || 30)}"></label></div>
+      <label class="fld ck"><input type="checkbox" name="bags" checked><span>Checking bags</span></label><label class="fld ck"><input type="checkbox" name="intl" ${t.intl ? 'checked' : ''}><span>International</span></label>
+      <label class="fld"><span>Anything else?</span><input name="notes" placeholder="Dog to the sitter first, 4am wake-up is fine"></label><button class="btn w smb" id="go">Make the plan &#10024;</button>`, (s, close) => {
+      let mode = s.querySelector('#md .on').dataset.m; s.querySelector('#md').onclick = e => { const b = e.target.closest('.pill'); if (!b) return; mode = b.dataset.m; s.querySelectorAll('#md .pill').forEach(x => x.classList.toggle('on', x === b)); };
+      s.querySelector('#go').onclick = async () => { const f = U.form(s); H.put('t.trips', { id: t.id, airport: f.from, driveMins: +f.mins || 0 }); close();
+        let res; try { res = await HSmart.run('travel_day', { depart: f.date + ' ' + f.time, mode, airport: f.from, drive_minutes: +f.mins || 0, checked_bags: !!f.bags, international: !!f.intl, people: peopleBands(t), notes: f.notes }, 'Working back from departure…'); } catch (e) { return; }
+        const r = res.result || {}, st = (r.steps || []).filter(x => x && x.what);
+        U.sheet(`<h2>${esc(r.title || 'Travel day')}</h2><div class="card soft">${st.map(x => `<div class="row"><span class="tm">${tm(x.time)}</span><div class="gr">${esc(x.what)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div></div>`).join('')}</div>${(r.tips || []).length ? `<ul style="margin:8px 0 12px 18px;padding:0">${r.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<button class="btn w a" id="add">Add to ${fmt(f.date)}</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s2, c2) => {
+          s2.querySelector('#add').onclick = () => { st.forEach(x => H.put('t.plan', { trip: t.id, date: f.date, time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', text: x.what, note: x.note || '', kind: /airport|flight|board|security/i.test(x.what) ? 'flight' : /drive|car|road|leave/i.test(x.what) ? 'drive' : 'other' })); c2(); U.toast('Added to your plan'); };
+        }); };
+    });
+  }
+  async function fillDays(t, rainy, only) {
+    if (!t.from) return U.toast('Set your dates first');
+    const n = diff(t.from, t.to || t.from) + 1, all = []; for (let i = 0; i < n; i++) all.push(addDays(t.from, i));
+    const items = H.list('t.plan').filter(p => p.trip === t.id), open = only || all.filter((d, i) => i > 0 && i < n - 1 && items.filter(p => p.date === d).length < 2);
+    if (!open.length) return U.toast('Every day already has plans. Tap ☔ on a day for a rainy-day plan.');
+    let res; try { res = await HSmart.run('trip_days', { trip: { name: t.name, place: t.place, start: t.from, end: t.to, stay: t.stay }, days: open, existing: items.filter(p => open.includes(p.date)).map(p => ({ date: p.date, time: p.time, text: p.text })), places: H.list('t.places').filter(p => p.trip === t.id).map(p => ({ name: p.name, type: p.type, note: p.note })), people: peopleBands(t), rainy: !!rainy, ask: '' }, rainy ? 'Finding indoor plans…' : 'Planning your days…'); } catch (e) { return; }
+    const r = res.result || {}, ds = (r.days || []).filter(d => d && open.includes(d.date) && Array.isArray(d.items));
+    if (!ds.length) return U.toast('Nothing came back. Try again in a minute.');
+    const KM = { food: 'food', fun: 'fun', rest: 'other', travel: 'drive', outdoors: 'fun', rainy: 'fun' };
+    U.sheet(`<h2>${rainy ? 'Rainy-day plan' : 'Ideas for your days'}</h2><p class="note" style="margin-bottom:10px">Uncheck anything you don’t want.</p>${ds.map(d => `<div class="card soft"><div class="dayh"><b class="f">${fmt(d.date)}</b></div>${d.items.map((x, i) => `<label class="row" style="gap:8px"><input type="checkbox" data-d="${d.date}" data-i="${i}" checked><span class="tm">${tm(x.time)}</span><div class="gr">${esc(x.title)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div></label>`).join('')}</div>`).join('')}${r.tip ? `<p class="note">${esc(r.tip)}</p>` : ''}
+      ${rainy ? '<label class="fld ck"><input type="checkbox" id="rpl"><span>Replace what’s already planned that day</span></label>' : ''}<button class="btn w a" id="add">Add to the plan</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
+      s.querySelector('#add').onclick = () => { const rpl = s.querySelector('#rpl') && s.querySelector('#rpl').checked; let k = 0;
+        if (rpl) items.filter(p => open.includes(p.date)).forEach(p => H.del('t.plan', p.id));
+        s.querySelectorAll('[data-d]').forEach(cb => { if (!cb.checked) return; const d = ds.find(x => x.date === cb.dataset.d), x = d.items[+cb.dataset.i]; H.put('t.plan', { trip: t.id, date: d.date, time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', text: x.title, note: x.note || '', kind: KM[x.kind] || 'fun' }); k++; });
+        close(); U.toast(k + ' added to your plan'); };
+    });
+  }
+  async function askTrip(t, q) {
+    if (!q) return U.sheet(`<h2>Ask about the trip</h2><label class="fld"><input id="q" placeholder="Where can we go if it rains Thursday?"></label><button class="btn w smb" id="go">Ask &#10024;</button>`, (s, close) => { const go = () => { const v = s.querySelector('#q').value.trim(); if (v) { close(); askTrip(t, v); } }; s.querySelector('#go').onclick = go; s.querySelector('#q').onkeydown = e => { if (e.key === 'Enter') go(); }; s.querySelector('#q').focus(); });
+    let res; try { res = await HSmart.run('trip_ask', { question: q, trip: { name: t.name, place: t.place, start: t.from, end: t.to, stay: t.stay }, plan: H.list('t.plan').filter(p => p.trip === t.id).map(p => ({ date: p.date, time: p.time, text: p.text })), places: H.list('t.places').filter(p => p.trip === t.id).map(p => p.name), people: peopleBands(t) }, 'Thinking…'); } catch (e) { return; }
+    const r = res.result || {};
+    U.sheet(`<p class="note" style="margin:0">${esc(q)}</p><h2 style="margin-top:4px;font-size:20px">${esc(r.reply || '')}</h2>${(r.ideas || []).length ? `<div class="card soft">${r.ideas.map(x => `<div class="row"><div class="gr">${esc(x)}</div><button class="btn ghost sm" data-ia="${esc(x)}">+ Plan</button></div>`).join('')}</div>` : ''}<p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
+      s.onclick = e => { const b = e.target.closest('[data-ia]'); if (b) { close(); planSheet({ trip: t.id, date: t0() >= t.from && t0() <= t.to ? t0() : t.from, text: b.dataset.ia, kind: 'fun' }, t); } };
+    });
+  }
+  function docSheet(who, name, t) {
+    const dd = H.list('t.docs').filter(d => d.who === who), K = ['Passport', 'Passport card', 'REAL ID or license', 'Birth certificate', 'Global Entry or TSA PreCheck', 'Kid travel letter', 'Other'];
+    const row = d => `<div class="card soft" style="margin-bottom:8px"><div class="grid2"><label class="fld"><span>Document</span><select data-k>${K.map(k => `<option ${d.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label><label class="fld"><span>Expires</span><input type="date" data-e value="${esc(d.exp || '')}"></label></div>${d.id ? `<button type="button" class="btn ghost sm" data-x="${d.id}">Remove</button>` : ''}<input type="hidden" data-id value="${d.id || ''}"></div>`;
+    U.sheet(`<h2>${esc(name)}’s documents</h2><p class="note" style="margin-bottom:10px">Expiration dates only. ${t.intl ? 'For international trips, many countries want 6 months left on a passport.' : 'Adults flying in the US need a REAL ID or passport.'}</p><div id="dl">${(dd.length ? dd : [{ kind: t.intl ? 'Passport' : 'REAL ID or license' }]).map(row).join('')}</div><button class="btn ghost w" id="more" style="margin-bottom:10px">+ Another document</button><button class="btn w a" id="sv">Save</button>`, (s, close) => {
+      s.querySelector('#more').onclick = () => s.querySelector('#dl').insertAdjacentHTML('beforeend', row({ kind: 'Other' }));
+      s.querySelector('#dl').onclick = e => { const x = e.target.closest('[data-x]'); if (x) { H.del('t.docs', x.dataset.x); x.closest('.card').remove(); } };
+      s.querySelector('#sv').onclick = () => { s.querySelectorAll('#dl .card').forEach(c => { const id = c.querySelector('[data-id]').value, k = c.querySelector('[data-k]').value, e2 = c.querySelector('[data-e]').value; if (!e2 && !id) return; H.put('t.docs', { id: id || undefined, who, kind: k, exp: e2 }); }); close(); U.toast('Saved'); };
     });
   }
 

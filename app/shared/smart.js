@@ -87,6 +87,7 @@
 
   // Canned answers for tests (no server, no cost).
   function mock(kind, input) {
+    input = Object.assign({ recipes: [{}], slots: ['d'], cats: ['Groceries'] }, input || {});
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const R = {
       recipe_new: { name: 'Honey garlic chicken and rice', serves: '4', time: '30 min', tags: ['dinner', 'easy', 'kid favorite'], ingredients: ['1.5 lb chicken thighs', '1 cup rice', '3 tbsp honey', '3 tbsp soy sauce', '3 cloves garlic', '1 bag frozen broccoli'], steps: ['Start the rice.', 'Brown the chicken, about 6 minutes a side.', 'Stir in honey, soy and garlic and simmer 3 minutes.', 'Steam the broccoli and serve it all over rice.'], note: '' },
@@ -128,5 +129,22 @@
 
   function sourcesHTML(src) { if (!src || !src.length) return ''; const e = window.HUI ? HUI.esc : (s => s); return `<p class="sm-src">Sources: ${src.slice(0, 6).map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener">${e((s.title || s.url).slice(0, 40))}</a>`).join(' · ')}</p>`; }
 
-  window.HSmart = { ask, run, usage, trialLine, busy, sourcesHTML, DISCLAIM, mock: !!MOCK };
+  // Pick a photo, shrink it and run a photo kind. Resolves with the result, or null if cancelled or failed.
+  function shrinkImg(file) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8).split(',')[1]); };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
+    });
+  }
+  function snap(kind, input, text) {
+    return new Promise(done => {
+      const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
+      f.onchange = async () => { const file = f.files && f.files[0]; f.remove(); if (!file) return done(null);
+        let data; try { data = await shrinkImg(file); } catch (e) { window.HUI && HUI.toast("We couldn't open that photo. Try another one."); return done(null); }
+        try { done(await run(kind, Object.assign({}, input || {}, { image: { data, media_type: 'image/jpeg' } }), text)); } catch (e) { done(null); } };
+      f.click();
+    });
+  }
+  window.HSmart = { ask, run, snap, usage, trialLine, busy, sourcesHTML, DISCLAIM, mock: !!MOCK };
 })();

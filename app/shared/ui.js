@@ -25,7 +25,7 @@
   }
   function form(el) { const o = {}; el.querySelectorAll('[name]').forEach(i => { o[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return o; }
 
-  function familySheet(ak) {
+  function familySheet(ak, editId) {
     ak = ak || (document.body.dataset.app || '');
     const food = !['budget', 'baby'].includes(ak), guests = ['kitchen', 'camp', 'trips'].includes(ak) || !ak;
     const draw = (s) => {
@@ -34,6 +34,7 @@
     };
     sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button>`, (s) => {
       draw(s);
+      if (editId) setTimeout(() => { const b = s.querySelector('[data-ed="' + editId + '"]'); if (b) b.click(); }, 0);
       s.addEventListener('click', e => {
         const ed = e.target.closest('[data-ed]'); if (!ed && e.target.id !== 'fadd') return;
         const p = ed ? H.get('fam.people', ed.dataset.ed) : {};
