@@ -72,6 +72,14 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px;margin-bottom:12px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
 .mk-tag{display:inline-block;font:700 11px Fredoka,sans-serif;background:#FBE3CF;color:#8A4B1F;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .mk-due{display:flex;gap:8px;margin:-2px 0 10px}.mk-due .btn{flex:1;white-space:nowrap}
+#prtK{display:none}
+@media print{body.printingK>*:not(#prtK){display:none!important}body.printingK #prtK{display:block!important;color:#222;font:11pt/1.45 Inter,Arial,sans-serif;background:#fff}
+#prtK h1{font:700 22pt Fredoka,Arial,sans-serif;margin:0}#prtK .pk-head p{margin:2pt 0 10pt;color:#666}
+#prtK .pk-plan{width:100%;border-collapse:collapse;margin-bottom:14pt;font-size:10pt}#prtK .pk-plan td{border-bottom:1px solid #ddd;padding:3pt 6pt}#prtK .pk-plan td:first-child{width:22%;font-weight:600}#prtK .pk-plan td:nth-child(2){width:16%;color:#666}
+#prtK .pk-r{break-inside:avoid;page-break-inside:avoid;border-top:2px solid #222;padding-top:8pt;margin-top:12pt}#prtK h2{font:700 16pt Fredoka,Arial,sans-serif;margin:0}#prtK .pk-meta{color:#666;margin:2pt 0 6pt;font-size:10pt}
+#prtK .pk-cols{display:grid;grid-template-columns:1fr 1.6fr;gap:16pt}#prtK h3{font:700 11pt Fredoka,Arial,sans-serif;margin:4pt 0}#prtK ul,#prtK ol{margin:0;padding-left:16pt}#prtK li{margin:2pt 0}
+#prtK .pk-foot{margin-top:18pt;color:#999;font-size:9pt;text-align:center}
+@page{margin:0.6in}}
 </style></head><body>
 <script src="icons.js"></script>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
@@ -619,7 +627,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       </div></section>`;
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
-    h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div><button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
+    const wkHasR = [0, 1, 2, 3, 4, 5, 6].some(k => mealsOn(U.iso(addDays(mon, k))).some(x => x.recipe && rec(x.recipe)));
+    h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}<button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
     const dow = (t.getDay() + 6) % 7;
 
     m.innerHTML = h; U.startWire(m, 'kitchen', KSTEPS); if (wkOff === 0) guide(m);
@@ -634,6 +643,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const w = e.target.closest('[data-wk]'); if (w) { wkOff += +w.dataset.wk; return app.rerender(); }
       const p = e.target.closest('[data-plan]'); if (p) return planSheet(...p.dataset.plan.split('|'));
       const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('k.meals', ml.dataset.meal));
+      if (e.target.closest('#prw')) return printWeek(mon);
       if (e.target.id === 'wl') { const ents = []; for (let k = 0; k < 7; k++) { const di = U.iso(addDays(mon, k)); if (wkOff === 0 && U.pd(di) < U.today()) continue; mealsOn(di).forEach(x => { const r = rec(x.recipe); ents.push(r ? { r } : { text: x.text, from: x.text }); }); } return shopReview('Shopping for ' + (wkOff === 0 ? 'the rest of this week' : 'that week'), ents); }
     };
   }
@@ -907,6 +917,28 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
 
   // Takes 1 of each pantry item the recipe uses, and puts anything that hits its keep level on the list.
+
+  // ---------- PRINT THIS WEEK'S RECIPES ----------
+  function printWeek(mon) {
+    const SL = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snack' }, order = { b: 0, l: 1, d: 2, s: 3 }, seen = {}, plan = [], recs = [];
+    for (let k = 0; k < 7; k++) { const d = addDays(mon, k), di = U.iso(d);
+      mealsOn(di).slice().sort((a, b) => (order[a.slot] || 0) - (order[b.slot] || 0)).forEach(x => { const r = x.recipe && rec(x.recipe), when = DAYS[d.getDay()] + ' ' + (SL[x.slot] || '').toLowerCase();
+        plan.push([DAYS[d.getDay()].slice(0, 3) + ' ' + (d.getMonth() + 1) + '/' + d.getDate(), SL[x.slot] || '', r ? r.name : x.text || '']);
+        if (r) { if (!seen[r.id]) { seen[r.id] = []; recs.push(r); } seen[r.id].push(when); } }); }
+    if (!recs.length) return U.toast('No recipes planned this week yet');
+    const lines = v => (Array.isArray(v) ? v : String(v || '').split(/\n+/)).map(x => typeof x === 'string' ? x : x.t || x.text || '').map(x => x.trim()).filter(Boolean);
+    const wk = mon.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    let html = `<div class="pk-head"><h1>This week&rsquo;s recipes</h1><p>Week of ${wk}</p></div>
+      <table class="pk-plan">${plan.map(p => `<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join('')}</table>`;
+    html += recs.map(r => `<section class="pk-r"><h2>${esc(r.name)}</h2><p class="pk-meta">${[seen[r.id].join(', '), r.serves ? 'Serves ' + esc(r.serves) : '', r.time ? esc(r.time) : ''].filter(Boolean).join(' · ')}</p>
+      <div class="pk-cols"><div><h3>Ingredients</h3><ul>${lines(r.ingredients).map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>
+      <div><h3>Steps</h3><ol>${lines(r.steps).map(i => `<li>${esc(i)}</li>`).join('')}</ol>${lines(r.tips).length ? `<h3>Tips</h3><ul>${lines(r.tips).map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div></div></section>`).join('');
+    html += `<p class="pk-foot">heaps kitchen</p>`;
+    let a = document.getElementById('prtK'); if (!a) { a = document.createElement('div'); a.id = 'prtK'; document.body.appendChild(a); }
+    a.innerHTML = html; document.body.classList.add('printingK');
+    const done = () => { document.body.classList.remove('printingK'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); setTimeout(() => window.print(), 150);
+  }
   // ---------- MAKE IT OR BUY IT ----------
   function goneLow(p, quiet) {
     const nm = p.name.toLowerCase();
