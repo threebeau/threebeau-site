@@ -164,8 +164,9 @@
     const installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
     window.HUIHome = { installed: !!installed, phone: ios || android, show: () => show(true) };
-    if (installed || (!ios && !android)) { try { localStorage.setItem(key, '1'); } catch (e) { } return; }
+    if ((installed || (!ios && !android)) && !/[?&]welcome=1/.test(location.search)) { try { localStorage.setItem(key, '1'); } catch (e) { } return; }
     let seen = false; try { seen = !!localStorage.getItem(key) || /[?&]nowelcome/.test(location.search); } catch (e) { seen = true; }
+    if (/[?&]welcome=1/.test(location.search)) seen = false;
     if (seen) return;
     let tries = 0;
     const wait = () => {
@@ -177,7 +178,7 @@
     function show(again) {
       const nm = /^heaps/i.test(document.title || '') ? 'heaps' + document.title.slice(5) : 'heaps app';
       const crios = /CriOS|FxiOS|EdgiOS/.test(ua);
-      const steps = ios ? (crios
+      const steps = (ios || !android) ? (crios
         ? ['Look up at the top right of the address bar and tap the <b>Share</b> button', 'Scroll down and tap <b>Add to Home Screen</b>', 'Tap <b>Add</b>. Your app now lives on your phone with its own icon']
         : ['Look down in the <b>bottom right-hand corner</b> and tap the <b>&bull;&bull;&bull;</b> button (or the <b>Share</b> button)', 'Tap <b>Share</b>, then <b>Add to Home Screen</b> (you may need to tap <b>View More</b>)', 'Tap <b>Add</b>. Your app now lives on your phone with its own icon'])
         : ['Tap the <b>&#8942;</b> menu in the top right corner', 'Tap <b>Add to Home screen</b> or <b>Install app</b>', 'Tap <b>Install</b>. Your app now lives on your phone with its own icon'];
