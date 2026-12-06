@@ -84,6 +84,9 @@ a.btn{text-decoration:none;display:inline-block}
 .code{font:700 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;word-break:break-all}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.hgrid .btn{margin:0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center}
 @media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:12px}.two>*{margin-bottom:0}}
+.sf-911{border:2px solid #C8402A;background:#FFF3EE}.sf-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.sf-top small{display:block;opacity:.7;font-size:13px}.sf-top .btn{background:#C8402A!important;color:#fff!important;white-space:nowrap}
+.sf-where{font:700 17px/1.3 Fredoka,sans-serif;background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0 8px}.sf-where small{font:500 13px Inter,sans-serif;opacity:.7}.sf-big{font:700 18px Fredoka,sans-serif}
+.bk-row{display:flex;gap:8px;flex-wrap:wrap}
 </style><script src="icons.js"></script>
 </head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
@@ -91,7 +94,7 @@ a.btn{text-decoration:none;display:inline-block}
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
   const app = { key: 'camp', name: 'Campfire Crew', a: '#E2622B', b: '#234A36', ink: '#16261D', bg: '#F3E9D2',
-    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['spots', '&#128205;', 'Spots']] };
+    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['spots', '&#128205;', 'Spots']] };
 
   // ---------- helpers ----------
   const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
@@ -1023,7 +1026,88 @@ a.btn{text-decoration:none;display:inline-block}
   // live countdowns
   setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => { const [a, b] = cdText(new Date(el.dataset.cd) - new Date()); const c = el.querySelector('.cd'); if (c) c.innerHTML = `<b>${a}</b><small>${b}</small>`; }), 30000);
 
-  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, spots }[t] || tripsTab)(m);
+
+  // ---------- SAFETY ----------
+  const KIT = ['Bandages, all sizes', 'Gauze pads and medical tape', 'Antiseptic wipes', 'Tweezers (splinters and ticks)', 'Blister pads', 'Kids\' pain and fever medicine', 'Adult pain reliever', 'Antihistamine for allergies', 'Any prescription meds and inhalers', 'Sunscreen and bug spray', 'Burn gel', 'Instant cold pack', 'Elastic wrap', 'Small scissors', 'Whistle for each kid', 'Headlamp with spare batteries', 'Emergency blanket', 'Charged battery pack'];
+  const CARRIERS = [['v', 'Verizon', 'https://www.verizon.com/coverage-map/'], ['a', 'AT&T', 'https://www.att.com/maps/wireless-coverage.html'], ['t', 'T-Mobile', 'https://www.t-mobile.com/coverage/coverage-map']];
+  const telH = n => String(n || '').replace(/[^\d+]/g, '');
+  function areaNotes(t) {
+    const sp = spotOf(t), q = [t.camp, t.name, sp && sp.area, sp && sp.notes].filter(Boolean).join(' ').toLowerCase(), out = [];
+    if (/beach|coast|ocean|shore|bay|harbor|harris|tillicum|cape|seaside|cannon|newport|florence|brookings|lincoln city|dunes/.test(q)) out.push(['&#127754;', 'Ocean safety', 'Never turn your back on the ocean. Sneaker waves can run far up the beach with no warning. Keep kids above the wet sand line and off logs near the water. Know which way is uphill if a tsunami siren sounds or the ground shakes.']);
+    if (/lake|river|creek|reservoir|falls|clear lake|crater/.test(q)) out.push(['&#128167;', 'Water safety', 'Life jackets on kids near the water, even for wading. One grown-up is the water watcher at all times, phone down. Mountain lakes and rivers stay cold all summer.']);
+    if (/forest|national|mountain|wilderness|sawtooth|crater|cascade|pine|woods|camp/.test(q)) out.push(['&#127794;', 'In the woods', 'Store food, coolers and trash in the car or a locker at night. Give every kid a whistle: three blasts means "I need help." Teach them to hug a tree and stay put if they get lost. Check for ticks each night.']);
+    out.push(['&#128293;', 'Fire', 'Fire jobs always with a grown-up. Drown, stir and feel the ashes until they are cold before bed or leaving. Check fire rules in At Camp before you light one.']);
+    return out;
+  }
+  function planText(t) {
+    const sf = t.saf || {};
+    return [`Our camping plan: ${tname(t)}`, `Where: ${t.camp || ''}${t.site ? ', site ' + t.site : ''}`, `When: ${range(t)}`, crew(t).length ? `Who: ${crew(t).map(p => p.name).join(', ')}` : '', sf.car ? `Car: ${sf.car}` : '', sf.home ? `Heading home: ${sf.home}` : `Heading home: ${fd(t.end || t.start)}`, t.phone ? `Campground phone: ${t.phone}` : '', sf.cellBack ? `Where we get signal: ${sf.cellBack}` : '', `If you haven't heard from us by ${sf.by || 'the evening after we get home'}, please call the campground, then the ranger station${sf.ranger ? ' (' + sf.ranger + ')' : ''}.`].filter(Boolean).join('\n');
+  }
+  function safety(m) {
+    const t = curTrip(); if (!t) return noTrip(m, 'Emergency info for every trip');
+    const sf = t.saf || {}, sp = spotOf(t), kitDone = S().kitDone || [], kit = S().kit || KIT;
+    const erName = sf.erName || t.er || '', where = whereOf(t) || t.camp || '';
+    let h = tripBar(t);
+    h += `<div class="card sf-911"><div class="sf-top"><div><b class="f">In an emergency, call 911</b><small>Tell them where you are first:</small></div><a class="btn a" href="tel:911">Call 911</a></div>
+      <div class="sf-where">${esc(t.camp || 'Your campground')}${t.site ? ', site ' + esc(t.site) : ''}${sp && sp.area ? '<br><small>' + esc(sp.area) + '</small>' : ''}<span id="gps">${sf.gps ? '<br><small>GPS ' + esc(sf.gps) + '</small>' : ''}</span></div>
+      <div class="bk-row"><button class="btn ghost sm" id="sfGps">&#128205; Get our exact spot</button><button class="btn ghost sm" id="sfCopy">Copy where we are</button></div>
+      <p class="note" style="margin:6px 0 0">911 often works with weak signal, and in many areas you can text 911 when a call won't go through.</p></div>`;
+    h += `<div class="card"><div class="h" style="margin:0 0 6px"><b class="f" style="font-size:19px">&#127973; Nearest emergency room</b><button class="btn ghost sm" id="sfEr">${erName ? 'Edit' : 'Add'}</button></div>
+      ${erName ? `<div class="sf-big">${esc(erName)}</div>${sf.erAddr ? `<p class="note" style="margin:2px 0">${esc(sf.erAddr)}</p>` : ''}${sf.erDrive ? `<p class="note" style="margin:2px 0">About ${esc(sf.erDrive)} from camp</p>` : ''}
+        <div class="bk-row" style="margin-top:8px">${sf.erPhone ? `<a class="btn sm" href="tel:${telH(sf.erPhone)}">Call</a>` : ''}<a class="btn sm" target="_blank" rel="noopener" href="${maps(sf.erAddr || erName)}">Directions</a></div>`
+        : `<p class="note" style="margin:0 0 8px">Look it up before you go, while you have signal. Write down the name and how long the drive is.</p><a class="btn sm" target="_blank" rel="noopener" href="${maps('emergency room near ' + where)}">Find the nearest ER on the map</a>`}
+      ${sf.uc ? `<p class="note" style="margin:10px 0 0"><b>Urgent care:</b> ${esc(sf.uc)}</p>` : ''}</div>`;
+    const nums = [['Poison Control', '1-800-222-1222', 'Free, 24/7, nationwide']].concat(t.phone ? [['Campground', t.phone, '']] : []).concat(sf.ranger ? [['Ranger station', sf.ranger, '']] : []).concat((sf.nums || []).map(x => [x.n, x.p, '']));
+    h += `<div class="card"><div class="h" style="margin:0 0 6px"><b class="f" style="font-size:19px">&#128222; Key numbers</b><button class="btn ghost sm" id="sfNum">+ Add</button></div>
+      ${nums.map(([n, p, sub], i) => `<div class="row"><div class="gr"><b>${esc(n)}</b><small>${esc(p)}${sub ? ' · ' + esc(sub) : ''}</small></div><a class="btn sm" href="tel:${telH(p)}">Call</a>${i >= nums.length - (sf.nums || []).length ? `<button class="btn ghost sm" data-rmnum="${i - (nums.length - (sf.nums || []).length)}">&times;</button>` : ''}</div>`).join('')}
+      ${!sf.ranger ? '<p class="note" style="margin:8px 0 0">Add the ranger station or land office for this area under + Add.</p>' : ''}</div>`;
+    h += `<div class="card"><div class="h" style="margin:0 0 6px"><b class="f" style="font-size:19px">&#128246; Cell signal</b><button class="btn ghost sm" id="sfCell">Edit</button></div>
+      ${CARRIERS.map(([k, n, u]) => `<div class="row"><div class="gr"><b>${n}</b><small>${esc((sf.cell || {})[k] || 'Not noted yet')}</small></div><a class="btn ghost sm" target="_blank" rel="noopener" href="${u}">Map</a></div>`).join('')}
+      ${sf.cellBack || (sp && sp.cell) ? `<p class="note" style="margin:8px 0 0"><b>Where signal comes back:</b> ${esc(sf.cellBack || sp.cell)}</p>` : '<p class="note" style="margin:8px 0 0">Note where signal comes back (a turnout, the town, the store) so everyone knows where to drive to call.</p>'}</div>`;
+    const pre = [['map', 'Download an offline map of the area'], ['shot', 'Screenshot this Safety page'], ['told', 'Send our plan to someone at home'], ['bat', 'Charge phones and battery packs'], ['kit', 'First aid kit is packed']], pd = sf.pre || [];
+    h += `<div class="card"><b class="f" style="font-size:19px">&#9989; Before you lose signal</b>
+      ${pre.map(([k, n]) => `<div class="row ${pd.includes(k) ? 'done' : ''}"><button class="chk ${pd.includes(k) ? 'on' : ''}" data-pre="${k}"></button><div class="gr">${n}</div></div>`).join('')}
+      <button class="btn w a" id="sfTell" style="margin-top:10px">Send our plan to someone</button></div>`;
+    h += `<div class="h"><h2 style="font-size:20px">&#128735; Know before you go</h2></div>` + areaNotes(t).map(([i, n, d]) => `<div class="card sm"><b class="f">${i} ${n}</b><p class="note" style="margin:4px 0 0;opacity:.85">${d}</p></div>`).join('');
+    const nd = kit.filter(x => kitDone.includes(x)).length;
+    h += `<div class="card"><div class="h" style="margin:0 0 6px"><b class="f" style="font-size:19px">&#129657; First aid kit</b><small>${nd}/${kit.length}</small></div>
+      ${kit.map((x, i) => `<div class="row ${kitDone.includes(x) ? 'done' : ''}"><button class="chk ${kitDone.includes(x) ? 'on' : ''}" data-kit="${i}"></button><div class="gr">${esc(x)}</div><button class="btn ghost sm" data-kitx="${i}" aria-label="Remove">&times;</button></div>`).join('')}
+      <div class="bk-row" style="margin-top:8px"><input id="kitNew" placeholder="Add an item" style="flex:1;min-width:0"><button class="btn sm" id="kitAdd">Add</button></div>
+      <button class="btn ghost sm" id="kitReset" style="margin-top:8px">Uncheck all for the next trip</button></div>`;
+    h += `<p class="note">This page is a planner, not medical advice. Always confirm details with the campground or ranger station.</p>`;
+    m.innerHTML = h;
+    const save = o => { H.put('c.trips', { id: t.id, saf: Object.assign({}, t.saf || {}, o) }); keepY(app.rerender); };
+    const setS = o => { H.setting('c.settings', Object.assign({}, S(), o)); keepY(app.rerender); };
+    m.onclick = async e => {
+      const g = e.target.closest('button, a'); if (!g) return;
+      if (g.id === 'sfGps') { if (!navigator.geolocation) return U.toast('This phone can\'t share its location'); U.toast('Finding you…'); navigator.geolocation.getCurrentPosition(pos => { const v = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); save({ gps: v }); U.toast('Saved your exact spot'); }, () => U.toast('Location is off. Turn it on in Settings to use this.'), { enableHighAccuracy: true, timeout: 15000 }); }
+      if (g.id === 'sfCopy') { const txt = [t.camp + (t.site ? ', site ' + t.site : ''), sp && sp.area, sf.gps ? 'GPS ' + sf.gps : ''].filter(Boolean).join('. '); try { await navigator.clipboard.writeText(txt); U.toast('Copied'); } catch (x) { U.toast(txt); } }
+      if (g.id === 'sfTell') { const txt = planText(t); if (navigator.share) { try { await navigator.share({ text: txt }); } catch (x) { return; } } else { try { await navigator.clipboard.writeText(txt); U.toast('Plan copied. Paste it into a text.'); } catch (x) { } } const p = (t.saf || {}).pre || []; if (!p.includes('told')) save({ pre: p.concat('told') }); }
+      if (g.id === 'sfEr') U.sheet(`<h2>Nearest emergency room</h2>
+        <label class="fld"><span>Hospital name</span><input name="erName" value="${esc(erName)}" placeholder="St. Charles Bend"></label>
+        <label class="fld"><span>Address</span><input name="erAddr" value="${esc(sf.erAddr)}" placeholder="Street, town"></label>
+        <div class="grid2"><label class="fld"><span>Phone</span><input name="erPhone" inputmode="tel" value="${esc(sf.erPhone)}"></label><label class="fld"><span>Drive from camp</span><input name="erDrive" value="${esc(sf.erDrive)}" placeholder="35 min"></label></div>
+        <label class="fld"><span>Closest urgent care (optional)</span><input name="uc" value="${esc(sf.uc)}" placeholder="Name and town"></label>
+        <a class="btn w ghost" target="_blank" rel="noopener" href="${maps('emergency room near ' + where)}" style="margin-bottom:8px">Look it up on the map</a>
+        <button class="btn w a" id="ok">Save</button>`, (s, close) => { s.querySelector('#ok').onclick = () => { const f = U.form(s); close(); save(f); }; });
+      if (g.id === 'sfNum') U.sheet(`<h2>Add a number</h2>
+        <label class="fld"><span>Ranger station or land office</span><input name="ranger" inputmode="tel" value="${esc(sf.ranger)}" placeholder="Phone number"></label>
+        <p class="note" style="margin:0 0 10px">Or add anyone else:</p>
+        <div class="grid2"><label class="fld"><span>Name</span><input name="n" placeholder="Grandma, campground host…"></label><label class="fld"><span>Phone</span><input name="p" inputmode="tel"></label></div>
+        <button class="btn w a" id="ok">Save</button>`, (s, close) => { s.querySelector('#ok').onclick = () => { const f = U.form(s), o = { ranger: f.ranger }; if (f.n && f.p) o.nums = (sf.nums || []).concat({ n: f.n, p: f.p }); close(); save(o); }; });
+      if (g.dataset.rmnum != null) { const l = (sf.nums || []).slice(); l.splice(+g.dataset.rmnum, 1); save({ nums: l }); }
+      if (g.id === 'sfCell') U.sheet(`<h2>Cell signal at ${esc(t.camp || 'camp')}</h2><p class="note" style="margin-bottom:10px">Check each carrier's map before you go, or ask the campground. Reviews often mention signal too.</p>
+        ${CARRIERS.map(([k, n]) => `<label class="fld"><span>${n}</span><input name="c_${k}" value="${esc((sf.cell || {})[k])}" placeholder="None at site, 1 bar at the store…"></label>`).join('')}
+        <label class="fld"><span>Where signal comes back</span><input name="cellBack" value="${esc(sf.cellBack || (sp && sp.cell) || '')}" placeholder="Top of the hill on the highway, 10 min"></label>
+        <button class="btn w a" id="ok">Save</button>`, (s, close) => { s.querySelector('#ok').onclick = () => { const f = U.form(s); close(); save({ cell: { v: f.c_v, a: f.c_a, t: f.c_t }, cellBack: f.cellBack }); }; });
+      if (g.dataset.pre) { const p = (t.saf || {}).pre || []; save({ pre: p.includes(g.dataset.pre) ? p.filter(x => x !== g.dataset.pre) : p.concat(g.dataset.pre) }); }
+      if (g.dataset.kit != null) { const x = kit[+g.dataset.kit]; setS({ kitDone: kitDone.includes(x) ? kitDone.filter(y => y !== x) : kitDone.concat(x) }); }
+      if (g.dataset.kitx != null) { const l = kit.slice(); l.splice(+g.dataset.kitx, 1); setS({ kit: l }); }
+      if (g.id === 'kitAdd') { const v = m.querySelector('#kitNew').value.trim(); if (v) setS({ kit: kit.concat(v) }); }
+      if (g.id === 'kitReset') setS({ kitDone: [] });
+    };
+  }
+  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, spots }[t] || tripsTab)(m);
   U.shell(app);
 })();
 </script></body></html>

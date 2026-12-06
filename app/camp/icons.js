@@ -5,7 +5,7 @@
     '✨': 'sparkle', '⛺': 'tent', '\u{1F3D5}': 'tent', '\u{1F392}': 'backpack', '\u{1F373}': 'pan', '\u{1F525}': 'fire', '\u{1F4CD}': 'pin', '\u{1F4CC}': 'pin',
     '\u{1F332}': 'tree', '\u{1F333}': 'tree', '\u{1F690}': 'van', '\u{1F699}': 'van', '\u{1F3EE}': 'lantern', '\u{1F514}': 'bell', '\u{1F9ED}': 'compass',
     '\u{1F9CA}': 'cooler', '\u{1F97E}': 'boot', '\u{1F327}': 'rain', '☔': 'rain', '☀': 'sun', '\u{1F3A1}': 'wheel', '\u{1F4CB}': 'checklist', '✅': 'checklist',
-    '\u{1F376}': 'bottle', '\u{1FAB5}': 'wood', '\u{1F361}': 'smore'
+    '\u{1F376}': 'bottle', '\u{1FAB5}': 'wood', '\u{1F361}': 'smore', '\u{1FA79}': 'firstaid', '\u{1F9F0}': 'firstaid', '⛑': 'lifering', '\u{1F6DF}': 'lifering', '\u{1F4DE}': 'phone', '☎': 'phone', '\u{1F3E5}': 'hospital'
   };
   var base = (document.currentScript && document.currentScript.src || '').replace(/icons\.js.*$/, '') + 'icons/';
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
