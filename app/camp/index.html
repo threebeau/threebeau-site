@@ -87,6 +87,26 @@ a.btn{text-decoration:none;display:inline-block}
 .sf-911{border:2px solid #C8402A;background:#FFF3EE}.sf-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.sf-top small{display:block;opacity:.7;font-size:13px}.sf-top .btn{background:#C8402A!important;color:#fff!important;white-space:nowrap}
 .sf-where{font:700 17px/1.3 Fredoka,sans-serif;background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0 8px}.sf-where small{font:500 13px Inter,sans-serif;opacity:.7}.sf-big{font:700 18px Fredoka,sans-serif}
 .bk-row{display:flex;gap:8px;flex-wrap:wrap}
+.pp{background:#fff;color:#16261D;padding:22px;border-radius:6px;font-family:'Hanken Grotesk',sans-serif}.pp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F28C38;padding-bottom:8px;margin-bottom:14px;gap:10px}.pp-h small{font:700 11px Fredoka,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2F6FB0}.pp-h h1{font:700 24px Fredoka,sans-serif;margin:0}.pp-who{text-align:right;font:700 16px Fredoka,sans-serif}.pp-who span{display:block;font:500 12px 'Hanken Grotesk',sans-serif;opacity:.7}
+.bk-safe{background:#FFF4E0;border:2px solid #F2C98A}.bk-safe p{margin:4px 0 10px;font-size:14.5px;line-height:1.4;opacity:.85}
+.bk-hero small{font:700 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--b)}.bk-hero h2{margin:2px 0 4px}.bk-hero p{margin:0 0 10px;opacity:.8}.bk-acts{display:flex;flex-wrap:wrap;gap:8px}.bk-add{cursor:pointer}
+.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.bk-tile{border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit}
+.bk-pg{border-radius:14px;padding:7px 7px 9px;box-shadow:0 3px 10px rgba(30,42,68,.12)}.bk-ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E9E3D6;touch-action:none}.bk-ph>img{width:100%;height:100%;object-fit:cover;display:block}.bk-miss{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:12px;opacity:.6}
+.bk-st{position:absolute;aspect-ratio:1;display:flex;align-items:center;justify-content:center;pointer-events:none}.bk-ph.big .bk-st{pointer-events:auto;cursor:grab}.bk-st img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.bk-st span{font-size:clamp(14px,7vw,64px);line-height:1}.bk-tile .bk-st span{font-size:22px}.bk-st.sel{outline:2px dashed #F28C38;outline-offset:2px;border-radius:8px}
+.bk-cap{margin:7px 3px 0;font:600 13.5px/1.25 Fredoka,sans-serif}.bk-cap.empty{opacity:.4;font-weight:500}.bk-ph.big+.bk-cap{font-size:17px}
+.bk-pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}.bk-pal button{border:0;background:#fff;border-radius:12px;aspect-ratio:1;padding:5px;font-size:22px;display:flex;align-items:center;justify-content:center}.bk-pal img{width:100%;height:100%;object-fit:contain}
+.bk-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-demo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;opacity:.85;margin:4px 0 10px}.bk-demo .bk-cap{font-size:11px}
+.bkp-cover{text-align:center}.bkp-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.bkp-col img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.bkp-cover h1{font:700 34px Fredoka,sans-serif;margin:0}.bkp-cover p{margin:6px 0}.bkp-who{opacity:.7}.bkp-page h2{font:700 20px Fredoka,sans-serif;border-bottom:3px solid #F28C38;padding-bottom:6px;margin:0 0 12px}.bkp-two{display:grid;gap:14px}.bkp-two .bk-pg{box-shadow:none;border:1px solid #E5DCCB}.bkp-two .bk-ph{aspect-ratio:4/3}.bkp-end{text-align:center;padding-top:40%}.bkp-end p{font:700 26px Fredoka,sans-serif}
+.hero.has-art{padding-top:0;overflow:hidden}.hero-art{position:relative;margin:0 -18px 14px;aspect-ratio:16/7;background:#E9DCC4}.hero-art img{width:100%;height:100%;object-fit:cover;display:block}.hero-art img:not([src]){visibility:hidden}.hero-chg{position:absolute;right:10px;bottom:10px;border:0;background:rgba(255,255,255,.92);color:#16261D;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:2.5px solid transparent;background:#fff;border-radius:14px;padding:4px;text-align:left;font:600 13px Fredoka,sans-serif;color:inherit}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.scgrid span{padding:0 4px}
+#prtArea{display:none}
+@media print{body.printing>*:not(#prtArea){display:none!important}body.printing #prtArea{display:block}#prtArea .pp{page-break-after:always;break-after:page;border-radius:0;padding:0.4in;box-shadow:none}#prtArea .pp:last-child{page-break-after:auto}#prtArea .pp-bingo div{font-size:14px}#prtArea .pp-h h1{font-size:30px}#prtArea .pp-hunt div{font-size:16px}#prtArea .pp-lines p{font-size:16px;padding-top:22px}#prtArea .pp-draw{height:260px}#prtArea .pp-draw.big{height:380px}body.printing{background:#fff}}
+.hero.scn{padding:0;min-height:250px;display:flex;align-items:flex-end;color:#fff;background:#234A36}.hero.scn:after{display:none}
+.hero.scn .scn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0!important}.scn-img:not([src]){visibility:hidden}
+.hero.scn:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(22,38,29,0) 25%,rgba(22,38,29,.55) 58%,rgba(22,38,29,.92) 100%)}
+.scn-txt{position:relative;z-index:2;padding:16px 18px 18px;width:100%;text-shadow:0 1px 8px rgba(0,0,0,.35)}.scn-txt p{opacity:.95}
+.scn-chg{position:absolute!important;z-index:3!important;right:10px;top:10px;border:0;background:rgba(255,255,255,.9);color:#16261D;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;cursor:pointer}
+.scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#fff;text-align:left;cursor:pointer}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.scgrid span{display:block;padding:5px 8px;font:600 13px Fredoka,sans-serif;color:var(--ink)}
 </style><script src="icons.js"></script>
 </head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
@@ -94,7 +114,7 @@ a.btn{text-decoration:none;display:inline-block}
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
   const app = { key: 'camp', name: 'Campfire Crew', a: '#E2622B', b: '#234A36', ink: '#16261D', bg: '#F3E9D2',
-    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['spots', '&#128205;', 'Spots']] };
+    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['book', '&#128247;', 'Book'], ['spots', '&#128205;', 'Spots']] };
 
   // ---------- helpers ----------
   const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
@@ -343,10 +363,10 @@ a.btn{text-decoration:none;display:inline-block}
     if (S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip, set up for the Beauchene family. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
     if (next) {
       const st = status(next), d = diff(todayI(), next.start);
-      h += `<div class="card hero camp" data-open="${next.id}" style="cursor:pointer"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
+      h += `<div class="card hero camp scn" data-open="${next.id}" style="cursor:pointer"><img class="scn-img" id="hart" alt=""><button class="scn-chg" id="hchg">&#128247; Change</button><div class="scn-txt"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
         <span class="big">${st === 'now' ? 'Night ' + (diff(next.start, todayI()) + 1) : d === 1 ? 'Tomorrow' : d + ' days'}</span>
-        <p><b>${esc(tname(next))}</b>${next.site ? ' · site ' + esc(next.site) : ''}<br>${range(next)} · ${setupOf(next.setup)[1]} · ${plural(headcount(next), 'person')}</p></div>`;
-    } else h += `<div class="card hero camp"><small style="font-weight:600">Campfire Crew</small><h1 style="margin:6px 0 4px">Feed everyone.<br>Find the tent stakes.</h1><p>Add your first trip and we'll build the gear list, the meal plan and the cooler plan around it.</p><button class="btn" id="nt">+ Plan a trip</button></div>`;
+        <p><b>${esc(tname(next))}</b>${next.site ? ' · site ' + esc(next.site) : ''}<br>${range(next)} · ${setupOf(next.setup)[1]} · ${plural(headcount(next), 'person')}</p></div></div>`;
+    } else h += `<div class="card hero camp scn"><img class="scn-img" src="scenes/forest.webp" alt=""><div class="scn-txt"><small style="font-weight:600">Campfire Crew</small><h1 style="margin:6px 0 4px">Feed everyone.<br>Find the tent stakes.</h1><p>Add your first trip and we'll build the gear list, the meal plan and the cooler plan around it.</p><button class="btn" id="nt">+ Plan a trip</button></div></div>`;
 
     // booking reminders
     const rs = H.list('c.remind').filter(r => !r.done).sort((a, b) => (a.opens || '').localeCompare(b.opens || ''));
@@ -369,8 +389,10 @@ a.btn{text-decoration:none;display:inline-block}
     h += up.length ? up.map(tripCard).join('') : `<div class="card soft"><p class="empty" style="padding:12px">No trips coming up. Tap <b>+ Trip</b> to add one.</p></div>`;
     if (past.length) h += `<div class="h"><h2 style="font-size:19px">Been there</h2></div>` + past.slice(0, 8).map(tripCard).join('');
     m.innerHTML = h;
+    if (next) heroArt(next).then(u => { const im = m.querySelector('#hart'); if (im) im.src = u; });
     m.onclick = e => {
       const id = e.target.id;
+      if (id === 'hchg') { e.stopPropagation(); return sceneSheet(next); }
       if (id === 'hideEg') return H.setting('c.settings', { example: false });
       if (id === 'nt' || id === 'nt2') return tripSheet({});
       if (id === 'nr') return remindSheet({});
@@ -1107,7 +1129,229 @@ a.btn{text-decoration:none;display:inline-block}
       if (g.id === 'kitReset') setS({ kitDone: [] });
     };
   }
-  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, spots }[t] || tripsTab)(m);
+  function twice(btn, msg, fn) { btn.onclick = () => { if (btn.dataset.armed) return fn(); btn.dataset.armed = 1; btn.textContent = msg; btn.style.color = '#B23A17'; btn.style.borderColor = '#B23A17'; }; }
+  // ---------- SCRAPBOOK ----------
+  const PB = { db: null, open() { return new Promise((res, rej) => { if (this.db) return res(this.db); if (!window.indexedDB) return rej('no idb'); const r = indexedDB.open('heaps-camp-book', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }); },
+    async get(k) { const db = await this.open(); return new Promise(res => { const q = db.transaction('ph').objectStore('ph').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); },
+    async put(k, v) { const db = await this.open(); return new Promise(res => { const tx = db.transaction('ph', 'readwrite'); tx.objectStore('ph').put(v, k); tx.oncomplete = res; tx.onerror = res; }); },
+    async del(k) { const db = await this.open(); return new Promise(res => { const tx = db.transaction('ph', 'readwrite'); tx.objectStore('ph').delete(k); tx.oncomplete = res; tx.onerror = res; }); } };
+  const PURL = {}, PMEM = {};
+  async function phUrl(id) { if (PURL[id] !== undefined) return PURL[id]; let b = PMEM[id] || null; if (!b) { try { b = await PB.get(id); } catch (e) { } } PURL[id] = b ? URL.createObjectURL(b) : null; return PURL[id]; }
+  function shrinkPh(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), img = new Image(); img.onload = () => { const mx = 1600, k = Math.min(1, mx / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', .85); }; img.onerror = () => { URL.revokeObjectURL(u); rej(); }; img.src = u; }); }
+  const STK_OLD = ['i:sun', 'i:beach', 'i:plane', 'i:car', 'i:camera', 'i:star', 'i:sparkle', 'i:party', 'i:taco', 'i:coffee', 'i:ferris', 'i:tree', 'i:pin', 'i:ticket', 'i:hotel', 'i:suitcase', 'i:partsun', 'i:rain', 'e:❤️', 'e:😂', 'e:🥰', 'e:😎', 'e:🌺', 'e:🐢', 'e:🌈', 'e:🍦'];
+  const STK = ['i:tent', 'i:fire', 'i:smore', 'i:lantern', 'i:compass', 'i:boot', 'i:tree', 'i:sun', 'i:partsun', 'i:rain', 'i:camera', 'i:sparkle', 'i:pin', 'i:van', 'i:backpack', 'i:pan', 'i:wood', 'i:drop', 'e:❤️', 'e:😂', 'e:🥰', 'e:😎', 'e:🐻', 'e:🦌', 'e:🦉', 'e:🌙', 'e:⭐', 'e:🐿️'];
+  const FRAMES = [['#FFFFFF', 'White'], ['#F3E9D2', 'Cream'], ['#FBE0CF', 'Peach'], ['#DCE6D5', 'Sage'], ['#16261D', 'Forest']];
+  const FRAMES_OLD = [['#FFFFFF', 'White'], ['#F3E9D2', 'Cream'], ['#FDE3CC', 'Peach'], ['#DCE8F5', 'Sky'], ['#16261D', 'Navy']];
+  const stH = (k, extra) => k.startsWith('i:') ? `<img src="icons/${k.slice(2)}.webp" alt="" draggable="false"${extra || ''}>` : `<span${extra || ''}>${k.slice(2)}</span>`;
+  const bookItems = t => H.list('c.book').filter(b => b.trip === t.id).sort((a, b) => (a.day || '').localeCompare(b.day || '') || (a.order || 0) - (b.order || 0));
+  const tripDays = t => { const out = []; if (t.start) { const d = U.pd(t.start), end = U.pd(t.end || t.start); for (let i = 0; i < 30 && d <= end; i++) { out.push(U.iso(d)); d.setDate(d.getDate() + 1); } } return out; };
+  const dayLabel = (t, d) => { const ds = tripDays(t), i = ds.indexOf(d); const nice = d ? U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No date'; return i >= 0 ? `Day ${i + 1} · ${nice}` : d && t.start && d < t.start ? 'Before the trip · ' + nice : d ? 'After · ' + nice : nice; };
+  function pageH(b, url, big) {
+    return `<div class="bk-pg" style="background:${b.fr || '#FFFFFF'};${(b.fr || '') === '#16261D' ? 'color:#F3E9D2' : ''}"><div class="bk-ph${big ? ' big' : ''}" data-bid="${b.id}">${url ? `<img src="${url}" alt="">` : '<div class="bk-miss">Photo is on the phone that took it</div>'}${(b.st || []).map((s, i) => `<div class="bk-st" data-si="${i}" style="left:${s.x}%;top:${s.y}%;width:${s.s || 18}%">${stH(s.k)}</div>`).join('')}</div>${b.cap ? `<p class="bk-cap">${esc(b.cap)}</p>` : big ? '' : '<p class="bk-cap empty">Add a caption</p>'}</div>`;
+  }
+  async function bookTab(m) {
+    const t = curTrip(); if (!t) return noTrip(m, 'Your camp scrapbook');
+    const items = bookItems(t), urls = {}; await Promise.all(items.map(async b => { urls[b.id] = await phUrl(b.id); }));
+    const groups = []; items.forEach(b => { const g = groups.find(x => x[0] === (b.day || '')); g ? g[1].push(b) : groups.push([b.day || '', [b]]); });
+    let h = `<div class="card bk-hero"><small>Our trip scrapbook</small><h2>${esc(tname(t))}</h2><p>${items.length ? items.length + (items.length === 1 ? ' page' : ' pages') + ' so far' : 'Snap photos as you go. Add a caption and some stickers, then share it or print it as a book when you get home.'}</p>
+      <div class="bk-acts"><label class="btn a sm bk-add">&#128247; Add photos<input type="file" accept="image/*" multiple id="bkf" hidden></label>${items.length ? '<button class="btn sm" id="bksh">Share</button><button class="btn ghost sm" id="bkpr">&#128424;&#65039; Print the book</button>' : ''}</div></div>`;
+    { const HS = window.HUIHome || {}; if (HS.phone && !HS.installed) h += `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`; }
+    h += groups.map(([d, list]) => `<div class="h"><h2 style="font-size:19px">${esc(dayLabel(t, d))}</h2></div><div class="bk-grid">${list.map(b => `<button class="bk-tile" data-open="${b.id}">${pageH(b, urls[b.id])}</button>`).join('')}</div>`).join('');
+    if (!items.length) h += `<div class="bk-demo">${['i:tent', 'i:smore', 'e:❤️'].map((k, i) => `<div class="bk-pg" style="background:${FRAMES[i][0]}"><div class="bk-ph"><div class="bk-miss">Your photo</div><div class="bk-st" style="left:${20 + i * 20}%;top:30%;width:28%">${stH(k)}</div></div><p class="bk-cap">${['Night 1. Tent is up!', 'Best s\'mores ever', 'Hike to the falls'][i]}</p></div>`).join('')}</div>`;
+    const HS = window.HUIHome || {};
+    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    if (0) h += HS.phone && !HS.installed
+      ? `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`
+      : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    m.innerHTML = h;
+    m.querySelector('#bkf').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; U.toast('Adding ' + fs.length + (fs.length === 1 ? ' photo…' : ' photos…')); const ds = tripDays(t), today = U.iso(U.today());
+      let n = 0; for (const f of fs) { try { const blob = await shrinkPh(f), d0 = U.iso(new Date(f.lastModified || Date.now())), day = ds.includes(d0) ? d0 : ds.includes(today) ? today : (d0 || today); const rec = H.put('c.book', { trip: t.id, day, cap: '', st: [], fr: FRAMES[n % 4][0], order: Date.now() + n }); PMEM[rec.id] = blob; PURL[rec.id] = undefined; try { await PB.put(rec.id, blob); } catch (x) { } n++; } catch (x) { } }
+      U.toast(n + (n === 1 ? ' photo' : ' photos') + ' added'); keepY(app.rerender); };
+    m.onclick = e => {
+      if (e.target.closest('#bksh')) return shareBook(t);
+      if (e.target.closest('#bkpr')) return printChoice(t);
+      if (e.target.closest('#bkhs')) return window.HUIHome && HUIHome.show();
+      const o = e.target.closest('[data-open]'); if (o) return bookEditor(t, H.get('c.book', o.dataset.open));
+    };
+  }
+  async function bookEditor(t, b) {
+    const url = await phUrl(b.id), ds = tripDays(t); let sel = (b.st || []).length - 1;
+    U.sheet(`<h2>Scrapbook page</h2><div id="bkp"></div><p class="note" style="margin:6px 0 8px">Tap a sticker to add it. Drag stickers to move them.</p>
+      <div class="bk-pal">${STK.map(k => `<button data-stk="${k}">${stH(k)}</button>`).join('')}</div>
+      <div class="bk-row"><button class="btn ghost sm" id="szm">Smaller</button><button class="btn ghost sm" id="szp">Bigger</button><button class="btn ghost sm" id="stx">Remove sticker</button></div>
+      <label class="fld"><span>Caption</span><input id="bkc" value="${esc(b.cap || '')}" placeholder="First s'more of the trip. Extra gooey." maxlength="140"></label>
+      <div class="grid2"><label class="fld"><span>Day</span><select id="bkd">${(ds.includes(b.day) || !b.day ? ds : [b.day].concat(ds)).map(d => `<option value="${d}" ${d === b.day ? 'selected' : ''}>${esc(dayLabel(t, d))}</option>`).join('') || `<option value="${b.day || ''}">${esc(dayLabel(t, b.day))}</option>`}</select></label>
+      <label class="fld"><span>Frame</span><select id="bkfr">${FRAMES.map(([c, n]) => `<option value="${c}" ${c === (b.fr || '#FFFFFF') ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      <div class="bk-row"><button class="btn ghost sm" id="mvu">&#8592; Earlier</button><button class="btn ghost sm" id="mvd">Later &#8594;</button></div>
+      <button class="btn w a" id="bkok">Done</button><button class="btn w" id="bkone" style="margin-top:8px">Share this page</button><button class="btn w ghost" id="bkdel" style="margin-top:8px">Delete page</button>`, (s, close) => {
+      const draw = () => { s.querySelector('#bkp').innerHTML = pageH(b, url, true); const ph = s.querySelector('.bk-ph');
+        ph.querySelectorAll('.bk-st').forEach(el => { const i = +el.dataset.si; el.classList.toggle('sel', i === sel);
+          el.onpointerdown = ev => { ev.preventDefault(); sel = i; s.querySelectorAll('.bk-st').forEach(z => z.classList.toggle('sel', z === el)); const r = ph.getBoundingClientRect(); el.setPointerCapture(ev.pointerId);
+            el.onpointermove = mv => { b.st[i].x = Math.max(-5, Math.min(95, (mv.clientX - r.left) / r.width * 100 - (b.st[i].s || 18) / 2)); b.st[i].y = Math.max(-5, Math.min(95, (mv.clientY - r.top) / r.height * 100 - (b.st[i].s || 18) / 2)); el.style.left = b.st[i].x + '%'; el.style.top = b.st[i].y + '%'; };
+            el.onpointerup = () => { el.onpointermove = null; }; }; }); };
+      draw();
+      const save = () => H.put('c.book', { id: b.id, st: b.st, cap: s.querySelector('#bkc').value.trim(), day: s.querySelector('#bkd').value, fr: s.querySelector('#bkfr').value });
+      s.querySelector('.bk-pal').onclick = e => { const k = e.target.closest('[data-stk]'); if (!k) return; b.st = (b.st || []).concat({ k: k.dataset.stk, x: 38 + Math.random() * 10, y: 38 + Math.random() * 10, s: 20 }); sel = b.st.length - 1; draw(); };
+      const size = d => { if (sel < 0 || !b.st[sel]) return; b.st[sel].s = Math.max(8, Math.min(50, (b.st[sel].s || 18) + d)); draw(); };
+      s.querySelector('#szm').onclick = () => size(-4); s.querySelector('#szp').onclick = () => size(4);
+      s.querySelector('#stx').onclick = () => { if (sel < 0 || !b.st[sel]) return; b.st.splice(sel, 1); sel = b.st.length - 1; draw(); };
+      s.querySelector('#bkfr').onchange = e => { b.fr = e.target.value; draw(); };
+      s.querySelector('#bkc').oninput = e => { b.cap = e.target.value; };
+      const mv = d => { const same = bookItems(t).filter(x => x.day === b.day), i = same.findIndex(x => x.id === b.id), j = i + d; if (j < 0 || j >= same.length) return; const a = same[i].order || 0, c = same[j].order || 0; H.put('c.book', { id: same[j].id, order: a }); b.order = c === a ? a + d : c; H.put('c.book', { id: b.id, order: b.order }); U.toast(d < 0 ? 'Moved earlier' : 'Moved later'); };
+      s.querySelector('#mvu').onclick = () => mv(-1); s.querySelector('#mvd').onclick = () => mv(1);
+      s.querySelector('#bkok').onclick = () => { save(); close(); };
+      s.querySelector('#bkone').onclick = async () => { save(); const f = await renderPage(t, Object.assign({}, b, { cap: s.querySelector('#bkc').value.trim() }), url); shareFiles([f], t); };
+      twice(s.querySelector('#bkdel'), 'Tap again to delete this page', () => { H.del('c.book', b.id); PB.del(b.id).catch(() => { }); delete PMEM[b.id]; PURL[b.id] = undefined; close(); });
+    });
+  }
+  const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  async function renderPage(t, b, url) {
+    const W = 1080, Hc = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hc; const x = c.getContext('2d'), dark = (b.fr || '') === '#16261D';
+    x.fillStyle = b.fr || '#FFFFFF'; x.fillRect(0, 0, W, Hc);
+    const P = 60, S = W - P * 2, img = await loadImg(url);
+    x.save(); x.beginPath(); x.roundRect ? x.roundRect(P, P, S, S, 28) : x.rect(P, P, S, S); x.clip();
+    if (img) { const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, P + (S - w) / 2, P + (S - h) / 2, w, h); } else { x.fillStyle = '#E9E3D6'; x.fillRect(P, P, S, S); }
+    for (const st of b.st || []) { const sz = S * (st.s || 18) / 100, sx = P + S * st.x / 100, sy = P + S * st.y / 100;
+      if (st.k.startsWith('i:')) { const si = await loadImg('icons/' + st.k.slice(2) + '.webp'); if (si) x.drawImage(si, sx, sy, sz, sz); } else { x.font = `${sz * .9}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; x.textBaseline = 'top'; x.fillText(st.k.slice(2), sx, sy); } }
+    x.restore();
+    x.fillStyle = dark ? '#F3E9D2' : '#16261D'; x.textBaseline = 'alphabetic'; x.font = '700 52px Fredoka, sans-serif'; x.textAlign = 'left';
+    const cap = b.cap || '', words = cap.split(' '); let line = '', y = P + S + 90, lines = 0;
+    for (const w of words) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > S && line) { x.fillText(line, P, y); y += 62; line = w; if (++lines >= 2) break; } else line = tst; } if (line && lines < 2) x.fillText(line, P, y);
+    x.font = '600 30px Fredoka, sans-serif'; x.globalAlpha = .6; x.fillText([t.camp || t.name, b.day ? U.pd(b.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''].filter(Boolean).join(' · '), P, Hc - 50); x.textAlign = 'right'; x.fillText('heaps campfire crew', W - P, Hc - 50); x.globalAlpha = 1;
+    return new Promise(res => c.toBlob(bl => res(new File([bl], 'scrapbook-' + (b.day || 'page') + '-' + b.id.slice(0, 4) + '.jpg', { type: 'image/jpeg' })), 'image/jpeg', .9));
+  }
+  async function shareFiles(files, t) {
+    if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title: (tname(t)) + ' scrapbook' }); } catch (e) { } return; }
+    files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
+    U.toast(files.length === 1 ? (/\.pdf$/.test(files[0].name) ? 'Saved your photo book PDF' : 'Saved the page') : 'Saved ' + files.length + ' pages');
+  }
+  async function shareBook(t) {
+    const items = bookItems(t); if (!items.length) return;
+    U.sheet(`<h2>Share the scrapbook</h2><p class="note" style="margin-bottom:10px">Each page goes out as a picture with its caption and stickers, ready to text to family.</p>
+      <button class="btn w a" id="sall">Share all ${items.length} ${items.length === 1 ? 'page' : 'pages'}</button>${tripDays(t).length ? `<label class="fld" style="margin-top:10px"><span>Or just one day</span><select id="sday"><option value="">Pick a day</option>${[...new Set(items.map(b => b.day))].map(d => `<option value="${d}">${esc(dayLabel(t, d))}</option>`).join('')}</select></label>` : ''}
+      <p class="note" style="margin-top:10px">Want one file? Use Print the book and choose Save as PDF.</p>`, (s, close) => {
+      const go = async list => { U.toast('Making ' + list.length + (list.length === 1 ? ' page…' : ' pages…')); const fs = []; for (const b of list.slice(0, 30)) fs.push(await renderPage(t, b, await phUrl(b.id))); close(); shareFiles(fs, t); };
+      s.querySelector('#sall').onclick = () => go(items);
+      const sd = s.querySelector('#sday'); if (sd) sd.onchange = () => { if (sd.value) go(items.filter(b => b.day === sd.value)); };
+    });
+  }
+  const BOOK_SIZES = [['sq8', 'Square photo book', '8 × 8 in', 8, 8], ['land', 'Landscape photo book', '11 × 8.5 in', 11, 8.5], ['port', 'Portrait photo book', '8.5 × 11 in', 8.5, 11]];
+  function printChoice(t) {
+    U.sheet(`<h2>Print the book</h2>
+      <button class="btn w a" id="pcHome">&#128424;&#65039; Print at home</button>
+      <p class="note" style="margin:6px 2px 16px">Regular paper, two photos to a page. Prints from your phone, or save it as a PDF from the print screen.</p>
+      <div class="h"><h2 style="font-size:18px">Make a photo book PDF</h2></div>
+      <p class="note" style="margin:0 2px 10px">One photo per page with its caption and stickers, plus a cover and an ending page, sized for photo book printers.</p>
+      ${BOOK_SIZES.map(z => `<button class="btn w ghost" data-bsz="${z[0]}" style="margin-bottom:8px;display:flex;justify-content:space-between"><span>${z[1]}</span><small style="opacity:.65">${z[2]}</small></button>`).join('')}
+      <p class="note" style="margin:8px 2px 0">Upload the PDF to any photo book printer that takes PDF uploads, or bring it to a local print shop. Check their size and page count rules first. Most need an even number of pages, so we add a blank page when needed.</p>`, (s, close) => {
+      s.querySelector('#pcHome').onclick = () => { close(); printBook(t); };
+      s.onclick = e => { const b = e.target.closest('[data-bsz]'); if (b) { close(); bookPdf(t, BOOK_SIZES.find(z => z[0] === b.dataset.bsz)); } };
+    });
+  }
+  let jspdfP = null;
+  const loadJsPDF = () => jspdfP || (jspdfP = new Promise((res, rej) => { if (window.jspdf) return res(window.jspdf.jsPDF); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = () => res(window.jspdf.jsPDF); sc.onerror = () => { jspdfP = null; rej(); }; document.head.appendChild(sc); }));
+  const DPI = 200;
+  function wrapText(x, text, maxW, maxLines) { const out = []; let line = ''; for (const w of String(text || '').split(' ')) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { out.push(line); line = w; if (out.length >= maxLines) return out; } else line = tst; } if (line && out.length < maxLines) out.push(line); return out; }
+  function coverDraw(x, img, bx, by, bw, bh, r) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, r) : x.rect(bx, by, bw, bh); x.clip(); if (img) { const k = Math.max(bw / img.width, bh / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); } else { x.fillStyle = '#E9E3D6'; x.fillRect(bx, by, bw, bh); } x.restore(); }
+  async function sizedPage(t, b, url, wi, hi) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), dark = (b.fr || '') === '#16261D', ink = dark ? '#F3E9D2' : '#16261D';
+    x.fillStyle = b.fr || '#FFFFFF'; x.fillRect(0, 0, W, Hh);
+    const P = Math.round(.5 * DPI), land = W > Hh * 1.15, capW = land ? W - P * 3 - (Hh - P * 2) : W - P * 2;
+    const S = land ? Hh - P * 2 : Math.min(W - P * 2, Hh - P * 2 - Math.round(1.5 * DPI)), px = land ? P : (W - S) / 2, py = P;
+    const img = await loadImg(url); coverDraw(x, img, px, py, S, S, S * .03);
+    x.save(); x.beginPath(); x.rect(px, py, S, S); x.clip();
+    for (const st of b.st || []) { const sz = S * (st.s || 18) / 100, sx = px + S * st.x / 100, sy = py + S * st.y / 100;
+      if (st.k.startsWith('i:')) { const si = await loadImg('icons/' + st.k.slice(2) + '.webp'); if (si) x.drawImage(si, sx, sy, sz, sz); } else { x.font = `${sz * .9}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; x.textBaseline = 'top'; x.fillText(st.k.slice(2), sx, sy); } }
+    x.restore();
+    x.fillStyle = ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    const fs = Math.round(.26 * DPI); x.font = `700 ${fs}px Fredoka, sans-serif`;
+    const lines = wrapText(x, b.cap, capW, land ? 6 : 2), cx = land ? px + S + P : px;
+    let y = land ? Hh / 2 - (lines.length * fs * 1.25) / 2 + fs : py + S + fs * 1.6;
+    lines.forEach(l => { x.fillText(l, cx, y); y += fs * 1.25; });
+    x.font = `600 ${Math.round(.13 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .6;
+    x.fillText(dayLabel(t, b.day), cx, land ? y + fs * .4 : Hh - P * .7); x.globalAlpha = 1;
+    return c.toDataURL('image/jpeg', .9);
+  }
+  async function coverPage(t, items, urls, wi, hi) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+    x.fillStyle = '#F3E9D2'; x.fillRect(0, 0, W, Hh);
+    const P = Math.round(.5 * DPI), g = Math.round(.08 * DPI), textH = Math.round(2.1 * DPI), side = Math.min((W - P * 2 - g) / 2, (Hh - P * 2 - textH - g) / 2), gx = (W - side * 2 - g) / 2;
+    const pics = items.slice(0, 4);
+    for (let i = 0; i < 4; i++) { const b = pics[i % Math.max(1, pics.length)]; coverDraw(x, b ? await loadImg(urls[b.id]) : null, gx + (i % 2) * (side + g), P + Math.floor(i / 2) * (side + g), side, side, side * .04); }
+    const range = t.start ? [t.start, t.end].filter(Boolean).map(d => U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })).join(' to ') : '';
+    x.textAlign = 'center'; x.fillStyle = '#16261D'; let y = P + side * 2 + g + Math.round(.75 * DPI);
+    x.font = `700 ${Math.round(.42 * DPI)}px Fredoka, sans-serif`; wrapText(x, tname(t), W - P * 2, 2).forEach(l => { x.fillText(l, W / 2, y); y += .5 * DPI; });
+    x.font = `600 ${Math.round(.17 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .75; x.fillText([t.camp && t.camp !== t.name ? t.camp : '', range].filter(Boolean).join(' · '), W / 2, y); y += .3 * DPI;
+    x.globalAlpha = .6; wrapText(x, crew(t).map(p => p.name).join(', '), W - P * 2, 2).forEach(l => { x.fillText(l, W / 2, y); y += .25 * DPI; }); x.globalAlpha = 1;
+    return c.toDataURL('image/jpeg', .9);
+  }
+  function plainPage(wi, hi, text, small) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+    x.fillStyle = '#F3E9D2'; x.fillRect(0, 0, W, Hh); x.fillStyle = '#16261D'; x.textAlign = 'center';
+    if (text) { x.font = `700 ${Math.round(.3 * DPI)}px Fredoka, sans-serif`; x.fillText(text, W / 2, Hh / 2); }
+    if (small) { x.font = `600 ${Math.round(.13 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .55; x.fillText(small, W / 2, Hh / 2 + .4 * DPI); x.globalAlpha = 1; }
+    return c.toDataURL('image/jpeg', .9);
+  }
+  async function bookPdf(t, z) {
+    const items = bookItems(t); if (!items.length) return;
+    const [, label, , wi, hi] = z; U.toast('Making your ' + label.toLowerCase() + '…');
+    let JsPDF; try { JsPDF = await loadJsPDF(); } catch (e) { return U.toast('We need a connection to make the PDF. Try again in a moment.'); }
+    const urls = {}; for (const b of items) urls[b.id] = await phUrl(b.id);
+    try { await document.fonts.load('700 40px Fredoka'); } catch (e) { }
+    const orient = wi > hi ? 'landscape' : 'portrait', doc = new JsPDF({ unit: 'in', format: [wi, hi], orientation: orient, compress: true });
+    const add = (data, first) => { if (!first) doc.addPage([wi, hi], orient); doc.addImage(data, 'JPEG', 0, 0, wi, hi, undefined, 'FAST'); };
+    add(await coverPage(t, items, urls, wi, hi), true);
+    let n = 1;
+    for (const b of items) { add(await sizedPage(t, b, urls[b.id], wi, hi)); n++; if (n % 5 === 0) U.toast('Made ' + (n - 1) + ' of ' + items.length + ' pages…'); }
+    add(plainPage(wi, hi, 'The end. Until the next one.', 'Made with heaps')); n++;
+    if (n % 2) add(plainPage(wi, hi, '', ''));
+    const name = (tname(t)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-photo-book-' + z[0] + '.pdf';
+    const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
+    shareFiles([file], t);
+  }
+  async function printBook(t) {
+    const items = bookItems(t); if (!items.length) return; U.toast('Getting your book ready…');
+    const urls = {}; for (const b of items) urls[b.id] = await phUrl(b.id);
+    const range = t.start ? [t.start, t.end].filter(Boolean).map(d => U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })).join(' to ') : '';
+    let html = `<section class="pp bkp-cover"><div class="bkp-col">${items.slice(0, 4).map(b => urls[b.id] ? `<img src="${urls[b.id]}" alt="">` : '').join('')}</div><h1>${esc(tname(t))}</h1><p>${esc([t.camp, range].filter(Boolean).join(' · '))}</p><p class="bkp-who">${crew(t).map(p => esc(p.name)).join(', ')}</p></section>`;
+    const groups = []; items.forEach(b => { const g = groups.find(x => x[0] === (b.day || '')); g ? g[1].push(b) : groups.push([b.day || '', [b]]); });
+    groups.forEach(([d, list]) => { for (let i = 0; i < list.length; i += 2) html += `<section class="pp bkp-page"><h2>${esc(dayLabel(t, d))}</h2><div class="bkp-two">${list.slice(i, i + 2).map(b => pageH(b, urls[b.id], true)).join('')}</div></section>`; });
+    html += `<section class="pp bkp-end"><p>The end. Until the next one.</p><small>Made with heaps</small></section>`;
+    let box = document.getElementById('prtArea'); if (!box) { box = document.createElement('div'); box.id = 'prtArea'; document.body.appendChild(box); }
+    box.innerHTML = html; document.body.classList.add('printing');
+    await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
+  }
+
+  // ---------- TRIP HEADER ART ----------
+  const SCENES = [['forest', 'Forest'], ['lake', 'Lake'], ['coast', 'Coast'], ['alpine', 'Mountains'], ['river', 'River'], ['desert', 'Desert'], ['trailer', 'Trailer camp'], ['stars', 'Under the stars']];
+  function autoScene(t) {
+    const sp = spotOf(t), q = [t.name, t.camp, sp && sp.area, sp && sp.notes].filter(Boolean).join(' ').toLowerCase(), m = re => re.test(q);
+    if (m(/beach|coast|ocean|shore|sea|harris|tillicum|cape|cannon|newport|florence|brookings|lincoln city|dunes|bay\b|harbor/)) return 'coast';
+    if (m(/desert|utah|moab|zion|arches|sedona|arizona|joshua|nevada|canyonlands|red rock|alvord|painted hills/)) return 'desert';
+    if (m(/lake|reservoir|pond|crater/)) return 'lake';
+    if (m(/river|creek|falls|tumalo|deschutes|canyon|fork/)) return 'river';
+    if (m(/mountain|alpine|sawtooth|ketchum|peak|meadow|glacier|teton|rainier|hood|sisters|wallowa/)) return 'alpine';
+    if (['trailer', 'fifth', 'popup'].includes(t.setup)) return 'trailer';
+    return 'forest';
+  }
+  const HURL = {};
+  async function heroArt(t) {
+    if (t.scene === 'own') { const k = 'hdr:' + t.id; if (HURL[k] === undefined) { let b = null; try { b = await PB.get(k); } catch (e) { } HURL[k] = b ? URL.createObjectURL(b) : null; } if (HURL[k]) return HURL[k]; }
+    return 'scenes/' + (t.scene && t.scene !== 'own' ? t.scene : autoScene(t)) + '.webp';
+  }
+  function sceneSheet(t) {
+    const cur = t.scene || '';
+    U.sheet(`<h2>Trip picture</h2><p class="note" style="margin-bottom:10px">Pick a scene, or use one of your own photos.</p>
+      <label class="btn w a" style="display:block;text-align:center;cursor:pointer;margin-bottom:10px">&#128247; Use my own photo<input type="file" accept="image/*" id="scf" hidden></label>
+      <div class="scgrid"><button data-sc="" class="${!cur ? 'on' : ''}"><img src="scenes/${autoScene(t)}.webp" alt=""><span>Pick for me</span></button>${SCENES.map(([k, n]) => `<button data-sc="${k}" class="${cur === k ? 'on' : ''}"><img src="scenes/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+      ${cur === 'own' ? '<button class="btn w ghost" id="scx" style="margin-top:10px">Stop using my photo</button>' : ''}<p class="note" style="margin-top:8px">Your own photo stays on this phone. Everyone else sees the scene.</p>`, (s, close) => {
+      s.querySelector('.scgrid').onclick = e => { const b = e.target.closest('[data-sc]'); if (!b) return; H.put('c.trips', { id: t.id, scene: b.dataset.sc }); close(); };
+      s.querySelector('#scf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const b = await shrinkPh(f); await PB.put('hdr:' + t.id, b); HURL['hdr:' + t.id] = undefined; H.put('c.trips', { id: t.id, scene: 'own' }); close(); } catch (x) { U.toast('We couldn\'t open that photo'); } };
+      const x = s.querySelector('#scx'); if (x) x.onclick = () => { PB.del('hdr:' + t.id).catch(() => { }); HURL['hdr:' + t.id] = undefined; H.put('c.trips', { id: t.id, scene: '' }); close(); };
+    });
+  }
+  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, book: bookTab, spots }[t] || tripsTab)(m);
   U.shell(app);
 })();
 </script></body></html>
