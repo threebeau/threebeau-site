@@ -157,6 +157,49 @@
     };
   }
 
+  // ---------- WORDING: say "you" instead of "family" when there are no kids ----------
+  function hasKids() {
+    try {
+      if (/\/baby\//.test(location.pathname)) return true; // a baby on the way counts
+      const f = H.setting('fam.info') || {};
+      if (f.kids === true || f.kids === false) return f.kids;
+      return H.list('fam.people').some(p => { const a = age(p); return a != null && a < 18; });
+    } catch (e) { return true; }
+  }
+  const NOKIDS = [
+    ['for your whole family', 'for everyone'], ['For the whole family', 'For everyone'], ['the whole family listens to', 'everyone listens to'],
+    ['to everyone in the family', 'to everyone'], ['made just for your family', 'made just for you'], ['We set it up around your family', 'We set it up around you'],
+    ['where your family plans the week and keeps', 'where you plan the week and keep'], ['Name them the way your family talks', 'Name them the way you talk'],
+    ['Add the things your family always forgets', 'Add the things you always forget'], ['rewrites this recipe for your family', 'rewrites this recipe for you'],
+    ["Add your family's favorites", 'Add your favorites'], ['Your family keeps everything.', 'Everyone else keeps everything.'],
+    ['private to your family', 'private to you'], ['shared only with your family', 'shared only with you'], ['separate from your family spending', 'separate from your everyday spending'],
+    ["your family's apps", 'your apps'], ["Open your family's ", 'Open your '], ['your family code', 'your app code'], ['Your family ref', 'Your ref'],
+    ['Family code not recognized', 'App code not recognized'], ['Family code', 'App code'], ['family code', 'app code'], ['part of the family yet', 'connected yet'],
+    ['Delete all family data', 'Delete all data'], ['added to your family', 'added to your people'], ['Add to family', 'Add'], ['+ Add family member', '+ Add someone'],
+    ['In your family', 'In your apps'], ['Your family', 'Your people'], ['Most families shop', 'Most people shop'], ['Families who shop', 'People who shop'],
+    ['Look for free family days.', 'Look for free days.'], ['Family movie night', 'Movie night'], ['family recipes', 'favorite recipes'], ['the view, the family.', 'the view, the crew.']
+  ];
+  const NKRE = new RegExp(NOKIDS.map(p => p[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), NKMAP = Object.fromEntries(NOKIDS);
+  const fixStr = t => t && t.indexOf('amil') > -1 ? t.replace(NKRE, m => NKMAP[m]) : t;
+  function fixNode(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { const v = fixStr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName)) return;
+    if (root.placeholder) { const v = fixStr(root.placeholder); if (v !== root.placeholder) root.placeholder = v; }
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    let n; while ((n = w.nextNode())) { if (n.nodeType === 3) { if (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName)) continue; const v = fixStr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.placeholder) { const v = fixStr(n.placeholder); if (v !== n.placeholder) n.placeholder = v; } }
+  }
+  (function wording() {
+    const start = () => {
+      let on = null;
+      const check = () => { if (!document.querySelector('#m, #hbApp .hb-body, .hb-body')) return; const k = hasKids(); if (k === on) return; on = k; if (!k) fixNode(document.body); };
+      const mo = new MutationObserver(ms => { if (on === null || on) { check(); if (on) return; } ms.forEach(m => { if (m.type === 'characterData') fixNode(m.target); else m.addedNodes.forEach(fixNode); }); });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+      check(); setInterval(check, 3000);
+    };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
+
   // ---------- FIRST-OPEN WELCOME (add to Home Screen) ----------
   (function welcome() {
     let key = 'heaps.welcome.' + (location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'app');
@@ -207,5 +250,5 @@
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
-  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();

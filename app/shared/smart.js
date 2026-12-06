@@ -28,7 +28,7 @@
     await H.session();
     let r;
     try {
-      r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + H.tok }, body: JSON.stringify({ vault: H.vid, kind, input }) });
+      r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + H.tok }, body: JSON.stringify({ vault: H.vid, kind, input: (window.HUI && HUI.hasKids && !HUI.hasKids()) ? Object.assign({}, input, { household: 'Adults only, no kids. Speak to them as "you". Never say "family" or mention kids.' }) : input }) });
     } catch (e) { throw err('offline'); }
     let j = {}; try { j = await r.json(); } catch (e) { }
     if (r.status === 403 && j.error === 'not_member') { try { await H.join(); return ask(kind, input); } catch (e) { } }
