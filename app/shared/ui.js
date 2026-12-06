@@ -160,11 +160,13 @@
   // ---------- FIRST-OPEN WELCOME (add to Home Screen) ----------
   (function welcome() {
     let key = 'heaps.welcome.' + (location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'app');
-    try { if (localStorage.getItem(key) || /[?&]nowelcome/.test(location.search)) return; } catch (e) { return; }
     const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
     const installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    if (installed || (!ios && !android)) { try { localStorage.setItem(key, '1'); } catch (e) { } return; }
     let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+    window.HUIHome = { installed: !!installed, phone: ios || android, show: () => show(true) };
+    if (installed || (!ios && !android)) { try { localStorage.setItem(key, '1'); } catch (e) { } return; }
+    let seen = false; try { seen = !!localStorage.getItem(key) || /[?&]nowelcome/.test(location.search); } catch (e) { seen = true; }
+    if (seen) return;
     let tries = 0;
     const wait = () => {
       tries++; if (tries > 40) return;
@@ -172,7 +174,7 @@
       show();
     };
     setTimeout(wait, 1400);
-    function show() {
+    function show(again) {
       const nm = /^heaps/i.test(document.title || '') ? 'heaps' + document.title.slice(5) : 'heaps app';
       const crios = /CriOS|FxiOS|EdgiOS/.test(ua);
       const steps = ios ? (crios
@@ -189,8 +191,8 @@
         .hw li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--a,#D2693B);color:#fff;font:700 14px/26px Fredoka,system-ui;text-align:center;font-style:normal}
         .hw button{width:100%;border:0;border-radius:99px;padding:14px;font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer}.hw .go{background:var(--a,#D2693B);color:#fff}.hw .lt{background:transparent;color:#2B231C;opacity:.7;font-size:15px;padding:10px;margin-top:4px}
         .hw-arrow{position:fixed;font-size:34px;color:#fff;animation:hwBob 1.2s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}</style>
-        <div class="hw"><h2>Welcome to your custom-made ${nm.replace(/</g, '&lt;')}!</h2>
-        <p>This is your first look at the app we made just for your family. For your one-of-a-kind app experience, add it to your Home Screen:</p>
+        <div class="hw"><h2>${again ? 'Add ' + nm.replace(/</g, '&lt;') + ' to your Home Screen' : 'Welcome to your custom-made ' + nm.replace(/</g, '&lt;') + '!'}</h2>
+        <p>${again ? 'It takes 10 seconds and keeps your photos and lists safe on this phone:' : 'This is your first look at the app we made just for your family. For your one-of-a-kind app experience, add it to your Home Screen:'}</p>
         <ol>${steps.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>
         ${deferred ? '<button class="go" id="hwInst">Add it to my Home Screen</button>' : '<button class="go" id="hwOk">Got it</button>'}
         <button class="lt" id="hwLater">Maybe later</button></div>

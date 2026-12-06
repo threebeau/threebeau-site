@@ -86,6 +86,7 @@
 .pp-k{font:700 14px Fredoka,sans-serif;margin:6px 0}.pp-tttw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pp-ttt{display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1}.pp-ttt span{border-right:2.5px solid #1E2A44;border-bottom:2.5px solid #1E2A44}.pp-ttt span:nth-child(3n){border-right:0}.pp-ttt span:nth-child(n+7){border-bottom:0}
 .pp-dotsw{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pp-dots{display:grid;grid-template-columns:repeat(8,1fr);gap:0;aspect-ratio:1}.pp-dots i{display:flex;align-items:center;justify-content:center}.pp-dots i::after{content:'';width:6px;height:6px;border-radius:50%;background:#1E2A44}
 @media print{#prtArea .pp-ws span{font-size:20px}#prtArea .pp-cards div{min-height:150px;font-size:16px}#prtArea .pp-pc{min-height:330px}#prtArea .pp-cd span{font-size:18px}}
+.bk-safe{background:#FFF4E0;border:2px solid #F2C98A}.bk-safe p{margin:4px 0 10px;font-size:14.5px;line-height:1.4;opacity:.85}
 .bk-hero small{font:700 12px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--b)}.bk-hero h2{margin:2px 0 4px}.bk-hero p{margin:0 0 10px;opacity:.8}.bk-acts{display:flex;flex-wrap:wrap;gap:8px}.bk-add{cursor:pointer}
 .bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.bk-tile{border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit}
 .bk-pg{border-radius:14px;padding:7px 7px 9px;box-shadow:0 3px 10px rgba(30,42,68,.12)}.bk-ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E9E3D6;touch-action:none}.bk-ph>img{width:100%;height:100%;object-fit:cover;display:block}.bk-miss{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:12px;opacity:.6}
@@ -756,16 +757,22 @@
     const groups = []; items.forEach(b => { const g = groups.find(x => x[0] === (b.day || '')); g ? g[1].push(b) : groups.push([b.day || '', [b]]); });
     let h = `<div class="card bk-hero"><small>Our trip scrapbook</small><h2>${esc(t.name || t.place || 'Our trip')}</h2><p>${items.length ? items.length + (items.length === 1 ? ' page' : ' pages') + ' so far' : 'Snap photos as you go. Add a caption and some stickers, then share it or print it as a book when you get home.'}</p>
       <div class="bk-acts"><label class="btn a sm bk-add">&#128247; Add photos<input type="file" accept="image/*" multiple id="bkf" hidden></label>${items.length ? '<button class="btn sm" id="bksh">Share</button><button class="btn ghost sm" id="bkpr">&#128424;&#65039; Print the book</button>' : ''}</div></div>`;
+    { const HS = window.HUIHome || {}; if (HS.phone && !HS.installed) h += `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`; }
     h += groups.map(([d, list]) => `<div class="h"><h2 style="font-size:19px">${esc(dayLabel(t, d))}</h2></div><div class="bk-grid">${list.map(b => `<button class="bk-tile" data-open="${b.id}">${pageH(b, urls[b.id])}</button>`).join('')}</div>`).join('');
     if (!items.length) h += `<div class="bk-demo">${['i:beach', 'i:sun', 'e:❤️'].map((k, i) => `<div class="bk-pg" style="background:${FRAMES[i][0]}"><div class="bk-ph"><div class="bk-miss">Your photo</div><div class="bk-st" style="left:${20 + i * 20}%;top:30%;width:28%">${stH(k)}</div></div><p class="bk-cap">${['Day 1. We made it!', 'First swim', 'Best shave ice ever'][i]}</p></div>`).join('')}</div>`;
-    h += `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    const HS = window.HUIHome || {};
+    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    if (0) h += HS.phone && !HS.installed
+      ? `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`
+      : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
     m.innerHTML = h;
     m.querySelector('#bkf').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; U.toast('Adding ' + fs.length + (fs.length === 1 ? ' photo…' : ' photos…')); const ds = tripDays(t), today = U.iso(U.today());
       let n = 0; for (const f of fs) { try { const blob = await shrinkPh(f), d0 = U.iso(new Date(f.lastModified || Date.now())), day = ds.includes(d0) ? d0 : ds.includes(today) ? today : (d0 || today); const rec = H.put('t.book', { trip: t.id, day, cap: '', st: [], fr: FRAMES[n % 4][0], order: Date.now() + n }); PMEM[rec.id] = blob; PURL[rec.id] = undefined; try { await PB.put(rec.id, blob); } catch (x) { } n++; } catch (x) { } }
       U.toast(n + (n === 1 ? ' photo' : ' photos') + ' added'); keepY(app.rerender); };
     m.onclick = e => {
       if (e.target.closest('#bksh')) return shareBook(t);
-      if (e.target.closest('#bkpr')) return printBook(t);
+      if (e.target.closest('#bkpr')) return printChoice(t);
+      if (e.target.closest('#bkhs')) return window.HUIHome && HUIHome.show();
       const o = e.target.closest('[data-open]'); if (o) return bookEditor(t, H.get('t.book', o.dataset.open));
     };
   }
@@ -818,7 +825,7 @@
   async function shareFiles(files, t) {
     if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title: (t.name || t.place || 'Our trip') + ' scrapbook' }); } catch (e) { } return; }
     files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
-    U.toast(files.length === 1 ? 'Saved the page' : 'Saved ' + files.length + ' pages');
+    U.toast(files.length === 1 ? (/\.pdf$/.test(files[0].name) ? 'Saved your photo book PDF' : 'Saved the page') : 'Saved ' + files.length + ' pages');
   }
   async function shareBook(t) {
     const items = bookItems(t); if (!items.length) return;
@@ -829,6 +836,80 @@
       s.querySelector('#sall').onclick = () => go(items);
       const sd = s.querySelector('#sday'); if (sd) sd.onchange = () => { if (sd.value) go(items.filter(b => b.day === sd.value)); };
     });
+  }
+  const BOOK_SIZES = [['sq8', 'Square photo book', '8 × 8 in', 8, 8], ['land', 'Landscape photo book', '11 × 8.5 in', 11, 8.5], ['port', 'Portrait photo book', '8.5 × 11 in', 8.5, 11]];
+  function printChoice(t) {
+    U.sheet(`<h2>Print the book</h2>
+      <button class="btn w a" id="pcHome">&#128424;&#65039; Print at home</button>
+      <p class="note" style="margin:6px 2px 16px">Regular paper, two photos to a page. Prints from your phone, or save it as a PDF from the print screen.</p>
+      <div class="h"><h2 style="font-size:18px">Make a photo book PDF</h2></div>
+      <p class="note" style="margin:0 2px 10px">One photo per page with its caption and stickers, plus a cover and an ending page, sized for photo book printers.</p>
+      ${BOOK_SIZES.map(z => `<button class="btn w ghost" data-bsz="${z[0]}" style="margin-bottom:8px;display:flex;justify-content:space-between"><span>${z[1]}</span><small style="opacity:.65">${z[2]}</small></button>`).join('')}
+      <p class="note" style="margin:8px 2px 0">Upload the PDF to any photo book printer that takes PDF uploads, or bring it to a local print shop. Check their size and page count rules first. Most need an even number of pages, so we add a blank page when needed.</p>`, (s, close) => {
+      s.querySelector('#pcHome').onclick = () => { close(); printBook(t); };
+      s.onclick = e => { const b = e.target.closest('[data-bsz]'); if (b) { close(); bookPdf(t, BOOK_SIZES.find(z => z[0] === b.dataset.bsz)); } };
+    });
+  }
+  let jspdfP = null;
+  const loadJsPDF = () => jspdfP || (jspdfP = new Promise((res, rej) => { if (window.jspdf) return res(window.jspdf.jsPDF); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = () => res(window.jspdf.jsPDF); sc.onerror = () => { jspdfP = null; rej(); }; document.head.appendChild(sc); }));
+  const DPI = 200;
+  function wrapText(x, text, maxW, maxLines) { const out = []; let line = ''; for (const w of String(text || '').split(' ')) { const tst = line ? line + ' ' + w : w; if (x.measureText(tst).width > maxW && line) { out.push(line); line = w; if (out.length >= maxLines) return out; } else line = tst; } if (line && out.length < maxLines) out.push(line); return out; }
+  function coverDraw(x, img, bx, by, bw, bh, r) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, r) : x.rect(bx, by, bw, bh); x.clip(); if (img) { const k = Math.max(bw / img.width, bh / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); } else { x.fillStyle = '#E9E3D6'; x.fillRect(bx, by, bw, bh); } x.restore(); }
+  async function sizedPage(t, b, url, wi, hi) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'), dark = (b.fr || '') === '#1E2A44', ink = dark ? '#FBF0DD' : '#1E2A44';
+    x.fillStyle = b.fr || '#FFFFFF'; x.fillRect(0, 0, W, Hh);
+    const P = Math.round(.5 * DPI), land = W > Hh * 1.15, capW = land ? W - P * 3 - (Hh - P * 2) : W - P * 2;
+    const S = land ? Hh - P * 2 : Math.min(W - P * 2, Hh - P * 2 - Math.round(1.5 * DPI)), px = land ? P : (W - S) / 2, py = P;
+    const img = await loadImg(url); coverDraw(x, img, px, py, S, S, S * .03);
+    x.save(); x.beginPath(); x.rect(px, py, S, S); x.clip();
+    for (const st of b.st || []) { const sz = S * (st.s || 18) / 100, sx = px + S * st.x / 100, sy = py + S * st.y / 100;
+      if (st.k.startsWith('i:')) { const si = await loadImg('icons/' + st.k.slice(2) + '.webp'); if (si) x.drawImage(si, sx, sy, sz, sz); } else { x.font = `${sz * .9}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; x.textBaseline = 'top'; x.fillText(st.k.slice(2), sx, sy); } }
+    x.restore();
+    x.fillStyle = ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    const fs = Math.round(.26 * DPI); x.font = `700 ${fs}px Fredoka, sans-serif`;
+    const lines = wrapText(x, b.cap, capW, land ? 6 : 2), cx = land ? px + S + P : px;
+    let y = land ? Hh / 2 - (lines.length * fs * 1.25) / 2 + fs : py + S + fs * 1.6;
+    lines.forEach(l => { x.fillText(l, cx, y); y += fs * 1.25; });
+    x.font = `600 ${Math.round(.13 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .6;
+    x.fillText(dayLabel(t, b.day), cx, land ? y + fs * .4 : Hh - P * .7); x.globalAlpha = 1;
+    return c.toDataURL('image/jpeg', .9);
+  }
+  async function coverPage(t, items, urls, wi, hi) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+    x.fillStyle = '#FBF0DD'; x.fillRect(0, 0, W, Hh);
+    const P = Math.round(.5 * DPI), g = Math.round(.08 * DPI), textH = Math.round(2.1 * DPI), side = Math.min((W - P * 2 - g) / 2, (Hh - P * 2 - textH - g) / 2), gx = (W - side * 2 - g) / 2;
+    const pics = items.slice(0, 4);
+    for (let i = 0; i < 4; i++) { const b = pics[i % Math.max(1, pics.length)]; coverDraw(x, b ? await loadImg(urls[b.id]) : null, gx + (i % 2) * (side + g), P + Math.floor(i / 2) * (side + g), side, side, side * .04); }
+    const range = t.from ? [t.from, t.to].filter(Boolean).map(d => U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })).join(' to ') : '';
+    x.textAlign = 'center'; x.fillStyle = '#1E2A44'; let y = P + side * 2 + g + Math.round(.75 * DPI);
+    x.font = `700 ${Math.round(.42 * DPI)}px Fredoka, sans-serif`; wrapText(x, t.name || t.place || 'Our trip', W - P * 2, 2).forEach(l => { x.fillText(l, W / 2, y); y += .5 * DPI; });
+    x.font = `600 ${Math.round(.17 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .75; x.fillText([t.place && t.place !== t.name ? t.place : '', range].filter(Boolean).join(' · '), W / 2, y); y += .3 * DPI;
+    x.globalAlpha = .6; wrapText(x, going(t).map(p => p.name).join(', '), W - P * 2, 2).forEach(l => { x.fillText(l, W / 2, y); y += .25 * DPI; }); x.globalAlpha = 1;
+    return c.toDataURL('image/jpeg', .9);
+  }
+  function plainPage(wi, hi, text, small) {
+    const W = Math.round(wi * DPI), Hh = Math.round(hi * DPI), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d');
+    x.fillStyle = '#FBF0DD'; x.fillRect(0, 0, W, Hh); x.fillStyle = '#1E2A44'; x.textAlign = 'center';
+    if (text) { x.font = `700 ${Math.round(.3 * DPI)}px Fredoka, sans-serif`; x.fillText(text, W / 2, Hh / 2); }
+    if (small) { x.font = `600 ${Math.round(.13 * DPI)}px Fredoka, sans-serif`; x.globalAlpha = .55; x.fillText(small, W / 2, Hh / 2 + .4 * DPI); x.globalAlpha = 1; }
+    return c.toDataURL('image/jpeg', .9);
+  }
+  async function bookPdf(t, z) {
+    const items = bookItems(t); if (!items.length) return;
+    const [, label, , wi, hi] = z; U.toast('Making your ' + label.toLowerCase() + '…');
+    let JsPDF; try { JsPDF = await loadJsPDF(); } catch (e) { return U.toast('We need a connection to make the PDF. Try again in a moment.'); }
+    const urls = {}; for (const b of items) urls[b.id] = await phUrl(b.id);
+    try { await document.fonts.load('700 40px Fredoka'); } catch (e) { }
+    const orient = wi > hi ? 'landscape' : 'portrait', doc = new JsPDF({ unit: 'in', format: [wi, hi], orientation: orient, compress: true });
+    const add = (data, first) => { if (!first) doc.addPage([wi, hi], orient); doc.addImage(data, 'JPEG', 0, 0, wi, hi, undefined, 'FAST'); };
+    add(await coverPage(t, items, urls, wi, hi), true);
+    let n = 1;
+    for (const b of items) { add(await sizedPage(t, b, urls[b.id], wi, hi)); n++; if (n % 5 === 0) U.toast('Made ' + (n - 1) + ' of ' + items.length + ' pages…'); }
+    add(plainPage(wi, hi, 'The end. Until the next one.', 'Made with heaps')); n++;
+    if (n % 2) add(plainPage(wi, hi, '', ''));
+    const name = (t.name || t.place || 'our-trip').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-photo-book-' + z[0] + '.pdf';
+    const file = new File([doc.output('blob')], name, { type: 'application/pdf' });
+    shareFiles([file], t);
   }
   async function printBook(t) {
     const items = bookItems(t); if (!items.length) return; U.toast('Getting your book ready…');
