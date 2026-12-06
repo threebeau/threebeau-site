@@ -27,7 +27,8 @@
 .idea .em{margin-top:2px}
 .mapw{background:#E9F1F8;border-radius:18px;overflow:hidden;margin-bottom:10px;border:2.5px solid var(--ink)}
 .mapw>svg,.mapfb svg{display:block;width:100%;height:auto}
-.mapw.real{position:relative}.mapw.real #lmap{height:320px;width:100%;z-index:0}.mapw.real .mapfb{display:none}.mapw.fallback #lmap,.mapw.fallback .maploading{display:none}.mapw.fallback .mapfb{display:block}
+.mapw.real{position:relative}.mapw.real #lmap{height:320px;width:100%;z-index:0}.mapw.real .mapfb{display:none}.mapw.fallback #lmap,.mapw.fallback .hmap-tiles{filter:saturate(.75) sepia(.12) brightness(1.03)}
+.maploading{display:none}.mapw.fallback .mapfb{display:block}
 .maploading{position:absolute;left:10px;top:10px;z-index:500;background:#fff;border-radius:99px;padding:5px 12px;font:600 12.5px Fredoka,sans-serif;box-shadow:0 2px 8px rgba(30,42,68,.15)}.maploading:empty{display:none}
 .hpin{background:none;border:0}.hpin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(30,42,68,.35);color:#fff;font:700 13px Fredoka,sans-serif}
 .hpin span{transform:rotate(-45deg)}.hpin span::after{content:none}.hpin span{line-height:1}.hpin span>b{transform:rotate(45deg);font:inherit}
@@ -987,7 +988,7 @@
     if (!document.body.contains(box)) return;
     if (!hll) return fail();
     const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true }).setView(hll, 13);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'hmap-tiles', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
     L.control.zoom({ position: 'bottomright' }).addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     const pts = [hll];
     L.marker(hll, { icon: L.divIcon({ className: 'hpin home', html: '<span><b>&#127968;</b></span>', iconSize: [42, 50], iconAnchor: [21, 48], popupAnchor: [0, -42] }), zIndexOffset: 1000 }).addTo(map)
