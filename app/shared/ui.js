@@ -156,5 +156,53 @@
       };
     };
   }
+
+  // ---------- FIRST-OPEN WELCOME (add to Home Screen) ----------
+  (function welcome() {
+    let key = 'heaps.welcome.' + (location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'app');
+    try { if (localStorage.getItem(key) || /[?&]nowelcome/.test(location.search)) return; } catch (e) { return; }
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+    const installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (installed || (!ios && !android)) { try { localStorage.setItem(key, '1'); } catch (e) { } return; }
+    let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+    let tries = 0;
+    const wait = () => {
+      tries++; if (tries > 40) return;
+      if (!document.body || document.querySelector('.lock, .hb-lock, .sheet-bg, .hb-ov')) return setTimeout(wait, 700);
+      show();
+    };
+    setTimeout(wait, 1400);
+    function show() {
+      const nm = /^heaps/i.test(document.title || '') ? 'heaps' + document.title.slice(5) : 'heaps app';
+      const crios = /CriOS|FxiOS|EdgiOS/.test(ua);
+      const steps = ios ? (crios
+        ? ['Look up at the top right of the address bar and tap the <b>Share</b> button', 'Scroll down and tap <b>Add to Home Screen</b>', 'Tap <b>Add</b>. Your app now lives on your phone with its own icon']
+        : ['Look down in the <b>bottom right-hand corner</b> and tap the <b>&bull;&bull;&bull;</b> button (or the <b>Share</b> button)', 'Tap <b>Share</b>, then <b>Add to Home Screen</b> (you may need to tap <b>View More</b>)', 'Tap <b>Add</b>. Your app now lives on your phone with its own icon'])
+        : ['Tap the <b>&#8942;</b> menu in the top right corner', 'Tap <b>Add to Home screen</b> or <b>Install app</b>', 'Tap <b>Install</b>. Your app now lives on your phone with its own icon'];
+      const w = document.createElement('div');
+      w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+      w.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(22,20,16,.55);padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));animation:hwIn .25s ease';
+      w.innerHTML = `<style>@keyframes hwIn{from{opacity:0}to{opacity:1}}@keyframes hwUp{from{transform:translateY(30px)}to{transform:none}}@keyframes hwBob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+        .hw{width:100%;max-width:440px;background:#FFF8EE;color:#2B231C;border-radius:26px;padding:24px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:hwUp .35s cubic-bezier(.2,.9,.3,1.2);font-family:Inter,system-ui,sans-serif;max-height:calc(100vh - 40px);overflow:auto}
+        .hw h2{font:700 25px/1.15 Fredoka,system-ui,sans-serif;margin:0 0 8px}.hw p{margin:0 0 14px;font-size:15.5px;line-height:1.45;opacity:.85}
+        .hw ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}.hw li{display:flex;gap:11px;align-items:flex-start;background:#fff;border-radius:14px;padding:11px 12px;font-size:15px;line-height:1.35}
+        .hw li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--a,#D2693B);color:#fff;font:700 14px/26px Fredoka,system-ui;text-align:center;font-style:normal}
+        .hw button{width:100%;border:0;border-radius:99px;padding:14px;font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer}.hw .go{background:var(--a,#D2693B);color:#fff}.hw .lt{background:transparent;color:#2B231C;opacity:.7;font-size:15px;padding:10px;margin-top:4px}
+        .hw-arrow{position:fixed;font-size:34px;color:#fff;animation:hwBob 1.2s ease-in-out infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}</style>
+        <div class="hw"><h2>Welcome to your custom-made ${nm.replace(/</g, '&lt;')}!</h2>
+        <p>This is your first look at the app we made just for your family. For your one-of-a-kind app experience, add it to your Home Screen:</p>
+        <ol>${steps.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>
+        ${deferred ? '<button class="go" id="hwInst">Add it to my Home Screen</button>' : '<button class="go" id="hwOk">Got it</button>'}
+        <button class="lt" id="hwLater">Maybe later</button></div>
+        ${ios && !crios ? '<div class="hw-arrow" style="right:22px;bottom:calc(4px + env(safe-area-inset-bottom))">&#8600;</div>' : !ios ? '<div class="hw-arrow" style="right:16px;top:6px">&#8599;</div>' : '<div class="hw-arrow" style="right:22px;top:6px">&#8599;</div>'}`;
+      document.body.appendChild(w);
+      const done = () => { try { localStorage.setItem(key, '1'); } catch (e) { } w.remove(); };
+      const later = () => { w.remove(); };
+      const ok = w.querySelector('#hwOk'); if (ok) ok.onclick = done;
+      const inst = w.querySelector('#hwInst'); if (inst) inst.onclick = async () => { try { deferred.prompt(); await deferred.userChoice; } catch (e) { } done(); };
+      w.querySelector('#hwLater').onclick = later;
+      w.addEventListener('click', e => { if (e.target === w) later(); });
+    }
+  })();
   window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, settingsSheet, shell, lockScreen, LOGO };
 })();
