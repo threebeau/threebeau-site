@@ -107,6 +107,7 @@ a.btn{text-decoration:none;display:inline-block}
 .scn-txt{position:relative;z-index:2;padding:16px 18px 18px;width:100%;text-shadow:0 1px 8px rgba(0,0,0,.35)}.scn-txt p{opacity:.95}
 .scn-chg{position:absolute!important;z-index:3!important;right:10px;top:10px;border:0;background:rgba(255,255,255,.9);color:#16261D;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;cursor:pointer}
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#fff;text-align:left;cursor:pointer}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.scgrid span{display:block;padding:5px 8px;font:600 13px Fredoka,sans-serif;color:var(--ink)}
+.atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 </style><script src="icons.js"></script>
 </head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
@@ -114,7 +115,7 @@ a.btn{text-decoration:none;display:inline-block}
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
   const app = { key: 'camp', name: 'Campfire Crew', a: '#E2622B', b: '#234A36', ink: '#16261D', bg: '#F3E9D2',
-    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['book', '&#128247;', 'Book'], ['spots', '&#128205;', 'Spots']] };
+    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['spots', '&#128205;', 'Spots']] };
 
   // ---------- helpers ----------
   const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
@@ -768,6 +769,14 @@ a.btn{text-decoration:none;display:inline-block}
   };
   const firstFor = s => s === 'backpack' ? FIRST.pack : ['popup', 'trailer', 'fifth'].includes(s) ? FIRST.rv : s === 'cabin' ? FIRST.cabin : FIRST.tent;
   function camp(m) {
+    const v = sessionStorage.getItem('c.atv') || 'days';
+    m.innerHTML = `<div class="atv-sw"><button data-atv="days" class="${v === 'days' ? 'on' : ''}">&#128293; Camp days</button><button data-atv="sb" class="${v === 'sb' ? 'on' : ''}">&#128247; Scrapbook</button></div><div id="atv"></div>`;
+    m.onclick = null;
+    m.querySelector('.atv-sw').onclick = e => { const b = e.target.closest('[data-atv]'); if (!b) return; sessionStorage.setItem('c.atv', b.dataset.atv); app.rerender(); };
+    const box = m.querySelector('#atv');
+    return v === 'sb' ? bookTab(box) : campDays(box);
+  }
+  function campDays(m) {
     const t = curTrip(); if (!t) return noTrip(m, 'Quick tools for camp');
     const c = crew(t), out = t.rotOut || [], rot = c.filter(p => !out.includes(p.name)), chores = S().chores || CHORES;
     const st = status(t), night = st === 'now' ? diff(t.start, todayI()) : st === 'past' ? nights(t) : 0, shift = (+t.rot || 0) + night;
@@ -1351,7 +1360,7 @@ a.btn{text-decoration:none;display:inline-block}
       const x = s.querySelector('#scx'); if (x) x.onclick = () => { PB.del('hdr:' + t.id).catch(() => { }); HURL['hdr:' + t.id] = undefined; H.put('c.trips', { id: t.id, scene: '' }); close(); };
     });
   }
-  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, book: bookTab, spots }[t] || tripsTab)(m);
+  app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, spots }[t] || tripsTab)(m);
   U.shell(app);
 })();
 </script></body></html>
