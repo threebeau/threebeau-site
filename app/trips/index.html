@@ -26,7 +26,14 @@
 .idea{display:flex;gap:12px;align-items:flex-start}
 .idea .em{margin-top:2px}
 .mapw{background:#E9F1F8;border-radius:18px;overflow:hidden;margin-bottom:10px;border:2.5px solid var(--ink)}
-.mapw svg{display:block;width:100%;height:auto}
+.mapw>svg,.mapfb svg{display:block;width:100%;height:auto}
+.mapw.real{position:relative}.mapw.real #lmap{height:320px;width:100%;z-index:0}.mapw.real .mapfb{display:none}.mapw.fallback #lmap,.mapw.fallback .maploading{display:none}.mapw.fallback .mapfb{display:block}
+.maploading{position:absolute;left:10px;top:10px;z-index:500;background:#fff;border-radius:99px;padding:5px 12px;font:600 12.5px Fredoka,sans-serif;box-shadow:0 2px 8px rgba(30,42,68,.15)}.maploading:empty{display:none}
+.hpin{background:none;border:0}.hpin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(30,42,68,.35);color:#fff;font:700 13px Fredoka,sans-serif}
+.hpin span{transform:rotate(-45deg)}.hpin span::after{content:none}.hpin span{line-height:1}.hpin span>b{transform:rotate(45deg);font:inherit}
+.hpin.home span{width:42px;height:42px;background:#F28C38;font-size:20px;border-color:#1E2A44}
+.leaflet-popup-content-wrapper{border-radius:16px;font-family:inherit}.leaflet-popup-content b{font:700 15px Fredoka,sans-serif}.pacts{display:flex;gap:6px;margin-top:8px}.pacts a{background:#2F6FB0;color:#fff!important;border-radius:99px;padding:5px 10px;font-weight:700;font-size:12px;text-decoration:none}.pacts a+a{background:#fff;color:#1E2A44!important;border:2px solid #1E2A44}
+.mlegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:-2px 2px 6px;font-size:12.5px;font-weight:600}.mlegend span{display:flex;align-items:center;gap:5px}.mlegend i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .num{width:28px;height:28px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;font:700 14px Fredoka,sans-serif;flex:none}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .sx{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -710,6 +717,65 @@
   }
 
   // ---------- MAP ----------
+  const PCOL = { food: '#F28C38', coffee: '#A8683A', groceries: '#4FA36A', beach: '#2BA3B8', fun: '#2F6FB0', rain: '#7A6FC9', other: '#1E2A44' };
+  let LP = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (LP) return LP;
+    LP = new Promise((res, rej) => {
+      const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+      const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload = () => res(window.L); sc.onerror = () => { LP = null; rej(); }; document.head.appendChild(sc);
+    });
+    return LP;
+  }
+  const GEO = (() => { try { return JSON.parse(localStorage.getItem('heaps.geo') || '{}'); } catch (e) { return {}; } })();
+  const saveGeo = () => { try { localStorage.setItem('heaps.geo', JSON.stringify(GEO)); } catch (e) { } };
+  let geoQ = Promise.resolve();
+  function geoFind(q, near) {
+    const key = (near ? near.map(n => n.toFixed(2)).join(',') + '|' : '') + q.toLowerCase();
+    if (key in GEO) return Promise.resolve(GEO[key]);
+    const run = async () => {
+      if (key in GEO) return GEO[key];
+      let u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q);
+      if (near) u += `&viewbox=${near[1] - .6},${near[0] + .6},${near[1] + .6},${near[0] - .6}&bounded=1`;
+      try { const r = await fetch(u, { headers: { 'Accept-Language': 'en' } }); const j = r.ok ? await r.json() : []; GEO[key] = j && j[0] ? [+j[0].lat, +j[0].lon] : null; saveGeo(); } catch (e) { return null; }
+      await new Promise(r => setTimeout(r, 1100));
+      return GEO[key];
+    };
+    const pr = geoQ.then(run, run); geoQ = pr.catch(() => { }); return pr;
+  }
+  const pinIcon = (L, n, col) => L.divIcon({ className: 'hpin', html: `<span style="background:${col}"><b>${n}</b></span>`, iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32] });
+  async function realMap(t, home, list, num) {
+    const box = document.getElementById('lmap'), ld = document.getElementById('mapld'), fail = () => { const w = box && box.closest('.mapw'); if (w) w.classList.add('fallback'); const n = document.getElementById('mapnote'); if (n) n.textContent = 'Not to scale. Closer to the house means closer by car.'; };
+    let L; try { L = await loadLeaflet(); } catch (e) { return fail(); }
+    if (!document.body.contains(box)) return;
+    const hq = [t.stayAddr || t.stay, t.place].filter(Boolean).join(', ');
+    let hll = hq ? await geoFind(hq) : null;
+    if (!hll && t.place) hll = await geoFind(t.place);
+    if (!document.body.contains(box)) return;
+    if (!hll) return fail();
+    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true }).setView(hll, 13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    const pts = [hll];
+    L.marker(hll, { icon: L.divIcon({ className: 'hpin home', html: '<span><b>&#127968;</b></span>', iconSize: [42, 50], iconAnchor: [21, 48], popupAnchor: [0, -42] }), zIndexOffset: 1000 }).addTo(map)
+      .bindPopup(`<b>${esc(t.stay || 'Where you\'re staying')}</b>${t.stayAddr ? `<br><small>${esc(t.stayAddr)}</small>` : ''}`);
+    ld.textContent = list.length ? `Finding ${list.length} ${list.length === 1 ? 'place' : 'places'}…` : '';
+    if (!list.length) ld.remove();
+    let done = 0;
+    for (const p of list) {
+      const ll = await geoFind([p.addr || p.name, t.place].filter(Boolean).join(', '), hll) || (p.addr ? await geoFind(p.name + ', ' + (t.place || ''), hll) : null);
+      if (!document.body.contains(box)) return;
+      done++; if (ld.isConnected) ld.textContent = done < list.length ? `Finding places… ${done} of ${list.length}` : '';
+      if (!ll) continue;
+      const k = PT[p.type] ? p.type : 'other', q = [p.name, p.addr].filter(Boolean).join(', ');
+      L.marker(ll, { icon: pinIcon(L, num(p.id), PCOL[k]) }).addTo(map).bindPopup(`<b>${esc(p.name)}</b>${p.far ? `<br><small>${esc(p.far)} away</small>` : ''}<div class="pacts"><a href="${mapsA(q)}" target="_blank" rel="noopener">Apple Maps</a><a href="${mapsG(q)}" target="_blank" rel="noopener">Google</a></div>`);
+      pts.push(ll); if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 15 });
+    }
+    if (ld.isConnected) ld.remove();
+    const missing = list.length - (pts.length - 1), n = document.getElementById('mapnote');
+    if (n) n.textContent = missing > 0 ? `Tap a pin for directions. ${missing} ${missing === 1 ? 'place' : 'places'} couldn't be found on the map. Add an address to ${missing === 1 ? 'it' : 'them'}.` : 'Tap a pin for directions.';
+  }
   function mapTab(m) {
     const t = active(); if (!t) return noTrip(m, 'Then save the beach, the grocery store and the shave ice place, all around where you\'re staying.');
     const ps = H.list('t.places').filter(p => p.trip === t.id), home = t.stayAddr || t.stay || t.place;
@@ -727,13 +793,15 @@
     let h = `<div class="h"><h2>Trip map</h2><button class="btn sm a" id="ap">+ Save a place</button></div>
       <div class="card"><div class="trow"><div class="em" style="background:var(--a)">&#127968;</div><div style="flex:1;min-width:0"><small style="opacity:.6;font-weight:600">Where you're staying</small><br><b class="f">${esc(t.stay || 'Add where you\'re staying')}</b>${t.stayAddr ? `<small style="display:block;opacity:.65">${esc(t.stayAddr)}</small>` : ''}</div>${t.stay || t.stayAddr ? '' : '<button class="btn sm ghost" id="es">Add</button>'}</div>
       ${home ? `<div class="acts"><a class="cpy go" href="${mapsA(home)}" target="_blank" rel="noopener">Apple Maps</a><a class="cpy" href="${mapsG(home)}" target="_blank" rel="noopener">Google Maps</a>${t.stayAddr ? `<button class="cpy" data-cp="${esc(t.stayAddr)}">Copy address</button>` : ''}</div>` : ''}</div>`;
-    if (numbered.length) h += `<div class="mapw">${svg}</div><p class="note" style="margin:-4px 0 6px">Not to scale. Closer to the house means closer by car.</p>`;
+    if (numbered.length || home) h += `<div class="mapw real"><div id="lmap"></div><div class="mapfb">${numbered.length ? svg : ''}</div><div class="maploading" id="mapld">Finding your places…</div></div>
+      ${numbered.length ? `<div class="mlegend">${grouped.map(([k, l]) => `<span><i style="background:${PCOL[k] || PCOL.other}"></i>${PT[k][1]} · ${l.length}</span>`).join('')}</div>` : ''}<p class="note" id="mapnote" style="margin:-2px 0 6px">Tap a pin for directions.</p>`;
     h += grouped.map(([k, list]) => `<div class="h"><h2 style="font-size:20px">${PT[k][0]} ${PT[k][1]}</h2></div>` + list.map(p => { const q = [p.name, p.addr].filter(Boolean).join(', ');
-      return `<div class="card soft"><div class="trow"><span class="num">${num(p.id)}</span><div style="flex:1;min-width:0"><b class="f">${esc(p.name)}</b>${p.far ? ` <span class="tag">${esc(p.far)} away</span>` : ''}${p.addr ? `<small style="display:block;opacity:.65">${esc(p.addr)}</small>` : ''}</div><button class="ib" data-ep="${p.id}" aria-label="Edit">&#9998;</button></div>${p.note ? `<p class="note" style="opacity:.8">${esc(p.note)}</p>` : ''}
+      return `<div class="card soft"><div class="trow"><span class="num" style="background:${PCOL[PT[p.type] ? p.type : 'other']}">${num(p.id)}</span><div style="flex:1;min-width:0"><b class="f">${esc(p.name)}</b>${p.far ? ` <span class="tag">${esc(p.far)} away</span>` : ''}${p.addr ? `<small style="display:block;opacity:.65">${esc(p.addr)}</small>` : ''}</div><button class="ib" data-ep="${p.id}" aria-label="Edit">&#9998;</button></div>${p.note ? `<p class="note" style="opacity:.8">${esc(p.note)}</p>` : ''}
       <div class="acts"><a class="cpy go" href="${mapsA(q)}" target="_blank" rel="noopener">Open in Apple Maps</a><a class="cpy" href="${mapsG(q)}" target="_blank" rel="noopener">Google Maps</a>${safeUrl(p.url) ? `<a class="cpy" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`; }).join('')).join('');
     if (!numbered.length) h += `<div class="card soft"><p class="empty" style="padding:16px 6px">Save the beach, the coffee spot and the grocery store. They'll show up around where you're staying, with one tap to directions.</p></div>`;
     h += `<p class="note">Always check hours and details before you go.</p>` + nearSmartH(t);
     m.innerHTML = h;
+    if (m.querySelector('#lmap')) realMap(t, home, numbered, num);
     const nq = m.querySelector('#nq'); nq.oninput = () => { NB[t.id].ask = nq.value; }; nq.onkeydown = e => { if (e.key === 'Enter') findNear(t); };
     m.onclick = e => {
       if (e.target.id === 'ap') return placeSheet({ trip: t.id, type: 'fun' });
