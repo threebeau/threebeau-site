@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
 <link rel="stylesheet" href="../shared/ui.css">
@@ -100,7 +100,15 @@
     teen: [['car', 'Make the playlist', 'An hour of the drive is theirs to soundtrack.'], ['car', 'Pick a roadside stop', 'They choose one stop on the way. No vetoes.'], ['any', 'Keep the photo list', 'A list of shots to get: the sign, the view, the family.'],
       ['any', 'Plan one dinner', 'They pick the place and the order.'], ['plane', 'Podcast pick', 'Choose one episode the whole family listens to.'], ['any', 'Local expert', 'Learn the history of one place you will visit and give the tour.']]
   };
-  const SNACKS = ['Cheddar crackers', 'Granola bars', 'Fruit snacks', 'String cheese', 'Apples', 'Pretzels', 'Trail mix', 'Water bottles'];
+  const SNACKS = ['Cheese crackers', 'Clementines', 'String cheese', 'Pretzel twists', 'Peanut butter crackers', 'Apple slices', 'Mini muffins', 'Beef jerky', 'Water bottles'];
+  const SNACK_IDEAS = [
+    ['&#129384; Crunchy', ['Pretzel twists', 'Cheese crackers', 'Veggie straws', 'Pita chips', 'Popcorn', 'Rice cakes', 'Roasted chickpeas', 'Graham crackers', 'Snap pea crisps', 'Animal crackers']],
+    ['&#129370; Keeps you full', ['String cheese', 'Babybel cheese', 'Beef jerky', 'Turkey sticks', 'Hard-boiled eggs', 'Peanut butter crackers', 'Hummus cups', 'Greek yogurt tubes', 'Protein bars', 'Trail mix', 'Roasted almonds', 'Sunflower seeds']],
+    ['&#127822; Fruit &amp; veg', ['Clementines', 'Apple slices', 'Grapes', 'Bananas', 'Blueberries', 'Baby carrots', 'Snap peas', 'Cucumber slices', 'Freeze-dried strawberries', 'Applesauce pouches', 'Dried mango', 'Cherry tomatoes']],
+    ['&#129473; Sweet treats', ['Mini muffins', 'Fruit leather', 'Chocolate-covered pretzels', 'Granola bars', 'Fig bars', 'Yogurt raisins', 'Mini cookies', 'Gummy bears', 'Dark chocolate squares', 'Banana bread slices']],
+    ['&#129380; Drinks &amp; extras', ['Water bottles', 'Electrolyte packets', 'Juice boxes', 'Milk boxes', 'Sparkling water', 'Coffee for the driver', 'Wet wipes', 'Snack bags', 'Small trash bag']]
+  ];
+  let snackCat = 0;
   const PK = { flight: ['&#9992;&#65039;', 'Flight'], drive: ['&#128663;', 'Drive'], car: ['&#128665;', 'Rental car'], stay: ['&#127968;', 'Lodging'], food: ['&#127869;&#65039;', 'Food'], fun: ['&#127881;', 'Fun'], other: ['&#128204;', 'Other'] };
   const CK = { flight: PK.flight, car: PK.car, stay: PK.stay, fun: ['&#127903;&#65039;', 'Tickets or activity'], other: PK.other };
   const PT = { food: ['&#127790;', 'Food'], coffee: ['&#9749;', 'Coffee'], groceries: ['&#128722;', 'Groceries'], beach: ['&#127958;&#65039;', 'Beaches and parks'], fun: ['&#127905;', 'Things to do'], rain: ['&#9748;', 'Rainy day'], other: ['&#128204;', 'Other'] };
@@ -381,10 +389,13 @@
     const snacks = S().snacks || SNACKS, off = S().snackOff || [];
     h += `<div class="h"><h2>Travel snacks</h2><button class="btn ghost sm" id="sne">Edit list</button></div><div class="card soft"><p class="note" style="margin:0 0 8px">Tap to pick, then send them to your heaps Kitchen grocery list.</p><div class="sx">${snacks.map((s, i) => `<span class="pill ${off.includes(s) ? '' : 'on'}" data-sn="${i}">${esc(s)}</span>`).join('')}</div>
       <div class="add" style="margin:4px 0 10px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
+      <p class="lbl2" style="margin:6px 0 6px">More ideas</p><div class="chips" style="margin-bottom:6px">${SNACK_IDEAS.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
+      <div class="sx" style="margin-bottom:10px">${SNACK_IDEAS[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+      <p class="note" style="margin:0 0 10px">Travel tip: pack a few in each bag so nobody digs through the trunk. Skip anything that melts or needs a fridge on long drives.</p>
       <button class="btn w" id="snk">Send ${snacks.filter(s => !off.includes(s)).length} to heaps Kitchen</button></div>`;
     // smart features
-    h += `<div class="card sm"><div class="smh"><h3 style="margin:0">&#10024; Smart features</h3><span class="smt">Smart feature</span></div>
-      <ul><li><b>Snap a confirmation.</b> Screenshot the booking email and the codes, dates and addresses fill in.</li><li><b>Travel-day plan.</b> Works back from your flight or drive so you leave on time, with snacks and car seats handled.</li><li><b>Plan our days.</b> Fills open days around naps, using places you saved. Rainy-day swaps too.</li><li><b>Pack for the forecast.</b> Checks the real weather and adds rain jackets or swimsuits to everyone's list.</li><li><b>Find things near you.</b> Food and things to do near where you're staying, picked for your kids' ages.</li><li><b>Ask about the trip.</b> "Where can we go if it rains Thursday?"</li></ul>
+    h += `<div class="card sm"><div class="smh"><b class="f">&#10024; Trip helpers</b><span class="smt">Smart features</span></div>
+      
       <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a confirmation &#10024;</button><button class="btn smb sm" id="tdy">Travel-day plan &#10024;</button><button class="btn smb sm" id="goPd">Plan our days &#10024;</button><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button><button class="btn smb sm" id="goAsk">Ask about the trip &#10024;</button></div>
       <p class="note">Smart features are automated (AI) and optional. Trips works great without them.</p>${smartFoot()}</div>`;
     const jl = H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date));
@@ -415,6 +426,8 @@
       if (id === 'sne') return U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { H.setting('t.settings', { snacks: s.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; });
       const cp = e.target.closest('[data-cp]'); if (cp) return copy(cp.dataset.cp, cp.dataset.w);
       const ec = e.target.closest('[data-ec]'); if (ec) return confSheet(H.get('t.conf', ec.dataset.ec));
+      const sc = e.target.closest('[data-scat]'); if (sc) { snackCat = +sc.dataset.scat; keepY ? keepY(app.rerender) : app.rerender(); return; }
+      const sa = e.target.closest('[data-sadd]'); if (sa) { H.setting('t.settings', { snacks: snacks.concat(sa.dataset.sadd) }); return; }
       const sn = e.target.closest('[data-sn]'); if (sn) { const s = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(s) ? off.filter(x => x !== s) : off.concat(s) }); return; }
       const tr = e.target.closest('[data-tr]'); if (tr) { H.setting('t.settings', { active: tr.dataset.tr }); window.scrollTo(0, 0); U.toast('Showing ' + H.get('t.trips', tr.dataset.tr).name); }
     };

@@ -126,3 +126,9 @@ main.jenter>*:nth-child(2){animation-delay:.05s}main.jenter>*:nth-child(3){anima
 
 .fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;text-align:left;max-width:100%}.grid2>.fld{min-width:0}
 .tabs button[hidden]{display:none}
+
+/* keep sheets inside the screen on phones */
+input,select,textarea{font-size:16px}
+.fld input[type=time],.fld input[type=date],.fld input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;text-align:left;max-width:100%;min-width:0;width:100%}
+.sheet{overflow-x:clip}.sheet .chips{flex-wrap:wrap}
+html,body{overflow-x:clip}

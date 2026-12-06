@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget"><meta name="theme-color" content="#EEF6F1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Budget</title>
 <link rel="stylesheet" href="../shared/ui.css">
@@ -525,7 +525,7 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
 
   // ---------- KIDS ----------
   function kids(m) {
-    const ks = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; });
+    const ks = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; }).sort((x, y) => (x.bday && y.bday) ? x.bday.localeCompare(y.bday) : U.age(y) - U.age(x));
     if (!ks.length) { m.innerHTML = `<div class="card hero"><h1>Kids get their own budget</h1><p>Add your kids and their birthdays under Settings &rarr; Your family. Each one gets a first budget made for their age.</p></div><button class="btn w" id="fm">Open Your family</button>`; m.querySelector('#fm').onclick = () => U.familySheet('budget'); return; }
     let h = '';
     ks.forEach(k => {
