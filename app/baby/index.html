@@ -109,6 +109,13 @@ u.ap{background:#3E7BFA}u.ms{background:#9A7BD6}u.tri{background:var(--pl)}u.due
 .hb-wish>button:not(.hb-x){border:0;background:var(--bt);border-radius:99px;padding:6px 12px;font:600 13px Fredoka,sans-serif}
 .hb-wish.got{background:#EAF6EF}.hb-wish.got>button:not(.hb-x){background:#fff}
 .hb-claimf{flex:1 1 100%;margin-top:2px}
+.hb-tlprev{width:100%;border:0;background:#fff;border-radius:22px;padding:10px;margin-top:10px;text-align:left}.hb-tlstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.hb-tlstrip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.hb-tlcap{display:block;padding:8px 4px 2px}.hb-tlcap b{display:block;font:700 16px Fredoka,sans-serif}.hb-tlcap small{font-size:13px;opacity:.7}
+.hb-book{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb-page{background:#fff;border-radius:18px;padding:8px 8px 10px;box-shadow:0 2px 0 rgba(62,44,35,.06);display:flex;flex-direction:column;gap:6px}.hb-page.got{background:#FFF9EF}
+.hb-page b{font:700 14px/1.2 Fredoka,sans-serif;padding:0 2px}.hb-page input[type=date]{border:1.5px solid #E5D6BA;border-radius:10px;padding:5px 6px;font:500 13px 'Hanken Grotesk',sans-serif;background:var(--cr);color:var(--pl);width:100%;min-width:0}
+.hb-ph{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--cr)}.hb-ph img{width:100%;height:100%;object-fit:cover;display:block}.hb-ph .hb-x{position:absolute;top:6px;right:6px;background:rgba(255,246,236,.9);border-radius:50%;width:28px;height:28px}
+.hb-phadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #E5D6BA;cursor:pointer;font:600 13px Fredoka,sans-serif;color:var(--pl)}.hb-phadd i{font-style:normal;font-size:26px}
+.hb-bph{aspect-ratio:4/3;margin:8px 0}
+
 .hb-mintro b{display:block;font:700 18px Fredoka,sans-serif}.hb-mintro p{margin:4px 0 0;font-size:14px;opacity:.85}
 .hb-rec{align-items:center;padding:0;overflow:hidden}.hb-recm{flex:1;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:12px;text-align:left;min-width:0}.hb-recm em{display:block;font:600 11.5px Fredoka,sans-serif;font-style:normal;opacity:.55;text-transform:uppercase;letter-spacing:.04em;margin:1px 0 2px}
 .hb-scr .hb-heart{border:0;background:var(--cr);width:42px;height:42px;border-radius:50%;font-size:20px;color:var(--tm);flex:none;margin-right:10px}.hb-scr .hb-heart.on{background:#FFE0D6}.hb-rhead .hb-heart{margin:0 0 0 auto}
@@ -395,8 +402,8 @@ const HBDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(
  async all(){const db=await this.open();return new Promise(res=>{const out={},rq=db.transaction('bump').objectStore('bump').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})},
  async put(k,v){const db=await this.open();return new Promise(res=>{const tx=db.transaction('bump','readwrite');tx.objectStore('bump').put(v,k);tx.oncomplete=res;tx.onerror=res})},
  async del(k){const db=await this.open();return new Promise(res=>{const tx=db.transaction('bump','readwrite');tx.objectStore('bump').delete(k);tx.oncomplete=res;tx.onerror=res})}};
-let BURL={},BMEM={};
-async function loadBump(){let all={};try{all=await HBDB.all()}catch(e){all=BMEM}Object.values(BURL).forEach(u=>URL.revokeObjectURL(u));BURL={};for(const k in all)BURL[k]=URL.createObjectURL(all[k]);BMEM=all;if(!document.querySelector('.hb-ov'))render()}
+let BURL={},BMEM={},PURL={};
+async function loadBump(){let all={};try{all=await HBDB.all()}catch(e){all=BMEM}Object.values(BURL).concat(Object.values(PURL)).forEach(u=>URL.revokeObjectURL(u));BURL={};PURL={};for(const k in all){if(k.startsWith('p|'))PURL[k]=URL.createObjectURL(all[k]);else BURL[k]=URL.createObjectURL(all[k])}BMEM=all;if(!document.querySelector('.hb-ov'))render()}
 async function saveBump(k,blob){BMEM[k]=blob;try{await HBDB.put(k,blob)}catch(e){}await loadBump()}
 function coverDraw(x,img,W,H,mirror){const iw=img.videoWidth||img.naturalWidth||img.width,ih=img.videoHeight||img.naturalHeight||img.height,s=Math.max(W/iw,H/ih);x.save();if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(img,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);x.restore()}
 function shrink(src,mirror){return new Promise((res,rej)=>{const go=img=>{const c=document.createElement('canvas');c.width=720;c.height=960;coverDraw(c.getContext('2d'),img,720,960,mirror);c.toBlob(b=>b?res(b):rej('blob'),'image/jpeg',.82)};if(src instanceof HTMLVideoElement)return go(src);const img=new Image();img.onload=()=>{go(img);URL.revokeObjectURL(img.src)};img.onerror=rej;img.src=URL.createObjectURL(src)})}
@@ -408,7 +415,7 @@ function bump(P){const t=iso(D0()),keys=Object.keys(BURL).sort(),has=!!BURL[t],s
  <div class="hb-bump ${has?'has':''}">${has?`<img src="${BURL[t]}" alt="Today's bump photo"><span class="hb-bwk">Week ${P.w} · today</span>`:`<div class="hb-bempty"><i>📸</i><b>Today's bump photo</b><small>Same spot, same time, same outfit makes the best timelapse.</small></div>`}</div>
  <div class="hb-row2"><button class="hb-btn" data-act="cam">${has?'Retake today':'📸 Take today’s photo'}</button><button class="hb-btn alt" data-act="tl" ${keys.length<2?'disabled':''}>🎬 Play timelapse</button></div>
  <div class="hb-bstats"><span><b>${st}</b>day streak</span><span><b>${keys.length}</b>photo${keys.length==1?'':'s'}</span><span><b>${P.w>=0?Math.max(0,P.gd):0}</b>days along</span></div>
- ${keys.length<2?`<button class="hb-wide" data-act="tlsample"><i>✨</i><span><b>See what you'll get</b><small>Play a sample 40-week timelapse</small></span><em>▶</em></button>`:''}
+ ${keys.length<2?`<button class="hb-tlprev" data-act="tlsample"><span class="hb-tlstrip">${[8,16,24,32,40].map(w=>`<img src="tl/w${String(w).padStart(2,'0')}.webp" alt="Week ${w}">`).join('')}</span><span class="hb-tlcap"><b>See what you'll get</b><small>A sample timelapse, week 8 to 40. ▶ Play</small></span></button>`:''}
  <h4 class="hb-h4">Your bump, week by week</h4>
  ${keys.length?Object.keys(byW).sort((a,b)=>b-a).map(w=>`<p class="hb-k" style="margin-top:12px">Week ${w}</p><div class="hb-thumbs">${byW[w].slice().reverse().map(k=>`<div><img src="${BURL[k]}" alt=""><small>${nice(pd(k))}</small><button class="hb-x" data-act="delbump" data-v="${k}" aria-label="Delete photo">✕</button></div>`).join('')}</div>`).join(''):'<p class="hb-hint">Your photos will line up here, a little bigger every week.</p>'}
  <form class="hb-card hb-add hb-past" data-form="past"><span>Already have bump photos?</span><input type="date" name="d" max="${t}" value="${iso(add(D0(),-7))}" aria-label="Photo date"><label class="hb-btnf">Add from library<input type="file" accept="image/*" data-act="pastfile" hidden></label></form>
@@ -424,16 +431,10 @@ async function openCam(){const last=Object.keys(BURL).sort().filter(k=>k!=iso(D0
   if(c=='g'){b.classList.toggle('on');o.querySelector('.hb-ghost').hidden=!b.classList.contains('on')}
   if(c=='f'){facing=facing=='user'?'environment':'user';try{await start()}catch(e){}}
   if(c=='s'){o.querySelector('.hb-cam').classList.add('flash');const blob=await shrink(v,facing=='user');stream.getTracks().forEach(t=>t.stop());o.remove();await saveBump(iso(D0()),blob);const r=R.querySelector('.hb-bump');if(r){const q=r.getBoundingClientRect();confetti(q.left+q.width/2,q.top+q.height/2)}}})}
-function sampleFrames(){const out=[],pal=['#FFC4B5','#FFD66B','#9DBF9E','#F3D6C8'];for(let w=6;w<=40;w++){const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
-  x.fillStyle='#FFF6EC';x.fillRect(0,0,720,960);
-  x.globalAlpha=.35;x.fillStyle='#FFD66B';x.beginPath();x.arc(110,150,90,0,7);x.fill();x.fillStyle='#9DBF9E';x.beginPath();x.arc(640,780,120,0,7);x.fill();x.globalAlpha=1;
-  const s=size(w),col=pal[Math.floor((w-6)/9)%4],r=36+Math.sqrt(s.cm)*28;
-  const g=x.createRadialGradient(330,290,10,360,330,r);g.addColorStop(0,'#fff');g.addColorStop(1,col);x.fillStyle=g;x.beginPath();x.arc(360,330,r,0,7);x.fill();
-  x.fillStyle='#3E2C23';x.textAlign='center';x.globalAlpha=.6;x.font='600 26px Fredoka,sans-serif';x.fillText('ABOUT THE SIZE OF',360,640);x.globalAlpha=1;
-  x.font='700 44px Fredoka,sans-serif';const t=s.item;x.fillText(t.length>26?t.slice(0,26)+'…':t,360,695);
-  out.push({img:c,w,d:null})}return out}
+const TLW=[8,12,16,20,24,28,32,36,40];
+function sampleFrames(){return Promise.all(TLW.map(w=>new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w,d:null});i.onerror=()=>r(null);i.src='tl/w'+String(w).padStart(2,'0')+'.webp'}))).then(a=>{const out=[];a.filter(Boolean).forEach(f=>{out.push(f,f,f)});return out})}
 async function openTL(sample){const keys=Object.keys(BURL).sort();let frames;
- if(sample)frames=sampleFrames();else{frames=await Promise.all(keys.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:wkOf(k),d:k});i.onerror=()=>r(null);i.src=BURL[k]}))).then(a=>a.filter(Boolean))}
+ if(sample)frames=await sampleFrames();else{frames=await Promise.all(keys.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:wkOf(k),d:k});i.onerror=()=>r(null);i.src=BURL[k]}))).then(a=>a.filter(Boolean))}
  const o=overlay(`<div class="hb-tl"><div class="hb-tlh"><b>${sample?'Sample timelapse':'Your bump timelapse'}</b><button data-c="x" aria-label="Close">✕</button></div><canvas width="720" height="960"></canvas><div class="hb-tlc"><button data-c="p" class="hb-play">❚❚</button><div class="hb-spd">${[['Slow',3],['Normal',6],['Fast',12]].map((s,i)=>`<button data-c="v" data-f="${s[1]}" class="${i==1?'on':''}">${s[0]}</button>`).join('')}</div></div>${sample?'<p class="hb-hint" style="text-align:center;color:#FFF6EC">Yours will use your real daily photos.</p>':`<button class="hb-btn hb-savev" data-c="r">⬇ Save as a video</button><div class="hb-vout"></div>`}</div>`);
  const cv=o.querySelector('canvas'),x=cv.getContext('2d');let fps=6,i=0,playing=true,tm=null,rec=null;
  const draw=f=>{x.fillStyle='#000';x.fillRect(0,0,720,960);if(!f){x.fillStyle='#3E2C23';x.fillRect(0,0,720,960);x.fillStyle='#FFD66B';x.font='700 64px Fredoka,sans-serif';x.textAlign='center';x.fillText(sample?'40 weeks':frames.length+' days',360,440);x.fillStyle='#FFF6EC';x.font='600 40px Fredoka,sans-serif';x.fillText('of you 💛',360,510);x.font='600 26px Fredoka,sans-serif';x.globalAlpha=.7;x.fillText('heaps baby',360,880);x.globalAlpha=1;return}
@@ -499,10 +500,10 @@ function newborn(P){S.nbTab=S.nbTab||'log';let h=seg('nbTab',[['log','Log'],['tr
    ${days.map(d=>{const xs=M.list.filter(x=>x.d==d);return `<div class="hb-mt ${xs.length?'got':''}"><div class="hb-mtd"><b>${nice(pd(d),{weekday:'short'})}</b><small>${nice(pd(d))}</small></div><div style="flex:1;min-width:0">${xs.length?xs.map(x=>`<div class="hb-lrow" style="border:0;padding:2px 0"><span style="flex:3">🥣 <b>${esc(x.who)}</b>${x.what?' · '+esc(x.what):''}</span><button class="hb-x" data-act="delmt" data-v="${x.id}" aria-label="Remove">✕</button></div>`).join(''):`<span class="hb-open">Open</span>`}
     ${S.mtFill==d?`<form class="hb-add" data-form="mt" data-v="${d}"><input name="who" placeholder="Who" required maxlength="30"><input name="what" placeholder="Bringing" maxlength="40"><button>Save</button></form>`:`<button class="hb-link" data-act="mtfill" data-v="${d}" style="font-size:13px">${xs.length?'+ Another':'+ Sign someone up'}</button>`}</div></div>`}).join('')}`;return h}
  const B=S.born||{};
- h+=`<div class="hb-card hb-born"><p class="hb-k">🎁 Birth day</p>${B.d?`<b>${esc(B.name||'Baby')}</b><p style="margin:2px 0 0">${nice(pd(B.d),{weekday:'long',month:'long',day:'numeric',year:'numeric'})}${B.t?' at '+tm12(B.t):''}${B.lb?` · ${esc(B.lb)} lb ${esc(B.oz||0)} oz`:''}${B.len?` · ${esc(B.len)} in`:''}</p><button class="hb-link" data-act="bornedit" style="font-size:13px;margin-top:6px">Edit</button>`:''}
+ h+=`<div class="hb-card hb-born"><p class="hb-k">🎁 Birth day</p>${PURL['p|born']?`<div class="hb-ph hb-bph"><img src="${PURL['p|born']}" alt="Birth day photo"><button class="hb-x" data-act="delp" data-v="p|born" aria-label="Remove photo">✕</button></div>`:`<label class="hb-ph hb-phadd hb-bph"><i>📷</i><span>Add a birth day photo</span><input type="file" accept="image/*" data-act="pphoto" data-v="p|born" hidden></label>`}${B.d?`<b>${esc(B.name||'Baby')}</b><p style="margin:2px 0 0">${nice(pd(B.d),{weekday:'long',month:'long',day:'numeric',year:'numeric'})}${B.t?' at '+tm12(B.t):''}${B.lb?` · ${esc(B.lb)} lb ${esc(B.oz||0)} oz`:''}${B.len?` · ${esc(B.len)} in`:''}</p><button class="hb-link" data-act="bornedit" style="font-size:13px;margin-top:6px">Edit</button>`:''}
   ${!B.d||S.bornEdit?`<form class="hb-noteform" data-form="born" style="margin-top:8px"><input name="name" value="${esc(B.name||'')}" placeholder="Baby’s name" maxlength="40"><div class="hb-g2"><input type="date" name="d" value="${esc(B.d||'')}" aria-label="Birth date"><input type="time" name="t" value="${esc(B.t||'')}" aria-label="Birth time"></div><div class="hb-g3"><input name="lb" inputmode="numeric" value="${esc(B.lb||'')}" placeholder="lb" maxlength="2"><input name="oz" inputmode="numeric" value="${esc(B.oz||'')}" placeholder="oz" maxlength="2"><input name="len" inputmode="decimal" value="${esc(B.len||'')}" placeholder="inches" maxlength="4"></div><button>Save</button></form>`:''}</div>
-  <h4 class="hb-h4">🏅 Firsts</h4><div class="hb-card">${HB_FIRSTS.concat(S.firstX).map(n=>`<div class="hb-lrow hb-first ${S.firsts[n]?'got':''}"><span style="flex:2">${S.firsts[n]?'⭐ ':''}${esc(n)}</span><input type="date" data-act="first" data-v="${esc(n)}" value="${esc(S.firsts[n]||'')}" aria-label="${esc(n)} date"></div>`).join('')}
-  <form class="hb-add" data-form="first"><input name="v" placeholder="Add your own first…" required maxlength="40"><button>Add</button></form></div>
+  <h4 class="hb-h4">🏅 Firsts</h4><p class="hb-hint" style="margin:0 2px 8px">Add a date and a photo to each one. Together they make your baby book.</p><div class="hb-book">${HB_FIRSTS.concat(S.firstX).map(n=>{const k='p|first|'+n,ph=PURL[k];return `<div class="hb-page ${S.firsts[n]?'got':''}">${ph?`<div class="hb-ph"><img src="${ph}" alt="${esc(n)}"><button class="hb-x" data-act="delp" data-v="${esc(k)}" aria-label="Remove photo">✕</button></div>`:`<label class="hb-ph hb-phadd"><i>📷</i><span>Add photo</span><input type="file" accept="image/*" data-act="pphoto" data-v="${esc(k)}" hidden></label>`}<b>${S.firsts[n]?'⭐ ':''}${esc(n)}</b><input type="date" data-act="first" data-v="${esc(n)}" value="${esc(S.firsts[n]||'')}" aria-label="${esc(n)} date"></div>`}).join('')}</div>
+  <div class="hb-card"><form class="hb-add" data-form="first"><input name="v" placeholder="Add your own first…" required maxlength="40"><button>Add</button></form></div>
   <p class="hb-fine">Every baby has their own timeline. These are just for remembering.</p>`;return h}
 setInterval(()=>{if(!R.isConnected)return;R.querySelectorAll('[data-tick]').forEach(el=>el.textContent=mmss(Date.now()- +el.dataset.tick));R.querySelectorAll('[data-ago]').forEach(el=>el.textContent=ago(+el.dataset.ago))},1000);
 const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['newborn','Newborn','👣']];
@@ -647,6 +648,7 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'cam':openCam();return;
  case'tl':openTL(false);return;
  case'tlsample':openTL(true);return;
+ case'delp':{delete BMEM[v];HBDB.del(v).catch(()=>{}).then(loadBump);return}
  case'delbump':{delete BMEM[v];HBDB.del(v).catch(()=>{}).then(loadBump);return}
  case'ack':S.ack=true;break;
  case'stage':S.stage=v;break;
@@ -691,6 +693,7 @@ case'seg':S[b.dataset.k]=v;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
 R.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a)return;R._keep=true;
  if(a=='q'){const q=S.qs.find(x=>x.id==t.dataset.v);q.done=t.checked;if(t.checked)confetti(t.getBoundingClientRect().left+10,t.getBoundingClientRect().top)}
  else if(a=='need'){if(t.checked){S.need[t.dataset.v]=1;const r=t.getBoundingClientRect();confetti(r.left+10,r.top)}else delete S.need[t.dataset.v]}
+ else if(a=='pphoto'){const f=t.files[0];if(f)shrink(f).then(b=>saveBump(t.dataset.v,b));return}
  else if(a=='pastfile'){const f=t.files[0],d=t.closest('form').elements.d.value;if(f&&d)shrink(f).then(b=>saveBump(d,b));return}
  else if(a=='due'){if(t.value){S.due=t.value;S.peek=null;S.cal=null}}
  else if(a=='bag'){if(t.checked){S.bag[t.dataset.v]=1;const r=t.getBoundingClientRect();setTimeout(()=>confetti(r.left+10,r.top),20)}else delete S.bag[t.dataset.v]}
