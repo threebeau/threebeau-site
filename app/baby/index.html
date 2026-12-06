@@ -278,6 +278,23 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-hd{padding-top:calc(14px + env(safe-area-inset-top))!important}
 .hb-gear{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(12px,calc(50% - 368px));z-index:8;border:0;background:rgba(62,44,35,.08);width:38px;height:38px;border-radius:12px;font-size:17px;cursor:pointer}
 .hb-hd{padding-right:64px!important}
+.hb-calmh{background:linear-gradient(135deg,#FFF6EC,#F3D6C8)}
+.hb-ct{font:700 16px Fredoka,sans-serif;display:block;margin-bottom:8px}
+.hb-moods{display:flex;gap:6px}.hb-moods button{flex:1;border:0;background:#FFF6EC;border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}.hb-moods button i{font-style:normal;font-size:24px}.hb-moods button small{font-size:10.5px;opacity:.7}.hb-moods button.on{background:#9DBF9E;color:#fff}
+.hb-mwk{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed #EADBC0}.hb-mwk span{display:flex;flex-direction:column;align-items:center;font-size:11px;opacity:.75}.hb-mwk i{font-style:normal;font-size:17px;height:22px}
+.hb-brp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #EADBC0}.hb-brp:last-child{border:0}.hb-brp b{display:block;font:700 15px Fredoka,sans-serif}.hb-brp small{font-size:12.5px;opacity:.7;line-height:1.3;display:block}.hb-brp span{display:flex;gap:4px;flex:none}
+.hb-scr .hb-brp span button,.hb-scr .hb-joyp button,.hb-scr .hb-wj button{border:0;background:#FFF6EC;border-radius:99px;padding:6px 9px;font:600 12.5px Fredoka,sans-serif;color:#3E2C23}
+.hb-brbox{position:relative;height:230px;display:flex;align-items:center;justify-content:center}.hb-brc{position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FCD9CE,#E8957F);box-shadow:0 0 0 14px rgba(232,149,127,.18),0 0 0 30px rgba(157,191,158,.14);transform:scale(.55);transition:transform .08s linear}
+.hb-brlab{position:relative;text-align:center;color:#3E2C23}.hb-brlab b{display:block;font:700 19px Fredoka,sans-serif}.hb-brlab span{font:700 30px Fredoka,sans-serif}
+.hb-scr .hb-btn2{border:0;background:#3E2C23;color:#FFF6EC;border-radius:99px;padding:11px 16px;font:700 15px Fredoka,sans-serif;display:block;margin:0 auto}
+.hb-scr .hb-rsh{width:100%;display:flex;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;color:inherit}.hb-rsh i{font-style:normal;font-size:24px}.hb-rsh span{flex:1}.hb-rsh b{display:block;font:700 16px Fredoka,sans-serif}.hb-rsh small{font-size:12.5px;opacity:.7}.hb-rsh em{font:700 22px Fredoka,sans-serif;font-style:normal;opacity:.5}
+.hb-rsol{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.45}.hb-rsol li{margin:5px 0}
+.hb-wj{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed #EADBC0;font-size:14px}.hb-wj span{flex:1}
+.hb-joyp{display:flex;flex-direction:column;gap:8px;background:#FFF6EC;border-radius:14px;padding:12px}.hb-joyp b{font:700 17px Fredoka,sans-serif}.hb-joyp span{display:flex;gap:6px}.hb-scr .hb-joyp button{background:#fff}
+.hb-joyd{margin:2px 0;font-size:14px;color:#5E8A5F}
+.hb-scr .hb-ask{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:#FFF6EC;border-radius:12px;padding:10px 12px;margin-top:6px;text-align:left;font:500 14px Inter,sans-serif;color:#3E2C23}.hb-ask em{font:700 12px Fredoka,sans-serif;font-style:normal;color:#E8957F}
+.hb-help{background:#F4F8F2;border:2px solid #9DBF9E}.hb-help p{font-size:14px;line-height:1.45;margin:0 0 10px}
+.hb-hl{display:block;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;text-decoration:none;color:#3E2C23}.hb-hl b{display:block;font:700 15px Fredoka,sans-serif}.hb-hl small{font-size:12.5px;opacity:.75}.hb-hl988{border-left:4px solid #E8957F}
 </style><script src="icons.js"></script>
 </head><body class="hb">
 <div id="hbApp"></div><button class="hb-gear" aria-label="Settings" id="hbGear">&#9881;</button>
@@ -424,8 +441,8 @@ function fresh(){const t=D0();return{due:iso(add(t,140)),set:'snacks',tab:'today
  need:{0:1,1:1,3:1,4:1,5:1},needX:[],wish:HB_WISH.map(w=>({id:uid(),n:w[0],p:w[1],by:w[2]})),
  votes:{me:{Juniper:'y',Hazel:'y',Henry:'m',Atlas:'n'},pt:{Juniper:'y',Henry:'y',Hazel:'m'}},voter:'me',ng:'all',ns:'all',last:'',myNames:[],nameTab:'deck',
  stage:null,plan:{0:'soup',2:'salmon',4:'chili'},serv:{},recipe:null,cal:null,calSel:null,listTab:'need',showSafety:false,showShop:false}}
-function mig(s){if(!s.saved||typeof s.saved!='object')s.saved={};if(!s.kDays||typeof s.kDays!='object')s.kDays={};['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};return s}
-const UIK=['kSend','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
+function mig(s){if(!s.saved||typeof s.saved!='object')s.saved={};if(!s.kDays||typeof s.kDays!='object')s.kDays={};['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};if(!s.mood||typeof s.mood!='object')s.mood={};['worry','joyX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.joys||typeof s.joys!='object')s.joys={};return s}
+const UIK=['calmOpen','joyPick','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
 const LUI='heaps.baby.ui';
 function loadShared(){let s=null;try{const v=Heaps.setting('y.state').s;if(v)s=JSON.parse(v)}catch(e){}return s}
 let S=loadShared();
@@ -558,11 +575,49 @@ function newborn(P){S.nbTab=S.nbTab||'log';let h=seg('nbTab',[['log','Log'],['tr
   <div class="hb-card"><form class="hb-add" data-form="first"><input name="v" placeholder="Add your own first…" required maxlength="40"><button>Add</button></form></div>
   <p class="hb-fine">Every baby has their own timeline. These are just for remembering.</p>`;return h}
 setInterval(()=>{if(!R.isConnected)return;R.querySelectorAll('[data-tick]').forEach(el=>el.textContent=mmss(Date.now()- +el.dataset.tick));R.querySelectorAll('[data-ago]').forEach(el=>el.textContent=ago(+el.dataset.ago))},1000);
-const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['newborn','Newborn','👣']];
+
+const HB_BREATHS=[['slow','Slow breath','In 4, out 6. Long out-breaths tell your body it is safe.',[['Breathe in',4,1],['Breathe out',6,0]]],['box','Box breath','In 4, hold 4, out 4, hold 4. Good when your mind is racing.',[['Breathe in',4,1],['Hold',4,1],['Breathe out',4,0],['Hold',4,0]]],['sigh','Double sigh','Two short sniffs in, one long sigh out. The fastest reset there is.',[['Sniff in',2,.8],['Sniff in more',1,1],['Long sigh out',6,0]]]];
+const HB_RESETS=[['ground','🖐','5-4-3-2-1','Pull your brain back to right now.',['Name 5 things you can see','4 things you can feel (your feet, your sleeve, the chair)','3 things you can hear','2 things you can smell','1 thing you can taste','Take one slow breath. You are here.']],
+ ['shoulders','✨','Shoulder melt','For tight shoulders and a clenched jaw.',['Unclench your jaw and drop your tongue from the roof of your mouth','Shrug your shoulders up to your ears, hold 3 seconds, drop them','Do that 3 times','Roll your shoulders back slowly 5 times','Tip your ear toward each shoulder, gently, 3 breaths each side']],
+ ['stretch','🧘','Gentle stretch break','Five minutes, sitting or on hands and knees.',['Seated side stretch: one arm up and over, 3 breaths each side','Cat and cow on hands and knees, 6 slow rounds','Ankle circles, 10 each way','Sit tall and roll your neck side to side','Skip anything that pinches or hurts. Ask your doctor or midwife what movement is right for you.']],
+ ['walk','👟','Fresh air minute','Change the scene, change the feeling.',['Step outside or open a window','Look at the farthest thing you can see for 10 breaths','Feel the air on your face','If you can, walk to the end of the block and back']],
+ ['dump','📝','Brain dump','Get it out of your head so you can stop holding it.',['Write every single thing on your mind, big and small','Circle what has to happen this week','Hand one thing off (see Ask for help below)','Let the rest wait. It will still be there tomorrow.']]];
+const HB_JOYS=['A warm (not hot) bath or shower','Your favorite snack, slowly','Ten minutes outside','Call or text a friend','A nap with no guilt','Put your feet up with a show','Read something that isn’t about babies','Paint your toenails (or have someone do it)','Listen to one song that makes you happy','Say no to one thing today'];
+const HB_ASKS=['Can you handle dinner tonight?','Can you take the next two night wake-ups?','Can you call about the thing I keep putting off?','Can you give me an hour to myself this weekend?','Can you do a pickup or drop-off this week?','Can you just sit with me for a bit tonight?','Can you tackle the dishes and the kitchen tonight?'];
+let HBBR=null;
+function brTick(){const el=R.querySelector('.hb-brc');if(!HBBR||!el){if(HBBR&&!el)HBBR=null;return}const pat=HB_BREATHS.find(x=>x[0]==HBBR.k)[3],cyc=pat.reduce((a,x)=>a+x[1],0),t=(Date.now()-HBBR.t0)/1000;
+ if(t>=HBBR.dur){HBBR=null;R._keep=true;render();const r=R.querySelector('.hb-brw');if(r){const b=r.getBoundingClientRect();confetti(b.left+b.width/2,b.top+40)}return}
+ let x=t%cyc,i=0;while(x>=pat[i][1]){x-=pat[i][1];i++}const prev=pat[(i+pat.length-1)%pat.length][2],to=pat[i][2],k=x/pat[i][1],sc=.55+.45*(prev+(to-prev)*(.5-.5*Math.cos(Math.PI*k)));
+ el.style.transform=`scale(${sc})`;R.querySelector('.hb-brt').textContent=pat[i][0];R.querySelector('.hb-brn').textContent=Math.ceil(pat[i][1]-x);R.querySelector('.hb-brl').textContent=Math.ceil((HBBR.dur-t)/60)+' min left'}
+setInterval(brTick,80);
+function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['😊','Good'],['🙂','Okay'],['😐','Meh'],['😣','Stressed']];
+ const days=[...Array(7)].map((_,i)=>iso(add(D0(),i-6)));const jl=HB_JOYS.concat(S.joyX);const jd=S.joys[td]||[];
+ const pick=S.joyPick!=null?jl[S.joyPick%jl.length]:null;
+ let h=`<div class="hb-card hb-calmh"><p class="hb-k">🫧 Stress busters</p><h3 style="margin:2px 0 4px">Take a minute for you</h3><p class="hb-hint" style="margin:0">Growing a person is a lot. These take one to five minutes.</p></div>`;
+ h+=`<div class="hb-card"><b class="hb-ct">How are you feeling today?</b><div class="hb-moods">${faces.map((f,i)=>`<button data-act="mood" data-v="${i}" class="${mv===i?'on':''}"><i>${f[0]}</i><small>${f[1]}</small></button>`).join('')}</div>
+  <div class="hb-mwk">${days.map(d=>`<span><i>${S.mood[d]!=null&&faces[S.mood[d]]?faces[S.mood[d]][0]:'·'}</i><small>${pd(d).toLocaleDateString('en-US',{weekday:'narrow'})}</small></span>`).join('')}</div>
+  ${mv==3?`<p class="hb-hint" style="margin:8px 0 0">That’s a hard day. Try a breath below, ask for help with one thing, and if days like this keep stacking up, tell your doctor or midwife.</p>`:''}</div>`;
+ h+=`<h4 class="hb-h4">🫧 Breathe</h4><div class="hb-card hb-brw">${HBBR?`<div class="hb-brbox"><div class="hb-brc"></div><div class="hb-brlab"><b class="hb-brt">Breathe in</b><span class="hb-brn"></span></div></div><p class="hb-brl hb-hint" style="text-align:center;margin:6px 0"></p><button class="hb-btn2" data-act="brstop">Stop</button>`
+  :`${HB_BREATHS.map(b=>`<div class="hb-brp"><div><b>${b[1]}</b><small>${b[2]}</small></div><span>${[1,3,5].map(m=>`<button data-act="br" data-v="${b[0]}|${m}">${m} min</button>`).join('')}</span></div>`).join('')}`}</div>`;
+ h+=`<h4 class="hb-h4">Quick resets</h4>${HB_RESETS.map(r=>`<div class="hb-card hb-rs"><button class="hb-rsh" data-act="calmopen" data-v="${r[0]}"><i>${r[1]}</i><span><b>${r[2]}</b><small>${r[3]}</small></span><em>${S.calmOpen==r[0]?'−':'+'}</em></button>${S.calmOpen==r[0]?`<ol class="hb-rsol">${r[4].map(x=>`<li>${x}</li>`).join('')}</ol>${r[0]=='dump'?`<form class="hb-add" data-form="worry"><input name="v" placeholder="What’s on your mind?" maxlength="120"><button>Add</button></form>`:''}`:''}</div>`).join('')}`;
+ h+=`<h4 class="hb-h4">🫙 Worry jar</h4><div class="hb-card"><p class="hb-hint" style="margin:0 0 6px">Write it down and set it down. Anything for your doctor or midwife can go straight to your Visits questions.</p>
+  ${S.worry.length?S.worry.map(w=>`<div class="hb-wj"><span>${esc(w.t)}</span><button data-act="w2q" data-v="${w.id}" title="Ask at my next visit">🩺 Ask</button><button data-act="wdel" data-v="${w.id}" aria-label="Let it go">✕</button></div>`).join(''):'<p class="hb-hint" style="margin:0">Empty. Nice.</p>'}
+  <form class="hb-add" data-form="worry"><input name="v" placeholder="Something on your mind…" maxlength="120"><button>Add</button></form></div>`;
+ h+=`<h4 class="hb-h4">A little joy today</h4><div class="hb-card">${pick?`<div class="hb-joyp"><b>${esc(pick)}</b><span><button data-act="joydo" data-v="${esc(pick)}">I’ll do it</button><button data-act="joynew">Another</button></span></div>`:`<button class="hb-btn2" data-act="joynew" style="width:100%">Pick one for me</button>`}
+  ${jd.length?`<p class="hb-hint" style="margin:10px 0 2px">Done today:</p>${jd.map(j=>`<p class="hb-joyd">✓ ${esc(j)}</p>`).join('')}`:''}
+  <form class="hb-add" data-form="joy"><input name="v" placeholder="Add your own little joy…" maxlength="60"><button>Add</button></form></div>`;
+ h+=`<h4 class="hb-h4">Ask for help</h4><div class="hb-card"><p class="hb-hint" style="margin:0 0 6px">Tap one to send it to your partner or a friend.</p>${HB_ASKS.map(a=>`<button class="hb-ask" data-act="ask" data-v="${esc(a)}">${esc(a)}<em>Send</em></button>`).join('')}</div>`;
+ h+=`<div class="hb-card hb-help"><b class="hb-ct">When it’s more than stress</b><p>Feeling sad, anxious, numb or not like yourself most days for two weeks or more, can’t sleep even when you have the chance, or having scary thoughts? That happens to a lot of parents during pregnancy and after, and it is treatable. Tell your doctor or midwife. Partners can reach out too.</p>
+  <a class="hb-hl" href="tel:18338526262"><b>National Maternal Mental Health Hotline</b><small>Call or text 1-833-TLC-MAMA (1-833-852-6262) · free, 24/7, English and Spanish</small></a>
+  <a class="hb-hl" href="tel:18009444773"><b>Postpartum Support International HelpLine</b><small>Call 1-800-944-4773, or text “HELP” to 800-944-4773</small></a>
+  <a class="hb-hl hb-hl988" href="tel:988"><b>988 Suicide &amp; Crisis Lifeline</b><small>Call or text 988 any time. In an emergency, call 911.</small></a></div>
+  <p class="hb-fine">These are simple ways to take a breath, not treatment. For anything about your health, ask your doctor or midwife.</p>`;
+ return h}
+const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['calm','Calm','🫧'],['newborn','Newborn','👣']];
 function render(){const P=preg();const sc=R.querySelector('.hb-body');const st=sc?sc.scrollTop:0;
  R.innerHTML=`<div class="hb-phone"><div class="hb-scr"><div class="hb-isl"></div><header class="hb-hd"><div><small style="text-transform:none;letter-spacing:0">heaps Baby</small><b>${P.w<0?'Not started':`Week ${P.w}`}<span>${P.w>=0?` + ${P.d} day${P.d==1?'':'s'}`:''}</span></b></div><div class="hb-ring" style="--p:${Math.max(0,Math.min(100,P.gd/280*100))}"><span>${Math.max(0,P.left)}<small>days to go</small></span></div></header>
  <nav class="hb-tabs">${TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[1]}</button>`).join('')}</nav>
- <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,newborn}[S.tab]||today)(P)}<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p></div></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
+ <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,calm,newborn}[S.tab]||today)(P)}<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p></div></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
  const nb=R.querySelector('.hb-body');if(R._keep)nb.scrollTop=st;R._keep=false;
  const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
  document.querySelectorAll('[data-hbgo]').forEach(b=>b.classList.toggle('on',b.dataset.hbgo==S.tab));save()}
@@ -677,6 +732,15 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  switch(a){
  case'peek':{const cur=S.peek??P.w;S.peek=v=='0'?null:Math.max(4,Math.min(40,cur+ +v));break}
  case'set':S.set=v;break;
+ case'mood':{const td=iso(D0());S.mood[td]=S.mood[td]===+v?undefined:+v;if(S.mood[td]==null)delete S.mood[td];break}
+ case'br':{const [k,m]=v.split('|');HBBR={k,t0:Date.now(),dur:+m*60};break}
+ case'brstop':HBBR=null;break;
+ case'calmopen':S.calmOpen=S.calmOpen==v?null:v;break;
+ case'w2q':{const w=S.worry.find(x=>x.id==v);if(w){S.qs.push({id:uid(),q:w.t,done:false});S.worry=S.worry.filter(x=>x.id!=v);const r=b.getBoundingClientRect();setTimeout(()=>confetti(r.left,r.top),20);hbToast('Added to your Visits questions')}break}
+ case'wdel':S.worry=S.worry.filter(x=>x.id!=v);break;
+ case'joynew':{const n=HB_JOYS.length+S.joyX.length;let x=Math.floor(Math.random()*n);if(n>1&&x===S.joyPick)x=(x+1)%n;S.joyPick=x;break}
+ case'joydo':{const td=iso(D0());S.joys[td]=(S.joys[td]||[]).concat(v);S.joyPick=null;const r=b.getBoundingClientRect();setTimeout(()=>confetti(r.left+20,r.top),20);break}
+ case'ask':{if(navigator.share)navigator.share({text:v}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>hbToast('Copied. Paste it into a text.'));return}
  case'boop':{b.classList.remove('bop');void b.offsetWidth;b.classList.add('bop');confetti(e.clientX,e.clientY);return}
  case'reset':if(S.resetAsk){S=mig(fresh());render();return}S.resetAsk=true;setTimeout(()=>{S.resetAsk=false},4000);break;
  case'mon':{let m=S.cal.m+ +v,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};break}
@@ -758,6 +822,8 @@ R.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.
  if(k=='appt'&&g('w'))S.appts.push({id:uid(),d:S.calSel,t:g('t'),w:g('w')});
  if(k=='editap'){const ap=S.appts.find(x=>x.id==f.dataset.v);if(ap){ap.w=g('w');ap.t=g('t');ap.loc=g('loc');ap.note=g('note')}S.editAp=null;const r=f.getBoundingClientRect();setTimeout(()=>confetti(r.left+r.width/2,r.top+20),30)}
  if(k=='mine'&&g('v'))S.nz.mine.push(g('v'));
+ if(k=='worry'&&g('v'))S.worry.push({id:uid(),t:g('v')});
+ if(k=='joy'&&g('v')){S.joyX.push(g('v'));S.joyPick=HB_JOYS.length+S.joyX.length-1}
  if(k=='q'&&g('v'))S.qs.push({id:uid(),q:g('v'),done:false});
  if(k=='note'&&g('t'))S.notes.push({id:uid(),d:iso(D0()),t:g('t'),x:g('x')});
  if(k=='need'&&g('v'))S.needX.push({id:'x'+uid(),n:g('v')});
