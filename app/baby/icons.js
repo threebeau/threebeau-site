@@ -1,6 +1,7 @@
 // heaps Baby: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '\u{1F34E}': 'apple', '\u{1F951}': 'avocado', '\u{1F350}': 'pear', '\u{1F360}': 'sweetpotato', '\u{1F34C}': 'banana', '\u{1F955}': 'carrot', '\u{1F33D}': 'corn', '\u{1F967}': 'pie', '\u{1F357}': 'chicken',
     '⭐': 'star', '⚙': 'gear', '\u{1F60A}': 'f1', '\u{1F642}': 'f2', '\u{1F610}': 'f3', '\u{1F623}': 'f4', '\u{1F922}': 'f5',
     '\u{1F353}': 'strawberry', '\u{1F9F6}': 'yarn', '\u{1F3D5}': 'camp', '⚽': 'soccer', '\u{1F332}': 'pine', '\u{1F9C1}': 'cupcake', '\u{1F3B8}': 'guitar', '\u{1F6CB}': 'couch', '\u{1F52C}': 'microscope', '\u{1F3AC}': 'clapper', '☀': 'sun', '\u{1FADA}': 'ginger', '\u{1F968}': 'pretzel', '\u{1F9C0}': 'cheese', '\u{1F9CA}': 'ice', '\u{1F964}': 'cup', '\u{1F366}': 'icecream', '\u{1FA9F}': 'window', '\u{1F443}': 'nose', '\u{1F6CC}': 'bed', '\u{1F422}': 'turtle', '\u{1F9FA}': 'basket', '\u{1FA91}': 'chair', '\u{1F372}': 'pot', '\u{1F41F}': 'fish', '\u{1F95C}': 'peanut', '\u{1F35D}': 'pasta', '\u{1F336}': 'pepper', '\u{1F32F}': 'burrito', '\u{1F389}': 'party', '\u{1F4CC}': 'pushpin', '\u{1F9EA}': 'testtube', '\u{1F4CB}': 'clipboard', '\u{1F9FE}': 'receipt', '\u{1F4C4}': 'page', '\u{1F393}': 'gradcap', '\u{1F3E5}': 'hospital', '✏': 'pencil',
     '✨': 'sparkle', '\u{1F33C}': 'flower', '\u{1F4F8}': 'camera', '\u{1F4F7}': 'camera', '\u{1F4C5}': 'calendar', '\u{1F5D3}': 'calendar', '\u{1F34B}': 'lemon',
