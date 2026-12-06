@@ -93,6 +93,8 @@
 .bk-pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}.bk-pal button{border:0;background:#fff;border-radius:12px;aspect-ratio:1;padding:5px;font-size:22px;display:flex;align-items:center;justify-content:center}.bk-pal img{width:100%;height:100%;object-fit:contain}
 .bk-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-demo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;opacity:.85;margin:4px 0 10px}.bk-demo .bk-cap{font-size:11px}
 .bkp-cover{text-align:center}.bkp-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.bkp-col img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.bkp-cover h1{font:700 34px Fredoka,sans-serif;margin:0}.bkp-cover p{margin:6px 0}.bkp-who{opacity:.7}.bkp-page h2{font:700 20px Fredoka,sans-serif;border-bottom:3px solid #F28C38;padding-bottom:6px;margin:0 0 12px}.bkp-two{display:grid;gap:14px}.bkp-two .bk-pg{box-shadow:none;border:1px solid #E5DCCB}.bkp-two .bk-ph{aspect-ratio:4/3}.bkp-end{text-align:center;padding-top:40%}.bkp-end p{font:700 26px Fredoka,sans-serif}
+.hero.has-art{padding-top:0;overflow:hidden}.hero-art{position:relative;margin:0 -18px 14px;aspect-ratio:16/7;background:#E9DCC4}.hero-art img{width:100%;height:100%;object-fit:cover;display:block}.hero-art img:not([src]){visibility:hidden}.hero-chg{position:absolute;right:10px;bottom:10px;border:0;background:rgba(255,255,255,.92);color:#1E2A44;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:2.5px solid transparent;background:#fff;border-radius:14px;padding:4px;text-align:left;font:600 13px Fredoka,sans-serif;color:inherit}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.scgrid span{padding:0 4px}
 #prtArea{display:none}
 @media print{body.printing>*:not(#prtArea){display:none!important}body.printing #prtArea{display:block}#prtArea .pp{page-break-after:always;break-after:page;border-radius:0;padding:0.4in;box-shadow:none}#prtArea .pp:last-child{page-break-after:auto}#prtArea .pp-bingo div{font-size:14px}#prtArea .pp-h h1{font-size:30px}#prtArea .pp-hunt div{font-size:16px}#prtArea .pp-lines p{font-size:16px;padding-top:22px}#prtArea .pp-draw{height:260px}#prtArea .pp-draw.big{height:380px}body.printing{background:#fff}}
 </style><script src="icons.js"></script>
@@ -385,7 +387,7 @@
       m.querySelector('#nt').onclick = () => tripSheet({}); return;
     }
     const st = status(t), confs = H.list('t.conf').filter(c => c.trip === t.id), g = going(t);
-    let h = `<div class="card hero"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="sub">${st.k === 'now' ? 'On the trip' : st.k === 'past' ? 'Past trip' : 'Next up'}</small><h1>${esc(t.emoji || '')} ${esc(t.name)}</h1><div class="sub">${esc(t.place || '')}${t.place ? ' · ' : ''}${range(t)}</div></div><button class="btn sm" id="et">Edit</button></div>
+    let h = `<div class="card hero has-art"><div class="hero-art"><img id="hart" alt=""><button class="hero-chg" id="hchg">&#128247; Change</button></div><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="sub">${st.k === 'now' ? 'On the trip' : st.k === 'past' ? 'Past trip' : 'Next up'}</small><h1>${esc(t.emoji || '')} ${esc(t.name)}</h1><div class="sub">${esc(t.place || '')}${t.place ? ' · ' : ''}${range(t)}</div></div><button class="btn sm" id="et">Edit</button></div>
       <div class="big">${st.big}</div><div class="sub">${st.sub}</div>
       <div class="who">${g.map(p => `<span>${esc(p.name)}${p.guest ? ' (guest)' : ''}</span>`).join('') || '<span>Add who\'s going</span>'}</div></div>`;
     // today on the trip
@@ -433,8 +435,10 @@
     // all trips
     h += `<div class="h"><h2>All trips</h2><button class="btn sm a" id="nt">+ New trip</button></div><div class="card soft">${ts.map(x => { const s2 = status(x); return `<div class="row click" data-tr="${x.id}"><div class="em">${esc(x.emoji || '&#129523;')}</div><div class="gr"><b class="f">${esc(x.name)}</b><small>${range(x)}${s2.k === 'soon' ? ' · in ' + diff(t0(), x.from) + ' day' + (diff(t0(), x.from) === 1 ? '' : 's') : s2.k === 'now' ? ' · happening now' : s2.k === 'past' ? ' · done' : ''}</small></div>${x.id === t.id ? '<span class="tag">Showing</span>' : '<span class="prog">Open</span>'}</div>`; }).join('')}</div>`;
     m.innerHTML = h;
+    heroArt(t).then(u => { const im = m.querySelector('#hart'); if (im) im.src = u; });
     m.onclick = e => {
       const id = e.target.id;
+      if (e.target.closest('#hchg')) return sceneSheet(t);
       if (id === 'et') return tripSheet(t);
       if (id === 'nt') return tripSheet({});
       if (id === 'ac') return confSheet({ trip: t.id, kind: 'flight' });
@@ -836,6 +840,37 @@
     box.innerHTML = html; document.body.classList.add('printing');
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
     setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
+  }
+  // ---------- TRIP HEADER ART ----------
+  const SCENES = [['tropical', 'Tropical'], ['beach', 'Beach'], ['mountains', 'Mountains'], ['forest', 'Forest & camping'], ['lake', 'Lake'], ['snow', 'Snow'], ['desert', 'Desert'], ['city', 'City'], ['country', 'Road trip'], ['park', 'Theme park']];
+  function autoScene(t) {
+    const q = [t.name, t.place, t.stay, t.stayAddr].filter(Boolean).join(' ').toLowerCase(), m = (re) => re.test(q);
+    if (m(/hawaii|maui|kauai|oahu|kihei|lahaina|kona|tropic|caribbean|cancun|bahamas|fiji|tahiti|puerto rico|costa rica|island|aruba|jamaica|bali/)) return 'tropical';
+    if (m(/ski|snow|aspen|vail|whistler|park city|mammoth|breckenridge|winter/)) return 'snow';
+    if (m(/disney|universal|theme park|legoland|six flags|knott|amusement|water park/)) return 'park';
+    if (m(/lake|tahoe/)) return 'lake';
+    if (m(/beach|coast|shore|ocean|san diego|outer banks|myrtle|cape cod|cove|seaside|cannon/)) return 'beach';
+    if (m(/camp|forest|woods|redwood|cabin|campground/)) return 'forest';
+    if (m(/arizona|utah|vegas|sedona|zion|moab|desert|palm springs|phoenix|grand canyon|joshua/)) return 'desert';
+    if (m(/mountain|yellowstone|glacier|rock|national park|smoky|bend|sisters|hood|banff|denver|colorado/)) return 'mountains';
+    if (m(/new york|nyc|chicago|seattle|portland|san francisco|london|paris|boston|city|washington|nashville|austin|toronto|rome|tokyo/)) return 'city';
+    return 'country';
+  }
+  const HURL = {};
+  async function heroArt(t) {
+    if (t.scene === 'own') { const k = 'hdr:' + t.id; if (HURL[k] === undefined) { let b = null; try { b = await PB.get(k); } catch (e) { } HURL[k] = b ? URL.createObjectURL(b) : null; } if (HURL[k]) return HURL[k]; }
+    return 'scenes/' + (t.scene && t.scene !== 'own' ? t.scene : autoScene(t)) + '.webp';
+  }
+  function sceneSheet(t) {
+    const cur = t.scene || '';
+    U.sheet(`<h2>Trip picture</h2><p class="note" style="margin-bottom:10px">Pick a scene, or use one of your own photos.</p>
+      <label class="btn w a" style="display:block;text-align:center;cursor:pointer;margin-bottom:10px">&#128247; Use my own photo<input type="file" accept="image/*" id="scf" hidden></label>
+      <div class="scgrid"><button data-sc="" class="${!cur ? 'on' : ''}"><img src="scenes/${autoScene(t)}.webp" alt=""><span>Pick for me</span></button>${SCENES.map(([k, n]) => `<button data-sc="${k}" class="${cur === k ? 'on' : ''}"><img src="scenes/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+      ${cur === 'own' ? '<button class="btn w ghost" id="scx" style="margin-top:10px">Stop using my photo</button>' : ''}<p class="note" style="margin-top:8px">Your own photo stays on this phone. Everyone else sees the scene.</p>`, (s, close) => {
+      s.querySelector('.scgrid').onclick = e => { const b = e.target.closest('[data-sc]'); if (!b) return; H.put('t.trips', { id: t.id, scene: b.dataset.sc }); close(); };
+      s.querySelector('#scf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const b = await shrinkPh(f); await PB.put('hdr:' + t.id, b); HURL['hdr:' + t.id] = undefined; H.put('t.trips', { id: t.id, scene: 'own' }); close(); } catch (x) { U.toast('We couldn\'t open that photo'); } };
+      const x = s.querySelector('#scx'); if (x) x.onclick = () => { PB.del('hdr:' + t.id).catch(() => { }); HURL['hdr:' + t.id] = undefined; H.put('t.trips', { id: t.id, scene: '' }); close(); };
+    });
   }
   // ---------- PRINTABLES ----------
   const BINGO = {
