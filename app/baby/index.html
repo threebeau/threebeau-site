@@ -296,6 +296,13 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-help{background:#F4F8F2;border:2px solid #9DBF9E}.hb-help p{font-size:14px;line-height:1.45;margin:0 0 10px}
 .hb-hl{display:block;background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;text-decoration:none;color:#34405A}.hb-hl b{display:block;font:700 15px Fredoka,sans-serif}.hb-hl small{font-size:12.5px;opacity:.75}.hb-hl988{border-left:4px solid #E8957F}
 
+
+.hb-bot{display:flex;flex:none;background:#fff;border-top:1px solid #ECE4D8;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(52,64,90,.06)}
+.hb-scr .hb-bot button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font:600 12px Fredoka,sans-serif;color:#34405A;opacity:.6;cursor:pointer}
+.hb-scr .hb-bot button i{font-style:normal;font-size:22px;line-height:1}.hb-scr .hb-bot button.on{opacity:1;color:#E8957F}
+.hb-sub{padding-top:2px!important}.hb-scr .hb-sub button{padding:7px 11px!important;font-size:13.5px!important}
+.hb-start{margin:0 0 12px}.hb-start .sc-r i{background:#E8957F}.hb-start .sc-r.done i{background:#9DBF9E}
+#hbApp .exbar{margin:0 0 12px}
 </style><script src="icons.js"></script>
 </head><body class="hb">
 <div id="hbApp"></div><button class="hb-gear" aria-label="Settings" id="hbGear">&#9881;</button>
@@ -434,7 +441,7 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const nice=(d,o)=>d.toLocaleDateString('en-US',o||{month:'short',day:'numeric'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-function fresh(){const t=D0();return{due:iso(add(t,140)),set:'snacks',tab:'today',peek:null,
+function fresh(){const t=D0();return{ex:true,dueSet:false,due:iso(add(t,140)),set:'snacks',tab:'today',peek:null,
  appts:[{id:uid(),d:iso(add(t,6)),t:'09:30',e:'🩺',w:'Checkup with Dr. Lee',loc:'',note:''},{id:uid(),d:iso(add(t,20)),t:'13:00',e:'🔬',w:'Ultrasound',loc:'',note:''}],
  qs:[{id:uid(),q:'When should we tour the birth center?',done:false},{id:uid(),q:'When should we take a birth class?',done:false},{id:uid(),q:'What should I bring next time?',done:true}],
  notes:[{id:uid(),d:iso(add(t,-22)),t:'16-week checkup',x:'Heard the heartbeat! Everything looked good. Anatomy scan to schedule at the front desk.'}],
@@ -443,7 +450,7 @@ function fresh(){const t=D0();return{due:iso(add(t,140)),set:'snacks',tab:'today
  votes:{me:{Juniper:'y',Hazel:'y',Henry:'m',Atlas:'n'},pt:{Juniper:'y',Henry:'y',Hazel:'m'}},voter:'me',ng:'all',ns:'all',last:'',myNames:[],nameTab:'deck',
  stage:null,plan:{0:'soup',2:'salmon',4:'chili'},serv:{},recipe:null,cal:null,calSel:null,listTab:'need',showSafety:false,showShop:false}}
 function mig(s){if(!s.saved||typeof s.saved!='object')s.saved={};if(!s.kDays||typeof s.kDays!='object')s.kDays={};['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};if(!s.mood||typeof s.mood!='object')s.mood={};['worry','joyX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.joys||typeof s.joys!='object')s.joys={};return s}
-const UIK=['calmOpen','joyPick','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
+const UIK=['exAsk','grpLast','calmOpen','joyPick','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
 const LUI='heaps.baby.ui';
 function loadShared(){let s=null;try{const v=Heaps.setting('y.state').s;if(v)s=JSON.parse(v)}catch(e){}return s}
 let S=loadShared();
@@ -615,20 +622,26 @@ function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['😊','Good'],['🙂',
   </div>
   <p class="hb-fine">These are simple ways to take a breath, not treatment. For anything about your health, ask your doctor or midwife.</p>`;
  return h}
+
+function clearEx(){S.appts=[];S.qs=[];S.notes=[];S.nz=Object.assign({},S.nz,{tried:{},mine:[],log:{}});S.need={};S.votes={me:{},pt:{}};S.plan={};S.ex=false;S.exAsk=false;save();render()}
+window.HAPP_EXTRA={key:'baby',html:()=>`<div class="card soft"><b class="f">Due date</b><p class="note" style="margin:4px 0 8px">Everything in the app follows it: the weekly size, the calendar and the countdown. Change it anytime.</p><input type="date" id="hbDue" value="${S.due}" style="width:100%;box-sizing:border-box">${S.ex?'<button class="btn w ghost" id="hbEx" style="margin-top:10px">Clear the examples</button>':''}</div>`,
+ wire:(s,close)=>{const d=s.querySelector('#hbDue');d.onchange=()=>{if(d.value){S.due=d.value;S.dueSet=true;S.peek=null;S.cal=null;save();render();HUI.toast('Due date saved')}};const x=s.querySelector('#hbEx');if(x)x.onclick=()=>{if(!x.dataset.arm){x.dataset.arm=1;x.textContent='Tap again to clear the examples';return}close();clearEx();HUI.toast('Examples cleared. It’s all yours now.')}}};
+const GROUPS=[['today','Today','🌼',['today']],['bump','Bump','📸',['bump']],['plan','Plan','📅',['cal','visits','lists']],['me','Me','🫧',['nz','calm','meals','timers']],['baby','Baby','👣',['names','newborn']]];
+const grpOf=t=>(GROUPS.find(g=>g[3].includes(t))||GROUPS[0]);
 const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['calm','Calm','🫧'],['newborn','Newborn','👣']];
 function render(){const P=preg();const sc=R.querySelector('.hb-body');const st=sc?sc.scrollTop:0;
  R.innerHTML=`<div class="hb-phone"><div class="hb-scr"><div class="hb-isl"></div><header class="hb-hd"><div><small style="text-transform:none;letter-spacing:0">heaps Baby</small><b>${P.w<0?'Not started':`Week ${P.w}`}<span>${P.w>=0?` + ${P.d} day${P.d==1?'':'s'}`:''}</span></b></div><div class="hb-ring" style="--p:${Math.max(0,Math.min(100,P.gd/280*100))}"><span>${Math.max(0,P.left)}<small>days to go</small></span></div></header>
- <nav class="hb-tabs">${TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[1]}</button>`).join('')}</nav>
- <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,calm,newborn}[S.tab]||today)(P)}<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p></div></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
+ ${grpOf(S.tab)[3].length>1?`<nav class="hb-tabs hb-sub">${grpOf(S.tab)[3].map(k=>TABS.find(t=>t[0]==k)).map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[0]=='newborn'&&!(S.born&&S.born.d)?'After birth':t[1]}</button>`).join('')}</nav>`:''}
+ <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,calm,newborn}[S.tab]||today)(P)}${S.tab=='today'?'<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p>':''}</div><nav class="hb-bot">${GROUPS.map(g=>`<button data-grp="${g[0]}" class="${grpOf(S.tab)[0]==g[0]?'on':''}"><i>${g[2]}</i><span>${g[1]}</span></button>`).join('')}</nav></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
  const nb=R.querySelector('.hb-body');if(R._keep)nb.scrollTop=st;R._keep=false;
  const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
  document.querySelectorAll('[data-hbgo]').forEach(b=>b.classList.toggle('on',b.dataset.hbgo==S.tab));save()}
-function today(P){const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(Math.max(0,P.w));
+function today(P){const exb=(S.ex&&!S.exHide)?`<div class="exbar"><div><b>You’re looking at examples</b><span>Sample appointments, questions, notes and names so you can see how it works. Clear them when you’re ready.</span></div><div class="exb"><button class="btn sm a" data-act="exclr">${S.exAsk?'Tap again to clear':'Clear examples'}</button><button class="btn sm ghost" data-act="exkeep">Keep for now</button></div></div>`:'';const bd=Object.keys(BURL||{}).length>0,qd=!S.ex&&S.qs.length>0;const stc=(S.startGone||(S.dueSet&&bd&&qd))?'':`<div class="card startc hb-start"><div class="sc-h"><b class="f">Start here</b><button class="ib sc-x" data-act="stgone" aria-label="Hide">&times;</button></div><button class="sc-r ${S.dueSet?'done':''}" data-act="duego"><i>${S.dueSet?'&#10003;':1}</i><span>Set your due date</span></button><button class="sc-r ${bd?'done':''}" data-act="stbump"><i>${bd?'&#10003;':2}</i><span>Take your first bump photo</span></button><button class="sc-r ${qd?'done':''}" data-act="stq"><i>${qd?'&#10003;':3}</i><span>Add a question for your next visit</span></button></div>`;const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(Math.max(0,P.w));
  const nxt=S.appts.filter(a=>a.d>=iso(D0())).sort((a,b)=>a.d<b.d?-1:1)[0];const ev=milestones().filter(m=>m.d>=D0()).sort((a,b)=>a.d-b.d)[0];
  const open=S.qs.filter(q=>!q.done).length;const nl=Object.keys(S.need).length,nt=HB_NEED.length+S.needX.length;
  const love=Object.keys(S.votes.me).filter(n=>S.votes.me[n]=='y'&&S.votes.pt[n]=='y');
  const dia=Math.max(86,Math.min(160,50+Math.sqrt(s.cm)*15));
- return `${S.ack?'':`<div class="hb-ack"><b>Before you start 💛</b><p>This app is a planner and memory keeper, not a medical tool. It doesn’t give medical advice and can’t tell how you or your baby are doing. Always follow your doctor or midwife, and call 911 in an emergency.</p><button data-act="ack">Got it</button></div>`}<section class="hb-size" style="--c:${s.c}"><div class="hb-sz-top"><span class="hb-pill">${w==P.w&&S.peek==null?'This week':'Week '+w}</span><div class="hb-peek"><button data-act="peek" data-v="-1" aria-label="Previous week">‹</button><button data-act="peek" data-v="0">Now</button><button data-act="peek" data-v="1" aria-label="Next week">›</button></div></div>
+ return `${exb}${stc}${S.ack?'':`<div class="hb-ack"><b>Before you start 💛</b><p>This app is a planner and memory keeper, not a medical tool. It doesn’t give medical advice and can’t tell how you or your baby are doing. Always follow your doctor or midwife, and call 911 in an emergency.</p><button data-act="ack">Got it</button></div>`}<section class="hb-size" style="--c:${s.c}"><div class="hb-sz-top"><span class="hb-pill">${w==P.w&&S.peek==null?'This week':'Week '+w}</span><div class="hb-peek"><button data-act="peek" data-v="-1" aria-label="Previous week">‹</button><button data-act="peek" data-v="0">Now</button><button data-act="peek" data-v="1" aria-label="Next week">›</button></div></div>
  <button class="hb-orb" data-act="boop" style="--d:${dia}px" aria-label="Boop"><img class="hb-wk" src="wk/${S.set}-${w}.webp" alt="${esc(s.item)}" onerror="this.remove()"></button>
  <p class="hb-k">Baby is about the size of</p><h3>${esc(s.item)}</h3><p class="hb-meas">${s.len}${s.wt?' · '+s.wt:''}${w>=20&&w<=21?' <em>(now measured head to heel)</em>':''}</p><p class="hb-szfine">Rough averages, just for fun. Every baby grows differently.</p>
  <div class="hb-sets" role="group" aria-label="Compare sizes to">${Object.entries(HB_SETS).map(([k,v])=>`<button data-act="set" data-v="${k}" class="${S.set==k?'on':''}">${v.e} ${v.n}</button>`).join('')}</div></section>
@@ -638,7 +651,7 @@ function today(P){const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(M
  <button class="hb-tile" data-go="names" style="--b:#F3D6C8"><small>Names you both love</small><b>${love.length}</b><span>${love.slice(0,2).join(', ')||'Start swiping'}</span></button></div>
  ${(()=>{const has=BURL[iso(D0())];return `<button class="hb-wide hb-wbump" data-go="bump">${has?`<img src="${has}" alt="">`:'<i>📸</i>'}<span><b>${has?'Bump photo: done today':'Take today\u2019s bump photo'}</b><small>${bumpStreak()} day streak · becomes your timelapse</small></span><em>›</em></button>`})()}<button class="hb-wide" data-go="nz"><i>🍋</i><span><b>How's your stomach today?</b><small>Log it and see what's been helping</small></span><em>›</em></button>
  <button class="hb-wide" data-go="meals"><i>🥣</i><span><b>Meal ideas for ${HB_STAGES.find(x=>x[0]==stage())[1]}</b><small>${Object.keys(S.saved).length?Object.keys(S.saved).length+' saved · send them to heaps Kitchen':'Easy recipes for how you feel right now'}</small></span><em>›</em></button>
- <p class="hb-fine">Due ${nice(pd(S.due),{month:'long',day:'numeric',year:'numeric'})} </p><div class="hb-setrow"><label>Due date <input type="date" data-act="due" value="${S.due}"></label><button class="hb-link" data-act="reset">${S.resetAsk?'Tap again to reset':'Reset demo'}</button></div>`}
+ <p class="hb-fine">Due ${nice(pd(S.due),{month:'long',day:'numeric',year:'numeric'})} </p><button class="hb-link" data-act="duego" style="display:block;margin:0 auto">Change due date</button>`}
 function cal(P){const due=pd(S.due);if(!S.cal){const t=D0();S.cal={y:t.getFullYear(),m:t.getMonth()}}const{y,m}=S.cal;const f=new Date(y,m,1),start=add(f,-f.getDay());const ev=events();const by={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
  const lmp=P.lmp;let cells='';for(let i=0;i<42;i++){const d=add(start,i),k=iso(d),out=d.getMonth()!=m,gd=Math.round((d-lmp)/864e5),wk=Math.floor(gd/7),tr=gd<0||gd>287?0:tri(wk);
   const e=by[k]||[];cells+=`<button class="hb-d t${tr} ${out?'out':''} ${k==iso(D0())?'td':''} ${S.calSel==k?'sel':''}" data-act="day" data-v="${k}"><span>${d.getDate()}</span><i>${e.map(x=>`<u class="${x.k}"></u>`).join('')}</i></button>`}
@@ -727,7 +740,8 @@ function meals(){const st=stage(),saved=HB_RECIPES.filter(r=>S.saved[r.id]),stg=
  <h4 class="hb-h4">Ideas for ${stg[1].toLowerCase()}</h4>${HB_RECIPES.filter(r=>r.s.includes(st)).map(r=>`<div class="hb-rec"><button class="hb-recm" data-act="recipe" data-v="${r.id}"><i>${r.e}</i><span><b>${esc(r.n)}</b><em>${KD[r.k]} · ${r.min} min</em><small>${esc(tipOf(r,st))}</small></span></button><button class="hb-heart ${S.saved[r.id]?'on':''}" data-act="save" data-v="${r.id}" aria-label="${S.saved[r.id]?'Unsave':'Save'}">${S.saved[r.id]?'♥':'♡'}</button></div>`).join('')}
  <p class="hb-fine">Recipes are everyday home-cooking ideas, not a diet, meal plan or nutrition advice. Ask your doctor or midwife about what’s right for you to eat and drink.</p>`}
 R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[data-act=need]');if(!b||!R.contains(b))return;
- if(b.matches('[data-tab]')){S.tab=b.dataset.tab;S.recipe=null;R._tabScroll=true;render();R.querySelector('.hb-body').scrollTop=0;return}
+ if(b.matches('[data-grp]')){const g=GROUPS.find(x=>x[0]==b.dataset.grp);S.grpLast=S.grpLast||{};const nt=S.grpLast[g[0]]&&g[3].includes(S.grpLast[g[0]])?S.grpLast[g[0]]:g[3][0];S.tab=nt;S.recipe=null;render();R.querySelector('.hb-body').scrollTop=0;return}
+ if(b.matches('[data-tab]')){S.grpLast=S.grpLast||{};S.grpLast[grpOf(b.dataset.tab)[0]]=b.dataset.tab;S.tab=b.dataset.tab;S.recipe=null;R._tabScroll=true;render();R.querySelector('.hb-body').scrollTop=0;return}
  if(b.dataset.go){S.tab=b.dataset.go;R._tabScroll=true;render();return}
  const a=b.dataset.act,v=b.dataset.v;if(!a||b.tagName=='INPUT')return;if(b.closest('form')&&b.type!='button'&&!a)return;
  const P=preg();R._keep=true;
@@ -744,6 +758,12 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'joydo':{const td=iso(D0());S.joys[td]=(S.joys[td]||[]).concat(v);S.joyPick=null;const r=b.getBoundingClientRect();setTimeout(()=>confetti(r.left+20,r.top),20);break}
  case'ask':{if(navigator.share)navigator.share({text:v}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>hbToast('Copied. Paste it into a text.'));return}
  case'boop':{b.classList.remove('bop');void b.offsetWidth;b.classList.add('bop');confetti(e.clientX,e.clientY);return}
+ case'duego':HUI.settingsSheet('baby');return;
+ case'stgone':S.startGone=true;break;
+ case'stbump':S.tab='bump';break;
+ case'stq':S.tab='visits';break;
+ case'exclr':if(!S.exAsk){S.exAsk=true;setTimeout(()=>{S.exAsk=false},4000);break}clearEx();HUI.toast('Examples cleared. It’s all yours now.');break;
+ case'exkeep':S.exHide=true;HUI.toast('You can clear them anytime in Settings');break;
  case'reset':if(S.resetAsk){S=mig(fresh());render();return}S.resetAsk=true;setTimeout(()=>{S.resetAsk=false},4000);break;
  case'mon':{let m=S.cal.m+ +v,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};break}
  case'pick':{HBPICK=v?(HBPICK&&HBPICK.l==v?null:{l:v,e:b.dataset.e}):null;break}

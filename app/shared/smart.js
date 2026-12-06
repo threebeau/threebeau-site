@@ -42,7 +42,7 @@
   function err(code, extra) { const e = new Error(msgs[code] || msgs.ai_failed); e.code = code; e.extra = extra; return e; }
   function usage() { try { return JSON.parse(localStorage.getItem('heaps.v1.smartuses')) || null; } catch (e) { return null; } }
   function trialLine() {
-    const u = usage(); if (!u) return 'Smart features: 30 days free, then $7.99/mo if you want them. Planning and typed recipes don\u2019t count; photos and lookups use 1 of 100 a month.';
+    const u = usage(); if (!u) return '\u2728 Smart features are free for 30 days, then $7.99/mo if you want them. Details in Settings.';
     let t = `${u.uses} of ${u.cap} photo and lookup uses this month. Planning doesn\u2019t count.`;
     if (u.trial_start && !u.paid_until) { const left = Math.max(0, 30 - Math.floor((Date.now() - Date.parse(u.trial_start)) / 864e5)); t += ` ${left} free day${left === 1 ? '' : 's'} left.`; }
     return t;

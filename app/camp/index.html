@@ -108,6 +108,7 @@ a.btn{text-decoration:none;display:inline-block}
 .scn-chg{position:absolute!important;z-index:3!important;right:10px;top:10px;border:0;background:rgba(255,255,255,.9);color:#16261D;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;cursor:pointer}
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#fff;text-align:left;cursor:pointer}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.scgrid span{display:block;padding:5px 8px;font:600 13px Fredoka,sans-serif;color:var(--ink)}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
+.scn-new{right:auto!important;left:10px}
 </style><script src="icons.js"></script>
 </head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
@@ -115,7 +116,7 @@ a.btn{text-decoration:none;display:inline-block}
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
   const app = { key: 'camp', name: 'Campfire Crew', a: '#E2622B', b: '#234A36', ink: '#16261D', bg: '#F3E9D2',
-    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Get Ready'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['spots', '&#128205;', 'Spots']] };
+    tabs: [['trips', '&#9978;', 'Trips'], ['ready', '&#127890;', 'Prep'], ['meals', '&#127859;', 'Meals'], ['camp', '&#128293;', 'At Camp'], ['safety', '&#128735;', 'Safety'], ['spots', '&#128205;', 'Spots']] };
 
   // ---------- helpers ----------
   const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
@@ -298,7 +299,6 @@ a.btn{text-decoration:none;display:inline-block}
   const S = () => H.setting('c.settings');
   async function loadSeed() { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok && !S().seeded) seed(await r.json()); } catch (e) { } }
   function seed(d) {
-    if (d.family && !H.setting('fam.info').name) H.setting('fam.info', d.family);
     (d.people || []).forEach(p => { if (!H.get('fam.people', p.id)) H.put('fam.people', p); });
     (d.recipes || []).forEach(r => H.put('c.recipes', r));
     (d.spots || []).forEach(r => H.put('c.spots', r));
@@ -361,10 +361,10 @@ a.btn{text-decoration:none;display:inline-block}
   function tripsTab(m) {
     const ts = trips(), up = ts.filter(t => status(t) !== 'past'), past = ts.filter(t => status(t) === 'past').reverse();
     const next = up[0]; let h = '';
-    if (S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip, set up for the Beauchene family. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
+    if (S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip so you can see how it all works. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
     if (next) {
       const st = status(next), d = diff(todayI(), next.start);
-      h += `<div class="card hero camp scn" data-open="${next.id}" style="cursor:pointer"><img class="scn-img" id="hart" alt=""><button class="scn-chg" id="hchg">&#128247; Change</button><div class="scn-txt"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
+      h += `<div class="card hero camp scn" data-open="${next.id}" style="cursor:pointer"><img class="scn-img" id="hart" alt=""><button class="scn-chg" id="hchg">&#128247; Change</button><button class="scn-chg scn-new" id="nt">+ New trip</button><div class="scn-txt"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
         <span class="big">${st === 'now' ? 'Night ' + (diff(next.start, todayI()) + 1) : d === 1 ? 'Tomorrow' : d + ' days'}</span>
         <p><b>${esc(tname(next))}</b>${next.site ? ' · site ' + esc(next.site) : ''}<br>${range(next)} · ${setupOf(next.setup)[1]} · ${plural(headcount(next), 'person')}</p></div></div>`;
     } else h += `<div class="card hero camp scn"><img class="scn-img" src="scenes/forest.webp" alt=""><div class="scn-txt"><small style="font-weight:600">Campfire Crew</small><h1 style="margin:6px 0 4px">Feed everyone.<br>Find the tent stakes.</h1><p>Add your first trip and we'll build the gear list, the meal plan and the cooler plan around it.</p><button class="btn" id="nt">+ Plan a trip</button></div></div>`;
@@ -1059,15 +1059,15 @@ a.btn{text-decoration:none;display:inline-block}
 
 
   // ---------- SAFETY ----------
-  const KIT = ['Bandages, all sizes', 'Gauze pads and medical tape', 'Antiseptic wipes', 'Tweezers (splinters and ticks)', 'Blister pads', 'Kids\' pain and fever medicine', 'Adult pain reliever', 'Antihistamine for allergies', 'Any prescription meds and inhalers', 'Sunscreen and bug spray', 'Burn gel', 'Instant cold pack', 'Elastic wrap', 'Small scissors', 'Whistle for each kid', 'Headlamp with spare batteries', 'Emergency blanket', 'Charged battery pack'];
+  const KIT_ALL = () => ['Bandages, all sizes', 'Gauze pads and medical tape', 'Antiseptic wipes', 'Tweezers (splinters and ticks)', 'Blister pads'].concat(U.hasKids() ? ['Kids\' pain and fever medicine'] : []).concat(['Pain reliever', 'Antihistamine for allergies', 'Any prescription meds and inhalers', 'Sunscreen and bug spray', 'Burn gel', 'Instant cold pack', 'Elastic wrap', 'Small scissors', U.hasKids() ? 'Whistle for each kid' : 'Whistle', 'Headlamp with spare batteries', 'Emergency blanket', 'Charged battery pack']);
   const CARRIERS = [['v', 'Verizon', 'https://www.verizon.com/coverage-map/'], ['a', 'AT&T', 'https://www.att.com/maps/wireless-coverage.html'], ['t', 'T-Mobile', 'https://www.t-mobile.com/coverage/coverage-map']];
   const telH = n => String(n || '').replace(/[^\d+]/g, '');
   function areaNotes(t) {
     const sp = spotOf(t), q = [t.camp, t.name, sp && sp.area, sp && sp.notes].filter(Boolean).join(' ').toLowerCase(), out = [];
     if (/beach|coast|ocean|shore|bay|harbor|harris|tillicum|cape|seaside|cannon|newport|florence|brookings|lincoln city|dunes/.test(q)) out.push(['&#127754;', 'Ocean safety', 'Never turn your back on the ocean. Sneaker waves can run far up the beach with no warning. Keep kids above the wet sand line and off logs near the water. Know which way is uphill if a tsunami siren sounds or the ground shakes.']);
-    if (/lake|river|creek|reservoir|falls|clear lake|crater/.test(q)) out.push(['&#128167;', 'Water safety', 'Life jackets on kids near the water, even for wading. One grown-up is the water watcher at all times, phone down. Mountain lakes and rivers stay cold all summer.']);
-    if (/forest|national|mountain|wilderness|sawtooth|crater|cascade|pine|woods|camp/.test(q)) out.push(['&#127794;', 'In the woods', 'Store food, coolers and trash in the car or a locker at night. Give every kid a whistle: three blasts means "I need help." Teach them to hug a tree and stay put if they get lost. Check for ticks each night.']);
-    out.push(['&#128293;', 'Fire', 'Fire jobs always with a grown-up. Drown, stir and feel the ashes until they are cold before bed or leaving. Check fire rules in At Camp before you light one.']);
+    if (/lake|river|creek|reservoir|falls|clear lake|crater/.test(q)) out.push(['&#128167;', 'Water safety', U.hasKids() ? 'Life jackets on kids near the water, even for wading. One grown-up is the water watcher at all times, phone down. Mountain lakes and rivers stay cold all summer.' : 'Mountain lakes and rivers stay cold all summer, and currents are stronger than they look. Swim with a buddy and know where the shore exits are.']);
+    if (/forest|national|mountain|wilderness|sawtooth|crater|cascade|pine|woods|camp/.test(q)) out.push(['&#127794;', 'In the woods', U.hasKids() ? 'Store food, coolers and trash in the car or a locker at night. Give every kid a whistle: three blasts means "I need help." Teach them to hug a tree and stay put if they get lost. Check for ticks each night.' : 'Store food, coolers and trash in the car or a locker at night. Carry a whistle: three blasts means "I need help." Check for ticks each night.']);
+    out.push(['&#128293;', 'Fire', (U.hasKids() ? 'Fire jobs always with a grown-up. ' : '') + 'Drown, stir and feel the ashes until they are cold before bed or leaving. Check fire rules in At Camp before you light one.']);
     return out;
   }
   function planText(t) {
@@ -1076,7 +1076,7 @@ a.btn{text-decoration:none;display:inline-block}
   }
   function safety(m) {
     const t = curTrip(); if (!t) return noTrip(m, 'Emergency info for every trip');
-    const sf = t.saf || {}, sp = spotOf(t), kitDone = S().kitDone || [], kit = S().kit || KIT;
+    const sf = t.saf || {}, sp = spotOf(t), kitDone = S().kitDone || [], kit = S().kit || KIT_ALL();
     const erName = sf.erName || t.er || '', where = whereOf(t) || t.camp || '';
     let h = tripBar(t);
     h += `<div class="card sf-911"><div class="sf-top"><div><b class="f">In an emergency, call 911</b><small>Tell them where you are first:</small></div><a class="btn a" href="tel:911">Call 911</a></div>

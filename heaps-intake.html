@@ -177,6 +177,7 @@ footer a{font-weight:600}
     <textarea hidden name="budget_categories"></textarea>
     <textarea hidden name="budget_goals"></textarea>
     <input type="hidden" name="budget_kids">
+    <input type="hidden" name="budget_business">
     <input type="hidden" name="trips_next">
     <input type="hidden" name="trips_when">
     <input type="hidden" name="trips_airport">
@@ -232,7 +233,7 @@ footer a{font-weight:600}
 
   var RP=[];
   var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
-    stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',
+    stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
     due:'',partner:'',theme:'',helpers:[{n:'',x:''}],email:'',notes:''};
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')Object.keys(S).forEach(function(k){if(k in saved)S[k]=saved[k]})}catch(e){}
@@ -317,6 +318,8 @@ footer a{font-weight:600}
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('goals',[{f:'n',l:'Goal',ph:'Beach trip 2027',wide:1},{f:'a',l:'Amount (optional)',ph:'$4,000',im:'decimal'}])+more('goals','Add a goal')+'</div>'}},
     {id:'b_kids',sec:'Budget',k:'budget',h:'Want a budget for each kid?',sub:'Allowance, birthday money, what they&rsquo;re saving for. You keep track of it, and you check it together.',
       body:function(){return tiles('kids',[{v:'Yes please',em:'🐷'},{v:'Maybe later',em:'🤔'},{v:'No thanks',em:'👋'}],false)}},
+    {id:'b_biz',sec:'Budget',k:'budget',h:'Run a business from home?',sub:'We can add a Business tab that keeps business expenses separate from family spending and exports them for your accountant. You can turn it on or off later in Settings.',
+      body:function(){return tiles('biz',[{v:'Yes, add it',em:'💼'},{v:'No thanks',em:'👋'}],false)}},
 
     {id:'t_next',sec:'Trips',k:'trips',h:'Where to next?',sub:'Your next trip goes in first, ready to plan. Big or small, booked or dreaming.',
       body:function(){return fld('f_tnext','Next trip',S.tNext,{ph:'San Diego, Grandma’s house, Yellowstone'})+fld('f_twhen','When, roughly',S.tWhen,{ph:'Spring break 2027'})+fld('f_tair','Home airport',S.tAir,{ph:'RDM (Redmond) or PDX',hint:'if you fly'})}},
@@ -353,7 +356,7 @@ footer a{font-weight:600}
   function cnt(a){return a.filter(function(r){return (r.n||'').trim()}).length}
   function recap(){var o=[],p=cnt(S.people),g=cnt(S.guests);if(p)o.push(p+(p>1?' people':' person'));if(g)o.push(g+(g>1?' guests':' guest'));
     if(has('kitchen')&&S.stores.length)o.push(S.stores.length+(S.stores.length>1?' stores':' store'));if(has('kitchen')&&S.sour)o.push('Sourdough: '+S.sour);
-    if(has('budget')&&S.catOrder.length)o.push(S.catOrder.length+' budget categories');if(has('budget')&&cnt(S.goals))o.push(cnt(S.goals)+' savings goal'+(cnt(S.goals)>1?'s':''));
+    if(has('budget')&&S.catOrder.length)o.push(S.catOrder.length+' budget categories');if(has('budget')&&/^Yes/.test(S.biz))o.push('Business tab');if(has('budget')&&cnt(S.goals))o.push(cnt(S.goals)+' savings goal'+(cnt(S.goals)>1?'s':''));
     if(has('trips')&&S.tNext)o.push('Next trip: '+S.tNext);if(has('camp')&&S.setup.length)o.push(S.setup.join(', '));if(has('baby')&&S.theme)o.push('Size theme: '+S.theme);
     return o.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')}
 
@@ -379,7 +382,7 @@ footer a{font-weight:600}
   function filled(st){switch(st.id){
     case 'family':return S.family||S.me;case 'people':return cnt(S.people);case 'guests':return cnt(S.guests);
     case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_recipes':return S.rlinks||RP.length;case 'k_stock':return S.stockF.length+S.stockZ.length+S.stockP.length+S.stockS.length;case 'k_sour':return S.sour;
-    case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;
+    case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;case 'b_biz':return S.biz;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
     case 'y_due':return S.due||S.partner;case 'y_theme':return S.theme;case 'y_help':return cnt(S.helpers);default:return true}}
@@ -429,7 +432,7 @@ footer a{font-weight:600}
     set('guests',lines(S.guests,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}));
     var K=has('kitchen'),B=has('budget'),T=has('trips'),C=has('camp'),Y=has('baby');
     set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_pantry',K?[['Fridge',S.stockF],['Freezer',S.stockZ],['Pantry',S.stockP],['Spices',S.stockS]].filter(function(x){return x[1].length}).map(function(x){return x[0]+': '+x[1].join(', ')}).join('\n'):'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
-    set('budget_categories',B?S.catOrder.map(function(n){return n+(S.cats[n]?': $'+S.cats[n]+'/mo':'')}).join('\n'):'');
+    set('budget_business',B?S.biz:'');set('budget_categories',B?S.catOrder.map(function(n){return n+(S.cats[n]?': $'+S.cats[n]+'/mo':'')}).join('\n'):'');
     set('budget_goals',B?lines(S.goals,function(g){return g.n.trim()+(g.a.trim()?': '+g.a.trim():'')}):'');set('budget_kids',B?S.kids:'');
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');
     set('camp_setup',C?S.setup.join(', '):'');set('camp_favorites',C?S.campFav:'');set('camp_dream',C?S.campDream:'');

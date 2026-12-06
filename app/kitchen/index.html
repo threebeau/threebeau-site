@@ -68,6 +68,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .hz2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.hz2 button{border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);background:#fff;border-radius:16px;padding:12px;text-align:left;font:600 18px Fredoka,sans-serif;color:var(--ink)}.hz2 button small{display:block;font:500 13px "Hanken Grotesk",sans-serif;opacity:.65}.hz2 button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,#fff)}
 .pday{display:grid;gap:12px}.pd-row b{display:block;font:600 16px Fredoka,sans-serif;margin-bottom:6px}.pd-row .chips{display:flex;flex-wrap:wrap;gap:6px}
 .kd-chip.ghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-weight:600}
+.h.hstack{display:block}.h.hstack small{display:block;margin-top:2px}
 </style></head><body>
 <script src="icons.js"></script>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
@@ -75,16 +76,17 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
   const app = { key: 'kitchen', name: 'Kitchen', a: '#E8553D', b: '#4F8A4B', ink: '#3B2416', bg: '#FFF4E2',
-    tabs: [['week', '&#128197;', 'Week'], ['list', '&#128722;', 'Lists'], ['pantry', '&#129387;', 'Pantry'], ['recipes', '&#128214;', 'Recipes'], ['sour', '&#127838;', 'Sourdough']] };
+    tabs: [['week', '&#128197;', 'Week'], ['list', '&#128722;', 'Lists'], ['pantry', '&#129387;', 'Pantry'], ['recipes', '&#128214;', 'Recipes'], ['sour', '&#127838;', 'Sourdough']],
+    optional: [['sour', 'Sourdough', 'Starter log, feeding reminders and discard recipes']], exWhat: 'meals, recipes and pantry items',
+    optHas: t => t === 'sour' && H.list('k.sourlog').length > 0 };
   const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
-  const has = await H.start({ seed: async h => { if (!h.list('k.recipes').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) seed(await r.json()); } catch (e) { } } } });
-  if (!has) { try { const r = await fetch('seed.json'); if (r.ok && !H.list('k.recipes').length) seed(await r.json()); } catch (e) { } }
+  const has = await H.start({ seed: async h => { if (!h.list('k.recipes').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) U.trackSeed('kitchen', seed, await r.json()); } catch (e) { } } } });
+  if (!has) { try { const r = await fetch('seed.json'); if (r.ok && !H.list('k.recipes').length) U.trackSeed('kitchen', seed, await r.json()); } catch (e) { } }
   if (H.status === 'wrongcode') return U.lockScreen(app);
   try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) { const d = await r.json(), v = (H.setting('k.seedv') || {}).v || 1; if ((d.recipeVersion || 1) > v) { (d.recipes || []).forEach(x => { const cur = H.get('k.recipes', x.id); if (cur && !cur.edited) H.put('k.recipes', { id: x.id, name: x.name, serves: x.serves, time: x.time, tags: x.tags, ingredients: x.ingredients, steps: x.steps, tips: x.tips, jobs: x.jobs || cur.jobs }); }); H.setting('k.seedv', { v: d.recipeVersion }); } } } catch (e) { }
 
   function seed(d) {
-    if (d.family) H.setting('fam.info', d.family);
-    (d.people || []).forEach(p => H.put('fam.people', p));
+    if (!H.list('fam.people').length) (d.people || []).forEach(p => H.put('fam.people', p));
     H.setting('k.settings', { stores: d.stores || ['Groceries'] });
     (d.recipes || []).forEach(r => H.put('k.recipes', r));
     (d.pantry || []).forEach(p => H.put('k.pantry', p));
@@ -163,7 +165,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const now = new Date(), hr = now.getHours(), t = U.today(), td = U.iso(t), tm = U.iso(addDays(t, 1)), items = [];
     const tonight = dinnerOn(td), tmr = dinnerOn(tm), wd = DAYS[now.getDay()];
     const open = H.list('k.items').filter(i => !i.done), byStore = stores().map(s => [s, open.filter(i => i.store === s).length]).filter(x => x[1]);
-    const od = openDays(), S = H.setting('k.sour'), lastFed = H.list('k.sourlog').filter(l => l.what === 'Fed').sort((a, b) => b.at.localeCompare(a.at))[0];
+    const od = openDays(), S = U.optOn(app, 'sour') ? H.setting('k.sour') : {}, lastFed = H.list('k.sourlog').filter(l => l.what === 'Fed').sort((a, b) => b.at.localeCompare(a.at))[0];
     const thawT = hr < 16 ? thawFor(td) : null, thawM = hr >= 14 ? thawFor(tm) : null;
     const dp = todayPlan();
     if (dp) { const nm2 = now.getHours() * 60 + now.getMinutes(), dn = new Set(dp.done || []), nx = dp.timeline.map((x, i) => [x, i]).find(([x, i]) => !dn.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nm2 - 30));
@@ -589,10 +591,14 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     });
   }
   // ---------- WEEK ----------
+  const KSTEPS = [
+    ['Pick the stores you shop at', () => { app.go('list'); setTimeout(() => { const b = document.getElementById('stn'); if (b) b.click(); }, 150); }, () => U.tapped('kitchen', 0)],
+    ['Add a recipe your house loves', () => app.go('recipes'), () => U.own('kitchen', 'k.recipes').length > 0],
+    ['Plan this week\u2019s dinners', () => planMyWeek(null), () => U.own('kitchen', 'k.meals').length > 0]];
   let wkOff = 0, showEarly = false;
   function week(m) {
     const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7) + wkOff * 7);
-    let h = wkOff === 0 ? `<div class="h"><h2>Plan a night</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '';
+    let h = U.startCard('kitchen', KSTEPS) + (wkOff === 0 ? `<div class="h hstack"><h2>Plan a night</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '');
     h += `<div class="h"><h2>${wkOff === 0 ? 'This week' : wkOff === 1 ? 'Next week' : 'Week of ' + mon.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</h2><span><button class="ib" data-wk="-1">&#8249;</button> <button class="ib" data-wk="1">&#8250;</button></span></div>`;
     const tdi = (t.getDay() + 6) % 7, fold = wkOff === 0 && tdi > 0 && !showEarly;
     if (fold) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">Show earlier this week (${tdi} day${tdi > 1 ? 's' : ''}) ›</button>`;
@@ -607,10 +613,11 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         <div class="kd-sm">${[['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack']].map(([sl, n]) => { const ms = mealsOn(di).filter(x => x.slot === sl); return ms.length ? ms.map(x => `<button class="kd-chip" data-meal="${x.id}"><small>${n}</small>${nm(x)}</button>`).join('') : `<button class="kd-chip ghost" data-plan="${di}|${sl}">+ ${n}</button>`; }).join('')}</div>
       </div></section>`;
     }
+    if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
     h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div><button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
     const dow = (t.getDay() + 6) % 7;
 
-    m.innerHTML = h; if (wkOff === 0) guide(m);
+    m.innerHTML = h; U.startWire(m, 'kitchen', KSTEPS); if (wkOff === 0) guide(m);
     m.onclick = e => {
       if (e.target.id === 'early') { showEarly = !showEarly; return app.rerender(); }
       const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }
@@ -698,7 +705,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function snackIdeas() {
     const have = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name.toLowerCase());
     const NICE = { apple: 'apples', berr: 'berries', cracker: 'crackers', chips: 'tortilla chips', egg: 'eggs', 'peanut butter': 'nut or seed butter', 'olive oil': 'olive oil' };
-    const sourOn = !!(H.setting('k.sour') || {}).active;
+    const sourOn = U.optOn(app, 'sour') && !!(H.setting('k.sour') || {}).active;
     return SNACKS.filter(([, , only]) => only !== 'sour' || sourOn).map(([n, need]) => { const miss = need.split('|').filter(k => !k.split('/').some(a => have.some(h => h.includes(a)))).map(k => NICE[k.split('/')[0]] || k.split('/')[0]); return { n, miss }; }).sort((a, b) => a.miss.length - b.miss.length);
   }
   function snackSheet() {
@@ -817,7 +824,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     m.innerHTML = `<div class="pills sp">${ss.map(s => `<button class="pill ${s === curStore ? 'on' : ''}" data-st="${esc(s)}">${esc(s)}${cnt(s) ? ` <b class="ct">${cnt(s)}</b>` : ''}</button>`).join('')}<button class="pill ghostp" id="stn">Edit stores</button></div>
       <div class="add"><input id="it" placeholder="Add to ${esc(curStore)}" autocomplete="off" enterkeyhint="done"><button class="btn" id="ia">Add</button></div>
       ${ss.length > 1 && todo.length >= 2 ? `<button class="lk" id="sortst" style="margin:-4px 0 10px">\u21C4 Sort this list into stores</button>` : ''}
-      <div class="card soft">${todo.length ? todo.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : 'Add something above, or plan your week and we’ll fill it in for you.'}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
+      <div class="card soft">${todo.length ? todo.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : (H.list('k.meals').some(x => x.date >= U.iso(U.today())) ? 'Add something above, or tap What do I need to buy? on the Week tab to fill it from your plan.' : 'Add something above, or plan your week and we’ll fill it in for you.')}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
         ${got.length ? `<details class="cart"><summary>In the cart (${got.length})</summary>${got.map(row).join('')}<button class="lk" id="cl" style="margin-top:10px">Clear the cart</button></details>` : ''}</div>
       <section class="card soft staples"><div class="h3"><b class="f">Weekly staples</b><button class="lk" id="rpn">+ Add one</button></div>
         <p class="note" style="margin:2px 0 6px">Things you buy every week. On their day, they hop onto your list by themselves.</p>
@@ -870,7 +877,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     let h = `${!(H.setting('k.lowset') || {}).done && ps.length ? `<button class="tool" id="kp1" style="margin-bottom:10px"><span aria-hidden="true">\u{1FAD9}</span><span><b>How much do you like to keep?</b><small>Extra butter, but flour can run out? Set it once and your lists take care of themselves.</small></span></button>` : ''}<div class="grid2" style="margin-bottom:12px"><button class="btn ghost" id="psnap">\u{1F4F7} Snap a shelf</button><button class="btn ghost" id="pkeep">How much to keep</button></div><p class="note">Tap &minus; as you use things up. When something runs low, it goes on that store\u2019s shopping list by itself. Tap &#8942; to change the store or when it counts as low.</p><div class="add"><input id="pn" placeholder="Add to the pantry"><button class="btn" id="pa">Add</button></div>`;
     places.forEach(pl => {
       const its = ps.filter(p => (p.place || 'Pantry') === pl).sort((a, b) => a.name.localeCompare(b.name));
-      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : (low ? 'Running low \u00b7 ' : '') + (lw === 0 ? 'Goes on your ' + esc(st) + ' list when it\u2019s gone' : 'Goes on your ' + esc(st) + ' list at ' + lw); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
+      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : low ? 'Running low \u00b7 ' + esc(st) : esc(st); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
     });
     m.innerHTML = h;
     m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) H.put('k.pantry', { name: v, qty: 1, low: 0, place: 'Pantry' }); };

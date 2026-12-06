@@ -95,17 +95,23 @@
       <div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.code ? H.pretty() : 'Not set up'}</p>
       <p class="note">Anyone with this code can open your family's apps. Share it only with your household. It never leaves your phones, and we can't see your data.</p>
       ${H.code ? '<button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button>' : ''}</div>
+      ${window.HAPP_EXTRA && HAPP_EXTRA.key === app ? HAPP_EXTRA.html() : ''}
       ${H.code ? appsCard(app) : ''}
-      ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">${esc(HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
+      ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">Free for 30 days, then $7.99/mo if you want them. Planning and typed recipes are free; photos and lookups use 1 of 100 a month. ${esc(HSmart.trialLine().startsWith('\u2728') ? '' : HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
+      ${(() => { const A = window.HAPP; if (!A || A.key !== app || !(A.optional || []).length) return ''; return `<div class="card soft"><b class="f">Your tabs</b><p class="note" style="margin:4px 0 8px">Turn on the extras you use. Turning one off only hides it. Nothing is deleted.</p>${A.optional.map(o => `<label class="optrow"><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span><input type="checkbox" data-opt="${o[0]}" ${optOn(A, o[0]) ? 'checked' : ''}></label>`).join('')}</div>`; })()}
+      ${exampleInfo(app) ? '<button class="btn w ghost" id="exs" style="margin-bottom:8px">Clear the examples</button>' : ''}
       <button class="btn w ghost" id="dl" style="margin-bottom:8px">Download everything</button>
       <button class="btn w ghost" id="tw" style="margin-bottom:8px">Help &amp; feedback</button>
       <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'This phone only', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
       <details style="margin-top:14px"><summary class="note">Leave or delete</summary>
       <button class="btn w ghost sm" id="lv" style="margin-top:8px">Leave on this phone</button>
       <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
+      if (window.HAPP_EXTRA && HAPP_EXTRA.key === app) HAPP_EXTRA.wire(s, close);
       const cp = s.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Invite link copied')); };
       s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { close(); addSheet(app, b.dataset.add); });
       s.querySelector('#fm').onclick = () => { close(); familySheet(app); };
+      s.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => { setOpt(window.HAPP, c.dataset.opt, c.checked); toast(c.checked ? 'Tab added' : 'Tab hidden'); });
+      const ex = s.querySelector('#exs'); if (ex) ex.onclick = () => { if (!ex.dataset.arm) { ex.dataset.arm = 1; ex.textContent = 'Tap again to clear the examples'; return; } close(); clearExamples(app); };
       s.querySelector('#dl').onclick = () => { const b = new Blob([H.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'heaps-' + app + '-' + iso(today()) + '.json'; a.click(); };
       s.querySelector('#tw').onclick = () => { close(); sheet(`<h2>Help &amp; feedback</h2><p style="margin:0 0 8px">Have a question, an idea, or something acting up? Tell us what happened and which screen you were on. We&rsquo;ll email you back within one business day.</p><p class="note" style="margin:0 0 12px">Most fixes don&rsquo;t need anything from you. If we ever need to see your app to sort something out, we&rsquo;ll ask first and walk you through it.</p><label class="fld"><textarea name="t" rows="4" placeholder="What happened, and what screen were you on?"></textarea></label><button class="btn w a" id="go">Email us</button><p class="note" style="margin-top:8px;text-align:center">Opens your email app. Or write to hello@threebeau.com.</p>`, (s3, c3) => { s3.querySelector('#go').onclick = () => { const t = s3.querySelector('textarea').value.trim(); const fam = (H.setting('fam.info').name || ''), an = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby' }[app] || app; if (t) H.put('fam.requests', { app, text: t, at: new Date().toISOString(), status: 'new' }); location.href = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps ' + an + ' help' + (fam ? ' (' + fam + ')' : '')) + '&body=' + encodeURIComponent((t || '') + '\n\n---\nApp: heaps ' + an + '\nPhone: ' + navigator.userAgent.replace(/\).*$/, ')')); c3(); }; }); };
       s.querySelector('#lv').onclick = () => { if (confirmIn(s, 'Leave on this phone? Your family keeps everything.')) H.leave(); };
@@ -127,19 +133,60 @@
     document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b);
     document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg);
     document.title = 'heaps ' + app.name;
-    document.body.innerHTML = `<header class="top">${app.logo}<span class="dot" title="Sync"></span><button class="ib" id="st" aria-label="Settings">&#9881;</button></header><main id="m"></main>
+    document.body.innerHTML = `<header class="top">${app.logo}<button class="dot" id="syncdot" aria-label="Sync status"></button><button class="ib" id="st" aria-label="Settings">&#9881;</button></header><main id="m"></main>
       <nav class="tabs">${app.tabs.map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
     let cur = sessionStorage.getItem('tab.' + app.key) || app.tabs[0][0];
     const go = t => { cur = t; sessionStorage.setItem('tab.' + app.key, t); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); const mm = $('#m'); mm.classList.remove('jenter'); void mm.offsetWidth; mm.classList.add('jenter'); clearTimeout(go.t); go.t = setTimeout(() => mm.classList.remove('jenter'), 900); render(); window.scrollTo(0, 0); };
     const render = () => { const f = H.setting('fam.info'); $('#famname').textContent = f.name ? 'The ' + f.name + ' house' : '';
-      if (app.hideTab) { document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!app.hideTab(b.dataset.t); }); if (app.hideTab(cur)) { cur = app.tabs.find(t => !app.hideTab(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); } } $('#m').innerHTML = ''; app.render(cur, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
+      document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
+      if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); exampleBar(app); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
+    $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Saved on this phone only', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
     let focus = null;
     let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
     noteOwned(app.key);
-    app.go = go; app.rerender = render; go(cur);
+    window.HAPP = app; app.go = go; app.rerender = render; go(cur);
+  }
+
+  // ---------- OPTIONAL TABS (Settings > Your tabs) ----------
+  function optOn(app, t) {
+    const o = (app.optional || []).find(x => x[0] === t); if (!o) return true;
+    const f = (H.setting('fam.info') || {}).tabs || {}, k = app.key + '.' + t;
+    if (f[k] === true || f[k] === false) return f[k];
+    return !!(app.optHas && app.optHas(t));
+  }
+  function setOpt(app, t, on) { const f = H.setting('fam.info') || {}; H.setting('fam.info', { tabs: Object.assign({}, f.tabs || {}, { [app.key + '.' + t]: on }) }); }
+  // ---------- EXAMPLE DATA (tracked when seeded, cleared in one tap) ----------
+  function trackSeed(key, fn, arg, only) {
+    const rec = {}, orig = H.put;
+    H.put = function (name, r) { const isNew = !(r && r.id && H.get(name, r.id)); const out = orig.call(H, name, r); if (isNew && out && out.id !== 'main' && name !== 'fam.info' && (!only || only.includes(name))) (rec[name] = rec[name] || []).push(out.id); return out; };
+    try { return fn(arg); } finally { H.put = orig; if (Object.keys(rec).length) H.setting('ex.' + key, { recs: rec, on: true, hidden: false }); }
+  }
+  function exampleInfo(key) { const e = H.setting('ex.' + key) || {}; return e.on ? e : null; }
+  function clearExamples(key) { const e = H.setting('ex.' + key) || {}; Object.entries(e.recs || {}).forEach(([c, ids]) => ids.forEach(id => H.del(c, id))); H.setting('ex.' + key, { on: false, recs: {} }); toast('Examples cleared. It’s all yours now.'); }
+  function exampleBar(app) {
+    const e = exampleInfo(app.key), m = $('#m'); if (!e || e.hidden || !m) return;
+    const d = document.createElement('div'); d.className = 'exbar';
+    d.innerHTML = `<div><b>You&rsquo;re looking at examples</b><span>Sample ${esc(app.exWhat || 'plans')} so you can see how everything works. Clear them when you&rsquo;re ready to start yours.</span></div><div class="exb"><button class="btn sm a" id="exClr">Clear examples</button><button class="btn sm ghost" id="exKeep">Keep for now</button></div>`;
+    m.prepend(d);
+    d.querySelector('#exKeep').onclick = () => { H.setting('ex.' + app.key, { hidden: true }); toast('You can clear them anytime in Settings'); };
+    d.querySelector('#exClr').onclick = e2 => { const b = e2.currentTarget; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to clear'; return; } clearExamples(app.key); };
+  }
+  // ---------- START HERE (first steps, until done or dismissed) ----------
+  function startCard(key, steps) {
+    const st = H.setting('start.' + key) || {}; if (st.gone) return '';
+    const done = steps.filter(x => x[2]()).length; if (done === steps.length) return '';
+    return `<div class="card startc" data-start="${key}"><div class="sc-h"><b class="f">Start here</b><small>${done} of ${steps.length}</small><button class="ib sc-x" data-scx="${key}" aria-label="Hide">&times;</button></div>${steps.map(([t, act, ok], i) => `<button class="sc-r ${ok() ? 'done' : ''}" data-scgo="${i}"><i>${ok() ? '&#10003;' : i + 1}</i><span>${t}</span></button>`).join('')}</div>`;
+  }
+  const tapped = (key, i) => !!(H.setting('start.' + key) || {})['t' + i];
+  function own(key, c) { const r = ((exampleInfo(key) || {}).recs || {})[c] || []; return H.list(c).filter(x => !r.includes(x.id)); }
+  function startWire(m, key, steps) {
+    const c = m.querySelector('[data-start="' + key + '"]'); if (!c) return;
+    c.onclick = e => { e.stopPropagation(); const x = e.target.closest('[data-scx]'); if (x) { H.setting('start.' + key, { gone: true }); return; } const g = e.target.closest('[data-scgo]'); if (g) { H.setting('start.' + key, { ['t' + g.dataset.scgo]: true }); steps[+g.dataset.scgo][1](); } };
   }
 
   function quickFam(s, onAdd) {
@@ -177,7 +224,10 @@
     ['Family code not recognized', 'App code not recognized'], ['Family code', 'App code'], ['family code', 'app code'], ['part of the family yet', 'connected yet'],
     ['Delete all family data', 'Delete all data'], ['added to your family', 'added to your people'], ['Add to family', 'Add'], ['+ Add family member', '+ Add someone'],
     ['In your family', 'In your apps'], ['Your family', 'Your people'], ['Most families shop', 'Most people shop'], ['Families who shop', 'People who shop'],
-    ['Look for free family days.', 'Look for free days.'], ['Family movie night', 'Movie night'], ['family recipes', 'favorite recipes'], ['the view, the family.', 'the view, the crew.']
+    ['Look for free family days.', 'Look for free days.'], ['Family movie night', 'Movie night'], ['family recipes', 'favorite recipes'], ['the view, the family.', 'the view, the crew.'],
+    ['Parents hand them out, then you check them off together', 'Hand them out, then check them off together'], ['Parents: read them out at dinner. ', 'Read them out at dinner. '],
+    ['Give every kid a whistle: three blasts means "I need help." Teach them to hug a tree and stay put if they get lost. ', 'Carry a whistle: three blasts means "I need help." '],
+    ['Fire jobs always with a grown-up. ', ''], [' Fire jobs always with a grown-up.', ''], [' · kid favorite', ' · favorite'], ['Kids fed early, something nice for the two of you.', 'Something nice for the two of you.']
   ];
   const NKRE = new RegExp(NOKIDS.map(p => p[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), NKMAP = Object.fromEntries(NOKIDS);
   const fixStr = t => t && t.indexOf('amil') > -1 ? t.replace(NKRE, m => NKMAP[m]) : t;
@@ -250,5 +300,5 @@
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
-  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();
