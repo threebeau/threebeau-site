@@ -132,3 +132,9 @@ input,select,textarea{font-size:16px}
 .fld input[type=time],.fld input[type=date],.fld input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;text-align:left;max-width:100%;min-width:0;width:100%}
 .sheet{overflow-x:clip}.sheet .chips{flex-wrap:wrap}
 html,body{overflow-x:clip}
+
+.qf-btn{border:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)!important;background:transparent!important;border-radius:99px;padding:5px 12px;font:600 14px Fredoka,sans-serif;color:var(--ink);cursor:pointer}
+.qf{display:grid;gap:8px;width:100%;margin-top:6px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,#fff)}
+.qf input{width:100%;box-sizing:border-box}
+.qf-h{opacity:.65;font-size:12px}
+.qf-r{display:flex;gap:8px;justify-content:flex-end}

@@ -142,5 +142,19 @@
     app.go = go; app.rerender = render; go(cur);
   }
 
-  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, settingsSheet, shell, lockScreen, LOGO };
+  function quickFam(s, onAdd) {
+    const b = s.querySelector('.qf-btn'); if (!b) return;
+    b.onclick = () => {
+      const w = document.createElement('div'); w.className = 'qf';
+      w.innerHTML = `<input class="qf-n" placeholder="Name" autocomplete="off"><input class="qf-b" type="date" aria-label="Birthday"><small class="qf-h">Birthday keeps their age right in every app. Leave it blank for grown-ups.</small><div class="qf-r"><button type="button" class="btn sm ghost qf-x">Cancel</button><button type="button" class="btn sm a qf-ok">Add to family</button></div>`;
+      b.replaceWith(w); w.querySelector('.qf-n').focus();
+      w.querySelector('.qf-x').onclick = () => w.replaceWith(b);
+      w.querySelector('.qf-ok').onclick = () => {
+        const name = w.querySelector('.qf-n').value.trim(); if (!name) return w.querySelector('.qf-n').focus();
+        const p = H.put('fam.people', { name, bday: w.querySelector('.qf-b').value || '' });
+        onAdd(p); w.replaceWith(b); toast(name + ' added to your family');
+      };
+    };
+  }
+  window.HUI = { esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, settingsSheet, shell, lockScreen, LOGO };
 })();

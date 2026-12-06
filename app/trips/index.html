@@ -483,11 +483,12 @@
       <div class="grid2"><label class="fld"><span>Leaving</span><input type="date" name="from" value="${esc(t.from)}"></label><label class="fld"><span>Coming home</span><input type="date" name="to" value="${esc(t.to)}"></label></div>
       <label class="fld"><span>Where you're staying</span><input name="stay" value="${esc(t.stay)}" placeholder="Beach condo, Grandma's house..."></label>
       <label class="fld"><span>Its address</span><input name="stayAddr" value="${esc(t.stayAddr)}" placeholder="Street, city"></label>
-      <div class="fld"><span>Who's going</span>${ps.map(p => `<label class="fld ck" style="margin:6px 0"><input type="checkbox" data-who="${p.id}" ${who.includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}${U.age(p) != null && U.age(p) < 18 ? ' <small style="opacity:.6">' + U.age(p) + ' yrs</small>' : ''}</span></label>`).join('') || '<p class="note">Add your family under Settings, Your family.</p>'}</div>
+      <div class="fld"><span>Who's going</span>${ps.map(p => `<label class="fld ck" style="margin:6px 0"><input type="checkbox" data-who="${p.id}" ${who.includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}${U.age(p) != null && U.age(p) < 18 ? ' <small style="opacity:.6">' + U.age(p) + ' yrs</small>' : ''}</span></label>`).join('') || ''}<div id="whoNew"></div><button type="button" class="qf-btn">+ Add family member</button><small class="note" style="display:block;margin-top:4px">Your household. Friends and relatives go in Guests below.</small></div>
       <label class="fld"><span>Guests coming along (comma between names)</span><input name="guests" value="${esc((t.guests || []).join(', '))}" placeholder="Grandma Sue, Uncle Joe"></label>
       <label class="fld"><span>Trip budget (optional)</span><input name="budget" inputmode="decimal" value="${esc(t.budget || '')}" placeholder="$0"></label>
       <p class="note" id="er" style="color:#B23A17"></p>
       <button class="btn w a" id="sv">Save trip</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete this trip</button>' : ''}`, (s, close) => {
+      U.quickFam(s, p => { const l = document.createElement('label'); l.className = 'fld ck'; l.style.margin = '6px 0'; l.innerHTML = `<input type="checkbox" data-who="${p.id}" checked><span>${esc(p.name)}</span>`; s.querySelector('#whoNew').appendChild(l); });
       s.querySelector('#sv').onclick = () => {
         const f = U.form(s); if (!f.name) { s.querySelector('#er').textContent = 'Give the trip a name.'; return; }
         if (f.from && f.to && f.to < f.from) { s.querySelector('#er').textContent = 'Coming home is before leaving.'; return; }

@@ -429,11 +429,12 @@ a.btn{text-decoration:none;display:inline-block}
       <div class="grid2"><label class="fld"><span>Site number</span><input name="site" value="${esc(t.site)}" placeholder="14"></label><label class="fld"><span>How you camp</span><select name="setup">${SETUPS.map(s => `<option value="${s[0]}" ${s[0] === (t.setup || 'tent') ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label></div>
       <div class="grid2"><label class="fld"><span>Arrive</span><input type="date" name="start" value="${esc(t.start || '')}"></label><label class="fld"><span>Leave</span><input type="date" name="end" value="${esc(t.end || '')}"></label></div>
       <label class="fld"><span>Trip name (optional)</span><input name="name" value="${esc(t.name)}" placeholder="Memorial Day at Tumalo"></label>
-      <div class="fld"><span>Who's coming</span><div class="ppl">${ps.map(p => `<label><input type="checkbox" data-p="${p.id}" ${on(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') || '<p class="note" style="margin:0">Add your family under Settings &rarr; Your family.</p>'}</div></div>
+      <div class="fld"><span>Who's coming</span><div class="ppl">${ps.map(p => `<label><input type="checkbox" data-p="${p.id}" ${on(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') || ''}<button type="button" class="qf-btn">+ Add family member</button></div><small class="note" style="display:block;margin-top:4px">Your household. Friends and relatives go in Guests below.</small></div>
       <label class="fld"><span>Guests, one per line with their age</span><textarea name="guests" rows="3" placeholder="Grandpa Ray, 70&#10;Cousin June, 6">${esc((t.guests || []).map(g => g.name + (g.age != null && g.age !== '' ? ', ' + g.age : '')).join('\n'))}</textarea></label>
       <label class="fld"><span>Notes</span><input name="notes" value="${esc(t.notes)}" placeholder="Check-in after 4pm"></label>
       <p class="note" id="er" style="color:#B23A17"></p>
       <button class="btn w a" id="sv">Save trip</button>${t.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete trip</button>' : ''}`, (s, close) => {
+      U.quickFam(s, p => { const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" data-p="${p.id}" checked>${esc(p.name)}`; s.querySelector('.ppl').insertBefore(l, s.querySelector('.ppl .qf-btn') || s.querySelector('.ppl .qf')); });
       s.querySelector('#sv').onclick = () => {
         const f = U.form(s); if (!f.camp) return s.querySelector('#er').textContent = 'Where are you camping?';
         if (!f.start) return s.querySelector('#er').textContent = 'Pick the day you arrive.';
