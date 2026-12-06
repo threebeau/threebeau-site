@@ -100,7 +100,13 @@
       ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">Free for 30 days, then $7.99/mo if you want them. Planning and typed recipes are free; photos and lookups use 1 of 100 a month. ${esc(HSmart.trialLine().startsWith('\u2728') ? '' : HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
       ${(() => { const A = window.HAPP; if (!A || A.key !== app || !(A.optional || []).length) return ''; return `<div class="card soft"><b class="f">Your tabs</b><p class="note" style="margin:4px 0 8px">Turn on the extras you use. Turning one off only hides it. Nothing is deleted.</p>${A.optional.map(o => `<label class="optrow"><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span><input type="checkbox" data-opt="${o[0]}" ${optOn(A, o[0]) ? 'checked' : ''}></label>`).join('')}</div>`; })()}
       ${exampleInfo(app) ? '<button class="btn w ghost" id="exs" style="margin-bottom:8px">Clear the examples</button>' : ''}
-      <button class="btn w ghost" id="dl" style="margin-bottom:8px">Download everything</button>
+<div class="card soft"><b class="f">Keep it safe</b><p class="note" style="margin:4px 0 10px">Everything syncs to every phone in your house. These are extra safety nets.</p>
+      <button class="btn w ghost" id="rdel" style="margin-bottom:8px">Recently deleted</button>
+      <button class="btn w ghost" id="past" style="margin-bottom:8px">Go back to a past day</button>
+      <button class="btn w ghost" id="dl" style="margin-bottom:8px">Save a backup file</button>
+      <label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Restore from a backup file<input type="file" id="rf" accept=".json,application/json" hidden></label>
+      ${window.HAPP_PHOTOS && HAPP_PHOTOS.key === app ? '<button class="btn w ghost" id="pbk" style="margin-bottom:8px">Back up my photos</button><label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Put backed-up photos back<input type="file" id="prf" accept="image/*" multiple hidden></label>' : ''}
+      ${H.code ? '<button class="btn w ghost" id="eml">Email me my link</button>' : ''}</div>
       <button class="btn w ghost" id="tw" style="margin-bottom:8px">Help &amp; feedback</button>
       <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'This phone only', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
       <details style="margin-top:14px"><summary class="note">Leave or delete</summary>
@@ -112,7 +118,13 @@
       s.querySelector('#fm').onclick = () => { close(); familySheet(app); };
       s.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => { setOpt(window.HAPP, c.dataset.opt, c.checked); toast(c.checked ? 'Tab added' : 'Tab hidden'); });
       const ex = s.querySelector('#exs'); if (ex) ex.onclick = () => { if (!ex.dataset.arm) { ex.dataset.arm = 1; ex.textContent = 'Tap again to clear the examples'; return; } close(); clearExamples(app); };
-      s.querySelector('#dl').onclick = () => { const b = new Blob([H.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'heaps-' + app + '-' + iso(today()) + '.json'; a.click(); };
+      s.querySelector('#dl').onclick = () => saveBackup(app);
+      s.querySelector('#rdel').onclick = () => { close(); trashSheet(app); };
+      s.querySelector('#past').onclick = () => { close(); pastSheet(); };
+      s.querySelector('#rf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0; close(); restoreConfirm(d, 'the backup from ' + (f.name.match(/\d{4}-\d\d-\d\d/) || ['that file'])[0]); } catch (x) { toast('That file isn\u2019t a heaps backup'); } };
+      const pbk = s.querySelector('#pbk'); if (pbk) pbk.onclick = () => photoBackup();
+      const prf = s.querySelector('#prf'); if (prf) prf.onchange = e => photoRestore([...e.target.files]);
+      const eml = s.querySelector('#eml'); if (eml) eml.onclick = () => { const link = location.origin + location.pathname + '#code=' + H.pretty(); location.href = 'mailto:?subject=' + encodeURIComponent('My heaps app link (keep this!)') + '&body=' + encodeURIComponent('This is the private link to our heaps apps. Open it on any phone to get everything back.\n\n' + link + '\n\nKeep this email. Anyone with the link can open our apps, so only share it with people in our house.'); };
       s.querySelector('#tw').onclick = () => { close(); sheet(`<h2>Help &amp; feedback</h2><p style="margin:0 0 8px">Have a question, an idea, or something acting up? Tell us what happened and which screen you were on. We&rsquo;ll email you back within one business day.</p><p class="note" style="margin:0 0 12px">Most fixes don&rsquo;t need anything from you. If we ever need to see your app to sort something out, we&rsquo;ll ask first and walk you through it.</p><label class="fld"><textarea name="t" rows="4" placeholder="What happened, and what screen were you on?"></textarea></label><button class="btn w a" id="go">Email us</button><p class="note" style="margin-top:8px;text-align:center">Opens your email app. Or write to hello@threebeau.com.</p>`, (s3, c3) => { s3.querySelector('#go').onclick = () => { const t = s3.querySelector('textarea').value.trim(); const fam = (H.setting('fam.info').name || ''), an = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby' }[app] || app; if (t) H.put('fam.requests', { app, text: t, at: new Date().toISOString(), status: 'new' }); location.href = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps ' + an + ' help' + (fam ? ' (' + fam + ')' : '')) + '&body=' + encodeURIComponent((t || '') + '\n\n---\nApp: heaps ' + an + '\nPhone: ' + navigator.userAgent.replace(/\).*$/, ')')); c3(); }; }); };
       s.querySelector('#lv').onclick = () => { if (confirmIn(s, 'Leave on this phone? Your family keeps everything.')) H.leave(); };
       s.querySelector('#del').onclick = () => { if (confirmIn(s, 'Delete every list, plan and note for your whole family? This cannot be undone.')) H.forget(); };
@@ -141,7 +153,7 @@
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); exampleBar(app); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Saved on this phone only', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
@@ -150,6 +162,66 @@
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
     noteOwned(app.key);
     window.HAPP = app; app.go = go; app.rerender = render; go(cur);
+  }
+
+
+  // ---------- KEEP IT SAFE ----------
+  const CNAME = { 'k.recipes': 'Recipe', 'k.items': 'List item', 'k.pantry': 'Pantry item', 'k.meals': 'Meal', 'k.days': 'Day plan', 'k.sourlog': 'Sourdough log', 'b.tx': 'Spending', 'b.bills': 'Bill', 'b.goals': 'Goal', 'b.cats': 'Category', 'b.debts': 'Debt', 'b.pol': 'Policy', 't.trips': 'Trip', 't.plan': 'Plan', 't.conf': 'Confirmation', 't.pack': 'Packing item', 't.check': 'List item', 't.places': 'Place', 't.book': 'Scrapbook page', 'c.trips': 'Camping trip', 'c.spots': 'Campsite', 'c.meals': 'Camp meal', 'c.gear': 'Gear', 'c.book': 'Scrapbook page', 'fam.people': 'Person' };
+  const PREFIX = { kitchen: 'k.', budget: 'b.', trips: 't.', camp: 'c.', baby: 'y.' };
+  const recLabel = r => String(r.name || r.text || r.title || r.task || r.q || r.what || r.note || r.cap || r.camp || r.place || 'Untitled').slice(0, 60);
+  function trashSheet(app) {
+    const pf = PREFIX[app] || '', items = H.trash().filter(x => x.name.startsWith(pf) || x.name.startsWith('fam.'));
+    sheet(`<h2>Recently deleted</h2><p class="note" style="margin-bottom:10px">Anything deleted in the last 30 days. Tap Restore to bring it back for everyone.</p>
+      ${items.length ? `<div class="card soft">${items.slice(0, 80).map((x, i) => `<div class="row"><div class="gr">${esc(recLabel(x.rec))}<small>${esc(CNAME[x.name] || x.name.split('.').pop())} · ${new Date(x.rec._dt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div><button class="btn sm" data-ud="${i}">Restore</button></div>`).join('')}</div>` : '<p class="empty">Nothing deleted lately.</p>'}`, (s2, close) => {
+      s2.onclick = e => { const b = e.target.closest('[data-ud]'); if (!b) return; const x = items[+b.dataset.ud]; H.undel(x.name, x.rec.id); b.textContent = 'Restored'; b.disabled = true; toast(recLabel(x.rec) + ' is back'); };
+    });
+  }
+  async function pastSheet() {
+    const days = await H.snaps(), today_ = iso(today());
+    sheet(`<h2>Go back to a past day</h2><p class="note" style="margin-bottom:10px">This phone saves a copy of everything once a day and keeps the last 14 days. Going back puts every app the way it was that day, for everyone. Anything newer goes to Recently deleted, so nothing is lost.</p>
+      ${days.length ? `<div class="card soft">${days.map(d => `<div class="row"><div class="gr">${d === today_ ? 'Earlier today' : U_pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><button class="btn sm" data-day="${d}">Go back</button></div>`).join('')}</div>` : '<p class="empty">No saved days yet. Check back tomorrow.</p>'}`, (s2, close) => {
+      s2.onclick = async e => { const b = e.target.closest('[data-day]'); if (!b) return; const snap = await H.snapGet(b.dataset.day); if (!snap) return toast('That day couldn’t be opened'); close(); restoreConfirm(snap, U_pd(b.dataset.day).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })); };
+    });
+  }
+  const U_pd = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };
+  function restoreConfirm(snap, when) {
+    sheet(`<h2>Go back to ${esc(when)}?</h2><p style="margin:0 0 12px">Every app goes back to how it was then, on every phone in your house. Anything added since goes to Recently deleted for 30 days, so you can still get it back.</p><p class="note" style="margin:0 0 12px">Photos aren’t changed. They live on each phone.</p><button class="btn w a" id="rgo">Yes, go back</button><button class="btn w ghost" id="rno" style="margin-top:8px">Cancel</button>`, (s2, close) => {
+      s2.querySelector('#rno').onclick = close;
+      s2.querySelector('#rgo').onclick = () => { H.restoreAll(snap); close(); toast('Done. Everything is back to ' + when); if (window.HAPP && HAPP.rerender) HAPP.rerender(); else setTimeout(() => location.reload(), 900); };
+    });
+  }
+  async function saveBackup(app) {
+    const name = 'heaps-' + app + '-' + iso(today()) + '.json', f = new File([H.exportAll()], name, { type: 'application/json' });
+    try { localStorage.setItem('heaps.bk.' + app, Date.now()); } catch (e) { }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); toast('Backup saved'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); toast('Backup saved to your downloads');
+  }
+  const pkey = k => 'heaps_' + encodeURIComponent(k).replace(/%/g, '!') + '.jpg', unkey = n => { const m = String(n).match(/^heaps_(.+)\.(jpe?g|png|webp)$/i); return m ? decodeURIComponent(m[1].replace(/!/g, '%')) : null; };
+  function idb(dbn, st) { return new Promise((res, rej) => { const q = indexedDB.open(dbn); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); q.onupgradeneeded = () => { try { q.result.createObjectStore(st); } catch (e) { } }; }); }
+  async function photoBackup() {
+    const P = window.HAPP_PHOTOS; if (!P) return;
+    toast('Gathering your photos…');
+    const db = await idb(P.db, P.store), files = await new Promise(res => { const out = [], rq = db.transaction(P.store).objectStore(P.store).openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { if (c.value instanceof Blob) out.push(new File([c.value], pkey(c.key), { type: c.value.type || 'image/jpeg' })); c.continue(); } else res(out); }; rq.onerror = () => res(out); });
+    if (!files.length) return toast('No photos to back up yet');
+    if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); toast(files.length + ' photos backed up'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); }, i * 250)); toast(files.length + ' photos saved to your downloads');
+  }
+  async function photoRestore(files) {
+    const P = window.HAPP_PHOTOS; if (!P || !files.length) return;
+    const db = await idb(P.db, P.store); let n = 0;
+    for (const f of files) { const k = unkey(f.name); if (!k) continue; await new Promise(res => { const tx = db.transaction(P.store, 'readwrite'); tx.objectStore(P.store).put(f, k); tx.oncomplete = res; tx.onerror = res; }); n++; }
+    if (!n) return toast('Those aren’t photos from a heaps backup. Pick the files from Save to Files.');
+    toast(n + ' photo' + (n > 1 ? 's' : '') + ' back in place'); setTimeout(() => location.reload(), 1200);
+  }
+  function backupNudge(app) {
+    const m = $('#m'); if (!m || !H.code) return;
+    let last = 0; try { last = +localStorage.getItem('heaps.bk.' + app) || 0; if (!last) { last = Date.now() - 16 * 864e5; localStorage.setItem('heaps.bk.' + app, last); } } catch (e) { return; }
+    if (Date.now() - last < 30 * 864e5) return;
+    const d = document.createElement('div'); d.className = 'exbar bknudge';
+    d.innerHTML = '<div><b>Time for a monthly backup</b><span>Save a copy of everything to Files, iCloud or Google Drive. Takes five seconds.</span></div><div class="exb"><button class="btn sm a" id="bkGo">Save a backup</button><button class="btn sm ghost" id="bkNo">Not now</button></div>';
+    m.prepend(d);
+    d.querySelector('#bkGo').onclick = () => { saveBackup(app); d.remove(); };
+    d.querySelector('#bkNo').onclick = () => { try { localStorage.setItem('heaps.bk.' + app, Date.now() - 23 * 864e5); } catch (e) { } d.remove(); };
   }
 
   // ---------- OPTIONAL TABS (Settings > Your tabs) ----------
@@ -300,5 +372,5 @@
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
-  window.HUI = { tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();

@@ -67,7 +67,30 @@
       const old = c[rec.id] || {}; c[rec.id] = Object.assign({}, old, rec, { _t: now(), _c: old._c || now() });
       this.touch(name); return c[rec.id];
     },
-    del(name, id) { const c = this.col(name); if (c[id]) { c[id] = { id, _del: 1, _t: now() }; this.touch(name); } },
+    del(name, id) { const c = this.col(name); if (c[id]) { const o = c[id]; c[id] = o._del ? o : Object.assign({}, o, { _del: 1, _t: now(), _dt: now() }); this.touch(name); } },
+    // Recently deleted: deleted records keep their data for 30 days, then only a stub stays (so the delete still syncs).
+    trash() { const out = [], cut = now() - 30 * 864e5; for (const name in this.data) { if (/\.settings$|^ex\.|^start\.|^fam\.info$/.test(name)) continue; for (const id in this.data[name]) { const r = this.data[name][id]; if (r && r._del && r._dt && r._dt > cut && id !== 'main') out.push({ name, rec: r }); } } return out.sort((a, b) => b.rec._dt - a.rec._dt); },
+    undel(name, id) { const r = this.col(name)[id]; if (!r || !r._del) return; const c = Object.assign({}, r); delete c._del; delete c._dt; this.col(name)[id] = Object.assign(c, { _t: now() }); this.touch(name); },
+    prune() { const cut = now() - 30 * 864e5; let ch = false; for (const name in this.data) for (const id in this.data[name]) { const r = this.data[name][id]; if (r && r._del && (r._dt || 0) < cut && Object.keys(r).length > 3) { this.data[name][id] = { id, _del: 1, _t: r._t }; ch = true; } } if (ch) this.saveLocal(); },
+    // Daily snapshots of everything, kept on this phone for 14 days.
+    snapDB() { return new Promise((res, rej) => { const q = indexedDB.open('heaps-snaps', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+    async snapOp(mode, fn) { const db = await this.snapDB(); return new Promise((res, rej) => { const tx = db.transaction('s', mode), st = tx.objectStore('s'); const r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+    async snapDaily() {
+      try { const day = new Date().toISOString().slice(0, 10), key = (this.vid || 'local') + '|' + day;
+        const keys = (await this.snapOp('readonly', st => st.getAllKeys())) || [], mine = keys.filter(k => k.startsWith((this.vid || 'local') + '|')).sort();
+        if (!mine.includes(key) && Object.keys(this.data).length) await this.snapOp('readwrite', st => st.put(JSON.stringify(this.data), key));
+        const old = mine.concat(mine.includes(key) ? [] : [key]).sort().slice(0, -14); if (old.length) await this.snapOp('readwrite', st => old.forEach(k => st.delete(k)));
+      } catch (e) { }
+    },
+    async snaps() { try { const keys = (await this.snapOp('readonly', st => st.getAllKeys())) || []; return keys.filter(k => k.startsWith((this.vid || 'local') + '|')).map(k => k.split('|')[1]).sort().reverse(); } catch (e) { return []; } },
+    async snapGet(day) { const j = await this.snapOp('readonly', st => st.get((this.vid || 'local') + '|' + day)); return j ? JSON.parse(j) : null; },
+    // Make the data match a snapshot or backup file. Anything newer goes to Recently deleted, so nothing is truly lost.
+    restoreAll(snap) {
+      const t = now(); let n = 0;
+      for (const name in snap) { const c = this.col(name); for (const id in snap[name]) { const r = snap[name][id]; if (!r) continue; const cur = c[id]; if (JSON.stringify(Object.assign({}, cur, { _t: 0 })) === JSON.stringify(Object.assign({}, r, { _t: 0 }))) continue; c[id] = Object.assign({}, r, { _t: t }); n++; } this.dirty.add(name); }
+      for (const name in this.data) { if (/^fam\./.test(name)) continue; const c = this.data[name]; for (const id in c) { if (!(snap[name] || {})[id] && !c[id]._del) { c[id] = Object.assign({}, c[id], { _del: 1, _t: t, _dt: t }); n++; this.dirty.add(name); } } }
+      this.saveLocal(); this.emit('remote'); this.schedule(); return n;
+    },
     setting(name, patch) { return patch ? this.put(name, Object.assign({ id: 'main' }, patch)) : (this.get(name, 'main') || {}); },
     touch(name) { this.dirty.add(name); this.saveLocal(); this.emit('local'); this.schedule(); },
 
@@ -116,14 +139,14 @@
       const fromLink = new URLSearchParams(location.hash.slice(1)).get('code');
       if (fromLink) { localStorage.setItem(LS + 'code', normCode(fromLink)); history.replaceState(null, '', location.pathname + location.search); }
       const code = localStorage.getItem(LS + 'code');
-      if (!code) { this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); return false; }
+      if (!code) { this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); setTimeout(() => this.snapDaily(), 4000); return false; }
       this.code = code; await this.derive(code); this.loadLocal(); this.ready = true; this.emit('ready');
       try {
         this.setStatus('saving'); await this.session(); await this.join(); await this.pull();
         if (opts.seed) await opts.seed(this);
         this.setStatus('synced'); this.online = true;
       } catch (e) { this.setStatus(e.message === 'wrongcode' ? 'wrongcode' : 'offline'); }
-      this.emit('remote');
+      this.emit('remote'); this.prune(); setTimeout(() => this.snapDaily(), 4000);
       setInterval(() => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); }, 20000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); else this.push(); });
       window.addEventListener('online', () => { this.pull().then(() => this.push()).catch(() => { }); });

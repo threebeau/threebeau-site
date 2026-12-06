@@ -1360,6 +1360,7 @@ a.btn{text-decoration:none;display:inline-block}
       const x = s.querySelector('#scx'); if (x) x.onclick = () => { PB.del('hdr:' + t.id).catch(() => { }); HURL['hdr:' + t.id] = undefined; H.put('c.trips', { id: t.id, scene: '' }); close(); };
     });
   }
+  window.HAPP_PHOTOS = { key: 'camp', db: 'heaps-camp-book', store: 'ph' };
   app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, spots }[t] || tripsTab)(m);
   U.shell(app);
 })();

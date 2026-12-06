@@ -1144,6 +1144,7 @@
     });
   }
 
+  window.HAPP_PHOTOS = { key: 'trips', db: 'heaps-trips-book', store: 'ph' };
   app.render = (t, m) => ({ trip: tripTab, plan: planTab, pack: packTab, lists: listsTab, book: bookTab, map: mapTab }[t] || tripTab)(m);
   U.shell(app);
 })();
