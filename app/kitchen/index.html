@@ -69,6 +69,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .pday{display:grid;gap:12px}.pd-row b{display:block;font:600 16px Fredoka,sans-serif;margin-bottom:6px}.pd-row .chips{display:flex;flex-wrap:wrap;gap:6px}
 .kd-chip.ghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-weight:600}
 .h.hstack{display:block}.h.hstack small{display:block;margin-top:2px}
+.mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px;margin-bottom:12px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
+.mk-tag{display:inline-block;font:700 11px Fredoka,sans-serif;background:#FBE3CF;color:#8A4B1F;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.mk-due{display:flex;gap:8px;margin:-2px 0 10px}.mk-due .btn{flex:1;white-space:nowrap}
 </style></head><body>
 <script src="icons.js"></script>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
@@ -193,6 +196,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       { t: 'Yes, we made it', fn: () => { const n = usePantry(yr); H.setting('k.made', { [yd]: 'yes' }); HJoy.done(n ? n + ' thing' + (n === 1 ? '' : 's') + ' updated in the pantry' : 'Got it', 'Your pantry is up to date.'); app.rerender(); } },
       { t: 'No, move it to tonight', fn: () => { H.setting('k.made', { [yd]: 'moved' }); const old = dinnerOn(td); if (!old) { H.put('k.meals', { date: td, slot: 'd', recipe: yr.id }); HJoy.done('Moved to tonight', yr.name); } else HJoy.done('Tonight already has ' + mealName(old).toLowerCase(), 'Pick a new night for it on the Week tab.'); app.rerender(); } },
       { t: 'No, skip it', fn: () => { H.setting('k.made', { [yd]: 'no' }); HJoy.hide('made' + yd); app.rerender(); } }] });
+    H.list('k.pantry').filter(p => p.make && p.makeDue).slice(0, 2).forEach(p => { const r = p.make !== 'later' && H.get('k.recipes', p.make);
+      items.push({ key: 'make' + p.id + p.makeDue, icon: '\u{1F963}', title: 'Make ' + p.name.toLowerCase(), body: r ? 'You\u2019re running low. Anything missing for your ' + r.name.toLowerCase() + ' is on your list.' : 'You\u2019re running low. Add your recipe so the ingredients go on your list next time.', acts: [r ? { t: 'See the recipe', fn: () => recipeSheet(r) } : { t: 'Add the recipe', fn: () => app.go('recipes') }, { t: 'Made it', fn: () => madeIt(p) }] }); });
     const pc = H.setting('k.pcheck') || {}, pl = H.list('k.pantry');
     if (pl.length >= 3 && hr >= 9 && hr < 20 && (!pc.at || Date.now() - pc.at > 7 * 864e5)) items.push({ key: 'pcheck' + U.iso(t), icon: '\u{1F96B}', title: 'Quick pantry check', body: 'Two minutes to fix any counts that drifted, so your lists stay right.', acts: [{ t: 'Check it now', fn: () => pantryCheck() }, { t: 'Later', fn: () => { H.setting('k.pcheck', { at: Date.now() - 6 * 864e5 }); HJoy.hide('pcheck' + U.iso(t)); app.rerender(); } }] });
     if (hr < 11) { const b = mealsOn(td).find(x => x.slot === 'b'); items.push({ key: 'morning', kick: 'Good morning', icon: '☀️', title: b ? 'Breakfast: ' + mealName(b) : (tonight ? 'Tonight is ' + mealName(tonight).toLowerCase() : 'A fresh ' + wd), body: b ? (tonight ? 'And tonight is ' + mealName(tonight).toLowerCase() + '.' : '') : (tonight ? 'Nothing to do yet. Just so you know.' : 'Dinner’s open tonight. Want to pick one now?'), acts: b ? (rec(b.recipe) ? [{ t: 'Open the recipe', fn: () => recipeSheet(rec(b.recipe)) }] : []) : (tonight ? [] : [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td], ['d']) }]) }); }
@@ -877,7 +882,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     let h = `${!(H.setting('k.lowset') || {}).done && ps.length ? `<button class="tool" id="kp1" style="margin-bottom:10px"><span aria-hidden="true">\u{1FAD9}</span><span><b>How much do you like to keep?</b><small>Extra butter, but flour can run out? Set it once and your lists take care of themselves.</small></span></button>` : ''}<div class="grid2" style="margin-bottom:12px"><button class="btn ghost" id="psnap">\u{1F4F7} Snap a shelf</button><button class="btn ghost" id="pkeep">How much to keep</button></div><p class="note">Tap &minus; as you use things up. When something runs low, it goes on that store\u2019s shopping list by itself. Tap &#8942; to change the store or when it counts as low.</p><div class="add"><input id="pn" placeholder="Add to the pantry"><button class="btn" id="pa">Add</button></div>`;
     places.forEach(pl => {
       const its = ps.filter(p => (p.place || 'Pantry') === pl).sort((a, b) => a.name.localeCompare(b.name));
-      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : low ? 'Running low \u00b7 ' + esc(st) : esc(st); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>`).join('') : '<p class="empty">Empty</p>'}</div>`;
+      h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}${p.make ? '<span class="mk-tag">&#129379; homemade</span>' : ''}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; if (p.make) { const r = p.make !== 'later' && H.get('k.recipes', p.make); return p.makeDue ? 'Time to make it' + (r ? ' \u00b7 ' + esc(r.name) : '') : r ? 'Makes it from ' + esc(r.name) : 'Add your recipe in \u22ee'; } return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : low ? 'Running low \u00b7 ' + esc(st) : esc(st); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><b>${+p.qty || 0}</b><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>${p.makeDue ? `<div class="mk-due"><button class="btn sm a" data-made="${p.id}">&#129379; Made it</button><button class="btn sm ghost" data-buy1="${p.id}">Buy it this time</button></div>` : ''}`).join('') : '<p class="empty">Empty</p>'}</div>`;
     });
     m.innerHTML = h;
     m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) H.put('k.pantry', { name: v, qty: 1, low: 0, place: 'Pantry' }); };
@@ -885,21 +890,45 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       if (e.target.closest('#psnap')) return pantrySnap();
       if (e.target.closest('#kp1') || e.target.closest('#pkeep')) return keepSheet();
       const q = e.target.closest('[data-q]'); if (q) { const [id, d] = q.dataset.q.split('|'); const p = H.get('k.pantry', id); const n = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: n });
-        if (+d < 0 && n <= (+p.low || 0) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is low, so it\u2019s on your ' + okStore(p.store) + ' list'); } return; }
+        if (+d < 0 && n <= (+p.low || 0)) goneLow(p); if (+d > 0 && p.makeDue && n > (+p.low || 0)) H.put('k.pantry', { id, makeDue: '' }); return; }
+      const md = e.target.closest('[data-made]'); if (md) return madeIt(H.get('k.pantry', md.dataset.made));
+      const b1 = e.target.closest('[data-buy1]'); if (b1) return buyThisTime(H.get('k.pantry', b1.dataset.buy1));
       const pe = e.target.closest('[data-pe]'); if (pe) { const p = H.get('k.pantry', pe.dataset.pe);
-        U.sheet(`<h2>${esc(p.name)}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label><div class="grid2"><label class="fld"><span>Where</span><select name="place">${['Fridge', 'Freezer', 'Pantry'].map(x => `<option ${x === (p.place || 'Pantry') ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="fld"><span>Counts as low at</span><input name="low" inputmode="numeric" value="${+p.low || 0}"></label></div><label class="fld"><span>When it's low, add it to</span><select name="store">${stores().map(x => `<option ${x === p.store ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label><button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>`, (s, close) => {
-          s.querySelector('#sv').onclick = () => { const f = U.form(s); H.put('k.pantry', Object.assign({ id: p.id }, f, { low: +f.low || 0 })); close(); };
+        U.sheet(`<h2>${esc(p.name)}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label><div class="grid2"><label class="fld"><span>Where</span><select name="place">${['Fridge', 'Freezer', 'Pantry'].map(x => `<option ${x === (p.place || 'Pantry') ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="fld"><span>Counts as low at</span><input name="low" inputmode="numeric" value="${+p.low || 0}"></label></div><div class="mbt" role="group" aria-label="When it runs low"><button type="button" data-mb="buy" class="${p.make ? '' : 'on'}">&#128722; Buy it</button><button type="button" data-mb="make" class="${p.make ? 'on' : ''}">&#129379; Make it</button></div>
+          <div id="mbBuy" ${p.make ? 'hidden' : ''}><label class="fld"><span>When it's low, add it to</span><select name="store">${stores().map(x => `<option ${x === p.store ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
+          <div id="mbMake" ${p.make ? '' : 'hidden'}><label class="fld"><span>Your recipe</span><select name="make">${H.list('k.recipes').sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${r.id}" ${r.id === p.make ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}<option value="later" ${p.make === 'later' ? 'selected' : ''}>I'll add the recipe later</option></select></label><p class="note" style="margin:-4px 2px 12px">When it runs low, we'll remind you to make it and put only the missing ingredients on your list.</p></div>
+          <button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>`, (s, close) => {
+          let mb = p.make ? 'make' : 'buy';
+          s.querySelectorAll('[data-mb]').forEach(b => b.onclick = () => { mb = b.dataset.mb; s.querySelectorAll('[data-mb]').forEach(x => x.classList.toggle('on', x === b)); s.querySelector('#mbBuy').hidden = mb !== 'buy'; s.querySelector('#mbMake').hidden = mb !== 'make'; });
+          s.querySelector('#sv').onclick = () => { const f = U.form(s); const make = mb === 'make' ? (f.make || 'later') : ''; delete f.make; H.put('k.pantry', Object.assign({ id: p.id }, f, { low: +f.low || 0, make, makeDue: make ? p.makeDue || '' : '' })); close(); };
           s.querySelector('#rm').onclick = () => { H.del('k.pantry', p.id); close(); };
         }); }
     };
   }
 
   // Takes 1 of each pantry item the recipe uses, and puts anything that hits its keep level on the list.
+  // ---------- MAKE IT OR BUY IT ----------
+  function goneLow(p, quiet) {
+    const nm = p.name.toLowerCase();
+    if (p.make) {
+      if (p.makeDue) return;
+      H.put('k.pantry', { id: p.id, makeDue: U.iso(U.today()) });
+      const r = p.make !== 'later' && H.get('k.recipes', p.make); const t = { by: {}, seen: new Set(), have: 0, dupe: 0, added: 0 };
+      if (r) addFor(r, null, t);
+      if (!quiet) U.toast('Time to make ' + nm + (t.added ? '. ' + t.added + ' ingredient' + (t.added > 1 ? 's' : '') + ' on your list' : ''));
+      return;
+    }
+    if (H.list('k.items').some(i => !i.done && i.text.toLowerCase() === nm)) return;
+    H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' });
+    if (!quiet) U.toast(p.name + ' is low, so it\u2019s on your ' + okStore(p.store) + ' list');
+  }
+  function madeIt(p) { H.put('k.pantry', { id: p.id, qty: Math.max((+p.low || 0) + 1, +p.full || 1), makeDue: '' }); HJoy.done('Homemade ' + p.name.toLowerCase() + '!', 'Back to full in your pantry.'); app.rerender(); }
+  function buyThisTime(p) { H.put('k.pantry', { id: p.id, makeDue: '' }); H.put('k.items', { text: p.name, store: okStore(p.store), from: 'buying it this time' }); U.toast(p.name + ' is on your ' + okStore(p.store) + ' list this time'); app.rerender(); }
   function usePantry(r) {
     const ings = ingsOf(r); let n = 0;
     H.list('k.pantry').filter(p => (+p.qty || 0) > 0).forEach(p => { const k = p.name.toLowerCase(); if (!ings.some(i => i.includes(k) || k.includes(i))) return;
       const q = (+p.qty || 0) - 1; H.put('k.pantry', { id: p.id, qty: q }); n++;
-      if (q <= (p.low == null ? 0 : +p.low) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === k)) H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); });
+      if (q <= (p.low == null ? 0 : +p.low)) goneLow(Object.assign({}, p, { qty: q }), true); });
     return n;
   }
   function pantryCheck() {
@@ -908,7 +937,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       ${['Fridge', 'Freezer', 'Pantry'].map(pl => { const its = ps.filter(p => (p.place || 'Pantry') === pl); return its.length ? `<p class="lbl2">${pl}</p><div class="card soft">${its.map(p => `<div class="row"><div class="gr">${esc(p.name)}</div><div class="qty"><button data-c="${p.id}|-1" aria-label="Less">&minus;</button><b id="pq${p.id}">${+p.qty || 0}</b><button data-c="${p.id}|1" aria-label="More">+</button></div></div>`).join('')}</div>` : ''; }).join('')}
       <button class="btn w a" id="ok" style="margin-top:12px">Looks right</button>`, (s, close) => {
       s.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const [id, d] = b.dataset.c.split('|'); const p = H.get('k.pantry', id); const q = Math.max(0, (+p.qty || 0) + +d); H.put('k.pantry', { id, qty: q }); s.querySelector('#pq' + id).textContent = q; HJoy.tick(b);
-        if (+d < 0 && q <= (p.low == null ? 0 : +p.low) && !H.list('k.items').some(i => !i.done && i.text.toLowerCase() === p.name.toLowerCase())) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' }); U.toast(p.name + ' is on your list.'); } });
+        if (+d < 0 && q <= (p.low == null ? 0 : +p.low)) goneLow(p); });
       s.querySelector('#ok').onclick = () => { H.setting('k.pcheck', { at: Date.now() }); close(); app.rerender(); HJoy.done('Pantry checked', 'See you next week.'); };
     });
   }
