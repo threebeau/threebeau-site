@@ -365,7 +365,6 @@ a.btn{text-decoration:none;display:inline-block}
     h += `<div class="h"><h2>Trips</h2><button class="btn a sm" id="nt2">+ Trip</button></div>`;
     h += up.length ? up.map(tripCard).join('') : `<div class="card soft"><p class="empty" style="padding:12px">No trips coming up. Tap <b>+ Trip</b> to add one.</p></div>`;
     if (past.length) h += `<div class="h"><h2 style="font-size:19px">Been there</h2></div>` + past.slice(0, 8).map(tripCard).join('');
-    if (next) h += `<div class="card sm" style="margin-top:14px"><div class="smh"><b class="f">&#10024; Pack for the forecast</b><span class="smt">Smart feature</span></div><p class="note">Checks the real forecast for ${esc(next.camp || 'your campground')} and adds the right gear to your Gear list. Works about 2 weeks out.</p><button class="btn smb sm" id="goPf" style="margin-top:8px">Open Gear &#10024;</button>${smartFoot()}</div>`;
     m.innerHTML = h;
     m.onclick = e => {
       const id = e.target.id;
