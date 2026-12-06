@@ -72,7 +72,15 @@
 .tg2{display:inline-block;font:600 11.5px Fredoka,sans-serif;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,#fff);color:var(--b);margin-left:4px;vertical-align:1px}
 .fromwx{display:block;font-size:12px;opacity:.6}
 @media(min-width:700px){.wide2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide2>.card{margin-bottom:0}}
-.jr{border-top:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);margin-top:10px;padding-top:10px}.card.today .dayh{margin-bottom:4px}</style><script src="icons.js"></script>
+.jr{border-top:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);margin-top:10px;padding-top:10px}.card.today .dayh{margin-bottom:4px}.prgrid{display:grid;grid-template-columns:1fr;gap:8px}.prb{border:2.5px solid var(--ink);background:#fff;border-radius:16px;padding:12px 14px;text-align:left;font:inherit;color:inherit}.prb b{display:block;font:700 16px Fredoka,sans-serif}.prb small{opacity:.65}
+.pp-prev{max-height:52vh;overflow:auto;background:#E9E3D6;border-radius:16px;padding:10px;margin-bottom:12px}.pp-prev .pp{transform-origin:top left;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pp{background:#fff;color:#1E2A44;padding:22px;border-radius:6px;font-family:'Hanken Grotesk',sans-serif}.pp-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F28C38;padding-bottom:8px;margin-bottom:14px;gap:10px}.pp-h small{font:700 11px Fredoka,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2F6FB0}.pp-h h1{font:700 24px Fredoka,sans-serif;margin:0}.pp-who{text-align:right;font:700 16px Fredoka,sans-serif}.pp-who span{display:block;font:500 12px 'Hanken Grotesk',sans-serif;opacity:.7}
+.pp-bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2.5px solid #1E2A44;border-radius:10px;overflow:hidden}.pp-bingo div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;font:600 10px/1.15 Fredoka,sans-serif;overflow-wrap:break-word;hyphens:auto;min-width:0;border:1px solid #C9D6E5}.pp-bingo .free{background:#FDE3CC;font-weight:700;color:#C55F12}
+.pp-hunt{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.pp-hunt div{display:flex;gap:8px;align-items:center;font-size:13px}.pp-hunt i{width:18px;height:18px;border:2px solid #1E2A44;border-radius:5px;flex:none}
+.pp-f{font-size:12px;opacity:.7;margin:12px 0 0;text-align:center}.pp-lines p{border-bottom:1.5px dashed #9FB3C8;padding:14px 0 4px;margin:0;font-size:13px;font-weight:600}.pp-draw{border:2px dashed #9FB3C8;border-radius:12px;height:150px;margin-top:14px;display:flex;align-items:flex-end;justify-content:center;padding:8px;font-size:11px;opacity:.7}.pp-draw.big{height:220px;margin:0 0 6px}.pp-wx,.pp-rate{font-size:13px;font-weight:600;margin:4px 0 2px}.pp-wx span{margin-left:10px;font-size:18px}.pp-rate span{font-size:20px;letter-spacing:4px;margin-left:6px}
+#prtArea{display:none}
+@media print{body.printing>*:not(#prtArea){display:none!important}body.printing #prtArea{display:block}#prtArea .pp{page-break-after:always;break-after:page;border-radius:0;padding:0.4in;box-shadow:none}#prtArea .pp:last-child{page-break-after:auto}#prtArea .pp-bingo div{font-size:14px}#prtArea .pp-h h1{font-size:30px}#prtArea .pp-hunt div{font-size:16px}#prtArea .pp-lines p{font-size:16px;padding-top:22px}#prtArea .pp-draw{height:260px}#prtArea .pp-draw.big{height:380px}body.printing{background:#fff}}
+</style><script src="icons.js"></script>
 </head><body>
 <script src="../shared/sync.js"></script><script src="../shared/ui.js"></script><script src="../shared/smart.js"></script>
 <script>
@@ -699,9 +707,47 @@
     m.onclick = e => {
       const l = e.target.closest('[data-l]'); if (l) { curList = l.dataset.l; return app.rerender(); }
       const b = e.target.closest('[data-band]'); if (b) { curBand = b.dataset.band; return app.rerender(); }
+      const pr = e.target.closest('[data-pr]'); if (pr) return printable(pr.dataset.pr, active());
       const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('t.check', ck.dataset.ck); return H.put('t.check', { id: i.id, done: !i.done }); }
       const ed = e.target.closest('[data-ed]'); if (ed) { const it = H.get('t.check', ed.dataset.ed); return textSheet('t.check', it, it.list === 'before' ? `<label class="fld"><span>Days before you leave (0 = leaving day)</span><input name="days" type="number" min="0" inputmode="numeric" value="${+it.days || 0}"></label>` : ''); }
     };
+  }
+  // ---------- PRINTABLES ----------
+  const BINGO = {
+    car: ['Red car', 'Cow', 'Horse', 'Big truck', 'Gas station', 'Bridge', 'Motorcycle', 'Bus', 'Police car', 'Tractor', 'Train', 'Water tower', 'Stop sign', 'Flag', 'Dog in a car', 'Out-of-state plate', 'Yellow car', 'Barn', 'Speed limit sign', 'Windmill', 'Construction cone', 'Camper', 'Bird on a wire', 'Tunnel', 'Hay bales', 'Mile marker', 'River', 'Restaurant sign', 'Bicycle', 'Fire truck'],
+    plane: ['Pilot', 'Suitcase with wheels', 'Moving walkway', 'Coffee cup', 'Airplane window', 'Luggage cart', 'Gate number', 'Neck pillow', 'Cloud shaped like an animal', 'Wing', 'Seat belt sign', 'Snack cart', 'Baby on board', 'Someone sleeping', 'Hat', 'Backpack', 'Escalator', 'Departure board', 'Map', 'Water bottle', 'Window seat', 'Tray table', 'Plane taking off', 'Headphones', 'Blanket']
+  };
+  const HUNT = {
+    beach: ['A shell with a hole', 'Something smooth', 'A crab or its tracks', 'A sandcastle', 'A boat', 'Seaweed', 'A surfer', 'A footprint bigger than yours', 'A bird looking for food', 'A beach umbrella', 'A flag', 'A sand dollar or a piece of one', 'A palm tree', 'A rainbow-colored towel', 'The sunset'],
+    any: ['Something older than Grandma', 'A sign in another color', 'A statue', 'A local treat to try', 'A map', 'Something that smells amazing', 'A store you\'ve never seen', 'A bird you don\'t have at home', 'Someone wearing a funny hat', 'A flower', 'A bridge', 'A postcard you like', 'Something tiny', 'Something huge', 'A new friend to wave at'],
+    nature: ['A pinecone', 'A heart-shaped rock', 'Animal tracks', 'A feather', 'A mushroom', 'Something that buzzes', 'A Y-shaped stick', 'Moss', 'A waterfall or stream', 'A leaf bigger than your hand', 'A trail marker', 'A bird\'s nest', 'Something red', 'A view from up high', 'The first star at night']
+  };
+  function printable(kind, t) {
+    const place = t ? (t.place || t.name || 'Our trip') : 'Our trip', kids = going(t).filter(p => p.age != null && p.age >= 3 && p.age <= 13);
+    const flying = t && H.list('t.plan').some(x => x.trip === t.id && x.kind === 'flight');
+    const days = []; if (t && t.from) { let d = U.pd(t.from); const end = U.pd(t.to || t.from); for (let i = 0; i < 14 && d <= end; i++) { days.push(new Date(d)); d.setDate(d.getDate() + 1); } }
+    const shuffle = (a, seed) => { const r = a.slice(); let x = seed + 7; for (let i = r.length - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+    const head = (title, who) => `<div class="pp-h"><div><small>heaps Trips</small><h1>${esc(title)}</h1></div><div class="pp-who">${who ? esc(who) : ''}<span>${esc(place)}</span></div></div>`;
+    let pages = [];
+    if (kind === 'bingo') {
+      const pool = BINGO[flying ? 'plane' : 'car'], who = kids.length ? kids : [{ name: '' }];
+      who.forEach((k, ki) => { const it = shuffle(pool, ki * 13 + 3).slice(0, 24); it.splice(12, 0, '★ ' + place); pages.push(head(flying ? 'Airport bingo' : 'Road trip bingo', k.name) + `<div class="pp-bingo">${it.map((x, i) => `<div class="${i === 12 ? 'free' : ''}">${esc(x)}</div>`).join('')}</div><p class="pp-f">Five in a row wins. First to bingo picks the next snack.</p>`); });
+    } else if (kind === 'hunt') {
+      const pl = (place + ' ' + (t && t.name || '')).toLowerCase(), list = /beach|maui|hawaii|kihei|coast|ocean|island|lake|bay|shore/.test(pl) ? HUNT.beach : /park|camp|mountain|forest|lake|trail|tahoe|bend|yosemite/.test(pl) ? HUNT.nature : HUNT.any;
+      pages.push(head('Scavenger hunt', kids.map(k => k.name).join(' & ')) + `<div class="pp-hunt">${list.map(x => `<div><i></i>${esc(x)}</div>`).join('')}</div><p class="pp-f">Check them off as you find them. Draw your favorite one on the back.</p>`);
+    } else {
+      const ds = days.length ? days : [null, null, null];
+      pages.push(head('Travel journal', kids.map(k => k.name).join(' & ')) + `<div class="pp-cover"><div class="pp-draw big"><span>Draw ${esc(place)} here</span></div><div class="pp-lines"><p>We're going to <b>${esc(place)}</b></p><p>I can't wait to</p><p>I'm packing</p></div></div>`);
+      ds.forEach((d, i) => pages.push(head('Day ' + (i + 1) + (d ? ' · ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : ''), '') + `<div class="pp-wx">Weather: <span>☀️</span><span>⛅</span><span>🌧️</span><span>🌬️</span></div><div class="pp-lines"><p>Today we went to</p><p>The best thing I ate</p><p>The funniest thing that happened</p><p>I saw</p></div><div class="pp-draw"><span>Draw the best part of today</span></div><div class="pp-rate">Today was: <span>☆ ☆ ☆ ☆ ☆</span></div>`));
+    }
+    const html = pages.map(p => `<section class="pp">${p}</section>`).join('');
+    U.sheet(`<h2>${kind === 'bingo' ? 'Bingo cards' : kind === 'hunt' ? 'Scavenger hunt' : 'Travel journal'}</h2><p class="note" style="margin-bottom:10px">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}, made for ${esc(place)}.</p><div class="pp-prev">${html}</div><button class="btn w a" id="prt">&#128424;&#65039; Print or save as PDF</button>${kind === 'bingo' ? '<button class="btn w ghost" id="shf" style="margin-top:8px">Mix up the squares</button>' : ''}`, (sh, close) => {
+      sh.querySelector('#prt').onclick = () => {
+        let box = document.getElementById('prtArea'); if (!box) { box = document.createElement('div'); box.id = 'prtArea'; document.body.appendChild(box); }
+        box.innerHTML = html; document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 500); }, 60);
+      };
+      const sf = sh.querySelector('#shf'); if (sf) sf.onclick = () => { BINGO.car = shuffle(BINGO.car, Date.now() % 997); BINGO.plane = shuffle(BINGO.plane, Date.now() % 991); close(); printable(kind, t); };
+    });
   }
   function busters(t) {
     const kids = going(t).filter(p => p.age != null && p.age >= 3 && p.age <= 17);
@@ -713,7 +759,8 @@
       <div class="pills">${BANDS.map(b => `<button class="pill ${b[0] === curBand ? 'on' : ''}" data-band="${b[0]}">${b[3]}${mine.includes(b[0]) ? ' &#9733;' : ''}</button>`).join('')}</div>
       <div class="card soft"><div class="dayh"><b class="f">${B[4]}</b><small>${who.length ? 'For ' + who.map(esc).join(' and ') : B[3]}</small></div>
       ${BUSTERS[curBand].map(([k, n, d]) => `<div class="row idea"><div class="em" title="${ic[k][1]}">${ic[k][0]}</div><div class="gr"><b class="f">${n}</b> <span class="tag">${ic[k][1]}</span><small style="opacity:.75">${d}</small></div></div>`).join('')}</div>
-      <div class="card soft" style="display:flex;gap:12px;align-items:center"><div class="em" style="width:44px;height:44px;font-size:22px">&#128424;&#65039;</div><div><b class="f">Printables for your trip are coming soon</b><p class="note" style="margin:2px 0 0">Road trip bingo, a scavenger hunt and a travel journal with your destination on them.</p></div></div>`;
+      <div class="h"><h2 style="font-size:20px">&#128424;&#65039; Printables</h2></div><div class="card soft"><p class="note" style="margin:0 0 10px">Made for ${esc(t ? (t.place || t.name || 'your trip') : 'your trip')}${kids.length ? ' with ' + kids.map(k => esc(k.name)).join(', ') + '\'s names on them' : ''}. Print at home or save as a PDF.</p>
+        <div class="prgrid"><button class="prb" data-pr="bingo"><b>&#127922; Bingo cards</b><small>${kids.length > 1 ? 'A different card for each kid' : 'Spot it on the way'}</small></button><button class="prb" data-pr="hunt"><b>&#128269; Scavenger hunt</b><small>Things to find there</small></button><button class="prb" data-pr="journal"><b>&#128221; Travel journal</b><small>A page for every day</small></button></div></div>`;
   }
 
   // ---------- MAP ----------
