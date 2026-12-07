@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget"><meta name="theme-color" content="#EEF6F1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Budget</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796625465">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625557">
 <style>#snap{margin-top:8px}.rl{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;padding:5px 0}
 .rl input{min-width:0;border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:12px;padding:9px 10px;background:#fff;font:inherit;color:inherit;outline:none}
 .rl input:focus{border-color:var(--a)}.rl input[data-k=price]{text-align:right}
@@ -14,9 +14,9 @@
 .card.sm{background:#E3F1E8!important;border:2.5px solid var(--ink)!important;box-shadow:4px 4px 0 #E8B64C!important}.hero{box-shadow:4px 4px 0 #E8B64C}.card.soft.fl{background:#fff}
 .btn.a{box-shadow:3px 3px 0 var(--ink)}.btn.smb{box-shadow:3px 3px 0 #E8B64C}
 main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14px}.seg.wide button{flex:1;padding:9px 6px;font-size:14.5px}#snap,#stm{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;margin:0}.moreways{display:grid;gap:8px;margin-top:8px}.moreways[hidden]{display:none}
-</style><script src="icons.js?v=1796625465"></script>
+</style><script src="icons.js?v=1796625557"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796625465"></script><script src="../shared/ui.js?v=1796625465"></script><script src="../shared/smart.js?v=1796625465"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
+<script src="../shared/sync.js?v=1796625557"></script><script src="../shared/ui.js?v=1796625557"></script><script src="../shared/smart.js?v=1796625557"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -235,7 +235,7 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     if (!lines.length) return U.toast("We couldn't read any items. Try a closer, flatter photo, or type it in.");
     if (tax > 0) lines.push({ name: 'Sales tax', price: tax, tax: true });
     const row = (l, i) => `<div class="rl" data-i="${i}"><input value="${esc(l.name)}" data-k="name" aria-label="Item"><input value="${l.price.toFixed(2)}" data-k="price" inputmode="decimal" aria-label="Price"><button class="ib" data-del="${i}" aria-label="Remove line">&times;</button></div>`;
-    U.sheet(`<h2>&#10024; Your receipt</h2><p class="note" style="margin-bottom:10px">Fix anything we misread, then add it. Food goes to your heaps Kitchen pantry and comes off your list. Everything lands in your budget.</p>
+    U.sheet(`<h2>&#10024; Your receipt</h2><p class="note" style="margin-bottom:10px">Fix anything we misread, then add it.${U.hasApp('kitchen') ? ' Food goes to your heaps Kitchen pantry and comes off your list.' : ''} Everything lands in your budget.</p>
       <div class="grid2"><label class="fld"><span>Store</span><input name="store" list="kst" value="${esc(store)}"><datalist id="kst">${kst.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label><label class="fld"><span>Date</span><input type="date" name="date" value="${date}"></label></div>
       <div class="card soft" id="rls"></div><button class="btn ghost sm" id="addl" style="margin-bottom:12px">+ Add a line</button>
       <div class="row" style="border:0;margin-bottom:10px"><div class="gr"><b class="f">Total</b><small id="chk"></small></div><b class="f" id="tot"></b></div>

@@ -411,5 +411,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
-  window.HUI = { tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  function hasApp(k) { try { if (!H.code) return true; return owned().includes(k); } catch (e) { return false; } }
+  async function shareText(title, text) { try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your notes or a text'); } catch (e) { toast('Could not copy on this phone'); } }
+  window.HUI = { hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();

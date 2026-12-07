@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796625465">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625557">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -103,9 +103,9 @@
 .pk-wrap{flex-wrap:wrap;overflow:visible;gap:8px}.pk-wrap .pill{margin:0}
 .sntips{background:var(--bg,#FBF0DD);border-radius:14px;padding:4px 12px}.sntips p{margin:8px 0;font-size:14px;line-height:1.4}
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
-</style><script src="icons.js?v=1796625465"></script>
+</style><script src="icons.js?v=1796625557"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796625465"></script><script src="../shared/ui.js?v=1796625465"></script><script src="../shared/smart.js?v=1796625465"></script>
+<script src="../shared/sync.js?v=1796625557"></script><script src="../shared/ui.js?v=1796625557"></script><script src="../shared/smart.js?v=1796625557"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -162,13 +162,13 @@
     if (snackCat >= ideas.length) snackCat = 0;
     return `<div class="card"><div class="dayh"><b class="f">Snacks for the way</b><button class="btn ghost sm" id="sne">Edit list</button></div>
       <div class="mbt" style="margin:8px 0 12px"><button data-smode="car" class="${mode === 'car' ? 'on' : ''}">&#128663; Car</button><button data-smode="plane" class="${mode === 'plane' ? 'on' : ''}">&#9992;&#65039; Plane</button></div>
-      <p class="note" style="margin:0 0 8px">Tap to pick, then send them to your heaps Kitchen grocery list.</p>
+      <p class="note" style="margin:0 0 8px">${U.hasApp('kitchen') ? 'Tap to pick, then send them to your heaps Kitchen grocery list.' : 'Tap to pick, then share the list or copy it for the store.'}</p>
       <div class="sx">${snacks.map((x, i) => `<span class="pill ${off.includes(x) ? '' : 'on'}" data-sn="${i}" role="button">${off.includes(x) ? '' : '&#10003; '}${esc(x)}</span>`).join('')}</div>
       <div class="add" style="margin:10px 0 12px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
       <p class="lbl2" style="margin:6px 0 6px">${mode === 'plane' ? 'Ideas for the plane' : 'Ideas for the car'}</p><div class="chips" style="margin-bottom:8px">${ideas.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
       <div class="sx" style="margin-bottom:12px">${ideas[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
       <div class="sntips">${SNACK_TIPS[mode]().map(x => `<p>&#128161; ${esc(x)}</p>`).join('')}</div>
-      <button class="btn w a" id="snk" style="margin-top:10px">Send ${snacks.filter(x => !off.includes(x)).length} to heaps Kitchen</button></div>`;
+      <button class="btn w a" id="snk" style="margin-top:10px">${U.hasApp('kitchen') ? 'Send ' + snacks.filter(x => !off.includes(x)).length + ' to heaps Kitchen' : 'Share my snack list (' + snacks.filter(x => !off.includes(x)).length + ')'}</button>${U.hasApp('kitchen') ? '' : '<p class="note" style="margin:8px 0 0;text-align:center">Have heaps Kitchen? Snacks go straight onto your grocery list.</p>'}</div>`;
   }
   function snackWire(m, t) {
     const snacks = S().snacks || SNACKS, off = S().snackOff || [];
@@ -507,6 +507,7 @@
   function sendSnacks(t) {
     const S0 = S(), list = (S0.snacks || SNACKS).filter(s => !(S0.snackOff || []).includes(s));
     if (!list.length) return U.toast('Pick a snack first');
+    if (!U.hasApp('kitchen')) return U.shareText('Snacks for ' + (t.name || 'the trip'), 'Snacks for ' + (t.name || 'the trip') + ':\n' + list.map(x => '- ' + x).join('\n'));
     const store = (H.setting('k.settings').stores || ['Groceries'])[0], open = H.list('k.items').filter(i => !i.done).map(i => String(i.text).toLowerCase());
     let n = 0; list.forEach(s => { if (!open.includes(s.toLowerCase())) { H.put('k.items', { text: s, store, from: t.name }); n++; } });
     U.toast(n ? n + ' snack' + (n > 1 ? 's' : '') + ' added to your ' + store + ' list' : 'Already on your list');
