@@ -86,7 +86,11 @@
         b.href = !n ? '#' : ADDON[n] || ('mailto:hello@threebeau.com?subject=' + encodeURIComponent('Adding to my heaps: ' + names) + '&body=' + encodeURIComponent('Family code: ' + H.pretty()));
         b.dataset.apps = l.join(','); b.setAttribute('aria-disabled', n ? 'false' : 'true'); b.style.opacity = n ? '' : '.5'; };
       s.querySelectorAll('input').forEach(i => i.onchange = up); up();
-      b.onclick = e => { if (!b.dataset.apps) { e.preventDefault(); return; } try { localStorage.setItem('heaps.apps', b.dataset.apps); localStorage.setItem('heaps.addon', '1'); } catch (x) { } };
+      b.onclick = e => { e.preventDefault(); if (!b.dataset.apps) return; try { localStorage.setItem('heaps.apps', b.dataset.apps); localStorage.setItem('heaps.addon', '1'); } catch (x) { }
+        const fb = b.href, t = b.textContent; let done = false; const go = u => { if (done) return; done = true; b.textContent = t; location.href = u; };
+        b.textContent = 'Opening checkout…'; setTimeout(() => go(fb), 9000);
+        fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: b.dataset.apps.split(','), own: true, v: H.vid, key: H.jk } }) })
+          .then(r => r.json()).then(j => go(j && j.ok && j.url ? j.url : fb)).catch(() => go(fb)); };
     });
   }
   function settingsSheet(app) {

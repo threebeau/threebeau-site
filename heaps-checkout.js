@@ -39,3 +39,14 @@ window.heapsCheckoutHref = function (apps, own, total) {
     .replace(/\{own\}/g, own ? '1' : '0')
     .replace(/\{total\}/g, String(total || ''));
 };
+
+// Per-order Square checkout: each app is its own line on the receipt. Falls back to the fixed links above if anything fails.
+window.heapsGo = function (apps, own, fallback, btn) {
+  var t = btn && btn.textContent; if (btn) { btn.textContent = 'Opening checkout\u2026'; btn.style.pointerEvents = 'none'; }
+  try { localStorage.setItem('heaps.apps', (apps || []).join(',')); } catch (e) { }
+  var p = own && window.heapsOwnProof || {}, done = false;
+  var go = function (u) { if (done) return; done = true; if (btn) { btn.textContent = t; btn.style.pointerEvents = ''; } location.href = u; };
+  setTimeout(function () { go(fallback); }, 9000);
+  fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: apps, own: !!own, v: p.v, key: p.key } }) })
+    .then(function (r) { return r.json(); }).then(function (j) { go(j && j.ok && j.url ? j.url : fallback); }).catch(function () { go(fallback); });
+};
