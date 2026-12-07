@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796620674">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625175">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -100,9 +100,12 @@
 #prtArea{display:none}
 @media print{body.printing>*:not(#prtArea){display:none!important}body.printing #prtArea{display:block}#prtArea .pp{page-break-after:always;break-after:page;border-radius:0;padding:0.4in;box-shadow:none}#prtArea .pp:last-child{page-break-after:auto}#prtArea .pp-bingo div{font-size:14px}#prtArea .pp-h h1{font-size:30px}#prtArea .pp-hunt div{font-size:16px}#prtArea .pp-lines p{font-size:16px;padding-top:22px}#prtArea .pp-draw{height:260px}#prtArea .pp-draw.big{height:380px}body.printing{background:#fff}}
 .dayh{flex-wrap:wrap;row-gap:6px}.dayh .btn{white-space:nowrap}
-</style><script src="icons.js?v=1796620674"></script>
+.pk-wrap{flex-wrap:wrap;overflow:visible;gap:8px}.pk-wrap .pill{margin:0}
+.sntips{background:var(--bg,#FBF0DD);border-radius:14px;padding:4px 12px}.sntips p{margin:8px 0;font-size:14px;line-height:1.4}
+.mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
+</style><script src="icons.js?v=1796625175"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796620674"></script><script src="../shared/ui.js?v=1796620674"></script><script src="../shared/smart.js?v=1796620674"></script>
+<script src="../shared/sync.js?v=1796625175"></script><script src="../shared/ui.js?v=1796625175"></script><script src="../shared/smart.js?v=1796625175"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -143,7 +146,45 @@
     ['&#129473; Sweet treats', ['Mini muffins', 'Fruit leather', 'Chocolate-covered pretzels', 'Granola bars', 'Fig bars', 'Yogurt raisins', 'Mini cookies', 'Gummy bears', 'Dark chocolate squares', 'Banana bread slices']],
     ['&#129380; Drinks &amp; extras', ['Water bottles', 'Electrolyte packets', 'Juice boxes', 'Milk boxes', 'Sparkling water', 'Coffee for the driver', 'Wet wipes', 'Snack bags', 'Small trash bag']]
   ];
+  const SNACK_PLANE = [
+    ['&#9992;&#65039; Easy through security', ['Pretzel twists', 'Cheese crackers', 'Granola bars', 'Protein bars', 'Beef jerky', 'Dried mango', 'Freeze-dried strawberries', 'Trail mix', 'Animal crackers', 'Fig bars', 'Mini muffins', 'Popcorn']],
+    ['&#127822; Fresh for the flight', ['Clementines', 'Apple slices', 'Grapes', 'Baby carrots', 'Snap peas', 'String cheese', 'Babybel cheese', 'Hard-boiled eggs', 'Turkey and cheese roll-ups']],
+    ['&#128066; Ears and extras', ['Gum or lollipops for takeoff', 'Empty water bottle to fill after security', 'Wet wipes', 'Snack bags', 'Small trash bag', 'Electrolyte packets']]
+  ];
+  const SNACK_TIPS = {
+    car: () => [U.hasKids() ? 'Pack a snack box for each kid so nobody digs through the trunk.' : 'Keep a snack bag up front so nobody digs through the trunk.', 'Low-mess wins: skip anything crumbly, sticky or melty on long drives.', 'Plan a real stop every 2 hours. Snacks go further when people get out and stretch.'],
+    plane: () => ['Solid foods are fine through security. Yogurt, hummus, applesauce and peanut butter count as liquids, so 3.4 oz or less each.', 'Bring an empty water bottle and fill it after security.', 'Eat fresh fruit and veggies on the plane. Many destinations (like international trips and flights out of Hawaii) don’t let produce in.', 'Some flights ask you not to open nut snacks if someone on board has an allergy. Pack a backup.']
+  };
   let snackCat = 0;
+  function snackMode(t) { return t.snackMode || (H.list('t.conf').some(c => c.trip === t.id && c.kind === 'flight') ? 'plane' : 'car'); }
+  function snackHTML(t) {
+    const snacks = S().snacks || SNACKS, off = S().snackOff || [], mode = snackMode(t), ideas = mode === 'plane' ? SNACK_PLANE : SNACK_IDEAS;
+    if (snackCat >= ideas.length) snackCat = 0;
+    return `<div class="card"><div class="dayh"><b class="f">Snacks for the way</b><button class="btn ghost sm" id="sne">Edit list</button></div>
+      <div class="mbt" style="margin:8px 0 12px"><button data-smode="car" class="${mode === 'car' ? 'on' : ''}">&#128663; Car</button><button data-smode="plane" class="${mode === 'plane' ? 'on' : ''}">&#9992;&#65039; Plane</button></div>
+      <p class="note" style="margin:0 0 8px">Tap to pick, then send them to your heaps Kitchen grocery list.</p>
+      <div class="sx">${snacks.map((x, i) => `<span class="pill ${off.includes(x) ? '' : 'on'}" data-sn="${i}" role="button">${off.includes(x) ? '' : '&#10003; '}${esc(x)}</span>`).join('')}</div>
+      <div class="add" style="margin:10px 0 12px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
+      <p class="lbl2" style="margin:6px 0 6px">${mode === 'plane' ? 'Ideas for the plane' : 'Ideas for the car'}</p><div class="chips" style="margin-bottom:8px">${ideas.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
+      <div class="sx" style="margin-bottom:12px">${ideas[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+      <div class="sntips">${SNACK_TIPS[mode]().map(x => `<p>&#128161; ${esc(x)}</p>`).join('')}</div>
+      <button class="btn w a" id="snk" style="margin-top:10px">Send ${snacks.filter(x => !off.includes(x)).length} to heaps Kitchen</button></div>`;
+  }
+  function snackWire(m, t) {
+    const snacks = S().snacks || SNACKS, off = S().snackOff || [];
+    const sni = m.querySelector('#sni'); if (sni) sni.onkeydown = e => { if (e.key === 'Enter') m.querySelector('#sna').click(); };
+    return e => {
+      const id = e.target.id;
+      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return true; }
+      if (id === 'snk') { sendSnacks(t); return true; }
+      if (id === 'sne') { U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="ok">Save</button>`, (s2, close) => { s2.querySelector('#ok').onclick = () => { H.setting('t.settings', { snacks: s2.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; }); return true; }
+      const md = e.target.closest('[data-smode]'); if (md) { H.put('t.trips', { id: t.id, snackMode: md.dataset.smode }); snackCat = 0; return true; }
+      const sc = e.target.closest('[data-scat]'); if (sc) { snackCat = +sc.dataset.scat; keepY ? keepY(app.rerender) : app.rerender(); return true; }
+      const sa = e.target.closest('[data-sadd]'); if (sa) { H.setting('t.settings', { snacks: snacks.concat(sa.dataset.sadd) }); return true; }
+      const sn = e.target.closest('[data-sn]'); if (sn) { const x = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(x) ? off.filter(y => y !== x) : off.concat(x) }); return true; }
+      return false;
+    };
+  }
   const PK = { flight: ['&#9992;&#65039;', 'Flight'], drive: ['&#128663;', 'Drive'], car: ['&#128665;', 'Rental car'], stay: ['&#127968;', 'Lodging'], food: ['&#127869;&#65039;', 'Food'], fun: ['&#127881;', 'Fun'], other: ['&#128204;', 'Other'] };
   const CK = { flight: PK.flight, car: PK.car, stay: PK.stay, fun: ['&#127903;&#65039;', 'Tickets or activity'], other: PK.other };
   const PT = { food: ['&#127790;', 'Food'], coffee: ['&#9749;', 'Coffee'], groceries: ['&#128722;', 'Groceries'], beach: ['&#127958;&#65039;', 'Beaches and parks'], fun: ['&#127905;', 'Things to do'], rain: ['&#9748;', 'Rainy day'], other: ['&#128204;', 'Other'] };
@@ -422,12 +463,6 @@
       ${spent.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4).map(x => `<div class="row"><div class="gr">${esc(String(x.note || 'Trip spending').replace(t.name + ': ', ''))}<small>${fmt(x.date, { month: 'short', day: 'numeric' })}</small></div><b>${$$(x.amount)}</b></div>`).join('')}
       <button class="btn w a" id="ls" style="margin-top:10px">Log trip spending</button><p class="note">Goes straight into heaps Budget under Travel, if you have it.</p></div>`;
     const snacks = S().snacks || SNACKS, off = S().snackOff || [];
-    h += `<div class="h"><h2>Travel snacks</h2><button class="btn ghost sm" id="sne">Edit list</button></div><div class="card soft"><p class="note" style="margin:0 0 8px">Tap to pick, then send them to your heaps Kitchen grocery list.</p><div class="sx">${snacks.map((s, i) => `<span class="pill ${off.includes(s) ? '' : 'on'}" data-sn="${i}">${esc(s)}</span>`).join('')}</div>
-      <div class="add" style="margin:4px 0 10px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
-      <p class="lbl2" style="margin:6px 0 6px">More ideas</p><div class="chips" style="margin-bottom:6px">${SNACK_IDEAS.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
-      <div class="sx" style="margin-bottom:10px">${SNACK_IDEAS[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
-      <p class="note" style="margin:0 0 10px">Travel tip: pack a few in each bag so nobody digs through the trunk. Skip anything that melts or needs a fridge on long drives.</p>
-      <button class="btn w" id="snk">Send ${snacks.filter(s => !off.includes(s)).length} to heaps Kitchen</button></div>`;
     // smart features
     h += `<div class="card sm"><div class="smh"><b class="f">&#10024; Trip helpers</b><span class="smt">Smart features</span></div>
       
@@ -468,7 +503,6 @@
       const sn = e.target.closest('[data-sn]'); if (sn) { const s = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(s) ? off.filter(x => x !== s) : off.concat(s) }); return; }
       const tr = e.target.closest('[data-tr]'); if (tr) { H.setting('t.settings', { active: tr.dataset.tr }); window.scrollTo(0, 0); U.toast('Showing ' + H.get('t.trips', tr.dataset.tr).name); }
     };
-    m.querySelector('#sni').onkeydown = e => { if (e.key === 'Enter') m.querySelector('#sna').click(); };
   }
   function sendSnacks(t) {
     const S0 = S(), list = (S0.snacks || SNACKS).filter(s => !(S0.snackOff || []).includes(s));
@@ -654,11 +688,12 @@
     const t = active(); if (!t) return noTrip(m, 'Pick who\'s going and everyone gets their own packing list, made for their age.');
     const ppl = going(t).concat([{ key: 'all', name: 'Everyone' }]);
     const its = k => H.list('t.pack').filter(i => i.who === k && (!i.trip || i.trip === t.id));
+    if (curWho === 'snacks') { const hs = `<div class="h"><h2>Packing</h2></div><div class="pills pk-wrap">${ppl.map(p => `<button class="pill" data-who="${esc(p.key)}">${esc(p.name)}</button>`).join('')}<button class="pill on" data-who="snacks">&#127822; Snacks</button></div>` + snackHTML(t); m.innerHTML = hs; const sw = snackWire(m, t); m.onclick = e => { const w = e.target.closest('[data-who]'); if (w) { curWho = w.dataset.who; return app.rerender(); } sw(e); }; return; }
     if (!ppl.some(p => p.key === curWho)) curWho = ppl[0].key;
     const cur = ppl.find(p => p.key === curWho), list = its(curWho), done = list.filter(i => i.done).length;
     const allIts = ppl.flatMap(p => its(p.key)), allDone = allIts.filter(i => i.done).length;
     let h = `<div class="h"><h2>Packing</h2><small>${allDone} of ${allIts.length} packed</small></div>
-      <div class="pills">${ppl.map(p => { const l = its(p.key), d = l.filter(i => i.done).length; return `<button class="pill ${p.key === curWho ? 'on' : ''}" data-who="${esc(p.key)}">${esc(p.name)} <span class="n">${d}/${l.length}</span></button>`; }).join('')}</div>
+      <div class="pills pk-wrap">${ppl.map(p => { const l = its(p.key), d = l.filter(i => i.done).length; return `<button class="pill ${p.key === curWho ? 'on' : ''}" data-who="${esc(p.key)}">${esc(p.name)} <span class="n">${d}/${l.length}</span></button>`; }).join('')}<button class="pill ${curWho === 'snacks' ? 'on' : ''}" data-who="snacks">&#127822; Snacks</button></div>
       <div class="card"><div class="dayh"><b class="f">${cur.key === 'all' ? 'Shared stuff' : esc(cur.name) + '\'s list'}</b><small>${cur.key === 'all' ? 'For the whole family' : bandName[band(cur.age)]}</small></div>
       ${list.length ? `<div class="bar" style="height:8px;margin:6px 0 4px"><i style="width:${done / list.length * 100}%"></i></div>` : ''}
       ${list.sort((a, b) => (!!a.done - !!b.done) || ((a.sort ?? a._c) - (b.sort ?? b._c))).map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="Packed"></button><div class="gr click" data-ed="${i.id}">${esc(i.text)}${i.src === 'forecast' ? '<small class="fromwx">&#10024; From the forecast, just this trip</small>' : i.trip ? '<small>Just this trip</small>' : ''}</div><button class="ib" data-x="${i.id}" aria-label="Remove">&times;</button></div>`).join('') || `<p class="empty">Nothing on this list yet.<br><button class="btn sm a" id="st" style="margin-top:10px">Add starter items</button></p>`}

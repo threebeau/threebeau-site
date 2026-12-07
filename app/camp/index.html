@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F3E9D2">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Campfire Crew</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796620674">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625175">
 <style>
 .hero.camp{background:var(--b);position:relative;overflow:hidden}
 .hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -109,9 +109,10 @@ a.btn{text-decoration:none;display:inline-block}
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#fff;text-align:left;cursor:pointer}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.scgrid span{display:block;padding:5px 8px;font:600 13px Fredoka,sans-serif;color:var(--ink)}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 .scn-new{right:auto!important;left:10px}
-</style><script src="icons.js?v=1796620674"></script>
+.hg3>:last-child{grid-column:1/-1}
+</style><script src="icons.js?v=1796625175"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796620674"></script><script src="../shared/ui.js?v=1796620674"></script><script src="../shared/smart.js?v=1796620674"></script>
+<script src="../shared/sync.js?v=1796625175"></script><script src="../shared/ui.js?v=1796625175"></script><script src="../shared/smart.js?v=1796625175"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -122,6 +123,10 @@ a.btn{text-decoration:none;display:inline-block}
   const SETUPS = [['tent', 'Tent', '&#9978;'], ['car', 'Car camping', '&#128665;'], ['backpack', 'Backpacking', '&#127890;'], ['popup', 'Pop-up trailer', '&#127957;'], ['trailer', 'Travel trailer', '&#128656;'], ['fifth', '5th-wheel', '&#128666;'], ['cabin', 'Cabin', '&#128726;']];
   const setupOf = k => SETUPS.find(s => s[0] === k) || SETUPS[0];
   const kind = s => s === 'backpack' ? 'pack' : ['trailer', 'fifth', 'cabin'].includes(s) ? 'fridge' : 'cooler';
+  const COLDS = [['ice', 'Ice cooler'], ['plug', 'Plug-in cooler'], ['fridge', 'Camper fridge'], ['none', 'No cooler']];
+  const coldOf = t => t.cold || (t.setup === 'backpack' ? 'none' : ['trailer', 'fifth', 'cabin'].includes(t.setup) ? 'fridge' : 'ice');
+  const coldWord = c => ({ ice: 'a cooler', plug: 'a plug-in cooler', fridge: 'a fridge', none: '' })[c];
+  const cookLabel = t => { const k = kind(t.setup), c = coldOf(t), ck = k === 'pack' ? 'a backpacking stove' : k === 'fridge' ? 'a camper kitchen' : 'a campfire'; return 'cooking on ' + ck + (c === 'none' ? '' : ' with ' + coldWord(c)); };
   const KIND = { pack: 'backpacking stove', fridge: 'camper kitchen and fridge', cooler: 'campfire and cooler' };
   const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
   const CHORES = ['Dishes', 'Water run', 'Firewood and kindling', 'Trash and pack-out'];
@@ -451,7 +456,7 @@ a.btn{text-decoration:none;display:inline-block}
     const on = id => t.id ? (t.people || []).includes(id) : !H.get('fam.people', id).guest;
     U.sheet(`<h2>${t.id ? 'Edit trip' : 'New trip'}</h2>
       <label class="fld"><span>Campground</span><input name="camp" list="spl" value="${esc(t.camp)}" placeholder="Tumalo State Park"><datalist id="spl">${spots.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist></label>
-      <div class="grid2"><label class="fld"><span>Site number</span><input name="site" value="${esc(t.site)}" placeholder="14"></label><label class="fld"><span>How you camp</span><select name="setup">${SETUPS.map(s => `<option value="${s[0]}" ${s[0] === (t.setup || 'tent') ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label></div>
+      <div class="grid2"><label class="fld"><span>Site number</span><input name="site" value="${esc(t.site)}" placeholder="14"></label><label class="fld"><span>How you camp</span><select name="setup">${SETUPS.map(s => `<option value="${s[0]}" ${s[0] === (t.setup || 'tent') ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label></div><div class="grid2"><label class="fld"><span>Keeping food cold</span><select name="cold">${COLDS.map(([a2, b2]) => `<option value="${a2}" ${a2 === coldOf(t) ? 'selected' : ''}>${b2}</option>`).join('')}</select></label><span></span></div>
       <div class="grid2"><label class="fld"><span>Arrive</span><input type="date" name="start" value="${esc(t.start || '')}"></label><label class="fld"><span>Leave</span><input type="date" name="end" value="${esc(t.end || '')}"></label></div>
       <label class="fld"><span>Trip name (optional)</span><input name="name" value="${esc(t.name)}" placeholder="Memorial Day at Tumalo"></label>
       <div class="fld"><span>Who's coming</span><div class="ppl">${ps.map(p => `<label><input type="checkbox" data-p="${p.id}" ${on(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') || ''}<button type="button" class="qf-btn">+ Add family member</button></div><small class="note" style="display:block;margin-top:4px">Your household. Friends and relatives go in Guests below.</small></div>
@@ -591,7 +596,7 @@ a.btn{text-decoration:none;display:inline-block}
   function meals(m) {
     const t = curTrip(); if (!t) return noTrip(m, 'Camp meals for your crew');
     const k = kind(t.setup), n = headcount(t);
-    let h = tripBar(t) + `<div class="pills sub">${[['plan', 'Plan'], ['cooler', k === 'fridge' ? 'Fridge' : k === 'pack' ? 'Food bags' : 'Cooler'], ['shop', 'Shopping'], ['recipes', 'Recipes']].map(([a, b]) => `<button class="pill ${msub === a ? 'on' : ''}" data-ms="${a}">${b}${a === 'shop' ? ` <span class="cnt">${H.list('c.shop').filter(i => i.trip === t.id && !i.done).length || ''}</span>` : ''}</button>`).join('')}</div>`;
+    let h = tripBar(t) + `<div class="pills sub">${[['plan', 'Plan'], ['cooler', ({ fridge: 'Fridge', plug: 'Cooler', none: 'Food bags', ice: 'Cooler' })[coldOf(t)]], ['shop', 'Shopping'], ['recipes', 'Recipes']].map(([a, b]) => `<button class="pill ${msub === a ? 'on' : ''}" data-ms="${a}">${b}${a === 'shop' ? ` <span class="cnt">${H.list('c.shop').filter(i => i.trip === t.id && !i.done).length || ''}</span>` : ''}</button>`).join('')}</div>`;
     h += ({ plan: planH, cooler: coolerH, shop: shopH, recipes: recipesH }[msub])(t, k, n);
     m.innerHTML = h;
     const si = m.querySelector('#si'); if (si) { const add = () => { const v = si.value.trim(); if (v) H.put('c.shop', { trip: t.id, text: v, from: 'added' }); }; m.querySelector('#sa').onclick = add; si.onkeydown = e => { if (e.key === 'Enter') add(); }; }
@@ -615,8 +620,8 @@ a.btn{text-decoration:none;display:inline-block}
   }
   function planH(t, k, n) {
     const days = nights(t) + 1, ms = tripMeals(t); let empty = 0;
-    let h = `<div class="card soft" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">${setupOf(t.setup)[2]}</div><div style="flex:1"><b class="f">Feeding ${plural(n, 'person')}</b><small style="display:block;opacity:.65">${esc(crew(t).map(c => c.name).join(', ') || 'Add who\'s coming to the trip')} · cooking on a ${KIND[k]}</small></div></div>
-    <div class="card sm"><div class="smh"><b class="f">&#10024; Crew menu</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 10px">A whole menu for everyone coming, around allergies and how long the ice lasts. Comes with a shopping list and what to make at home.</p><button class="btn w smb" id="menu">Plan the crew menu &#10024;</button>${smartFoot()}</div>`;
+    let h = `<div class="card soft" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">${setupOf(t.setup)[2]}</div><div style="flex:1"><b class="f">Feeding ${plural(n, 'person')}</b><small style="display:block;opacity:.65">${esc(crew(t).map(c => c.name).join(', ') || 'Add who\'s coming to the trip')} · ${cookLabel(t)}</small></div></div>
+    <div class="card sm"><div class="smh"><b class="f">&#10024; Crew menu</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 10px">A whole menu for everyone coming, around allergies and how you keep food cold. Comes with a shopping list and what to make at home.</p><button class="btn w smb" id="menu">Plan the crew menu &#10024;</button>${smartFoot()}</div>`;
     for (let i = 0; i < days; i++) {
       const di = addD(t.start, i);
       h += `<div class="card soft"><b class="f">${fd(di, { weekday: 'long' })} <small style="opacity:.55;font-weight:500">${fd(di, { month: 'short', day: 'numeric' })} · ${i === 0 ? 'arrival day' : i === days - 1 ? 'pack-up day' : 'day ' + (i + 1)}</small></b>`;
@@ -650,12 +655,20 @@ a.btn{text-decoration:none;display:inline-block}
     const fit = rs.filter(r => (r.fits || []).includes(k)), other = rs.filter(r => !(r.fits || []).includes(k));
     const row = r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${(r.ing || []).length} ingredients · serves ${esc(r.serves || 4)}</small></div><span>+</span></div>`;
     U.sheet(`<h2>${SLOTS.find(s => s[0] === slot)[1]}, ${fd(date, { weekday: 'long' })}</h2>
+      <div class="card sm" style="margin-bottom:12px"><div class="smh"><b class="f">&#10024; Make something new</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 8px">Describe it and get a camp recipe for your crew, saved to your recipes.</p><div class="add" style="margin:0"><input id="nr" placeholder="${slot === 'b' ? 'Warm, no dishes' : slot === 'l' ? 'No-cook, packs easy' : 'Dutch oven, big crew'}"><button class="btn smb" id="nrg">Make it &#10024;</button></div></div>
       <div class="add"><input id="tx" placeholder="Or type one, like leftovers"><button class="btn" id="ad">Add</button></div>
-      ${fit.length ? `<p class="note" style="margin-bottom:6px">Good on a ${KIND[k]}</p><div class="card soft">${fit.map(row).join('')}</div>` : ''}
+      ${fit.length ? `<p class="note" style="margin-bottom:6px">Good for how you camp</p><div class="card soft">${fit.map(row).join('')}</div>` : ''}
       ${other.length ? `<p class="note" style="margin-bottom:6px">Other recipes</p><div class="card soft">${other.map(row).join('')}</div>` : ''}
       ${!rs.length ? '<p class="empty">No recipes yet. Add them under Meals &rarr; Recipes.</p>' : ''}`, (s, close) => {
       const ad = () => { const v = s.querySelector('#tx').value.trim(); if (v) { H.put('c.meals', { trip: t.id, date, slot, text: v }); close(); } };
       s.querySelector('#ad').onclick = ad; s.querySelector('#tx').onkeydown = e => { if (e.key === 'Enter') ad(); };
+      const nrg = async () => { const v = s.querySelector('#nr').value.trim() || s.querySelector('#nr').placeholder; const cold = coldOf(t);
+        const ctx = `A camping ${({ b: 'breakfast', l: 'lunch', d: 'dinner' })[slot] || 'meal'}: ${v}. Cooking at a campsite with ${({ pack: 'a backpacking stove only', fridge: 'a camper kitchen (stove, small oven, fridge)', cooler: 'a camp stove and campfire' })[k]}${cold === 'none' ? ' and no cooler, so shelf-stable ingredients only' : cold === 'ice' ? ' and an ice cooler' : cold === 'plug' ? ' and a plug-in electric cooler' : ''}. Keep dishes and prep at camp minimal. Note anything to prep at home in the steps. Serves ${headcount(t)}.`;
+        close(); let res; try { res = await HSmart.run('recipe_new', { mode: 'make', text: ctx, people: bands(t).map ? crew(t).map(p => ({ name: p.name, age: p.age, note: p.note || '' })) : [] }, 'Writing your camp recipe…'); } catch (e) { return; }
+        const r0 = res.result || {}; if (!r0.name || !(r0.ingredients || []).length) return U.toast('That one didn\u2019t come out right. Try again?');
+        const r = H.put('c.recipes', { name: String(r0.name).slice(0, 80), serves: Math.max(1, parseInt(r0.serves) || headcount(t)), fits: [k], ing: (r0.ingredients || []).map(String).slice(0, 30), steps: (r0.steps || []).map(String).slice(0, 20), ai: true });
+        H.put('c.meals', { trip: t.id, date, slot, recipe: r.id }); U.toast(r.name + ' is on the plan and saved to your recipes'); };
+      s.querySelector('#nrg').onclick = nrg; s.querySelector('#nr').onkeydown = e => { if (e.key === 'Enter') nrg(); };
       s.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { H.put('c.meals', { trip: t.id, date, slot, recipe: r.dataset.r }); close(); } });
     });
   }
@@ -681,7 +694,7 @@ a.btn{text-decoration:none;display:inline-block}
     ms.forEach(x => { const r = rec(x.recipe); if (!r) { if (!x.nc) (x.ing || []).forEach(g => { if (k === 'pack' || isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(g + ' (' + String(x.text || '').toLowerCase() + ')'); }); return; } const f = factor(r, +x.n || n); (r.ing || []).forEach(g => { const p = parseIng(g); if (k === 'pack' ? true : isCold(g)) (byDay[x.date] = byDay[x.date] || []).push(fmtIng(p, f) + ' (' + r.name.toLowerCase() + ')'); }); });
     const days = Object.keys(byDay).sort(), nn = Math.max(1, nights(t)), d0 = t.start;
     const when = (d, txt) => `<div class="row"><span class="tag" style="flex:none;width:96px;text-align:center">${fd(d, { weekday: 'short', month: 'short', day: 'numeric' })}</span><div class="gr">${txt}</div></div>`;
-    let h = '';
+    let h = ''; const cold = coldOf(t); if (cold === 'none') k = 'pack'; else if (cold === 'fridge') k = 'fridge'; else k = cold === 'plug' ? 'plug' : 'cooler';
     if (k === 'pack') {
       h += `<div class="bt" style="margin-bottom:10px"><b>Backpacking:</b> no cooler on this one. Pack each day's food in its own bag, eat anything fresh the first night, and keep it all in the bear canister or hang bag.</div>`;
       h += `<div class="h"><h2 style="font-size:20px">Food bags, by day</h2></div>` + (days.length ? days.map((d, i) => `<div class="layer" style="--i:${Math.min(i, 4)}"><b>Bag ${i + 1} · ${fd(d)}</b>${byDay[d].map(esc).join('<br>')}</div>`).join('') : `<div class="card soft"><p class="note" style="margin:0">Plan some meals and they'll be sorted into day bags here.</p></div>`);
@@ -689,14 +702,16 @@ a.btn{text-decoration:none;display:inline-block}
       return h;
     }
     const iceBags = 2 * nn;
-    if (k === 'fridge') h += `<div class="bt" style="margin-bottom:10px"><b>Camper fridge:</b> turn it on a day early so it's cold when you load it. Freeze the meat for later in the trip and keep drinks in a small cooler outside so the fridge door stays shut.</div>`;
+    if (k === 'plug') h += `<div class="bt" style="margin-bottom:10px"><b>Plug-in cooler:</b> run it at home the night before so it starts cold. It stays cold as long as it has power: the car while you drive, a campsite hookup or a power station. Keep drinks in a small ice cooler so its lid stays shut.</div>`;
+    else if (k === 'fridge') h += `<div class="bt" style="margin-bottom:10px"><b>Camper fridge:</b> turn it on a day early so it's cold when you load it. Freeze the meat for later in the trip and keep drinks in a small cooler outside so the fridge door stays shut.</div>`;
     else h += `<div class="bt" style="margin-bottom:10px"><b>Two coolers work best:</b> one for food that stays shut, one for drinks that gets opened all day. Pack the food cooler in day order, last day on the bottom.</div>`;
-    h += `<div class="h"><h2 style="font-size:20px">${k === 'fridge' ? 'Fridge, front to back' : 'Food cooler, top to bottom'}</h2></div>`;
-    h += days.length ? days.map((d, i) => `<div class="layer" style="--i:${Math.min(i, 4)}"><b>${i === 0 ? (k === 'fridge' ? 'Front' : 'Top') : i === days.length - 1 ? (k === 'fridge' ? 'Back' : 'Bottom') + (k === 'fridge' ? '' : ', frozen') : 'Then'} · ${fd(d)}</b>${byDay[d].map(esc).join('<br>')}</div>`).join('')
+    h += `<div class="h"><h2 style="font-size:20px">${k === 'fridge' ? 'Fridge, front to back' : k === 'plug' ? 'Plug-in cooler, top to bottom' : 'Food cooler, top to bottom'}</h2></div>`;
+    h += days.length ? days.map((d, i) => `<div class="layer" style="--i:${Math.min(i, 4)}"><b>${i === 0 ? (k === 'fridge' ? 'Front' : 'Top') : i === days.length - 1 ? (k === 'fridge' ? 'Back' : 'Bottom') + (k === 'cooler' ? ', frozen' : '') : 'Then'} · ${fd(d)}</b>${byDay[d].map(esc).join('<br>')}</div>`).join('')
       : `<div class="card soft"><p class="note" style="margin:0">Plan a few meals and we'll sort the cold stuff here by day.</p></div>`;
     if (k === 'cooler') h += `<div class="layer" style="--i:0;background:color-mix(in srgb,var(--a) 12%,#fff)"><b>Drinks cooler</b>Water, juice boxes, drinks and snacks. This is the one everyone opens.</div>`;
-    h += `<div class="h"><h2 style="font-size:20px">Ice and cold reminders</h2></div><div class="card soft">`;
-    if (k === 'fridge') h += when(addD(d0, -1), 'Turn on the fridge and freezer. Fill propane if you run on gas.') + when(addD(d0, -1), 'Freeze the meat for day 2 and later.') + when(d0, 'Load the fridge from the cooler bag at home. Coldest stuff in the back.');
+    h += `<div class="h"><h2 style="font-size:20px">${k === 'cooler' ? 'Ice and cold reminders' : 'Cold reminders'}</h2></div><div class="card soft">`;
+    if (k === 'plug') h += when(addD(d0, -1), 'Plug in the cooler at home overnight so it starts cold.') + when(addD(d0, -1), 'Charge the power station or check how the cooler runs off the car. Set its low-battery cutoff so it won\u2019t drain the car.') + when(d0, 'Load it straight from the fridge at home. Coldest stuff on the bottom.') + (nn > 1 ? when(addD(d0, 1), 'Check the power. If it\u2019s been unplugged a while, eat the meat first.') : '');
+    else if (k === 'fridge') h += when(addD(d0, -1), 'Turn on the fridge and freezer. Fill propane if you run on gas.') + when(addD(d0, -1), 'Freeze the meat for day 2 and later.') + when(d0, 'Load the fridge from the cooler bag at home. Coldest stuff in the back.');
     else h += when(addD(d0, -2), 'Freeze 2 water jugs and any make-ahead meals. They keep the cooler cold and become drinking water.') + when(addD(d0, -1), 'Pre-chill the coolers with a bag of ice overnight.') + when(d0, `Buy ice on the way, about ${plural(iceBags, 'bag')} for ${plural(nn, 'night')}. Block ice lasts longer than cubes.`) + (nn > 1 ? when(addD(d0, 2), 'Check the ice and drain the meltwater. Top up at the camp store if needed.') : '');
     h += `</div>`;
     return h;
@@ -918,7 +933,7 @@ a.btn{text-decoration:none;display:inline-block}
   }
   function helpersH(t) {
     return `<div class="card sm"><div class="smh"><b class="f">&#10024; Camp helpers</b><span class="smt">Smart features</span></div>
-      <div class="hgrid"><button class="btn sm smb" id="hCond">&#128293; Fire and conditions</button><button class="btn sm smb" id="hDay">&#128336; Plan a camp day</button><button class="btn sm smb" id="hAsk">&#129300; Ask about camp</button><button class="btn sm smb" id="hSnap">&#128247; Snap reservation</button></div>
+      <div class="hgrid hg3"><button class="btn sm smb" id="hCond">&#128293; Fire and conditions</button><button class="btn sm smb" id="hDay">&#128336; Plan a camp day</button><button class="btn sm smb" id="hAsk">&#129300; Ask about camp</button></div>
       ${condH(t)}${dayH(t)}${smartFoot()}</div>`;
   }
   // smart: crew menu
@@ -927,13 +942,16 @@ a.btn{text-decoration:none;display:inline-block}
     const cookDef = k === 'pack' ? 'stove' : k === 'fridge' ? 'stove' : 'both';
     U.sheet(`<h2>Plan the crew menu</h2><p class="note" style="margin-bottom:10px">A full menu for ${plural(nights(t) + 1, 'day')} and ${plural(headcount(t), 'person')}, cold stuff first, with a shopping list and what to prep at home.</p>
       <div class="grid2"><label class="fld"><span>Cooking on</span><select name="cook">${[['both', 'Stove and fire'], ['stove', 'Stove only'], ['fire', 'Fire only'], ['no-cook', 'No cooking']].map(([a, b]) => `<option value="${a}" ${a === cookDef ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fld"><span>${k === 'fridge' ? 'Fridge' : 'Cooler'} stays cold</span><select name="cd">${[1, 2, 3, 4, 5].map(d => `<option value="${d}" ${d === (k === 'fridge' ? 5 : k === 'pack' ? 1 : 3) ? 'selected' : ''}>${plural(d, 'day')}</option>`).join('')}</select></label></div>
+      <label class="fld"><span>Keeping food cold</span><select name="cold" id="mcold">${COLDS.map(([a, b]) => `<option value="${a}" ${a === coldOf(t) ? 'selected' : ''}>${b}</option>`).join('')}</select></label></div>
+      <label class="fld" id="mcdw" ${coldOf(t) === 'ice' ? '' : 'hidden'}><span>Ice lasts about</span><select name="cd">${[1, 2, 3, 4, 5].map(d => `<option value="${d}" ${d === 3 ? 'selected' : ''}>${plural(d, 'day')}</option>`).join('')}</select></label>
       <label class="fld"><span>Allergies or food rules</span><input name="al" value="${esc(allergies)}" placeholder="No nuts, one vegetarian"></label>
       <label class="fld"><span>Favorites</span><input name="likes" placeholder="Pancakes, hot dogs, anything with cheese"></label>
       <label class="fld"><span>Anything else?</span><input name="notes" placeholder="Picky 4-year-old, big appetites"></label>
       <button class="btn w smb" id="go">Plan the menu &#10024;</button>`, (s, close) => {
-      s.querySelector('#go').onclick = async () => { const f = U.form(s); close();
-        let res; try { res = await HSmart.run('camp_menu', { nights: nights(t), people: bands(t), allergies: f.al, cook: f.cook, cooler_days: +f.cd, likes: f.likes, notes: f.notes, setup: setupOf(t.setup)[1] }, 'Planning the camp menu…'); } catch (e) { return; }
+      s.querySelector('#mcold').onchange = e => { s.querySelector('#mcdw').hidden = e.target.value !== 'ice'; };
+      s.querySelector('#go').onclick = async () => { const f = U.form(s); close(); if (f.cold !== coldOf(t)) H.put('c.trips', { id: t.id, cold: f.cold });
+        const coldNote = { ice: 'Ice cooler, stays cold about ' + f.cd + ' days.', plug: 'Electric plug-in cooler that stays cold the whole trip while powered. Frozen-solid ice is not needed.', fridge: 'Camper fridge that stays cold the whole trip.', none: 'No cooler at all. Shelf-stable food only, plus fresh food eaten the first day.' }[f.cold];
+        let res; try { res = await HSmart.run('camp_menu', { nights: nights(t), people: bands(t), allergies: f.al, cook: f.cook, cooler_days: f.cold === 'ice' ? +f.cd : f.cold === 'none' ? 0 : nights(t) + 1, cold: f.cold, likes: f.likes, notes: [coldNote, f.notes].filter(Boolean).join(' '), setup: setupOf(t.setup)[1] }, 'Planning the camp menu…'); } catch (e) { return; }
         menuReview(t, res.result || {});
       };
     });
