@@ -149,3 +149,4 @@ html,body{overflow-x:clip}
 .tour-tip{position:fixed;left:14px;right:14px;max-width:460px;margin:0 auto;background:#FFFDF8;color:#2B231C;border-radius:20px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
 .tour-tip small{font:600 12px Fredoka,sans-serif;opacity:.55}.tour-tip b{display:block;font:700 19px Fredoka,sans-serif;margin:2px 0 4px}.tour-tip p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .tour-btns{display:flex;gap:6px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .pill{margin:0}
