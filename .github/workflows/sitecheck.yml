@@ -1,0 +1,15 @@
+name: Site check
+on:
+  schedule:
+    - cron: "43 15 * * 1"   # Mondays, about 7:43 AM Pacific
+  push:
+    branches: [main]
+    paths: [".github/sitecheck/**", ".github/workflows/sitecheck.yml"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every site
+        run: python3 .github/sitecheck/sitecheck.py .github/sitecheck/sites.txt

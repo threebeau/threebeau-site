@@ -1,0 +1,3 @@
+# One site per line: <url> <mode>   (mode: live = must be indexable, preview = noindex expected)
+# At launch, change the preview line to:  https://threebeau.com live
+https://threebeau.pages.dev preview
