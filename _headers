@@ -12,3 +12,6 @@
 
 /img/*
   Cache-Control: public, max-age=604800
+
+/img/brand/*
+  Access-Control-Allow-Origin: *
