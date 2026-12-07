@@ -145,7 +145,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margi
 footer a{font-weight:600}
 </style>
 <script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
-</head>
+<script id="w3f">window.w3f=function(u,o){var p=new URLSearchParams(o&&o.body||''),d={access_key:'87204b25-7dd9-4d50-b392-27e8802f8b22',from_name:'Three Beau website'};if(p.get('bot-field'))return Promise.resolve({ok:true,status:200});p.forEach(function(v,k){if(k!=='bot-field')d[k]=v});var n=d['form-name']||'',who=d.family_name||d.business||d.name||d.your_name||d.email||'';d.subject=({'heaps-intake':'New heaps setup form','contact':'New website message','website-order':'New website order','heaps-new-apps':'heaps new-app sign-up'}[n]||'New form: '+n)+(who?' \u2013 '+who:'');return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.success!==false,status:r.status}})})};</script></head>
 <body>
 <header class="top">
   <div class="bar">
@@ -442,7 +442,7 @@ footer a{font-weight:600}
   var sending=false;
   function send(){if(sending)return;sending=true;var b=$('wzNext'),fb=$('failBox');b.disabled=true;b.innerHTML='Sending&hellip;';if(fb)fb.hidden=true;
     var arrive=fmt(addBizDays(new Date(),3));
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:payload(arrive)})
+    w3f('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:payload(arrive)})
       .then(function(r){if(!r.ok)throw new Error('status '+r.status);if(RP.length&&window.tbSendIntakePhotos)window.tbSendIntakePhotos(RP,function(){RP=[]});done(arrive)})
       .catch(function(){sending=false;b.disabled=false;label();if(!fb)return;
         fb.className='fail';fb.innerHTML='<b>Hmm, that didn&rsquo;t send.</b> Your answers are saved on this device, so nothing is lost. Try again in a minute, or email <a href="mailto:hello@threebeau.com?subject='+encodeURIComponent('heaps setup form for '+(S.family||'my family'))+'">hello@threebeau.com</a> and we&rsquo;ll sort it out.';fb.hidden=false;fb.setAttribute('role','alert')})}
