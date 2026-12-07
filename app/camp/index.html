@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F3E9D2">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Campfire Crew</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796625175">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625265">
 <style>
 .hero.camp{background:var(--b);position:relative;overflow:hidden}
 .hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -110,9 +110,9 @@ a.btn{text-decoration:none;display:inline-block}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 .scn-new{right:auto!important;left:10px}
 .hg3>:last-child{grid-column:1/-1}
-</style><script src="icons.js?v=1796625175"></script>
+</style><script src="icons.js?v=1796625265"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796625175"></script><script src="../shared/ui.js?v=1796625175"></script><script src="../shared/smart.js?v=1796625175"></script>
+<script src="../shared/sync.js?v=1796625265"></script><script src="../shared/ui.js?v=1796625265"></script><script src="../shared/smart.js?v=1796625265"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -1059,14 +1059,24 @@ a.btn{text-decoration:none;display:inline-block}
     U.sheet(`<h2>${s.id ? 'Edit campground' : 'New campground'}</h2>
       <div class="grid2"><label class="fld"><span>Name</span><input name="name" value="${esc(s.name)}" placeholder="Silver Falls State Park"></label><label class="fld"><span>Town or area</span><input name="area" value="${esc(s.area)}" placeholder="Sublimity, Oregon"></label></div>
       <div class="fld"><span>Your rating</span><div class="stars" id="rt"></div></div>
+      <div class="card sm" style="margin-bottom:12px"><div class="smh"><b class="f">&#10024; Look it up for me</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 8px">Type the name above and we\u2019ll fill in shade, water, bathrooms, cell signal and the best sites for how you camp. Your own notes stay as they are.</p><button type="button" class="btn w smb" id="lk">Find the best spots &#10024;</button></div>
       <div class="grid2"><label class="fld"><span>Shade</span><input name="shade" value="${esc(s.shade)}" placeholder="Tall firs, shady"></label><label class="fld"><span>Water</span><input name="water" value="${esc(s.water)}" placeholder="Spigots in each loop"></label></div>
       <div class="grid2"><label class="fld"><span>Bathrooms</span><input name="bathrooms" value="${esc(s.bathrooms)}" placeholder="Flush toilets, showers"></label><label class="fld"><span>Cell signal</span><input name="cell" value="${esc(s.cell)}" placeholder="Spotty, 1 bar by the lake"></label></div>
-      <label class="fld"><span>Best sites for your setup</span><input name="sites" value="${esc(s.sites)}" placeholder="Site 22: pull-through, near water"></label>
+      <label class="fld"><span>Best sites for your setup</span><textarea name="sites" rows="3" placeholder="Site 22: pull-through, near water">${esc(s.sites)}</textarea></label>
       <label class="fld"><span>Notes</span><textarea name="notes" rows="3" placeholder="Windy after 5pm. Great swimming beach.">${esc(s.notes)}</textarea></label>
       <p class="note" id="er" style="color:#B23A17"></p>
       <button class="btn w a" id="sv">Save campground</button>${s.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete campground</button>' : ''}`, (el, close) => {
       const rt = el.querySelector('#rt'); const drawR = () => rt.innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-st="${i}" aria-label="${i} stars" style="opacity:${i <= rating ? 1 : .25}">&#9733;</button>`).join(''); drawR();
       rt.onclick = e => { const b = e.target.closest('[data-st]'); if (b) { rating = +b.dataset.st === rating ? 0 : +b.dataset.st; drawR(); } };
+      el.querySelector('#lk').onclick = async () => { const f = U.form(el); if (!f.name) { el.querySelector('#er').textContent = 'Type the campground name first.'; return el.querySelector('[name=name]').focus(); }
+        const tr = H.list('c.trips').sort((a, b) => (a.start || '').localeCompare(b.start || '')).find(x => x.start >= U.iso(U.today())) || {}, st = tr.setup ? setupOf(tr.setup)[1] : 'tent';
+        let res; try { res = await HSmart.run('camp_spot', { name: f.name, area: f.area, setup: st, people: crew(tr).map(p => p.age).filter(a => a != null) }, 'Looking up the campground…'); } catch (e) { return; }
+        const r = res.result || {}; let n = 0;
+        [['area', 'area'], ['shade', 'shade'], ['water', 'water'], ['bathrooms', 'bathrooms'], ['cell', 'cell'], ['sites', 'sites']].forEach(([k, src]) => { const i = el.querySelector('[name=' + k + ']'); if (i && !i.value.trim() && r[src]) { i.value = String(r[src]).slice(0, 400); n++; } });
+        const nt = el.querySelector('[name=notes]'), add = [r.notes, r.booking ? 'Booking: ' + r.booking : '', (r.unsure || []).length ? 'Couldn\u2019t confirm: ' + r.unsure.join('; ') : ''].filter(Boolean).join('\n');
+        if (add) { nt.value = (nt.value.trim() ? nt.value.trim() + '\n' : '') + add; n++; }
+        el.querySelector('#er').textContent = ''; U.toast(n ? 'Filled in from the park and camper reviews. Double-check before you book.' : 'We couldn\u2019t find much on that one. Try adding the town.');
+        el.querySelectorAll('input,textarea').forEach(x => { if (x.name === 'sites') x.closest('.fld').scrollIntoView({ block: 'center' }); }); };
       el.querySelector('#sv').onclick = () => { const f = U.form(el); if (!f.name) return el.querySelector('#er').textContent = 'What\'s the campground called?'; H.put('c.spots', Object.assign({ id: s.id, rating }, f)); close(); U.toast('Campground saved'); };
       const rm = el.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('c.spots', s.id); close(); };
     });
