@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796625557">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625641">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -103,9 +103,9 @@
 .pk-wrap{flex-wrap:wrap;overflow:visible;gap:8px}.pk-wrap .pill{margin:0}
 .sntips{background:var(--bg,#FBF0DD);border-radius:14px;padding:4px 12px}.sntips p{margin:8px 0;font-size:14px;line-height:1.4}
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
-</style><script src="icons.js?v=1796625557"></script>
+</style><script src="icons.js?v=1796625641"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796625557"></script><script src="../shared/ui.js?v=1796625557"></script><script src="../shared/smart.js?v=1796625557"></script>
+<script src="../shared/sync.js?v=1796625641"></script><script src="../shared/ui.js?v=1796625641"></script><script src="../shared/smart.js?v=1796625641"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -168,7 +168,7 @@
       <p class="lbl2" style="margin:6px 0 6px">${mode === 'plane' ? 'Ideas for the plane' : 'Ideas for the car'}</p><div class="chips" style="margin-bottom:8px">${ideas.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
       <div class="sx" style="margin-bottom:12px">${ideas[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
       <div class="sntips">${SNACK_TIPS[mode]().map(x => `<p>&#128161; ${esc(x)}</p>`).join('')}</div>
-      <button class="btn w a" id="snk" style="margin-top:10px">${U.hasApp('kitchen') ? 'Send ' + snacks.filter(x => !off.includes(x)).length + ' to heaps Kitchen' : 'Share my snack list (' + snacks.filter(x => !off.includes(x)).length + ')'}</button>${U.hasApp('kitchen') ? '' : '<p class="note" style="margin:8px 0 0;text-align:center">Have heaps Kitchen? Snacks go straight onto your grocery list.</p>'}</div>`;
+      <button class="btn w a" id="snk" style="margin-top:10px">${U.hasApp('kitchen') ? 'Send ' + snacks.filter(x => !off.includes(x)).length + ' to heaps Kitchen' : 'Share my snack list (' + snacks.filter(x => !off.includes(x)).length + ')'}</button>${U.hasApp('kitchen') ? '' : '<button class="btn w ghost" id="snkUp" style="margin-top:8px">Send to heaps Kitchen</button><p class="note" style="margin:6px 0 0;text-align:center">Add heaps Kitchen and snacks go straight onto your grocery list.</p>'}</div>`;
   }
   function snackWire(m, t) {
     const snacks = S().snacks || SNACKS, off = S().snackOff || [];
@@ -177,6 +177,7 @@
       const id = e.target.id;
       if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return true; }
       if (id === 'snk') { sendSnacks(t); return true; }
+      if (id === 'snkUp') { U.addApp('trips', 'kitchen'); return true; }
       if (id === 'sne') { U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="ok">Save</button>`, (s2, close) => { s2.querySelector('#ok').onclick = () => { H.setting('t.settings', { snacks: s2.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; }); return true; }
       const md = e.target.closest('[data-smode]'); if (md) { H.put('t.trips', { id: t.id, snackMode: md.dataset.smode }); snackCat = 0; return true; }
       const sc = e.target.closest('[data-scat]'); if (sc) { snackCat = +sc.dataset.scat; keepY ? keepY(app.rerender) : app.rerender(); return true; }
@@ -484,6 +485,7 @@
       if (id === 'sb') return tripSheet(t);
       if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return; }
       if (id === 'snk') return sendSnacks(t);
+      if (id === 'snkUp') return U.addApp('trips', 'kitchen');
       if (id === 'goPk') return app.go('pack');
       if (id === 'snc' || id === 'snc2') return snapConf(t);
       if (id === 'tdy') return travelDay(t);

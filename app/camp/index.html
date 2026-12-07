@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F3E9D2">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Campfire Crew</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796625557">
+<link rel="stylesheet" href="../shared/ui.css?v=1796625641">
 <style>
 .hero.camp{background:var(--b);position:relative;overflow:hidden}
 .hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -110,9 +110,9 @@ a.btn{text-decoration:none;display:inline-block}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 .scn-new{right:auto!important;left:10px}
 .hg3>:last-child{grid-column:1/-1}
-</style><script src="icons.js?v=1796625557"></script>
+</style><script src="icons.js?v=1796625641"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796625557"></script><script src="../shared/ui.js?v=1796625557"></script><script src="../shared/smart.js?v=1796625557"></script>
+<script src="../shared/sync.js?v=1796625641"></script><script src="../shared/ui.js?v=1796625641"></script><script src="../shared/smart.js?v=1796625641"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -612,6 +612,7 @@ a.btn{text-decoration:none;display:inline-block}
       if (id === 'menu') return menuSheet(t);
       if (id === 'build') { const c = buildShop(t); return U.toast(c ? plural(c, 'item') + ' on your camp list' : 'Your list already has everything'); }
       if (id === 'toK') return sendKitchen(t);
+      if (id === 'toKUp') return U.addApp('camp', 'kitchen');
       if (id === 'clr') return H.list('c.shop').filter(i => i.trip === t.id && i.done).forEach(i => H.del('c.shop', i.id));
       if (id === 'goShop') { msub = 'shop'; return app.rerender(); }
       const ck = e.target.closest('[data-sk]'); if (ck) { const i = H.get('c.shop', ck.dataset.sk); return H.put('c.shop', { id: i.id, done: !i.done }); }
@@ -732,9 +733,9 @@ a.btn{text-decoration:none;display:inline-block}
     return `<div class="add"><input id="si" placeholder="Add to the camp list"><button class="btn" id="sa">Add</button></div>
       <div class="card soft">${its.length ? its.map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-sk="${i.id}" aria-label="Check off"></button><div class="gr">${esc(i.text)}${i.for ? `<small>for ${esc(i.for)}</small>` : ''}${i.sent ? '<small>&#10003; in heaps Kitchen</small>' : ''}</div><button class="ib" data-sx="${i.id}" aria-label="Remove">&times;</button></div>`).join('')
       : '<p class="empty">Your camp list is empty. Build it from the meal plan, or add things like firewood and s\'mores stuff.</p>'}</div>
-      <div class="grid2"><button class="btn ghost" id="build">Build from meal plan</button><button class="btn a" id="toK" ${open ? '' : 'disabled style="opacity:.5"'}>${U.hasApp('kitchen') ? 'Send to heaps Kitchen' : 'Share the list'}</button></div>
+      <div class="grid2"><button class="btn ghost" id="build">Build from meal plan</button><button class="btn a" id="toK" ${open ? '' : 'disabled style="opacity:.5"'}>${U.hasApp('kitchen') ? 'Send to heaps Kitchen' : 'Share the list'}</button></div>${U.hasApp('kitchen') ? '' : '<button class="btn w ghost" id="toKUp" style="margin-top:8px">Send to heaps Kitchen</button>'}
       ${its.some(i => i.done) ? '<button class="btn ghost sm" id="clr" style="margin-top:8px">Clear checked</button>' : ''}
-      <p class="bt" style="margin-top:12px">${U.hasApp('kitchen') ? `<b>Kept separate:</b> camp groceries live here, not on your weekly list. Send them to heaps Kitchen and they land on your ${esc((H.setting('k.settings').stores || ['Groceries'])[0])} list, marked for this trip.` : '<b>Shopping from here:</b> check things off right in this list at the store, or share it with whoever is doing the shopping. Have heaps Kitchen? This list can go straight onto your grocery list.'}</p>`;
+      <p class="bt" style="margin-top:12px">${U.hasApp('kitchen') ? `<b>Kept separate:</b> camp groceries live here, not on your weekly list. Send them to heaps Kitchen and they land on your ${esc((H.setting('k.settings').stores || ['Groceries'])[0])} list, marked for this trip.` : '<b>Shopping from here:</b> check things off right in this list at the store, or share it with whoever is doing the shopping. Add heaps Kitchen and this list goes straight onto your grocery list.'}</p>`;
   }
   function sendKitchen(t) {
     if (!U.hasApp('kitchen')) { const l = H.list('c.shop').filter(i => i.trip === t.id && !i.done); return U.shareText('Camp list for ' + tname(t), 'Camp list for ' + tname(t) + ':\n' + l.map(i => '- ' + i.text + (i.for ? ' (for ' + i.for + ')' : '')).join('\n')); }
