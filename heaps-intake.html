@@ -88,7 +88,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--k);box-shadow:0 0 0 3
 .prow.two{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto}
 .prow label{display:grid;gap:4px;font:600 13px/1.2 Fredoka,sans-serif;color:var(--soft)}
 .prow input{background:#fff;min-height:46px;padding:10px 12px}
-.prow .rm{width:44px;height:46px;border-radius:12px;border:2.5px solid var(--pl);background:#fff;color:var(--pl);font:700 20px/1 Fredoka,sans-serif;cursor:pointer}
+.prow .aph{grid-column:1/-1;display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:46px;border:2.5px dashed var(--pl);border-radius:14px;background:#fff;color:var(--ink,#3A2140);font:600 15px Fredoka,sans-serif;cursor:pointer}.prow .aph.on{border-style:solid;background:#E8F4EC}.prow .rm{width:44px;height:46px;border-radius:12px;border:2.5px solid var(--pl);background:#fff;color:var(--pl);font:700 20px/1 Fredoka,sans-serif;cursor:pointer}
 .prow .rm:hover{background:var(--pk)}
 .prow .err{grid-column:1/-1}
 .more{justify-self:start;font:600 16px/1 Fredoka,sans-serif;color:var(--pl);background:var(--yl);border:2.5px solid var(--pl);border-radius:99px;padding:11px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--pl)}
@@ -145,7 +145,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margi
 footer a{font-weight:600}
 </style>
 <script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
-<script id="w3f">window.w3f=function(u,o){var p=new URLSearchParams(o&&o.body||''),d={access_key:'87204b25-7dd9-4d50-b392-27e8802f8b22',from_name:'Three Beau website'};if(p.get('bot-field'))return Promise.resolve({ok:true,status:200});p.forEach(function(v,k){if(k!=='bot-field')d[k]=v});var n=d['form-name']||'',who=d.family_name||d.business||d.name||d.your_name||d.email||'';d.subject=({'heaps-intake':'New heaps setup form','contact':'New website message','website-order':'New website order','heaps-new-apps':'heaps new-app sign-up'}[n]||'New form: '+n)+(who?' \u2013 '+who:'');return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.success!==false,status:r.status}})})};</script></head>
+<script id="w3f">window.w3f=function(u,o){return fetch('/',o).then(function(r){if(r.ok)return r;throw 0}).catch(function(){return w3b(o)})};window.w3b=function(o){var p=new URLSearchParams(o&&o.body||''),d={access_key:'87204b25-7dd9-4d50-b392-27e8802f8b22',from_name:'Three Beau website'};if(p.get('bot-field'))return Promise.resolve({ok:true,status:200});p.forEach(function(v,k){if(k!=='bot-field')d[k]=v});var n=d['form-name']||'',who=d.family_name||d.business||d.name||d.your_name||d.email||'';d.subject=({'heaps-intake':'New heaps setup form','contact':'New website message','website-order':'New website order','heaps-new-apps':'heaps new-app sign-up'}[n]||'New form: '+n)+(who?' \u2013 '+who:'');return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.success!==false,status:r.status}})})};</script></head>
 <body>
 <header class="top">
   <div class="bar">
@@ -231,7 +231,7 @@ footer a{font-weight:600}
   var ALIAS={campfire:'camp','campfire-crew':'camp',campfirecrew:'camp',crew:'camp',trip:'trips',food:'kitchen'};
   var PLUM='#3A2140';
 
-  var RP=[];
+  var RP=[],AP={};
   var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
@@ -262,7 +262,7 @@ footer a{font-weight:600}
   function rows(key,cols){var arr=S[key];return '<div class="rows" id="rows_'+key+'">'+arr.map(function(r,i){
       return '<div class="prow'+(cols.length===2?' two':'')+'" data-row="'+key+'" data-i="'+i+'">'+cols.map(function(c){
         return '<label class="'+(c.wide?'wide':'')+'">'+c.l+'<input type="'+(c.type||'text')+'" data-rk="'+key+'" data-i="'+i+'" data-f="'+c.f+'" value="'+esc(r[c.f])+'" placeholder="'+esc(c.ph||'')+'"'+(c.type==='date'?' max="'+todayIso()+'"':'')+(c.im?' inputmode="'+c.im+'"':'')+'></label>'}).join('')+
-        '<button type="button" class="rm" data-rm="'+key+'" data-i="'+i+'" aria-label="Remove row">&times;</button><span class="err" id="err_'+key+'_'+i+'" hidden></span></div>'}).join('')+'</div>'}
+        (key==='appl'?'<label class="aph'+(r.pid&&AP[r.pid]?' on':'')+'">'+(r.pid&&AP[r.pid]?'&#10003; Photo added. Tap to retake':'&#128247; Snap a photo of it')+'<input type="file" accept="image/*" data-ap="'+i+'" hidden></label>':'')+'<button type="button" class="rm" data-rm="'+key+'" data-i="'+i+'" aria-label="Remove row">&times;</button><span class="err" id="err_'+key+'_'+i+'" hidden></span></div>'}).join('')+'</div>'}
   function more(key,label){return '<button type="button" class="more" data-more="'+key+'">+ '+label+'</button>'}
 
   var STORES=['Costco','Fred Meyer','Safeway','Trader Joe’s','Walmart','Target','WinCo','Whole Foods','Grocery Outlet','Albertsons','Kroger','Aldi','Natural Grocers','Market of Choice','Farmers market'];
@@ -300,7 +300,7 @@ footer a{font-weight:600}
         '<p class="note" id="rpN" style="margin-top:8px">'+(RP.length?RP.length+' photo'+(RP.length>1?'s':'')+' ready to send':'Optional. Up to 40 photos.')+'</p>'}},
     {id:'k_avoid',sec:'Kitchen',k:'kitchen',h:'Anything off the menu?',sub:'Allergies, dislikes, the vegetable that started a family argument. We keep these out of suggestions.',
       body:function(){return fld('f_avoid','Foods to avoid',S.avoid,{ta:1,ph:'No pork, nothing too spicy for the little one, Dad won’t eat olives'})}},
-    {id:'k_appl',sec:'Kitchen',k:'kitchen',h:'Which kitchen appliances do you use?',sub:'Slow cooker, multi-cooker, air fryer, blender, bread machine, stand mixer. Add the brand and model if you know it, and your recipes can show the exact settings for each one.',
+    {id:'k_appl',sec:'Kitchen',k:'kitchen',h:'Which kitchen appliances do you use?',sub:'Slow cooker, multi-cooker, air fryer, blender, bread machine, stand mixer. Snap a photo of each one (the front or the buttons is perfect) and we&rsquo;ll set up the exact settings and buttons for your recipes. No need to know the model.',
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('appl',[{f:'n',l:'Appliance',ph:'Slow cooker'},{f:'x',l:'Brand and model (optional)',ph:'6-quart programmable',wide:1}])+more('appl','Add an appliance')+'</div>'}},
     {id:'k_stock',sec:'Kitchen',k:'kitchen',h:'What do you always keep stocked?',sub:'Tap what&rsquo;s usually in your kitchen. Your pantry starts out right, and you can set how much of each you like to keep later.',
       body:function(){return '<p style="margin:0 0 6px;font-weight:800">Fridge</p>'+chips('stockF',['Eggs','Milk','Butter','Cheese','Yogurt','Lunch meat','Tortillas','Fruit','Veggies','Salsa'],'Something else in the fridge')+
@@ -381,7 +381,7 @@ footer a{font-weight:600}
   }
   function filled(st){switch(st.id){
     case 'family':return S.family||S.me;case 'people':return cnt(S.people);case 'guests':return cnt(S.guests);
-    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl);case 'k_recipes':return S.rlinks||RP.length;case 'k_stock':return S.stockF.length+S.stockZ.length+S.stockP.length+S.stockS.length;case 'k_sour':return S.sour;
+    case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl)||S.appl.some(function(p){return p.pid&&AP[p.pid]});case 'k_recipes':return S.rlinks||RP.length;case 'k_stock':return S.stockF.length+S.stockZ.length+S.stockP.length+S.stockS.length;case 'k_sour':return S.sour;
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;case 'b_biz':return S.biz;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
@@ -399,7 +399,7 @@ footer a{font-weight:600}
 
   // ---------- input wiring ----------
   var MAP={f_family:'family',f_me:'me',f_meals:'meals',f_rlinks:'rlinks',f_avoid:'avoid',f_tnext:'tNext',f_twhen:'tWhen',f_tair:'tAir',f_cfav:'campFav',f_cdream:'campDream',f_due:'due',f_partner:'partner',f_email:'email',f_notes:'notes'};
-  $('wzStep').addEventListener('change',function(e){if(e.target.id!=='rphotos')return;RP=RP.concat([].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)})).slice(0,40);var n=$('rpN');if(n)n.textContent=RP.length+' photo'+(RP.length>1?'s':'')+' ready to send';label()});
+  $('wzStep').addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.ap!=null){var f=(e.target.files||[])[0],r=S.appl[+e.target.dataset.ap];if(f&&r){r.pid=r.pid||('p'+Date.now()+Math.random().toString(36).slice(2,6));AP[r.pid]=f;save();render()}return}if(e.target.id!=='rphotos')return;RP=RP.concat([].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)})).slice(0,40);var n=$('rpN');if(n)n.textContent=RP.length+' photo'+(RP.length>1?'s':'')+' ready to send';label()});
   $('wzStep').addEventListener('input',function(e){var t=e.target;
     if(MAP[t.id]){S[MAP[t.id]]=t.value;t.classList.remove('err-on');var er=$(t.id+'Err');if(er)er.hidden=true}
     else if(t.dataset.rk){S[t.dataset.rk][+t.dataset.i][t.dataset.f]=t.value;t.classList.remove('err-on');var re=$('err_'+t.dataset.rk+'_'+t.dataset.i);if(re)re.hidden=true}
@@ -431,7 +431,7 @@ footer a{font-weight:600}
     set('people',lines(S.people,function(p){return p.n.trim()+(p.b?' · born '+p.b+ageOf(p.b):'')+(p.x.trim()?' · '+p.x.trim():'')}));
     set('guests',lines(S.guests,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}));
     var K=has('kitchen'),B=has('budget'),T=has('trips'),C=has('camp'),Y=has('baby');
-    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_pantry',K?[['Fridge',S.stockF],['Freezer',S.stockZ],['Pantry',S.stockP],['Spices',S.stockS]].filter(function(x){return x[1].length}).map(function(x){return x[0]+': '+x[1].join(', ')}).join('\n'):'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?lines(S.appl,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
+    set('kitchen_stores',K?S.stores.join(', '):'');set('kitchen_meals',K?S.meals:'');set('kitchen_avoid',K?S.avoid:'');set('kitchen_sourdough',K?S.sour:'');set('kitchen_pantry',K?[['Fridge',S.stockF],['Freezer',S.stockZ],['Pantry',S.stockP],['Spices',S.stockS]].filter(function(x){return x[1].length}).map(function(x){return x[0]+': '+x[1].join(', ')}).join('\n'):'');set('kitchen_recipe_links',K?S.rlinks:'');set('kitchen_recipe_photos',K&&RP.length?RP.length+' photos (in storage, deleted after 30 days)':'');set('kitchen_appliances',K?S.appl.filter(function(p){return (p.n||'').trim()||(p.pid&&AP[p.pid])}).map(function(p,i){return ((p.n||'').trim()||'Appliance '+(i+1))+((p.x||'').trim()?' · '+p.x.trim():'')+(p.pid&&AP[p.pid]?' · photo sent':'')}).join('\n'):'');
     set('budget_business',B?S.biz:'');set('budget_categories',B?S.catOrder.map(function(n){return n+(S.cats[n]?': $'+S.cats[n]+'/mo':'')}).join('\n'):'');
     set('budget_goals',B?lines(S.goals,function(g){return g.n.trim()+(g.a.trim()?': '+g.a.trim():'')}):'');set('budget_kids',B?S.kids:'');
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');
@@ -443,7 +443,7 @@ footer a{font-weight:600}
   function send(){if(sending)return;sending=true;var b=$('wzNext'),fb=$('failBox');b.disabled=true;b.innerHTML='Sending&hellip;';if(fb)fb.hidden=true;
     var arrive=fmt(addBizDays(new Date(),3));
     w3f('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:payload(arrive)})
-      .then(function(r){if(!r.ok)throw new Error('status '+r.status);if(RP.length&&window.tbSendIntakePhotos)window.tbSendIntakePhotos(RP,function(){RP=[]});done(arrive)})
+      .then(function(r){if(!r.ok)throw new Error('status '+r.status);var APF=has('kitchen')?S.appl.filter(function(p){return p.pid&&AP[p.pid]}).map(function(p,i){var f=AP[p.pid],nm=((p.n||'').trim()||'appliance '+(i+1)).replace(/[^a-z0-9 -]/gi,'').trim().replace(/ +/g,'-').toLowerCase();try{return new File([f],'appliance-'+nm+'.'+((f.name||'').split('.').pop()||'jpg'),{type:f.type||'image/jpeg'})}catch(e){return f}}):[],ALL=RP.concat(APF);if(ALL.length&&window.tbSendIntakePhotos)window.tbSendIntakePhotos(ALL,function(){RP=[];AP={}});done(arrive)})
       .catch(function(){sending=false;b.disabled=false;label();if(!fb)return;
         fb.className='fail';fb.innerHTML='<b>Hmm, that didn&rsquo;t send.</b> Your answers are saved on this device, so nothing is lost. Try again in a minute, or email <a href="mailto:hello@threebeau.com?subject='+encodeURIComponent('heaps setup form for '+(S.family||'my family'))+'">hello@threebeau.com</a> and we&rsquo;ll sort it out.';fb.hidden=false;fb.setAttribute('role','alert')})}
   function done(arrive){
