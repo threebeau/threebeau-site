@@ -1144,6 +1144,14 @@
     });
   }
 
+  window.HAPP_TOUR = { key: 'trips', go: t => app.go(t), tabSel: t => '.tabs [data-t="' + t + '"]', steps: [
+    [null, '.tabs', 'Everything for one trip', 'Each tab is a part of the trip you are planning: the details, day plans, packing, lists, photos and the map.'],
+    ['plan', null, 'Plan', 'A card for each day. Add plans, fill open days with ideas, or make a rainy-day backup.'],
+    ['pack', null, 'Packing', 'A list for each person, plus things everyone shares. Check off as you pack.'],
+    ['lists', null, 'Lists', 'Before you go, heading home, and printable games for the car.'],
+    ['book', null, 'Photos', 'Your trip scrapbook. Add photos, captions and stickers, then share it or print it as a book.'],
+    ['map', null, 'Map', 'Every place on your trip on one map, with how far each one is from where you are staying.'],
+    [null, '#st', 'Settings', 'Your people, backups and this tour all live behind the gear.']] };
   window.HAPP_PHOTOS = { key: 'trips', db: 'heaps-trips-book', store: 'ph' };
   app.render = (t, m) => ({ trip: tripTab, plan: planTab, pack: packTab, lists: listsTab, book: bookTab, map: mapTab }[t] || tripTab)(m);
   U.shell(app);

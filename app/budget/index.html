@@ -158,6 +158,13 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
   const strs = x => (Array.isArray(x) ? x : x ? [x] : []).map(v => typeof v === 'string' || typeof v === 'number' ? String(v) : v && (v.t || v.text || v.name) || '').map(v => String(v).trim()).filter(Boolean);
 
   // ---------- MONTH ----------
+  window.HAPP_TOUR = { key: 'budget', go: t => app.go(t), tabSel: t => '.tabs [data-t="' + t + '"]', steps: [
+    ['month', '.hero', 'Your month at a glance', 'What you have spent so far, what is left and how many days to go.'],
+    ['month', '#ax', 'Add spending', 'Log something in seconds. More ways to add lets you type a whole receipt or snap one.'],
+    ['month', '#ec', 'Your categories', 'Groceries, gas, fun and the rest, each with a monthly amount. Edit them anytime.'],
+    ['bills', null, 'Bills', 'Every bill on a calendar with due dates, so nothing sneaks up on you.'],
+    ['goals', null, 'Goals', 'Save for a trip, a car repair or a rainy-day fund, and watch each one fill up.'],
+    [null, '#st', 'Settings', 'Your people, extra tabs like Business, backups and this tour all live behind the gear.']] };
   const BSTEPS = [
     ['Set what you usually spend each month', () => { app.go('month'); setTimeout(() => { const b = document.getElementById('ec'); if (b) b.click(); }, 150); }, () => cats().some(c => +c.target > 0)],
     ['Add your bills', () => { app.go('bills'); setTimeout(() => { const b = document.getElementById('nb'); if (b) b.click(); }, 150); }, () => bills().length > 0],
@@ -167,7 +174,7 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     const t = U.today(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), left = curM === ym(U.iso(t)) ? dim - t.getDate() : 0;
     const byC = {}; ts.forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const last = new Date(curM + '-01T12:00'); last.setMonth(last.getMonth() - 1); const lastM = ym(U.iso(last));
-    let h = U.startCard('budget', BSTEPS) + `<div class="h"><h2>${monthName(curM)}</h2><span><button class="ib" data-m="-1">&#8249;</button><button class="ib" data-m="1">&#8250;</button></span></div>
+    let h = `<div class="h"><h2>${monthName(curM)}</h2><span><button class="ib" data-m="-1">&#8249;</button><button class="ib" data-m="1">&#8250;</button></span></div>
       <div class="card hero"><small style="opacity:.85;font-weight:600">Spent so far</small><h1>${$$(tot)} ${target ? `<small style="font-size:16px;opacity:.85">of ${$$(target)}</small>` : ''}</h1>
       <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${Math.min(100, target ? tot / target * 100 : 0)}%;background:#E8B64C"></i></div>
       <small>${!target ? 'Set your monthly amounts to see what\u2019s left' : target - tot >= 0 ? $$(target - tot) + ' left' : $$(tot - target) + ' over'}${left ? ' · ' + left + ' days to go' : ''}</small></div>
@@ -186,7 +193,7 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     if (curM === ym(U.iso(t))) h += `<button class="tool" id="ci"><span aria-hidden="true">\u2728</span><span><b>Money check-in</b><small>A friendly look at your month so far: wins, what to watch, small ideas.</small></span></button>`;
     h += flowSection(curM);
     h += foundMoney();
-    m.innerHTML = h; U.startWire(m, 'budget', BSTEPS);
+    m.innerHTML = h;
     const fv = m.querySelector('#fv'); if (fv) fv.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; H.setting('b.settings', Object.assign({}, H.setting('b.settings'), { flowView: b.dataset.v })); app.rerender(); };
     m.querySelectorAll('[data-flm]').forEach(b => b.onclick = () => { curM = b.dataset.flm; H.setting('b.settings', Object.assign({}, H.setting('b.settings'), { flowView: 'month' })); app.rerender(); });
     if (curM === ym(U.iso(t))) guide(m);

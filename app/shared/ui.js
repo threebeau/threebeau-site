@@ -100,7 +100,7 @@
       ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">Free for 30 days, then $7.99/mo if you want them. Planning and typed recipes are free; photos and lookups use 1 of 100 a month. ${esc(HSmart.trialLine().startsWith('\u2728') ? '' : HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
       ${(() => { const A = window.HAPP; if (!A || A.key !== app || !(A.optional || []).length) return ''; return `<div class="card soft"><b class="f">Your tabs</b><p class="note" style="margin:4px 0 8px">Turn on the extras you use. Turning one off only hides it. Nothing is deleted.</p>${A.optional.map(o => `<label class="optrow"><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span><input type="checkbox" data-opt="${o[0]}" ${optOn(A, o[0]) ? 'checked' : ''}></label>`).join('')}</div>`; })()}
       ${exampleInfo(app) ? '<button class="btn w ghost" id="exs" style="margin-bottom:8px">Clear the examples</button>' : ''}
-<div class="card soft"><b class="f">Keep it safe</b><p class="note" style="margin:4px 0 10px">Everything syncs to every phone in your house. These are extra safety nets.</p>
+${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="tourAgain" style="margin-bottom:12px">Take the 1-minute tour</button>' : ''}<div class="card soft"><b class="f">Keep it safe</b><p class="note" style="margin:4px 0 10px">Everything syncs to every phone in your house. These are extra safety nets.</p>
       <button class="btn w ghost" id="rdel" style="margin-bottom:8px">Recently deleted</button>
       <button class="btn w ghost" id="past" style="margin-bottom:8px">Go back to a past day</button>
       <button class="btn w ghost" id="dl" style="margin-bottom:8px">Save a backup file</button>
@@ -118,6 +118,7 @@
       s.querySelector('#fm').onclick = () => { close(); familySheet(app); };
       s.querySelectorAll('[data-opt]').forEach(c => c.onchange = () => { setOpt(window.HAPP, c.dataset.opt, c.checked); toast(c.checked ? 'Tab added' : 'Tab hidden'); });
       const ex = s.querySelector('#exs'); if (ex) ex.onclick = () => { if (!ex.dataset.arm) { ex.dataset.arm = 1; ex.textContent = 'Tap again to clear the examples'; return; } close(); clearExamples(app); };
+      const ta = s.querySelector('#tourAgain'); if (ta) ta.onclick = () => { close(); setTimeout(tour, 250); };
       s.querySelector('#dl').onclick = () => saveBackup(app);
       s.querySelector('#rdel').onclick = () => { close(); trashSheet(app); };
       s.querySelector('#past').onclick = () => { close(); pastSheet(); };
@@ -153,7 +154,7 @@
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Saved on this phone only', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
@@ -223,6 +224,44 @@
     d.querySelector('#bkGo').onclick = () => { saveBackup(app); d.remove(); };
     d.querySelector('#bkNo').onclick = () => { try { localStorage.setItem('heaps.bk.' + app, Date.now() - 23 * 864e5); } catch (e) { } d.remove(); };
   }
+
+
+  // ---------- TOUR (1-minute "here's where everything is") ----------
+  function tourCard(key) {
+    const t = H.setting('tour.' + key) || {}; if (t.done || t.no || !window.HAPP_TOUR || HAPP_TOUR.key !== key) return '';
+    return `<div class="exbar tourc"><div><b>New here? Take the 1-minute tour</b><span>See where everything lives and what each part does for you.</span></div><div class="exb"><button class="btn sm a" data-tour-go>Show me around</button><button class="btn sm ghost" data-tour-x>No thanks</button></div></div>`;
+  }
+  function tour() {
+    const T = window.HAPP_TOUR; if (!T) return; let i = 0;
+    const ov = document.createElement('div'); ov.className = 'tour-ov'; ov.innerHTML = '<div class="tour-hole"></div><div class="tour-tip" role="dialog"><small class="tour-n"></small><b class="tour-t"></b><p class="tour-b"></p><div class="tour-btns"><button class="btn sm ghost" data-tb="skip">Skip</button><span style="flex:1"></span><button class="btn sm ghost" data-tb="back">Back</button><button class="btn sm a" data-tb="next">Next</button></div></div>';
+    document.body.appendChild(ov);
+    const hole = ov.querySelector('.tour-hole'), tip = ov.querySelector('.tour-tip');
+    const end = done => { ov.remove(); H.setting('tour.' + T.key, done ? { done: true } : { no: true }); if (done) toast('That’s the tour. Tap the gear anytime to take it again.'); if (window.HAPP && HAPP.rerender) HAPP.rerender(); };
+    function show() {
+      const st = T.steps[i]; if (st[0]) T.go(st[0]);
+      tip.style.visibility = 'hidden'; hole.style.opacity = 0;
+      setTimeout(() => {
+        let el = st[1] && document.querySelector(st[1]); if (!el && st[0]) el = document.querySelector(T.tabSel(st[0]));
+        if (el && !el.closest('nav, header, .tabs, .hb-bot, .bar')) el.scrollIntoView({ block: 'center' });
+        setTimeout(() => {
+          ov.querySelector('.tour-n').textContent = (i + 1) + ' of ' + T.steps.length; ov.querySelector('.tour-t').textContent = st[2]; ov.querySelector('.tour-b').textContent = st[3];
+          ov.querySelector('[data-tb=back]').style.visibility = i ? 'visible' : 'hidden'; ov.querySelector('[data-tb=next]').textContent = i === T.steps.length - 1 ? 'Done' : 'Next';
+          const vh = innerHeight, vw = innerWidth;
+          if (el) { const r = el.getBoundingClientRect(), p = 6, top = Math.max(4, r.top - p), h = Math.min(r.height + p * 2, vh * .55);
+            Object.assign(hole.style, { left: Math.max(4, r.left - p) + 'px', top: top + 'px', width: Math.min(vw - 8, r.width + p * 2) + 'px', height: h + 'px', opacity: 1 });
+            const below = top + h / 2 < vh / 2; tip.style.top = below ? Math.min(vh - 230, top + h + 12) + 'px' : ''; tip.style.bottom = below ? '' : Math.max(12, vh - top + 12) + 'px';
+          } else { hole.style.opacity = 0; tip.style.top = '30%'; tip.style.bottom = ''; }
+          tip.style.visibility = 'visible';
+        }, 260);
+      }, 220);
+    }
+    ov.onclick = e => { const b = e.target.closest('[data-tb]'); if (!b) return; const a = b.dataset.tb; if (a === 'skip') return end(false); if (a === 'back') { i = Math.max(0, i - 1); return show(); } if (i === T.steps.length - 1) return end(true); i++; show(); };
+    show();
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-tour-go]')) { e.stopPropagation(); tour(); }
+    else if (e.target.closest('[data-tour-x]')) { e.stopPropagation(); const T = window.HAPP_TOUR; if (T) H.setting('tour.' + T.key, { no: true }); const c = e.target.closest('.tourc'); if (c) c.remove(); toast('You can take the tour anytime from the gear'); }
+  }, true);
 
   // ---------- OPTIONAL TABS (Settings > Your tabs) ----------
   function optOn(app, t) {
@@ -372,5 +411,5 @@
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
-  window.HUI = { saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();

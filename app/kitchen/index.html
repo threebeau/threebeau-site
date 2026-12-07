@@ -208,7 +208,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     H.list('k.pantry').filter(p => p.make && p.makeDue).slice(0, 2).forEach(p => { const r = p.make !== 'later' && H.get('k.recipes', p.make);
       items.push({ key: 'make' + p.id + p.makeDue, icon: '\u{1F963}', title: 'Make ' + p.name.toLowerCase(), body: r ? 'You\u2019re running low. Anything missing for your ' + r.name.toLowerCase() + ' is on your list.' : 'You\u2019re running low. Add your recipe so the ingredients go on your list next time.', acts: [r ? { t: 'See the recipe', fn: () => recipeSheet(r) } : { t: 'Add the recipe', fn: () => app.go('recipes') }, { t: 'Made it', fn: () => madeIt(p) }] }); });
     const pc = H.setting('k.pcheck') || {}, pl = H.list('k.pantry');
-    if (pl.length >= 3 && hr >= 9 && hr < 20 && (!pc.at || Date.now() - pc.at > 7 * 864e5)) items.push({ key: 'pcheck' + U.iso(t), icon: '\u{1F96B}', title: 'Quick pantry check', body: 'Two minutes to fix any counts that drifted, so your lists stay right.', acts: [{ t: 'Check it now', fn: () => pantryCheck() }, { t: 'Later', fn: () => { H.setting('k.pcheck', { at: Date.now() - 6 * 864e5 }); HJoy.hide('pcheck' + U.iso(t)); app.rerender(); } }] });
+    if (pl.length >= 3 && hr >= 9 && hr < 20 && (!pc.at || Date.now() - pc.at > 7 * 864e5)) items.push({ key: 'pcheck' + U.iso(t), icon: '\u{1F96B}', title: 'Quick pantry check', body: 'Two minutes to fix any counts that drifted, so your lists stay accurate.', acts: [{ t: 'Check it now', fn: () => pantryCheck() }, { t: 'Later', fn: () => { H.setting('k.pcheck', { at: Date.now() - 6 * 864e5 }); HJoy.hide('pcheck' + U.iso(t)); app.rerender(); } }] });
     if (hr < 11) { const b = mealsOn(td).find(x => x.slot === 'b'); items.push({ key: 'morning', kick: 'Good morning', icon: '☀️', title: b ? 'Breakfast: ' + mealName(b) : (tonight ? 'Tonight is ' + mealName(tonight).toLowerCase() : 'A fresh ' + wd), body: b ? (tonight ? 'And tonight is ' + mealName(tonight).toLowerCase() + '.' : '') : (tonight ? 'Nothing to do yet. Just so you know.' : 'Dinner’s open tonight. Want to pick one now?'), acts: b ? (rec(b.recipe) ? [{ t: 'Open the recipe', fn: () => recipeSheet(rec(b.recipe)) }] : []) : (tonight ? [] : [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td], ['d']) }]) }); }
     if (od.days.length >= 2) items.push({ key: 'plan', icon: '\u{1F5D3}️', title: od.days.length + ' dinners to plan ' + (od.next ? 'for next week' : 'this week'), body: 'One night at a time, from your own recipes. About a minute.', acts: [{ t: 'Plan my week', fn: () => planMyWeek() }] });
     if (byStore.length) items.push({ key: 'shop', icon: '\u{1F6D2}', title: open.length + ' thing' + (open.length > 1 ? 's' : '') + ' on your lists', body: byStore.map(([s, n]) => s + ' ' + n).join(' · '), acts: [{ t: 'Open my list', fn: () => { curStore = byStore[0][0]; app.go('list'); } }] });
@@ -609,10 +609,18 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     ['Pick the stores you shop at', () => { app.go('list'); setTimeout(() => { const b = document.getElementById('stn'); if (b) b.click(); }, 150); }, () => U.tapped('kitchen', 0)],
     ['Add a recipe your house loves', () => app.go('recipes'), () => U.own('kitchen', 'k.recipes').length > 0],
     ['Plan this week\u2019s dinners', () => planMyWeek(null), () => U.own('kitchen', 'k.meals').length > 0]];
+  window.HAPP_TOUR = { key: 'kitchen', go: t => app.go(t), tabSel: t => '.tabs [data-t="' + t + '"]', steps: [
+    ['week', '.jnow', 'Your one next thing', 'Every day this card tells you what to do now: thaw the chicken, start dinner, restock. Tap Done or Not now.'],
+    ['week', '.spx', 'Plan something special', 'Movie night, a date night in, a big baking day. One tap builds the menu, the shopping and the timing.'],
+    ['week', '#pmw', 'Plan your week', 'Fill the week from your own recipes, then What do I need to buy? puts everything on your lists.'],
+    ['list', null, 'Lists, split by store', 'Groceries, Costco, Target and more, each its own list. Check things off as you shop.'],
+    ['pantry', null, 'Your pantry', 'Keep rough counts. When something runs low, it goes on the right list, or reminds you to make it if you make it yourself.'],
+    ['recipes', null, 'Your recipes', 'Your recipes, with the ones the whole house loves on top. Add one from a link, a photo or by typing.'],
+    [null, '#st', 'Settings', 'Your people, extra tabs like Sourdough, backups and this tour all live behind the gear.']] };
   let wkOff = 0, showEarly = false;
   function week(m) {
     const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7) + wkOff * 7);
-    let h = U.startCard('kitchen', KSTEPS) + (wkOff === 0 ? `<div class="h hstack"><h2>Plan a night</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '');
+    let h = (wkOff === 0 ? `<div class="h hstack"><h2>Plan something special</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button id="pmd" class="dream"><i aria-hidden="true">\u{1F9C1}</i><b>Big cooking day</b><small>Baking, a party or a busy afternoon, in one timeline</small></button><button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '');
     h += `<div class="h"><h2>${wkOff === 0 ? 'This week' : wkOff === 1 ? 'Next week' : 'Week of ' + mon.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</h2><span><button class="ib" data-wk="-1">&#8249;</button> <button class="ib" data-wk="1">&#8250;</button></span></div>`;
     const tdi = (t.getDay() + 6) % 7, fold = wkOff === 0 && tdi > 0 && !showEarly;
     if (fold) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">Show earlier this week (${tdi} day${tdi > 1 ? 's' : ''}) ›</button>`;
@@ -629,10 +637,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
     const wkHasR = [0, 1, 2, 3, 4, 5, 6].some(k => mealsOn(U.iso(addDays(mon, k))).some(x => x.recipe && rec(x.recipe)));
-    h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}<button class="pmd" id="pmd"><b>Big day? Plan my day ✨</b><small>Baking, a party, a busy afternoon. Get one timeline with every recipe.</small></button>`;
+    h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}`;
     const dow = (t.getDay() + 6) % 7;
 
-    m.innerHTML = h; U.startWire(m, 'kitchen', KSTEPS); if (wkOff === 0) guide(m);
+    m.innerHTML = h; if (wkOff === 0) guide(m);
     m.onclick = e => {
       if (e.target.id === 'early') { showEarly = !showEarly; return app.rerender(); }
       const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }

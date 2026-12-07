@@ -1360,6 +1360,14 @@ a.btn{text-decoration:none;display:inline-block}
       const x = s.querySelector('#scx'); if (x) x.onclick = () => { PB.del('hdr:' + t.id).catch(() => { }); HURL['hdr:' + t.id] = undefined; H.put('c.trips', { id: t.id, scene: '' }); close(); };
     });
   }
+  window.HAPP_TOUR = { key: 'camp', go: t => app.go(t), tabSel: t => '.tabs [data-t="' + t + '"]', steps: [
+    ['trips', '.hero', 'Your next trip', 'The countdown and the details for the next trip. Tap Change for a new picture, or + New trip.'],
+    ['ready', null, 'Prep', 'Gear, house and car checklists, with jobs handed out so packing goes fast.'],
+    ['meals', null, 'Meals', 'A camp menu for every day, and a shopping list that builds itself.'],
+    ['camp', null, 'At Camp', 'Day ideas, games, the campfire and pack-up list. Flip the switch at the top for your trip scrapbook.'],
+    ['safety', null, 'Safety', 'Nearest ER, key numbers, cell signal and a plan to send home before you lose service.'],
+    ['spots', null, 'Spots', 'Campgrounds you love, with notes on the best sites and when to book.'],
+    [null, '#st', 'Settings', 'Your people, backups and this tour all live behind the gear.']] };
   window.HAPP_PHOTOS = { key: 'camp', db: 'heaps-camp-book', store: 'ph' };
   app.render = (t, m) => ({ trips: tripsTab, ready, meals, camp, safety, spots }[t] || tripsTab)(m);
   U.shell(app);

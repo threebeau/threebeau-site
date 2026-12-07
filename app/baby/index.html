@@ -624,6 +624,14 @@ function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['😊','Good'],['🙂',
  return h}
 
 function clearEx(){S.appts=[];S.qs=[];S.notes=[];S.nz=Object.assign({},S.nz,{tried:{},mine:[],log:{}});S.need={};S.votes={me:{},pt:{}};S.plan={};S.ex=false;S.exAsk=false;save();render()}
+window.HAPP_TOUR={key:'baby',go:g=>{const b=R.querySelector('[data-grp="'+g+'"]');if(b&&!b.classList.contains('on'))b.click()},tabSel:g=>'[data-grp="'+g+'"]',steps:[
+ ['today','.hb-size','This week','Your baby\u2019s size each week, compared to something fun. Tap the chips to switch to sports, baking, camp gear and more.'],
+ ['today','.hb-tiles','Today at a glance','Your trimester, next visit, must-haves and the names you both love, all in one spot.'],
+ ['bump',null,'Bump','Take a bump photo each week and watch your timelapse grow.'],
+ ['plan',null,'Plan','Your calendar, visits with questions for the doctor, and checklists like the hospital bag.'],
+ ['me',null,'Me','For you: how you\u2019re feeling, calm breathing, meal ideas, and kick and contraction timers.'],
+ ['baby',null,'Baby','Swipe through names together, then the newborn tracker and baby book after birth.'],
+ [null,'#hbGear','Settings','Your due date, backups and this tour all live behind the gear.']]};
 window.HAPP_PHOTOS = { key: 'baby', db: 'heaps-baby', store: 'bump' };
 window.HAPP_EXTRA={key:'baby',html:()=>`<div class="card soft"><b class="f">Due date</b><p class="note" style="margin:4px 0 8px">Everything in the app follows it: the weekly size, the calendar and the countdown. Change it anytime.</p><input type="date" id="hbDue" value="${S.due}" style="width:100%;box-sizing:border-box">${S.ex?'<button class="btn w ghost" id="hbEx" style="margin-top:10px">Clear the examples</button>':''}</div>`,
  wire:(s,close)=>{const d=s.querySelector('#hbDue');d.onchange=()=>{if(d.value){S.due=d.value;S.dueSet=true;S.peek=null;S.cal=null;save();render();HUI.toast('Due date saved')}};const x=s.querySelector('#hbEx');if(x)x.onclick=()=>{if(!x.dataset.arm){x.dataset.arm=1;x.textContent='Tap again to clear the examples';return}close();clearEx();HUI.toast('Examples cleared. It’s all yours now.')}}};
@@ -637,7 +645,7 @@ function render(){const P=preg();const sc=R.querySelector('.hb-body');const st=s
  const nb=R.querySelector('.hb-body');if(R._keep)nb.scrollTop=st;R._keep=false;
  const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
  document.querySelectorAll('[data-hbgo]').forEach(b=>b.classList.toggle('on',b.dataset.hbgo==S.tab));save()}
-function today(P){let bkd=false;try{let l=+localStorage.getItem('heaps.bk.baby')||0;if(!l){l=Date.now()-16*864e5;localStorage.setItem('heaps.bk.baby',l)}bkd=Heaps.code&&Date.now()-l>30*864e5}catch(e){}const bkn=bkd&&!S.ex?`<div class="exbar"><div><b>Time for a monthly backup</b><span>Save a copy of everything, plus your bump photos, to Files or iCloud. Takes a few seconds.</span></div><div class="exb"><button class="btn sm a" data-act="bkgo">Back up now</button><button class="btn sm ghost" data-act="bkno">Not now</button></div></div>`:'';const exb=(S.ex&&!S.exHide)?`<div class="exbar"><div><b>You’re looking at examples</b><span>Sample appointments, questions, notes and names so you can see how it works. Clear them when you’re ready.</span></div><div class="exb"><button class="btn sm a" data-act="exclr">${S.exAsk?'Tap again to clear':'Clear examples'}</button><button class="btn sm ghost" data-act="exkeep">Keep for now</button></div></div>`:'';const bd=Object.keys(BURL||{}).length>0,qd=!S.ex&&S.qs.length>0;const stc=(S.startGone||(S.dueSet&&bd&&qd))?'':`<div class="card startc hb-start"><div class="sc-h"><b class="f">Start here</b><button class="ib sc-x" data-act="stgone" aria-label="Hide">&times;</button></div><button class="sc-r ${S.dueSet?'done':''}" data-act="duego"><i>${S.dueSet?'&#10003;':1}</i><span>Set your due date</span></button><button class="sc-r ${bd?'done':''}" data-act="stbump"><i>${bd?'&#10003;':2}</i><span>Take your first bump photo</span></button><button class="sc-r ${qd?'done':''}" data-act="stq"><i>${qd?'&#10003;':3}</i><span>Add a question for your next visit</span></button></div>`;const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(Math.max(0,P.w));
+function today(P){let bkd=false;try{let l=+localStorage.getItem('heaps.bk.baby')||0;if(!l){l=Date.now()-16*864e5;localStorage.setItem('heaps.bk.baby',l)}bkd=Heaps.code&&Date.now()-l>30*864e5}catch(e){}const bkn=bkd&&!S.ex?`<div class="exbar"><div><b>Time for a monthly backup</b><span>Save a copy of everything, plus your bump photos, to Files or iCloud. Takes a few seconds.</span></div><div class="exb"><button class="btn sm a" data-act="bkgo">Back up now</button><button class="btn sm ghost" data-act="bkno">Not now</button></div></div>`:'';const exb=(S.ex&&!S.exHide)?`<div class="exbar"><div><b>You’re looking at examples</b><span>Sample appointments, questions, notes and names so you can see how it works. Clear them when you’re ready.</span></div><div class="exb"><button class="btn sm a" data-act="exclr">${S.exAsk?'Tap again to clear':'Clear examples'}</button><button class="btn sm ghost" data-act="exkeep">Keep for now</button></div></div>`:'';const stc=HUI.tourCard('baby');const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(Math.max(0,P.w));
  const nxt=S.appts.filter(a=>a.d>=iso(D0())).sort((a,b)=>a.d<b.d?-1:1)[0];const ev=milestones().filter(m=>m.d>=D0()).sort((a,b)=>a.d-b.d)[0];
  const open=S.qs.filter(q=>!q.done).length;const nl=Object.keys(S.need).length,nt=HB_NEED.length+S.needX.length;
  const love=Object.keys(S.votes.me).filter(n=>S.votes.me[n]=='y'&&S.votes.pt[n]=='y');
@@ -760,11 +768,8 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'ask':{if(navigator.share)navigator.share({text:v}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>hbToast('Copied. Paste it into a text.'));return}
  case'boop':{b.classList.remove('bop');void b.offsetWidth;b.classList.add('bop');confetti(e.clientX,e.clientY);return}
  case'duego':HUI.settingsSheet('baby');return;
- case'stgone':S.startGone=true;break;
  case'bkgo':HUI.saveBackup('baby').then(()=>HUI.photoBackup());break;
  case'bkno':try{localStorage.setItem('heaps.bk.baby',Date.now()-23*864e5)}catch(e){}break;
- case'stbump':S.tab='bump';break;
- case'stq':S.tab='visits';break;
  case'exclr':if(!S.exAsk){S.exAsk=true;setTimeout(()=>{S.exAsk=false},4000);break}clearEx();HUI.toast('Examples cleared. It’s all yours now.');break;
  case'exkeep':S.exHide=true;HUI.toast('You can clear them anytime in Settings');break;
  case'reset':if(S.resetAsk){S=mig(fresh());render();return}S.resetAsk=true;setTimeout(()=>{S.resetAsk=false},4000);break;
