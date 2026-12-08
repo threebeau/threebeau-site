@@ -1,14 +1,18 @@
-/*
+https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+
+/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
 /hub/*
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
 
 /app/*
   Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, nofollow
 
 /img/*
   Cache-Control: public, max-age=604800
