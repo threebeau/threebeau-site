@@ -1,4 +1,4 @@
 # One site per line: <url> <mode>   (mode: live = must be indexable, preview = noindex expected)
-# Preview keeps noindex via the pages.dev-only header rule (Dec 7).
-# At launch, change the preview line to:  https://threebeau.com live
+# threebeau.com went live Dec 7, 2026.
+https://threebeau.com live
 https://threebeau.pages.dev preview
