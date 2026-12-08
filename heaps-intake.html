@@ -242,9 +242,13 @@ footer a{font-weight:600}
   // apps from the URL win over saved ones (?apps=kitchen,budget)
   try{var q=new URLSearchParams(location.search).get('apps');
     if(q){var l=q.toLowerCase().split(/[,\s+]+/).map(function(x){x=x.trim();return ALIAS[x]||x}).filter(function(x,i,arr){return A[x]&&arr.indexOf(x)===i});
-      if(l.length){S.apps=APPS.map(function(a){return a.k}).filter(function(k){return l.indexOf(k)>-1});S.fromUrl=true}}}catch(e){}
+      if(l.length){var uo=new URLSearchParams(location.search).get('o')||'';
+        // same order as what's saved on this device: keep every app saved so far (an add-on bought later) plus the link's apps
+        if(S.apps.length&&(S.order||'')===uo)l=l.concat(S.apps);
+        S.apps=APPS.map(function(a){return a.k}).filter(function(k){return l.indexOf(k)>-1});S.fromUrl=true}}}catch(e){}
   var ADDED=[];try{var sp=new URLSearchParams(location.search),o=sp.get('o')||'';if(/^[A-Za-z0-9_-]{10,80}$/.test(o))S.order=o;
     ADDED=(sp.get('added')||'').split(',').filter(function(k){return A[k]});}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
   var $=function(id){return document.getElementById(id)};
@@ -370,7 +374,7 @@ footer a{font-weight:600}
   function addBox(){var rest=APPS.filter(function(a){return !has(a.k)});
     var h=ADDED.length?'<p class="addok">&check; Added! '+ADDED.map(function(k){return 'heaps '+esc(A[k].n)}).join(' and ')+' '+(ADDED.length>1?'are':'is')+' now part of this form.</p>':'';
     if(rest.length){h+='<div class="addbox"><b>Want another app too?</b><p>Add it now for $39 each (the add-on price). Once it&rsquo;s paid, you come right back here and it&rsquo;s added to this form.</p>';
-      {h+='<div class="addchips">'+rest.map(function(a){return '<button type="button" class="addc" data-add="'+a.k+'" aria-pressed="'+(ADD.indexOf(a.k)>-1)+'" style="--c:'+a.c+'"><i></i>'+esc(a.n)+'</button>'}).join('')+'</div><button type="button" class="addgo" id="addGo"'+(ADD.length?'':' disabled')+'>'+(ADD.length?'Add '+ADD.length+' for $'+(39*ADD.length)+' &rarr;':'Pick an app to add')+'</button><span class="err" id="addErr" hidden></span>'}
+      {h+='<div class="addchips">'+rest.map(function(a){return '<button type="button" class="addc" data-addapp="'+a.k+'" aria-pressed="'+(ADD.indexOf(a.k)>-1)+'" style="--c:'+a.c+'"><i></i>'+esc(a.n)+'</button>'}).join('')+'</div><button type="button" class="addgo" id="addGo"'+(ADD.length?'':' disabled')+'>'+(ADD.length?'Add '+ADD.length+' for $'+(39*ADD.length)+' &rarr;':'Pick an app to add')+'</button><span class="err" id="addErr" hidden></span>'}
       h+='</div>'}
     return h+'<p class="wrong">Wrong apps? Reply to your order email and we&rsquo;ll fix it.</p>'}
   var ADD=[];
@@ -425,7 +429,7 @@ footer a{font-weight:600}
     save();label()});
   $('wzStep').addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter'||t.tagName==='TEXTAREA')return;
     if(t.id&&t.id.indexOf('add_')===0){e.preventDefault();var b=t.parentNode.querySelector('button');b&&b.click()}});
-  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.add){var k=t.dataset.add,i=ADD.indexOf(k);i>-1?ADD.splice(i,1):ADD.push(k);render();return}
+  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.addapp){var k=t.dataset.addapp,i=ADD.indexOf(k);i>-1?ADD.splice(i,1):ADD.push(k);render();return}
     if(t.id==='addGo'&&ADD.length){t.disabled=true;t.textContent='Opening checkout\u2026';save();
       fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checkout:{apps:ADD,own:true,order:S.order,from:'intake',have:S.apps}})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.url){location.href=j.url;return}throw 0})
         .catch(function(){var e=$('addErr');if(e){e.textContent='We couldn\u2019t open checkout. Please try again in a moment.';e.hidden=false}t.disabled=false;t.textContent='Try again'});return}var L=active();
@@ -489,6 +493,9 @@ footer a{font-weight:600}
 
   window.__heapsIntake={state:S,addBizDays:addBizDays,steps:function(){return active().map(function(s){return s.id})}};
   render(0);
+  if(S.order){fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({intake_apps:S.order})}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok||!j.apps)return;var add=j.apps.filter(function(k){return A[k]&&S.apps.indexOf(k)<0});if(!add.length)return;
+    var l=S.apps.concat(add);S.apps=APPS.map(function(a){return a.k}).filter(function(k){return l.indexOf(k)>-1});S.fromUrl=true;save();render()}).catch(function(){})}
 })();
 </script>
 <style id="fx1202">
