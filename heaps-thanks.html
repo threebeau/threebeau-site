@@ -151,7 +151,8 @@ footer a{font-weight:600}
   if(list.length){
     var g=document.getElementById('got');
     g.innerHTML=list.map(function(k){return '<span><i style="--c:'+APPS[k][1]+'"></i>heaps '+APPS[k][0]+'</span>'}).join('');g.hidden=false;
-    document.getElementById('toForm').href='heaps-intake.html?apps='+list.join(',');
+    var oid='';try{var sp=new URLSearchParams(location.search);oid=sp.get('orderId')||sp.get('order_id')||''}catch(e){}
+    document.getElementById('toForm').href='heaps-intake.html?apps='+list.join(',')+(/^[A-Za-z0-9_-]{10,80}$/.test(oid)?'&o='+encodeURIComponent(oid):'');
     // heaps Baby has no smart features, so a Baby-only order gets no smart features email
     if(list.length===1&&list[0]==='baby')document.getElementById('smartRow').hidden=true;
   }

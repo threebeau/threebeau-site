@@ -45,6 +45,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px
 
 .step{padding:22px clamp(18px,4vw,36px) 8px;min-height:340px}
 .step h2{font-size:clamp(30px,5.4vw,42px);outline:none}
+.addbox{margin-top:18px;border:2.5px dashed #3A2140;border-radius:18px;padding:16px}.addbox b{font:700 18px Fredoka,sans-serif;color:#3A2140}.addbox p{font-size:15px;color:#4E3A52;margin:6px 0 0}.addchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.addc{display:inline-flex;align-items:center;gap:8px;font:600 15px Fredoka,sans-serif;padding:8px 14px;border:2.5px solid #3A2140;border-radius:99px;background:#fff;color:#3A2140;cursor:pointer}.addc i{width:12px;height:12px;border-radius:50%;background:var(--c)}.addc[aria-pressed=true]{background:#3A2140;color:#fff}.addgo{margin-top:12px;font:700 16px Fredoka,sans-serif;padding:10px 18px;border:2.5px solid #3A2140;border-radius:99px;background:#FF6B4A;color:#fff;cursor:pointer;box-shadow:3px 3px 0 #3A2140}.addgo:disabled{background:#eee;color:#888;box-shadow:none;cursor:default}.addok{margin-top:14px;font:700 16px Fredoka,sans-serif;color:#1d7a3a}.wrong{margin-top:14px;font-size:14px;color:#5B4A5E}
 .applist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}.applist li{display:flex;gap:14px;align-items:center;border:3px solid #3A2140;border-radius:18px;padding:14px 16px;background:#fff;box-shadow:4px 4px 0 var(--c)}.applist .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:800 17px/34px Fredoka,sans-serif;text-align:center}.applist b{display:block;font:700 19px Fredoka,sans-serif;color:#3A2140}.applist small{display:block;font-size:15px;color:#5B4A5E;margin-top:2px}.linkish{background:none;border:0;padding:0;margin-top:14px;font:inherit;font-size:15px;color:#5B4A5E;text-decoration:underline;cursor:pointer}.appstart{display:inline-block;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:var(--k);color:var(--kt);font:600 15px/1.3 Fredoka,sans-serif}.appstart .ok{display:block;opacity:.9;margin-bottom:2px}
 .step .sub{font-size:17px;margin-top:10px;color:#4E3A52;max-width:36em}
 .step .skipnote{display:inline-block;margin-top:12px;font:600 13.5px/1.2 Fredoka,sans-serif;background:var(--cr);border:2px solid rgba(58,33,64,.18);border-radius:99px;padding:5px 11px;color:var(--soft)}
@@ -233,7 +234,7 @@ footer a{font-weight:600}
   var PLUM='#3A2140';
 
   var RP=[],AP={};
-  var S={apps:[],fromUrl:false,family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
+  var S={apps:[],fromUrl:false,order:'',family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
     due:'',partner:'',theme:'',helpers:[{n:'',x:''}],email:'',notes:''};
@@ -242,6 +243,8 @@ footer a{font-weight:600}
   try{var q=new URLSearchParams(location.search).get('apps');
     if(q){var l=q.toLowerCase().split(/[,\s+]+/).map(function(x){x=x.trim();return ALIAS[x]||x}).filter(function(x,i,arr){return A[x]&&arr.indexOf(x)===i});
       if(l.length){S.apps=APPS.map(function(a){return a.k}).filter(function(k){return l.indexOf(k)>-1});S.fromUrl=true}}}catch(e){}
+  var ADDED=[];try{var sp=new URLSearchParams(location.search),o=sp.get('o')||'';if(/^[A-Za-z0-9_-]{10,80}$/.test(o))S.order=o;
+    ADDED=(sp.get('added')||'').split(',').filter(function(k){return A[k]});}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
   var $=function(id){return document.getElementById(id)};
@@ -281,7 +284,7 @@ footer a{font-weight:600}
       sub:function(){if(!S.fromUrl||!mine().length)return 'Tick the apps on your receipt and we&rsquo;ll only ask about those. About 5 minutes, and you can skip anything you like.';var n=mine();
         return n.length>1?'<b>We&rsquo;ll go one app at a time</b>, in the order below. When you finish one, the next one starts on its own. No new link, no new form. First, a few quick questions about you that all your apps share. Every question is optional except your email at the very end.'
           :'About 5 minutes. First, a few quick questions about you, then your '+esc(n[0].n)+' questions. Every question is optional except your email at the very end.'},
-      body:function(){if(S.fromUrl&&mine().length){var n=mine();return '<ol class="applist">'+n.map(function(a,i){return '<li style="--c:'+a.c+'"><span class="num">'+(n.length>1?i+1:'&check;')+'</span><span><b>heaps '+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span></li>'}).join('')+'</ol><button type="button" class="linkish" id="appsFix">Not the apps you ordered? Change them</button>'}
+      body:function(){if(S.fromUrl&&mine().length){var n=mine();return '<ol class="applist">'+n.map(function(a,i){return '<li style="--c:'+a.c+'"><span class="num">'+(n.length>1?i+1:'&check;')+'</span><span><b>heaps '+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span></li>'}).join('')+'</ol>'+addBox()}
         return tiles('apps',APPS.map(function(a){return{v:a.k,l:a.n,s:a.d,c:a.c}}),true)+'<span class="err" id="appsErr" hidden></span>'},
       ok:function(){if(!S.apps.length){showErr('appsErr','Pick at least one app so we know what to set up.');return false}return true}},
     {id:'family',sec:'About you',h:'First up: who are we building for?',sub:'This name shows up at the top of every app. Your last name, your household&rsquo;s name or just your own all work.',
@@ -364,9 +367,17 @@ footer a{font-weight:600}
     if(has('trips')&&S.tNext)o.push('Next trip: '+S.tNext);if(has('camp')&&S.setup.length)o.push(S.setup.join(', '));if(has('baby')&&S.theme)o.push('Size theme: '+S.theme);
     return o.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')}
 
+  function addBox(){var rest=APPS.filter(function(a){return !has(a.k)});
+    var h=ADDED.length?'<p class="addok">&check; Added! '+ADDED.map(function(k){return 'heaps '+esc(A[k].n)}).join(' and ')+' '+(ADDED.length>1?'are':'is')+' now part of this form.</p>':'';
+    if(rest.length){h+='<div class="addbox"><b>Want another app too?</b><p>Add it now for $39 each (the add-on price). Once it&rsquo;s paid, you come right back here and it&rsquo;s added to this form.</p>';
+      if(S.order){h+='<div class="addchips">'+rest.map(function(a){return '<button type="button" class="addc" data-add="'+a.k+'" aria-pressed="'+(ADD.indexOf(a.k)>-1)+'" style="--c:'+a.c+'"><i></i>'+esc(a.n)+'</button>'}).join('')+'</div><button type="button" class="addgo" id="addGo"'+(ADD.length?'':' disabled')+'>'+(ADD.length?'Add '+ADD.length+' for $'+(39*ADD.length)+' &rarr;':'Pick an app to add')+'</button><span class="err" id="addErr" hidden></span>'}
+      else h+='<p>Reply to your order email with the app you want and we&rsquo;ll send you a $39 add-on link.</p>';
+      h+='</div>'}
+    return h+'<p class="wrong">Wrong apps? Reply to your order email and we&rsquo;ll fix it.</p>'}
+  var ADD=[];
   function mine(){return APPS.filter(function(a){return has(a.k)})}
   function active(){return STEPS.filter(function(s){return !s.k||has(s.k)})}
-  var at=0;try{var sa=+sessionStorage.getItem(KEY+'.at');if(sa>0)at=sa}catch(e){}
+  var at=0;try{var sa=+sessionStorage.getItem(KEY+'.at');if(sa>0&&!ADDED.length)at=sa}catch(e){}
   function colorFor(st){return st.k?A[st.k].c:PLUM}
 
   function render(dir){
@@ -415,7 +426,10 @@ footer a{font-weight:600}
     save();label()});
   $('wzStep').addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter'||t.tagName==='TEXTAREA')return;
     if(t.id&&t.id.indexOf('add_')===0){e.preventDefault();var b=t.parentNode.querySelector('button');b&&b.click()}});
-  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.id==='appsFix'){S.fromUrl=false;save();render();return}var L=active();
+  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.add){var k=t.dataset.add,i=ADD.indexOf(k);i>-1?ADD.splice(i,1):ADD.push(k);render();return}
+    if(t.id==='addGo'&&ADD.length){t.disabled=true;t.textContent='Opening checkout\u2026';save();
+      fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checkout:{apps:ADD,own:true,order:S.order,from:'intake',have:S.apps}})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.url){location.href=j.url;return}throw 0})
+        .catch(function(){var e=$('addErr');if(e){e.textContent='We couldn\u2019t open checkout. Reply to your order email and we\u2019ll send an add-on link.';e.hidden=false}t.disabled=false;t.textContent='Try again'});return}var L=active();
     if(t.dataset.tile){var k=t.dataset.tile,v=t.dataset.v;
       if(t.dataset.multi==='1'){var a=S[k],i=a.indexOf(v);i>-1?a.splice(i,1):a.push(v);if(k==='apps'){S.apps=APPS.map(function(x){return x.k}).filter(function(x){return a.indexOf(x)>-1});var er=$('appsErr');if(er)er.hidden=true}t.setAttribute('aria-pressed',i<0)}
       else{S[k]=S[k]===v?'':v;t.parentNode.querySelectorAll('.tile').forEach(function(x){x.setAttribute('aria-pressed',x===t&&S[k]===v)})}}
