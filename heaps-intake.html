@@ -370,8 +370,7 @@ footer a{font-weight:600}
   function addBox(){var rest=APPS.filter(function(a){return !has(a.k)});
     var h=ADDED.length?'<p class="addok">&check; Added! '+ADDED.map(function(k){return 'heaps '+esc(A[k].n)}).join(' and ')+' '+(ADDED.length>1?'are':'is')+' now part of this form.</p>':'';
     if(rest.length){h+='<div class="addbox"><b>Want another app too?</b><p>Add it now for $39 each (the add-on price). Once it&rsquo;s paid, you come right back here and it&rsquo;s added to this form.</p>';
-      if(S.order){h+='<div class="addchips">'+rest.map(function(a){return '<button type="button" class="addc" data-add="'+a.k+'" aria-pressed="'+(ADD.indexOf(a.k)>-1)+'" style="--c:'+a.c+'"><i></i>'+esc(a.n)+'</button>'}).join('')+'</div><button type="button" class="addgo" id="addGo"'+(ADD.length?'':' disabled')+'>'+(ADD.length?'Add '+ADD.length+' for $'+(39*ADD.length)+' &rarr;':'Pick an app to add')+'</button><span class="err" id="addErr" hidden></span>'}
-      else h+='<p>Reply to your order email with the app you want and we&rsquo;ll send you a $39 add-on link.</p>';
+      {h+='<div class="addchips">'+rest.map(function(a){return '<button type="button" class="addc" data-add="'+a.k+'" aria-pressed="'+(ADD.indexOf(a.k)>-1)+'" style="--c:'+a.c+'"><i></i>'+esc(a.n)+'</button>'}).join('')+'</div><button type="button" class="addgo" id="addGo"'+(ADD.length?'':' disabled')+'>'+(ADD.length?'Add '+ADD.length+' for $'+(39*ADD.length)+' &rarr;':'Pick an app to add')+'</button><span class="err" id="addErr" hidden></span>'}
       h+='</div>'}
     return h+'<p class="wrong">Wrong apps? Reply to your order email and we&rsquo;ll fix it.</p>'}
   var ADD=[];
@@ -429,7 +428,7 @@ footer a{font-weight:600}
   $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.add){var k=t.dataset.add,i=ADD.indexOf(k);i>-1?ADD.splice(i,1):ADD.push(k);render();return}
     if(t.id==='addGo'&&ADD.length){t.disabled=true;t.textContent='Opening checkout\u2026';save();
       fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({checkout:{apps:ADD,own:true,order:S.order,from:'intake',have:S.apps}})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.url){location.href=j.url;return}throw 0})
-        .catch(function(){var e=$('addErr');if(e){e.textContent='We couldn\u2019t open checkout. Reply to your order email and we\u2019ll send an add-on link.';e.hidden=false}t.disabled=false;t.textContent='Try again'});return}var L=active();
+        .catch(function(){var e=$('addErr');if(e){e.textContent='We couldn\u2019t open checkout. Please try again in a moment.';e.hidden=false}t.disabled=false;t.textContent='Try again'});return}var L=active();
     if(t.dataset.tile){var k=t.dataset.tile,v=t.dataset.v;
       if(t.dataset.multi==='1'){var a=S[k],i=a.indexOf(v);i>-1?a.splice(i,1):a.push(v);if(k==='apps'){S.apps=APPS.map(function(x){return x.k}).filter(function(x){return a.indexOf(x)>-1});var er=$('appsErr');if(er)er.hidden=true}t.setAttribute('aria-pressed',i<0)}
       else{S[k]=S[k]===v?'':v;t.parentNode.querySelectorAll('.tile').forEach(function(x){x.setAttribute('aria-pressed',x===t&&S[k]===v)})}}
