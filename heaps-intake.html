@@ -45,6 +45,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px
 
 .step{padding:22px clamp(18px,4vw,36px) 8px;min-height:340px}
 .step h2{font-size:clamp(30px,5.4vw,42px);outline:none}
+.applist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}.applist li{display:flex;gap:14px;align-items:center;border:3px solid #3A2140;border-radius:18px;padding:14px 16px;background:#fff;box-shadow:4px 4px 0 var(--c)}.applist .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:800 17px/34px Fredoka,sans-serif;text-align:center}.applist b{display:block;font:700 19px Fredoka,sans-serif;color:#3A2140}.applist small{display:block;font-size:15px;color:#5B4A5E;margin-top:2px}.linkish{background:none;border:0;padding:0;margin-top:14px;font:inherit;font-size:15px;color:#5B4A5E;text-decoration:underline;cursor:pointer}.appstart{display:inline-block;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:var(--k);color:var(--kt);font:600 15px/1.3 Fredoka,sans-serif}.appstart .ok{display:block;opacity:.9;margin-bottom:2px}
 .step .sub{font-size:17px;margin-top:10px;color:#4E3A52;max-width:36em}
 .step .skipnote{display:inline-block;margin-top:12px;font:600 13.5px/1.2 Fredoka,sans-serif;background:var(--cr);border:2px solid rgba(58,33,64,.18);border-radius:99px;padding:5px 11px;color:var(--soft)}
 .qs{display:grid;gap:16px;margin-top:22px}
@@ -276,18 +277,21 @@ footer a{font-weight:600}
   var SKIP='<span class="skipnote">Skip anything you like</span>';
   var STEPS=[
     {id:'apps',sec:'Your apps',k:null,req:true,
-      h:function(){return S.fromUrl?'Here&rsquo;s what we&rsquo;re setting up.':'Which apps did you get?'},
-      sub:function(){return S.fromUrl?'We filled this in from your order. It should match your receipt. About 5 minutes from here, and every question is optional except your email at the end.':'Tick the apps on your receipt and we&rsquo;ll only ask about those. About 5 minutes, and you can skip anything you like.'},
-      body:function(){return tiles('apps',APPS.map(function(a){return{v:a.k,l:a.n,s:a.d,c:a.c}}),true)+'<span class="err" id="appsErr" hidden></span>'},
+      h:function(){if(!S.fromUrl||!mine().length)return 'Which apps did you get?';var n=mine();return n.length>1?'Let&rsquo;s set up your '+n.length+' heaps apps.':'Let&rsquo;s set up your heaps '+esc(n[0].n)+'.'},
+      sub:function(){if(!S.fromUrl||!mine().length)return 'Tick the apps on your receipt and we&rsquo;ll only ask about those. About 5 minutes, and you can skip anything you like.';var n=mine();
+        return n.length>1?'<b>We&rsquo;ll go one app at a time</b>, in the order below. When you finish one, the next one starts on its own. No new link, no new form. First, a few quick questions about you that all your apps share. Every question is optional except your email at the very end.'
+          :'About 5 minutes. First, a few quick questions about you, then your '+esc(n[0].n)+' questions. Every question is optional except your email at the very end.'},
+      body:function(){if(S.fromUrl&&mine().length){var n=mine();return '<ol class="applist">'+n.map(function(a,i){return '<li style="--c:'+a.c+'"><span class="num">'+(n.length>1?i+1:'&check;')+'</span><span><b>heaps '+esc(a.n)+'</b><small>'+esc(a.d)+'</small></span></li>'}).join('')+'</ol><button type="button" class="linkish" id="appsFix">Not the apps you ordered? Change them</button>'}
+        return tiles('apps',APPS.map(function(a){return{v:a.k,l:a.n,s:a.d,c:a.c}}),true)+'<span class="err" id="appsErr" hidden></span>'},
       ok:function(){if(!S.apps.length){showErr('appsErr','Pick at least one app so we know what to set up.');return false}return true}},
-    {id:'family',sec:'Your family',h:'First up: who are we building for?',sub:'Your family name shows up at the top of every app.',
-      body:function(){return fld('f_family','Family name',S.family,{ph:'The Riveras',ac:'family-name'})+fld('f_me','Your first name',S.me,{ph:'Jess',ac:'given-name',hint:'so we know who to say hi to'})}},
-    {id:'people',sec:'Your family',h:'Who lives at your house?',sub:'Include yourself! Birthdays give us ages and birthday reminders. Allergies and notes follow each person into every app.',
+    {id:'family',sec:'About you',h:'First up: who are we building for?',sub:'This name shows up at the top of every app. Your last name, your household&rsquo;s name or just your own all work.',
+      body:function(){return fld('f_family','Name for your apps',S.family,{ph:'The Riveras, or just Jess',ac:'family-name'})+fld('f_me','Your first name',S.me,{ph:'Jess',ac:'given-name',hint:'so we know who to say hi to'})}},
+    {id:'people',sec:'About you',h:'Who&rsquo;s at your house?',sub:'Start with yourself. Just you? Perfect. Live with others? Add them too. Birthdays give us ages and birthday reminders, and allergies and notes follow each person into every app.',
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('people',[{f:'n',l:'First name',ph:'Maya'},{f:'b',l:'Birthday',type:'date'},{f:'x',l:'Allergies or notes',ph:'Peanut allergy, hates mushrooms',wide:1}])+more('people','Add a person')+'</div>'},
       ok:function(){var good=true;S.people.forEach(function(p,i){var e=$('err_people_'+i);if(!e)return;e.hidden=true;var inp=document.querySelector('[data-rk=people][data-i="'+i+'"][data-f=b]');inp&&inp.classList.remove('err-on');
         if(p.b&&p.b>todayIso()){e.textContent='That birthday is in the future. Expecting? Add baby in heaps Baby instead, or leave this blank.';if(!has('baby'))e.textContent='That birthday is in the future. Double-check the year, or leave it blank.';e.hidden=false;inp&&inp.classList.add('err-on');good=false}
         else if(p.b&&p.b<'1900-01-01'){e.textContent='Double-check that year.';e.hidden=false;inp&&inp.classList.add('err-on');good=false}});return good}},
-    {id:'guests',sec:'Your family',h:'Anyone who&rsquo;s around a lot?',sub:'Grandparents on Sundays, the nanny, a best friend who&rsquo;s basically family. We add them as guests so meals and plans can count them in.',
+    {id:'guests',sec:'About you',h:'Anyone who&rsquo;s around a lot?',sub:'Grandparents on Sundays, the nanny, a best friend who&rsquo;s always over. We add them as guests so meals and plans can count them in.',
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('guests',[{f:'n',l:'Name',ph:'Grandma Jo'},{f:'x',l:'When or notes',ph:'Sunday dinners, no shellfish',wide:1}])+more('guests','Add a guest')+'</div>'}},
 
     {id:'k_stores',sec:'Kitchen',k:'kitchen',h:'Where do you shop?',sub:'Tap every store you go to. Your shopping list gets sorted by store.',
@@ -360,6 +364,7 @@ footer a{font-weight:600}
     if(has('trips')&&S.tNext)o.push('Next trip: '+S.tNext);if(has('camp')&&S.setup.length)o.push(S.setup.join(', '));if(has('baby')&&S.theme)o.push('Size theme: '+S.theme);
     return o.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')}
 
+  function mine(){return APPS.filter(function(a){return has(a.k)})}
   function active(){return STEPS.filter(function(s){return !s.k||has(s.k)})}
   var at=0;try{var sa=+sessionStorage.getItem(KEY+'.at');if(sa>0)at=sa}catch(e){}
   function colorFor(st){return st.k?A[st.k].c:PLUM}
@@ -367,13 +372,16 @@ footer a{font-weight:600}
   function render(dir){
     var L=active();if(at>=L.length)at=L.length-1;if(at<0)at=0;var st=L[at];
     document.documentElement.style.setProperty('--k',colorFor(st));document.documentElement.style.setProperty('--kt',st.k==='trips'||st.k==='baby'?PLUM:'#fff');
-    $('wzSec').querySelector('span').textContent=st.sec;
+    var my=mine(),ai=st.k?my.findIndex(function(a){return a.k===st.k}):-1,prev=L[at-1];
+    $('wzSec').querySelector('span').textContent=st.sec+(ai>-1&&my.length>1?' \u00b7 app '+(ai+1)+' of '+my.length:'');
+    var start=ai>-1&&(!prev||prev.k!==st.k),done=ai>0?my[ai-1]:null;
+    var banner=start?'<p class="appstart">'+(done?'<span class="ok">&check; '+esc(done.n)+' is done.</span> ':'')+(my.length>1?'App '+(ai+1)+' of '+my.length+': ':'Now your ')+'<b>heaps '+esc(my[ai].n)+'</b>'+(my.length>1?'':' questions')+'</p>':'';
     $('wzCount').textContent='Step '+(at+1)+' of '+L.length;
     var pct=Math.round(at/(L.length-1||1)*100);$('wzBar').style.width=Math.max(4,pct)+'%';
     document.querySelector('.prog').setAttribute('aria-valuenow',pct);
     var h=typeof st.h==='function'?st.h():st.h,sub=typeof st.sub==='function'?st.sub():st.sub;
     var el=$('wzStep');
-    el.innerHTML='<h2 tabindex="-1">'+h+'</h2><p class="sub">'+sub+'</p>'+(st.req||st.id==='apps'?'':SKIP)+'<div class="qs">'+st.body()+'</div>';
+    el.innerHTML=banner+'<h2 tabindex="-1">'+h+'</h2><p class="sub">'+sub+'</p>'+(st.req||st.id==='apps'?'':SKIP)+'<div class="qs">'+st.body()+'</div>';
     el.classList.remove('in','back');void el.offsetWidth;if(dir){el.classList.add('in');if(dir<0)el.classList.add('back')}
     $('wzBack').style.visibility=at?'visible':'hidden';
     label();
@@ -407,7 +415,7 @@ footer a{font-weight:600}
     save();label()});
   $('wzStep').addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter'||t.tagName==='TEXTAREA')return;
     if(t.id&&t.id.indexOf('add_')===0){e.preventDefault();var b=t.parentNode.querySelector('button');b&&b.click()}});
-  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var L=active();
+  $('wzStep').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.id==='appsFix'){S.fromUrl=false;save();render();return}var L=active();
     if(t.dataset.tile){var k=t.dataset.tile,v=t.dataset.v;
       if(t.dataset.multi==='1'){var a=S[k],i=a.indexOf(v);i>-1?a.splice(i,1):a.push(v);if(k==='apps'){S.apps=APPS.map(function(x){return x.k}).filter(function(x){return a.indexOf(x)>-1});var er=$('appsErr');if(er)er.hidden=true}t.setAttribute('aria-pressed',i<0)}
       else{S[k]=S[k]===v?'':v;t.parentNode.querySelectorAll('.tile').forEach(function(x){x.setAttribute('aria-pressed',x===t&&S[k]===v)})}}
