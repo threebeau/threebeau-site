@@ -108,7 +108,7 @@ def check(base, mode):
     # internal links
     checked = {urllib.parse.urlparse(u).path or "/" for u in urls}
     for path in sorted(seen_links - checked)[:200]:
-        if re.search(r"\.(pdf|jpg|jpeg|png|webp|svg|gif|mp4|zip|ics)$", path, re.I): continue
+        if re.search(r"\.(pdf|jpg|jpeg|png|webp|svg|gif|mp4|zip|ics)$", path, re.I) or path.startswith("/cdn-cgi/"): continue
         s, _, _, _, _ = get(base + path)
         if s >= 400 or s == 0: err(base, f"broken internal link to {path} ({s or 'no answer'})")
     print(f"{base} ({mode}): {len(urls)} sitemap pages, {len(seen_links)} internal links checked")
