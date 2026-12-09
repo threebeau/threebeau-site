@@ -441,7 +441,7 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const nice=(d,o)=>d.toLocaleDateString('en-US',o||{month:'short',day:'numeric'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-function fresh(){const t=D0();return{ex:true,dueSet:false,due:iso(add(t,140)),set:'snacks',tab:'today',peek:null,
+function fresh(){const t=D0();return{ex:true,dueSet:false,due:iso(add(t,140)),set:(/[?&]demo=1/.test(location.search)?'outdoors':'snacks'),tab:'today',peek:null,
  appts:[{id:uid(),d:iso(add(t,6)),t:'09:30',e:'🩺',w:'Checkup with Dr. Lee',loc:'',note:''},{id:uid(),d:iso(add(t,20)),t:'13:00',e:'🔬',w:'Ultrasound',loc:'',note:''}],
  qs:[{id:uid(),q:'When should we tour the birth center?',done:false},{id:uid(),q:'When should we take a birth class?',done:false},{id:uid(),q:'What should I bring next time?',done:true}],
  notes:[{id:uid(),d:iso(add(t,-22)),t:'16-week checkup',x:'Heard the heartbeat! Everything looked good. Anatomy scan to schedule at the front desk.'}],
