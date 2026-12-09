@@ -1,12 +1,12 @@
-{"family":{"name":"Beauchene"},
-"people":[{"id":"p-brittany","name":"Brittany"},{"id":"p-travis","name":"Travis"}],
+{"family":{"name":"Parker"},
+"people":[{"id":"p-jamie","name":"Jamie"},{"id":"p-sam","name":"Sam"}],
 "chores":["Dishes","Water run","Firewood and kindling","Trash and pack-out","Sweep out the tent"],
 "spots":[
 {"id":"s-tumalo","name":"Tumalo State Park","area":"Bend, Oregon","rating":4,"shade":"Some shade under the junipers, sunny afternoons","water":"Spigots around the loop","bathrooms":"Flush toilets and showers","cell":"Good signal most of the park","sites":"Tent sites by the river. Site 14 is level with room for two tents.","notes":"Deschutes River trail right from camp. Can get windy in the evening, so stake everything.","example":true},
 {"id":"s-silver","name":"Silver Falls State Park","area":"Sublimity, Oregon","rating":5,"shade":"Lots of shade, tall firs","water":"Yes, in every loop","bathrooms":"Flush toilets and showers","cell":"Spotty. Download maps before you go.","sites":"Shady tent loop. Pick a site away from the road.","notes":"Trail of Ten Falls. Our June favorite. Sites go fast, so set a booking reminder.","example":true}
 ],
 "trips":[
-{"id":"t-tumalo","name":"Memorial Day at Tumalo","camp":"Tumalo State Park","spot":"s-tumalo","site":"14","start":"2027-05-28","end":"2027-05-31","setup":"tent","people":["p-brittany","p-travis"],"guests":[{"name":"Grandpa Ray","age":70},{"name":"Cousin June","age":6}],"notes":"Check-in after 4pm. Bring bikes for the river trail.","example":true}
+{"id":"t-tumalo","name":"Memorial Day at Tumalo","camp":"Tumalo State Park","spot":"s-tumalo","site":"14","start":"2027-05-28","end":"2027-05-31","setup":"tent","people":["p-jamie","p-sam"],"guests":[{"name":"Grandpa Ray","age":70},{"name":"Cousin June","age":6}],"notes":"Check-in after 4pm. Bring bikes for the river trail.","example":true}
 ],
 "reminders":[
 {"id":"rm-silver","park":"Silver Falls State Park","spot":"s-silver","opens":"2027-01-15T07:00","plan":"June trip, 2 nights, shady tent loop","note":"Pick 3 sites you'd take, have the card out, and log in a few minutes early.","example":true}
@@ -34,17 +34,17 @@
 {"trip":"t-tumalo","day":2,"slot":"d","recipe":"r-chili"}
 ],
 "ready":[
-{"list":"gear","text":"Tent, footprint and stakes","who":"Travis"},
-{"list":"gear","text":"Sleeping bags and pads","who":"Brittany"},
-{"list":"gear","text":"Headlamps (one each)","who":"Brittany"},
-{"list":"gear","text":"Camp stove and fuel","who":"Travis"},
-{"list":"gear","text":"First aid kit","who":"Brittany"},
-{"list":"gear","text":"Bikes and helmets","who":"Travis"},
-{"list":"house","text":"Take out the trash","who":"Travis"},
-{"list":"house","text":"Empty the fridge of anything that will spoil","who":"Brittany"},
-{"list":"house","text":"Water the plants","who":"Brittany"},
-{"list":"house","text":"Lock up and set the thermostat","who":"Travis"},
-{"list":"car","text":"Fill up the gas tank","who":"Travis"},
-{"list":"car","text":"Heavy gear in first, cooler in last","who":"Travis"},
-{"list":"car","text":"Snacks and water within reach","who":"Brittany"}
+{"list":"gear","text":"Tent, footprint and stakes","who":"Sam"},
+{"list":"gear","text":"Sleeping bags and pads","who":"Jamie"},
+{"list":"gear","text":"Headlamps (one each)","who":"Jamie"},
+{"list":"gear","text":"Camp stove and fuel","who":"Sam"},
+{"list":"gear","text":"First aid kit","who":"Jamie"},
+{"list":"gear","text":"Bikes and helmets","who":"Sam"},
+{"list":"house","text":"Take out the trash","who":"Sam"},
+{"list":"house","text":"Empty the fridge of anything that will spoil","who":"Jamie"},
+{"list":"house","text":"Water the plants","who":"Jamie"},
+{"list":"house","text":"Lock up and set the thermostat","who":"Sam"},
+{"list":"car","text":"Fill up the gas tank","who":"Sam"},
+{"list":"car","text":"Heavy gear in first, cooler in last","who":"Sam"},
+{"list":"car","text":"Snacks and water within reach","who":"Jamie"}
 ]}

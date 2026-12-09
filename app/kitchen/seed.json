@@ -1,15 +1,15 @@
 {
  "family": {
-  "name": "Beauchene"
+  "name": "Parker"
  },
  "people": [
   {
-   "id": "p-brittany",
-   "name": "Brittany"
+   "id": "p-jamie",
+   "name": "Jamie"
   },
   {
-   "id": "p-travis",
-   "name": "Travis"
+   "id": "p-sam",
+   "name": "Sam"
   }
  ],
  "stores": [

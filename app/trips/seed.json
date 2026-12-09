@@ -1,9 +1,9 @@
-{"family":{"name":"Beauchene"},
-"people":[{"id":"p-brittany","name":"Brittany"},{"id":"p-travis","name":"Travis"}],
+{"family":{"name":"Parker"},
+"people":[{"id":"p-jamie","name":"Jamie"},{"id":"p-sam","name":"Sam"}],
 "note":"Example data. Dates are relative to today (fromIn = days from today) so the countdown always works.",
 "trips":[
- {"id":"t-maui","name":"Maui","emoji":"🌺","place":"Kihei, Maui","fromIn":38,"nights":7,"stay":"Kihei beach condo, unit 204","stayAddr":"S Kihei Rd, Kihei, HI 96753","who":["p-brittany","p-travis"],"guests":["Grandma Sue"],"budget":4500},
- {"id":"t-sunriver","name":"Sunriver weekend","emoji":"🌲","place":"Sunriver, Oregon","fromIn":94,"nights":2,"stay":"Cabin near the Village","stayAddr":"Sunriver, OR 97707","who":["p-brittany","p-travis"],"guests":[],"budget":600}
+ {"id":"t-maui","name":"Maui","emoji":"🌺","place":"Kihei, Maui","fromIn":38,"nights":7,"stay":"Kihei beach condo, unit 204","stayAddr":"S Kihei Rd, Kihei, HI 96753","who":["p-jamie","p-sam"],"guests":["Grandma Sue"],"budget":4500},
+ {"id":"t-sunriver","name":"Sunriver weekend","emoji":"🌲","place":"Sunriver, Oregon","fromIn":94,"nights":2,"stay":"Cabin near the Village","stayAddr":"Sunriver, OR 97707","who":["p-jamie","p-sam"],"guests":[],"budget":600}
 ],
 "plan":[
  {"trip":"t-maui","day":0,"time":"06:15","kind":"drive","text":"Leave for the airport","note":"Park in the long-term lot"},
@@ -35,8 +35,8 @@
  {"trip":"t-maui","name":"Haleakala National Park","type":"fun","addr":"Haleakala Hwy, Kula, HI","far":"1 hr 45","note":"Sunrise needs a reservation"}
 ],
 "pack":[
- {"who":"p-brittany","text":"Snorkel mask","trip":"t-maui"},
- {"who":"p-travis","text":"Snorkel mask","trip":"t-maui"},
+ {"who":"p-jamie","text":"Snorkel mask","trip":"t-maui"},
+ {"who":"p-sam","text":"Snorkel mask","trip":"t-maui"},
  {"who":"all","text":"Reef-safe sunscreen","trip":"t-maui"}
 ],
 "packDone":["Toothbrush","Phone charger"]
