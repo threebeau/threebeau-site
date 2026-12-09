@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Stop if any image is missing
+        run: python3 .github/sitecheck/check_images.py
       - name: Publish site
         env:
           RAW_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
