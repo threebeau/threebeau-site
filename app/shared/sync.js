@@ -6,6 +6,26 @@
   const URL_ = 'https://uzqcjoblmkstgtkicatk.supabase.co';
   const KEY_ = 'sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1';
   const LS = 'heaps.v1.';
+  // Demo mode (?demo=1): used by the live demo on threebeau.com/heaps. Loads a made-up household,
+  // never reads or writes a visitor's real heaps data, never syncs, never calls paid smart features.
+  const DEMO = /[?&]demo=1/.test(location.search);
+  if (DEMO) {
+    window.HSMART_MOCK = true;
+    document.documentElement.dataset.demo = '1';
+    const css = document.createElement('style'); css.textContent = '.exbar{display:none!important}'; document.head.appendChild(css);
+    const SP = Storage.prototype, g = SP.getItem, st = SP.setItem, rm = SP.removeItem, mine = k => /^heaps/.test(String(k));
+    SP.getItem = function (k) { return mine(k) ? null : g.call(this, k); };
+    SP.setItem = function (k, v) { if (!mine(k)) return st.call(this, k, v); };
+    SP.removeItem = function (k) { if (!mine(k)) return rm.call(this, k); };
+    const f = window.fetch.bind(window);
+    window.fetch = function (u, o) {
+      const s = typeof u === 'string' ? u : (u && u.url) || '';
+      if (/supabase\.co/.test(s)) return Promise.reject(new Error('demo'));
+      if (/^(\.\/)?seed\.json/.test(s)) return f('seed-demo.json', o);
+      return f(u, o);
+    };
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (/^\.\.\/(kitchen|budget|trips|camp|baby)\//.test(h) && !/demo=1/.test(h)) a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'demo=1&nowelcome=1'); }, true);
+  }
   const enc = new TextEncoder(), dec = new TextDecoder();
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -57,8 +77,8 @@
     keep(j) { this.tok = j.access_token; localStorage.setItem(LS + 'sess', JSON.stringify({ at: j.access_token, rt: j.refresh_token, exp: j.expires_at || (now() / 1000 + 3000) })); },
 
     // ---------- local data ----------
-    loadLocal() { try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
-    saveLocal() { try { localStorage.setItem(LS + 'data.' + (this.vid || 'local'), JSON.stringify(this.data)); } catch (e) { } },
+    loadLocal() { if (DEMO) { this.data = {}; return; } try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
+    saveLocal() { if (DEMO) return; try { localStorage.setItem(LS + 'data.' + (this.vid || 'local'), JSON.stringify(this.data)); } catch (e) { } },
     col(name) { return this.data[name] || (this.data[name] = {}); },
     list(name) { return Object.values(this.col(name)).filter(r => !r._del).sort((a, b) => (a.sort ?? a._c ?? 0) - (b.sort ?? b._c ?? 0)); },
     get(name, id) { const r = this.col(name)[id]; return r && !r._del ? r : null; },
@@ -76,6 +96,7 @@
     snapDB() { return new Promise((res, rej) => { const q = indexedDB.open('heaps-snaps', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
     async snapOp(mode, fn) { const db = await this.snapDB(); return new Promise((res, rej) => { const tx = db.transaction('s', mode), st = tx.objectStore('s'); const r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
     async snapDaily() {
+      if (DEMO) return;
       try { const day = new Date().toISOString().slice(0, 10), key = (this.vid || 'local') + '|' + day;
         const keys = (await this.snapOp('readonly', st => st.getAllKeys())) || [], mine = keys.filter(k => k.startsWith((this.vid || 'local') + '|')).sort();
         if (!mine.includes(key) && Object.keys(this.data).length) await this.snapOp('readwrite', st => st.put(JSON.stringify(this.data), key));
@@ -136,6 +157,7 @@
     // ---------- start ----------
     async start(opts) {
       opts = opts || {};
+      if (DEMO) { this.demo = true; this.data = {}; this.ready = true; this.setStatus('local'); this.emit('ready'); return false; }
       const fromLink = new URLSearchParams(location.hash.slice(1)).get('code');
       if (fromLink) { localStorage.setItem(LS + 'code', normCode(fromLink)); history.replaceState(null, '', location.pathname + location.search); }
       const code = localStorage.getItem(LS + 'code');
@@ -152,10 +174,11 @@
       window.addEventListener('online', () => { this.pull().then(() => this.push()).catch(() => { }); });
       return true;
     },
-    async useCode(code) { localStorage.setItem(LS + 'code', normCode(code)); location.reload(); },
+    async useCode(code) { if (DEMO) return; localStorage.setItem(LS + 'code', normCode(code)); location.reload(); },
     pretty(c) { c = normCode(c || this.code); return c.replace(/(.{4})(?=.)/g, '$1-'); },
-    leave() { localStorage.removeItem(LS + 'code'); location.reload(); },
+    leave() { if (DEMO) return; localStorage.removeItem(LS + 'code'); location.reload(); },
     async forget() {
+      if (DEMO) return;
       await fetch(URL_ + '/rest/v1/rpc/hb_forget', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid }) });
       localStorage.removeItem(LS + 'data.' + this.vid); this.leave();
     },

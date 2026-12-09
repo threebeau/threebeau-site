@@ -1,0 +1,50 @@
+{"family":{"name":"Parker"},
+"people":[{"id":"p-jamie","name":"Jamie"},{"id":"p-sam","name":"Sam"}],
+"chores":["Dishes","Water run","Firewood and kindling","Trash and pack-out","Sweep out the tent"],
+"spots":[
+{"id":"s-tumalo","name":"Tumalo State Park","area":"Bend, Oregon","rating":4,"shade":"Some shade under the junipers, sunny afternoons","water":"Spigots around the loop","bathrooms":"Flush toilets and showers","cell":"Good signal most of the park","sites":"Tent sites by the river. Site 14 is level with room for two tents.","notes":"Deschutes River trail right from camp. Can get windy in the evening, so stake everything.","example":true},
+{"id":"s-silver","name":"Silver Falls State Park","area":"Sublimity, Oregon","rating":5,"shade":"Lots of shade, tall firs","water":"Yes, in every loop","bathrooms":"Flush toilets and showers","cell":"Spotty. Download maps before you go.","sites":"Shady tent loop. Pick a site away from the road.","notes":"Trail of Ten Falls. Our June favorite. Sites go fast, so set a booking reminder.","example":true}
+],
+"trips":[
+{"id":"t-tumalo","name":"Memorial Day at Tumalo","camp":"Tumalo State Park","spot":"s-tumalo","site":"14","start":"2027-05-28","end":"2027-05-31","setup":"tent","people":["p-jamie","p-sam"],"guests":[{"name":"Grandpa Ray","age":70},{"name":"Cousin June","age":6}],"notes":"Check-in after 4pm. Bring bikes for the river trail.","example":true}
+],
+"reminders":[
+{"id":"rm-silver","park":"Silver Falls State Park","spot":"s-silver","opens":"2027-01-15T07:00","plan":"June trip, 2 nights, shady tent loop","note":"Pick 3 sites you'd take, have the card out, and log in a few minutes early.","example":true}
+],
+"recipes":[
+{"id":"r-hotdogs","name":"Campfire hot dogs","serves":4,"fits":["cooler","fridge"],"ing":["8 hot dogs","8 hot dog buns","1 bag chips","2 cups baby carrots","ketchup and mustard"],"steps":["Get the fire down to hot coals.","Roast on sticks or a grill grate, turning often.","Toast the buns at the edge of the grate."]},
+{"id":"r-foil","name":"Foil packet dinners","serves":4,"fits":["cooler","fridge"],"ing":["1.5 lb smoked sausage","1.5 lb baby potatoes","2 bell peppers","1 onion","2 Tbsp olive oil","heavy-duty foil","seasoning salt"],"steps":["At home: slice the sausage, halve the potatoes, chop the peppers and onion. Pack in a zip bag.","At camp: split onto 4 big sheets of foil, drizzle oil, season and fold tight.","Set on coals 20 to 25 minutes, flipping once. Open carefully, steam is hot."]},
+{"id":"r-pancakes","name":"Skillet pancakes","serves":4,"fits":["cooler","fridge"],"ing":["2 cups pancake mix","1.5 cups water","1 cup blueberries","4 Tbsp butter","maple syrup"],"steps":["Shake the mix and water in a big water bottle until smooth.","Heat a buttered skillet on the stove.","Pour, add berries, flip when bubbles pop."]},
+{"id":"r-burritos","name":"Make-ahead breakfast burritos","serves":4,"fits":["cooler","fridge"],"ing":["8 eggs","8 tortillas","1 lb breakfast sausage","1 cup shredded cheese","salsa"],"steps":["At home: scramble the eggs and sausage, roll into tortillas with cheese.","Wrap each in foil and freeze. They help keep the cooler cold.","At camp: warm on the grate 10 minutes a side."]},
+{"id":"r-chili","name":"One-pot camp chili","serves":4,"fits":["cooler","fridge"],"ing":["1 lb ground beef","2 cans chili beans","1 can diced tomatoes","1 packet chili seasoning","1 bag corn chips","1 cup shredded cheese"],"steps":["Brown the beef in a pot.","Add beans, tomatoes and seasoning. Simmer 15 minutes.","Serve over corn chips with cheese."]},
+{"id":"r-sandwich","name":"Cooler sandwiches","serves":4,"fits":["cooler","fridge"],"ing":["1 loaf bread","1 lb deli turkey","8 slices cheese","1 head lettuce","4 apples","mustard and mayo"],"steps":["Set everything out on the picnic table.","Build your own.","Back in the cooler right after lunch."]},
+{"id":"r-oats","name":"Trail oatmeal","serves":4,"fits":["pack"],"ing":["8 packets instant oatmeal","1 cup dried fruit","0.5 cup powdered milk","brown sugar"],"steps":["Boil 3 cups water.","Stir into the oats, milk and fruit right in your mugs.","Wait 2 minutes."]},
+{"id":"r-pbwrap","name":"PB and honey wraps","serves":4,"fits":["pack","cooler"],"ing":["4 tortillas","0.5 cup peanut butter","honey packets","2 cups trail mix"],"steps":["Spread, drizzle, roll.","Trail mix on the side."]},
+{"id":"r-ramen","name":"Ramen with the works","serves":4,"fits":["pack"],"ing":["4 packs ramen","2 pouches chicken","1 cup dehydrated veggies","hot sauce packets"],"steps":["Boil 4 cups water.","Add noodles, veggies and seasoning. Cook 3 minutes.","Stir in the chicken."]},
+{"id":"r-chilimac","name":"Backpacker chili mac","serves":4,"fits":["pack"],"ing":["2 cups elbow pasta","1 cup dehydrated chili beans","1 packet chili seasoning","0.5 cup powdered cheese"],"steps":["Boil pasta and beans together in 4 cups water.","Drain most of the water.","Stir in seasoning and cheese."]},
+{"id":"r-burgers","name":"Griddle burgers","serves":4,"fits":["fridge","cooler"],"ing":["1.5 lb ground beef","4 burger buns","4 slices cheese","1 tomato","lettuce, ketchup and pickles"],"steps":["Shape 4 patties.","Cook on a hot griddle 4 minutes a side.","Cheese on for the last minute."]},
+{"id":"r-eggs","name":"Bacon and eggs","serves":4,"fits":["fridge","cooler"],"ing":["1 lb bacon","8 eggs","4 English muffins","1 cup orange juice"],"steps":["Cook the bacon first.","Scramble the eggs in the drippings.","Toast the muffins in the pan."]}
+],
+"meals":[
+{"trip":"t-tumalo","day":0,"slot":"d","recipe":"r-hotdogs"},
+{"trip":"t-tumalo","day":1,"slot":"b","recipe":"r-pancakes"},
+{"trip":"t-tumalo","day":1,"slot":"l","recipe":"r-sandwich"},
+{"trip":"t-tumalo","day":1,"slot":"d","recipe":"r-foil"},
+{"trip":"t-tumalo","day":2,"slot":"b","recipe":"r-burritos"},
+{"trip":"t-tumalo","day":2,"slot":"d","recipe":"r-chili"}
+],
+"ready":[
+{"list":"gear","text":"Tent, footprint and stakes","who":"Sam"},
+{"list":"gear","text":"Sleeping bags and pads","who":"Jamie"},
+{"list":"gear","text":"Headlamps (one each)","who":"Jamie"},
+{"list":"gear","text":"Camp stove and fuel","who":"Sam"},
+{"list":"gear","text":"First aid kit","who":"Jamie"},
+{"list":"gear","text":"Bikes and helmets","who":"Sam"},
+{"list":"house","text":"Take out the trash","who":"Sam"},
+{"list":"house","text":"Empty the fridge of anything that will spoil","who":"Jamie"},
+{"list":"house","text":"Water the plants","who":"Jamie"},
+{"list":"house","text":"Lock up and set the thermostat","who":"Sam"},
+{"list":"car","text":"Fill up the gas tank","who":"Sam"},
+{"list":"car","text":"Heavy gear in first, cooler in last","who":"Sam"},
+{"list":"car","text":"Snacks and water within reach","who":"Jamie"}
+]}

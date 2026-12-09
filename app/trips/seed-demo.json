@@ -1,0 +1,43 @@
+{"family":{"name":"Parker"},
+"people":[{"id":"p-jamie","name":"Jamie"},{"id":"p-sam","name":"Sam"}],
+"note":"Example data. Dates are relative to today (fromIn = days from today) so the countdown always works.",
+"trips":[
+ {"id":"t-maui","name":"Maui","emoji":"🌺","place":"Kihei, Maui","fromIn":38,"nights":7,"stay":"Kihei beach condo, unit 204","stayAddr":"S Kihei Rd, Kihei, HI 96753","who":["p-jamie","p-sam"],"guests":["Grandma Sue"],"budget":4500},
+ {"id":"t-sunriver","name":"Sunriver weekend","emoji":"🌲","place":"Sunriver, Oregon","fromIn":94,"nights":2,"stay":"Cabin near the Village","stayAddr":"Sunriver, OR 97707","who":["p-jamie","p-sam"],"guests":[],"budget":600}
+],
+"plan":[
+ {"trip":"t-maui","day":0,"time":"06:15","kind":"drive","text":"Leave for the airport","note":"Park in the long-term lot"},
+ {"trip":"t-maui","day":0,"time":"08:05","kind":"flight","text":"Fly Redmond to Maui (via Seattle)","note":"Seats 14A, 14B, 14C"},
+ {"trip":"t-maui","day":0,"time":"14:40","kind":"car","text":"Pick up the rental car","note":"Shuttle from baggage claim"},
+ {"trip":"t-maui","day":0,"time":"16:00","kind":"stay","text":"Check in at the condo","note":"Lockbox code is in Confirmations"},
+ {"trip":"t-maui","day":0,"time":"18:00","kind":"food","text":"Groceries at Foodland","note":"Breakfast stuff, snacks, sunscreen"},
+ {"trip":"t-maui","day":1,"time":"09:00","kind":"fun","text":"Beach morning at Kam III","note":"Tide pools on the south end"},
+ {"trip":"t-maui","day":1,"time":"15:00","kind":"food","text":"Shave ice","note":""},
+ {"trip":"t-maui","day":2,"time":"10:00","kind":"fun","text":"Maui Ocean Center","note":"Good rainy-day backup too"},
+ {"trip":"t-maui","day":4,"time":"03:00","kind":"drive","text":"Haleakala sunrise drive","note":"Sunrise reservation needed. Bring every jacket."},
+ {"trip":"t-maui","day":7,"time":"10:00","kind":"stay","text":"Check out of the condo","note":"Run the heading-home list first"},
+ {"trip":"t-maui","day":7,"time":"13:30","kind":"flight","text":"Fly home","note":""},
+ {"trip":"t-sunriver","day":0,"time":"16:00","kind":"stay","text":"Cabin check-in","note":""},
+ {"trip":"t-sunriver","day":1,"time":"10:00","kind":"fun","text":"Bike the paths to the Village","note":"Rent bikes if it's warm"}
+],
+"conf":[
+ {"trip":"t-maui","kind":"flight","title":"Alaska Airlines, RDM to OGG","code":"HXQ7RL","phone":"","addr":"","note":"Same code for the flight home"},
+ {"trip":"t-maui","kind":"car","title":"Rental car, Kahului airport","code":"K4402917US","phone":"(808) 555-0142","addr":"Kahului Airport, Kahului, HI","note":"Midsize SUV. Car seats not needed."},
+ {"trip":"t-maui","kind":"stay","title":"Kihei beach condo, unit 204","code":"Lockbox 2718","phone":"(808) 555-0187","addr":"S Kihei Rd, Kihei, HI 96753","note":"Wi-Fi: KiheiBeach204"},
+ {"trip":"t-maui","kind":"fun","title":"Haleakala sunrise reservation","code":"R-55190","phone":"","addr":"Haleakala National Park, HI","note":"Print or screenshot before you lose signal"}
+],
+"places":[
+ {"trip":"t-maui","name":"Kamaole Beach Park III","type":"beach","addr":"S Kihei Rd, Kihei, HI","far":"3 min","note":"Grass, shade and tide pools"},
+ {"trip":"t-maui","name":"Kalama Park","type":"beach","addr":"S Kihei Rd, Kihei, HI","far":"6 min","note":"Playground and skate park"},
+ {"trip":"t-maui","name":"Foodland Kihei","type":"groceries","addr":"Kihei, HI","far":"8 min","note":"Poke counter"},
+ {"trip":"t-maui","name":"Ululani's Hawaiian Shave Ice","type":"food","addr":"Kihei, HI","far":"5 min","note":""},
+ {"trip":"t-maui","name":"Maui Ocean Center","type":"rain","addr":"Maalaea, HI","far":"20 min","note":"Indoors, good for a rainy day"},
+ {"trip":"t-maui","name":"Haleakala National Park","type":"fun","addr":"Haleakala Hwy, Kula, HI","far":"1 hr 45","note":"Sunrise needs a reservation"}
+],
+"pack":[
+ {"who":"p-jamie","text":"Snorkel mask","trip":"t-maui"},
+ {"who":"p-sam","text":"Snorkel mask","trip":"t-maui"},
+ {"who":"all","text":"Reef-safe sunscreen","trip":"t-maui"}
+],
+"packDone":["Toothbrush","Phone charger"]
+}
