@@ -150,3 +150,5 @@ html,body{overflow-x:clip}
 .tour-tip small{font:600 12px Fredoka,sans-serif;opacity:.55}.tour-tip b{display:block;font:700 19px Fredoka,sans-serif;margin:2px 0 4px}.tour-tip p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .tour-btns{display:flex;gap:6px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips .pill{margin:0}
+
+.chips .pill{white-space:normal;max-width:100%;text-align:left;line-height:1.2}

@@ -13,7 +13,7 @@
     window.HSMART_MOCK = true;
     document.documentElement.dataset.demo = '1';
     const css = document.createElement('style'); css.textContent = '.exbar{display:none!important}'; document.head.appendChild(css);
-    const SP = Storage.prototype, g = SP.getItem, st = SP.setItem, rm = SP.removeItem, mine = k => /^heaps/.test(String(k));
+    const SP = Storage.prototype, g = SP.getItem, st = SP.setItem, rm = SP.removeItem, mine = k => /^(heaps|tab\.)/.test(String(k));
     SP.getItem = function (k) { return mine(k) ? null : g.call(this, k); };
     SP.setItem = function (k, v) { if (!mine(k)) return st.call(this, k, v); };
     SP.removeItem = function (k) { if (!mine(k)) return rm.call(this, k); };
@@ -24,6 +24,8 @@
       if (/^(\.\/)?seed\.json/.test(s)) return f('seed-demo.json', o);
       return f(u, o);
     };
+    const toastDemo = () => { let t = document.getElementById('demoToast'); if (!t) { t = document.createElement('div'); t.id = 'demoToast'; t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:#3A2140;color:#FFF6E5;font:600 15px/1.3 Fredoka,sans-serif;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;max-width:86%;transition:opacity .3s'; document.body.appendChild(t); } t.innerHTML = 'Demo only &#10024;<br><span style="font-weight:500;opacity:.85">Get the app to use every tab.</span>'; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 2200); };
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tabs button, nav.hb-bot button'); if (!b) return; const all = [...b.parentNode.querySelectorAll('button')]; if (all.indexOf(b) > 0) { e.preventDefault(); e.stopImmediatePropagation(); toastDemo(); } }, true);
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (/^\.\.\/(kitchen|budget|trips|camp|baby)\//.test(h) && !/demo=1/.test(h)) a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'demo=1&nowelcome=1'); }, true);
   }
   const enc = new TextEncoder(), dec = new TextDecoder();
