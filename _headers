@@ -15,7 +15,7 @@ https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 
 /img/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=86400
 
 /img/brand/*
   Access-Control-Allow-Origin: *
