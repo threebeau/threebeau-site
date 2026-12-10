@@ -16,7 +16,7 @@
   var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')️?', 'gu');
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1 };
   var st = document.createElement('style');
-  st.textContent = 'img.hi{width:1.25em;height:1.25em;vertical-align:-.28em;display:inline-block;object-fit:contain}';
+  st.textContent = 'img.hi{width:1.6em;height:1.6em;vertical-align:-.45em;margin:-.12em 0;display:inline-block;object-fit:contain}';
   document.head.appendChild(st);
   function fix(t) {
     var p = t.parentNode; if (!p || SKIP[p.nodeName] || p.isContentEditable) return;
