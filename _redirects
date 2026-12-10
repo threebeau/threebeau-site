@@ -1,1 +1,24 @@
 # Domain redirects (heapsapps.com, studiothreebeau.com, www) are set up in Cloudflare at launch.
+# Retired example sites (Dec 2026)
+/ex-cove-comb /ex-pine-plumb 301
+/ex-cove-comb.html /ex-pine-plumb 301
+/ex-cove-services /ex-pine-plumb-services 301
+/ex-cove-services.html /ex-pine-plumb-services 301
+/ex-cove-about /ex-pine-plumb-about 301
+/ex-cove-about.html /ex-pine-plumb-about 301
+/ex-cove-work /ex-pine-plumb-work 301
+/ex-cove-work.html /ex-pine-plumb-work 301
+/ex-cove-contact /ex-pine-plumb-contact 301
+/ex-cove-contact.html /ex-pine-plumb-contact 301
+/ex-cove-balayage /ex-pine-plumb-services 301
+/ex-cove-balayage.html /ex-pine-plumb-services 301
+/ex-big-eddy /ex-sagebrush 301
+/ex-big-eddy.html /ex-sagebrush 301
+/ex-big-eddy-trips /ex-sagebrush-rigs 301
+/ex-big-eddy-trips.html /ex-sagebrush-rigs 301
+/ex-big-eddy-guides /ex-sagebrush-routes 301
+/ex-big-eddy-guides.html /ex-sagebrush-routes 301
+/ex-big-eddy-bring /ex-sagebrush-included 301
+/ex-big-eddy-bring.html /ex-sagebrush-included 301
+/ex-big-eddy-app /ex-sagebrush-app 301
+/ex-big-eddy-app.html /ex-sagebrush-app 301
