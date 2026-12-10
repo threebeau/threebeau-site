@@ -1,6 +1,7 @@
 // heaps Trips: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '❤': 'heart', '😂': 'laugh', '🥰': 'love', '😎': 'cool', '🌺': 'hibiscus', '🐢': 'turtle', '🌈': 'rainbow', '🍦': 'icecream', '🌬': 'wind',
     '\u{1F32E}': 'taco', '\u{1F3A1}': 'ferris', '\u{1F321}': 'thermo', '\u{1F389}': 'party', '☀': 'sun', '☁': 'cloud', '\u{1F32B}': 'fog', '❄': 'snow', '\u{1F328}': 'snowcloud', '⛈': 'storm', '\u{1F4A7}': 'drop', '\u{1F333}': 'tree', '\u{1F5A8}': 'printer', '⭐': 'star',
     '✨': 'sparkle', '✈': 'plane', '\u{1F5D3}': 'calendar', '\u{1F4C5}': 'calendar', '\u{1F9F3}': 'suitcase', '✅': 'checklist', '\u{1F4CB}': 'checklist',
     '\u{1F4CD}': 'pin', '\u{1F4CC}': 'pin', '\u{1F697}': 'car', '\u{1F699}': 'car', '\u{1F39F}': 'ticket', '\u{1F3AB}': 'ticket', '\u{1F3E8}': 'hotel',

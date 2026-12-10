@@ -1,6 +1,7 @@
 // heaps Campfire Crew: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '❤': 'heart', '😂': 'laugh', '🥰': 'love', '😎': 'cool', '🌺': 'hibiscus', '🐢': 'turtle', '🌈': 'rainbow', '🍦': 'icecream', '🐻': 'bear', '🦌': 'deer', '🦉': 'owl', '🌙': 'moon', '⭐': 'star', '🐿': 'squirrel',
     '⛅': 'partsun', '\u{1F321}': 'thermo', '\u{1F4F7}': 'camera', '\u{1F550}': 'clock', '\u{1F69A}': 'truck', '\u{1F6D6}': 'cabin', '☁': 'cloud', '\u{1F32B}': 'fog', '\u{1F326}': 'rainsun', '❄': 'snow', '\u{1F328}': 'snowcloud', '⛈': 'storm', '\u{1F4A7}': 'drop', '\u{1F32E}': 'taco', '\u{1F6CD}': 'bag', '\u{1F4F6}': 'signal', '\u{1F3E0}': 'house', '\u{1F697}': 'car', '\u{1F4B0}': 'money', '\u{1F914}': 'think', '\u{1F3B2}': 'dice',
     '✨': 'sparkle', '⛺': 'tent', '\u{1F3D5}': 'tent', '\u{1F392}': 'backpack', '\u{1F373}': 'pan', '\u{1F525}': 'fire', '\u{1F4CD}': 'pin', '\u{1F4CC}': 'pin',
     '\u{1F332}': 'tree', '\u{1F333}': 'tree', '\u{1F690}': 'van', '\u{1F699}': 'van', '\u{1F3EE}': 'lantern', '\u{1F514}': 'bell', '\u{1F9ED}': 'compass',
