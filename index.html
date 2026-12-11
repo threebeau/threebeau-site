@@ -887,7 +887,7 @@ body.nav-up nav .wrap{row-gap:0}
 .hs-mock .ph .day b{font:400 17px/1 "Alfa Slab One",serif}
 .hs-mock .ph .day .pb i{width:70%;background:#D9A441}
 .hs-mock .ph .go{background:#B5482B;color:#fff}
-</style><style id="h1-mobile">@media(max-width:700px){#top.hero h1{font-size:min(7.75vw,44px);line-height:1.08}#top.hero h1 .h1l{white-space:nowrap}#top.hero .wrap{display:flex!important;flex-direction:column}#top.hero .wrap>div:first-child{display:contents}#top.hero .wrap h1{order:0}#top.hero .wrap>.collage{order:1;margin:-34px 0 -46px;width:100%;align-self:stretch}#top.hero h1 .rot{display:inline-block}#top.hero .wrap>div:first-child>*:not(h1){order:2}}</style></head>
+</style><style id="h1-mobile">@media(max-width:700px){#top.hero h1{font-size:min(7.6vw,44px);line-height:1.08;width:100%;max-width:none;margin-left:0;margin-right:0;text-align:left;align-self:stretch}#top.hero h1 .h1l{white-space:nowrap}#top.hero h1 .rot{display:inline-block}#top.hero .wrap{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important}#top.hero .wrap>div:first-child{display:contents}#top.hero .wrap h1{order:0}#top.hero .wrap>.collage{order:1;margin:-34px 0 -46px;width:100%;align-self:stretch}#top.hero .wrap>div:first-child>*:not(h1){order:2}}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="leaf" d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z"/>
@@ -1751,5 +1751,23 @@ footer .tbf-fine{color:#B9BCC3!important;opacity:1!important;font-size:14px!impo
 @media(max-width:760px){.concepts a{padding:14px}.concepts i{width:44px;height:44px}.concepts i svg{width:22px;height:22px}.concepts b{font-size:21px}}
 @media(max-width:760px){.work{padding-top:26px!important}}
 </style>
-<script src="mail-hook.js"></script></body>
+<script src="mail-hook.js"></script><script id="hero-fit">(function(){
+var W=['coffee shops.','salons.','river guides.','taprooms.','yoga studios.','dog trainers.','contractors.','you.'];
+function fit(){var h=document.querySelector('#top.hero h1'),c=document.querySelector('#top.hero .collage');if(!h||!c)return;
+ if(innerWidth>700){h.style.fontSize='';c.style.marginTop='';c.style.marginBottom='';return}
+ var fr=c.querySelector('.frame'),fb=fr?fr.getBoundingClientRect():c.getBoundingClientRect();
+ var target=fb.width||h.clientWidth;
+ var rot=document.getElementById('rot'),keep=rot.textContent,ls=h.querySelectorAll('.h1l'),f=parseFloat(getComputedStyle(h).fontSize),mx=0;
+ for(var i=0;i<W.length;i++){rot.textContent=W[i];for(var j=0;j<ls.length;j++){var r=document.createRange();r.selectNodeContents(ls[j]);mx=Math.max(mx,r.getBoundingClientRect().width)}}
+ rot.textContent=keep;
+ if(mx>0){h.style.fontSize=Math.min(52,f*target/mx).toFixed(2)+'px'}
+ var hb=h.getBoundingClientRect(),off=fb.left-hb.left;h.style.marginLeft=off>0&&off<40?off+'px':'';
+ c.style.marginTop='0px';c.style.marginBottom='0px';
+ var cr=c.getBoundingClientRect(),top=1e9,bot=-1e9;
+ c.querySelectorAll('.frame,.big,.ph,.sticker,.win').forEach(function(e){var r=e.getBoundingClientRect();if(r.height>0){top=Math.min(top,r.top);bot=Math.max(bot,r.bottom)}});
+ if(bot>-1e9){var ft=fr?fr.getBoundingClientRect().top:top;c.style.marginTop=(54-(ft-cr.top)).toFixed(0)+'px';c.style.marginBottom=(8-(cr.bottom-bot)).toFixed(0)+'px'}
+}
+var t;function go(){clearTimeout(t);t=setTimeout(fit,60)}
+addEventListener('resize',go);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);fit();
+})();</script></body>
 </html>
