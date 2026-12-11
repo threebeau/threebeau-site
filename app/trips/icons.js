@@ -1,6 +1,7 @@
 // heaps Trips: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '🎨': 'pencil',
     '✂': 'scissors', '❌': 'xmark', '👂': 'ear', '📮': 'mailbox', '🔍': 'search', '🔒': 'lock', '🔠': 'abc', '🥚': 'egg', '👀': 'eyes',
     '⚙': 'gear', '✎': 'pencil', '🍎': 'apple', '🎲': 'dice', '💡': 'bulb', '📝': 'notepad', '🥤': 'cup', '🥨': 'pretzel', '🧁': 'cupcake',
     '🌲': 'pine', '🏝': 'beach', '⛺': 'tent', '🏕': 'tent', '🏡': 'house', '🛫': 'plane', '🚐': 'van', '🎄': 'tree_xmas', '☃': 'snowflake', '🎢': 'ferris', '🗺': 'pin', '🌞': 'sun', '🎂': 'cake', '🎁': 'gift', '🔥': 'fire', '🛖': 'cabin', '🌊': 'beach', '🏄': 'beach', '⛷': 'snowflake', '🏂': 'snowflake', '🎣': 'fish', '🐟': 'fish',

@@ -1,6 +1,7 @@
 // heaps Campfire Crew: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '🎨': 'pencil',
     '🔒': 'lock',
     '⚙': 'gear', '🖨': 'printer',
     '🌴': 'beach', '🏖': 'beach', '🏝': 'beach', '🏡': 'house', '🏨': 'hotel', '✈': 'plane', '🛫': 'plane', '🎄': 'tree_xmas', '☃': 'snowflake', '🎢': 'ferris', '🧳': 'suitcase', '🗺': 'pin', '🌞': 'sun', '🎉': 'party', '🎂': 'cake', '🎁': 'gift', '🌊': 'beach', '🏄': 'beach', '⛷': 'snowflake', '🏂': 'snowflake', '🎣': 'fish', '🐟': 'fish', '☕': 'coffee',

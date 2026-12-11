@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796773577">
+<link rel="stylesheet" href="../shared/ui.css?v=1796961755">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -103,9 +103,12 @@
 .pk-wrap{flex-wrap:wrap;overflow:visible;gap:8px}.pk-wrap .pill{margin:0}
 .sntips{background:var(--bg,#FBF0DD);border-radius:14px;padding:4px 12px}.sntips p{margin:8px 0;font-size:14px;line-height:1.4}
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
-</style><script src="icons.js?v=1796773577"></script>
+</style><script src="icons.js?v=1796961755"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796773577"></script><script src="../shared/ui.js?v=1796773577"></script><script src="../shared/smart.js?v=1796773577"></script>
+<script src="../shared/sync.js?v=1796961755"></script><script src="../shared/pdf.js?v=1796961755"></script>
+<script src="../shared/color.js?v=1796961755"></script>
+<script>window.HCOLOR_PAGES = [{f:'color/scene-tropical.png',t:'Tropical beach',wide:true},{f:'color/scene-beach.png',t:'Beach day',wide:true},{f:'color/scene-city.png',t:'The city',wide:true},{f:'color/scene-country.png',t:'Country road',wide:true},{f:'color/scene-desert.png',t:'Desert canyon',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'At the lake',wide:true},{f:'color/scene-mountains.png',t:'Mountain road',wide:true},{f:'color/scene-park.png',t:'Fun park',wide:true},{f:'color/scene-snow.png',t:'Snow lodge',wide:true},{f:'color/people-airport.png',t:'Off to the airport',wide:true},{f:'color/people-roadtrip.png',t:'Road trip',wide:false},{f:'color/icons-1.png',t:'Trip things',wide:false},{f:'color/icons-2.png',t:'Beach things',wide:false},{f:'color/icons-3.png',t:'Fun things',wide:false}];</script>
+<script src="../shared/ui.js?v=1796961755"></script><script src="../shared/smart.js?v=1796961755"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -991,7 +994,7 @@
     let box = document.getElementById('prtArea'); if (!box) { box = document.createElement('div'); box.id = 'prtArea'; document.body.appendChild(box); }
     box.innerHTML = html; document.body.classList.add('printing');
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
+    setTimeout(() => { HPrint.print(box, t.name || 'Trip photo book'); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
   }
   // ---------- TRIP HEADER ART ----------
   const SCENES = [['tropical', 'Tropical'], ['beach', 'Beach'], ['mountains', 'Mountains'], ['forest', 'Forest & camping'], ['lake', 'Lake'], ['snow', 'Snow'], ['desert', 'Desert'], ['city', 'City'], ['country', 'Road trip'], ['park', 'Theme park']];
@@ -1081,7 +1084,7 @@
     U.sheet(`<h2>${{ bingo: 'Bingo cards', hunt: 'Scavenger hunt', journal: 'Travel journal', words: 'Word search', kidpack: 'My packing list', countdown: 'Countdown chart', wyr: 'Would you rather cards', postcard: 'Postcards home', games: 'Game sheet' }[kind]}</h2><p class="note" style="margin-bottom:10px">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}, made for ${esc(place)}.</p><div class="pp-prev">${html}</div><button class="btn w a" id="prt">&#128424;&#65039; Print or save as PDF</button>${kind === 'bingo' ? '<button class="btn w ghost" id="shf" style="margin-top:8px">Mix up the squares</button>' : ''}`, (sh, close) => {
       sh.querySelector('#prt').onclick = () => {
         let box = document.getElementById('prtArea'); if (!box) { box = document.createElement('div'); box.id = 'prtArea'; document.body.appendChild(box); }
-        box.innerHTML = html; document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 500); }, 60);
+        box.innerHTML = html; document.body.classList.add('printing'); setTimeout(() => { HPrint.print(box, 'heaps ' + kind); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 500); }, 60);
       };
       const sf = sh.querySelector('#shf'); if (sf) sf.onclick = () => { BINGO.car = shuffle(BINGO.car, Date.now() % 997); BINGO.plane = shuffle(BINGO.plane, Date.now() % 991); close(); printable(kind, t); };
     });
@@ -1097,7 +1100,7 @@
       <div class="card soft"><div class="dayh"><b class="f">${B[4]}</b><small>${who.length ? 'For ' + who.map(esc).join(' and ') : B[3]}</small></div>
       ${BUSTERS[curBand].map(([k, n, d]) => `<div class="row idea"><div class="em" title="${ic[k][1]}">${ic[k][0]}</div><div class="gr"><b class="f">${n}</b> <span class="tag">${ic[k][1]}</span><small style="opacity:.75">${d}</small></div></div>`).join('')}</div>
       <div class="h"><h2 style="font-size:20px">&#128424;&#65039; Printables</h2></div><div class="card soft"><p class="note" style="margin:0 0 10px">Made for ${esc(t ? (t.place || t.name || 'your trip') : 'your trip')}${kids.length ? ' with ' + kids.map(k => esc(k.name)).join(', ') + '\'s names on them' : ''}. Print at home or save as a PDF.</p>
-        <div class="prgrid"><button class="prb" data-pr="bingo"><b>&#127922; Bingo cards</b><small>${kids.length > 1 ? 'A different card for each kid' : 'Spot it on the way'}</small></button><button class="prb" data-pr="hunt"><b>&#128269; Scavenger hunt</b><small>Things to find there</small></button><button class="prb" data-pr="journal"><b>&#128221; Travel journal</b><small>A page for every day</small></button><button class="prb" data-pr="words"><b>&#128288; Word search</b><small>Words from your trip</small></button><button class="prb" data-pr="kidpack"><b>&#129523; My packing list</b><small>One per kid, with checkboxes</small></button><button class="prb" data-pr="countdown"><b>&#128197; Countdown chart</b><small>Color a box each night</small></button><button class="prb" data-pr="wyr"><b>&#9986;&#65039; Would you rather cards</b><small>Cut out and pass around</small></button><button class="prb" data-pr="postcard"><b>&#128238; Postcards home</b><small>Draw one, mail it to Grandma</small></button><button class="prb" data-pr="games"><b>&#10060; Game sheet</b><small>Tic-tac-toe and dots and boxes</small></button></div></div>`;
+        <div class="prgrid"><button class="prb" data-hcopen="${esc(t ? (t.place || t.name || '') : '')}"><b>&#127912; Coloring pages</b><small>Beaches, cities and travel things</small></button><button class="prb" data-pr="bingo"><b>&#127922; Bingo cards</b><small>${kids.length > 1 ? 'A different card for each kid' : 'Spot it on the way'}</small></button><button class="prb" data-pr="hunt"><b>&#128269; Scavenger hunt</b><small>Things to find there</small></button><button class="prb" data-pr="journal"><b>&#128221; Travel journal</b><small>A page for every day</small></button><button class="prb" data-pr="words"><b>&#128288; Word search</b><small>Words from your trip</small></button><button class="prb" data-pr="kidpack"><b>&#129523; My packing list</b><small>One per kid, with checkboxes</small></button><button class="prb" data-pr="countdown"><b>&#128197; Countdown chart</b><small>Color a box each night</small></button><button class="prb" data-pr="wyr"><b>&#9986;&#65039; Would you rather cards</b><small>Cut out and pass around</small></button><button class="prb" data-pr="postcard"><b>&#128238; Postcards home</b><small>Draw one, mail it to Grandma</small></button><button class="prb" data-pr="games"><b>&#10060; Game sheet</b><small>Tic-tac-toe and dots and boxes</small></button></div></div>`;
   }
 
   // ---------- MAP ----------

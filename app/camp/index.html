@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F3E9D2">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>heaps Campfire Crew</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1796773577">
+<link rel="stylesheet" href="../shared/ui.css?v=1796961755">
 <style>
 .hero.camp{background:var(--b);position:relative;overflow:hidden}
 .hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -110,9 +110,12 @@ a.btn{text-decoration:none;display:inline-block}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 .scn-new{right:auto!important;left:10px}
 .hg3>:last-child{grid-column:1/-1}
-</style><script src="icons.js?v=1796773577"></script>
+</style><script src="icons.js?v=1796961755"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796773577"></script><script src="../shared/ui.js?v=1796773577"></script><script src="../shared/smart.js?v=1796773577"></script>
+<script src="../shared/sync.js?v=1796961755"></script><script src="../shared/pdf.js?v=1796961755"></script>
+<script src="../shared/color.js?v=1796961755"></script>
+<script>window.HCOLOR_PAGES = [{f:'color/people-campsite.png',t:'At the campsite',wide:true},{f:'color/people-smores.png',t:'S’mores night',wide:false},{f:'color/people-backyard.png',t:'Backyard campout',wide:false},{f:'color/scene-alpine.png',t:'Alpine meadow',wide:true},{f:'color/scene-coast.png',t:'Camping by the ocean',wide:true},{f:'color/scene-desert.png',t:'Desert camp',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'Lakeside camp',wide:true},{f:'color/scene-river.png',t:'River camp',wide:true},{f:'color/scene-stars.png',t:'Under the stars',wide:true},{f:'color/scene-trailer.png',t:'Camper by the lake',wide:true},{f:'color/icons-1.png',t:'Camp gear',wide:false},{f:'color/icons-2.png',t:'Forest friends',wide:false},{f:'color/icons-3.png',t:'More camp things',wide:false}];</script>
+<script src="../shared/ui.js?v=1796961755"></script><script src="../shared/smart.js?v=1796961755"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -799,6 +802,7 @@ a.btn{text-decoration:none;display:inline-block}
     const st = status(t), night = st === 'now' ? diff(t.start, todayI()) : st === 'past' ? nights(t) : 0, shift = (+t.rot || 0) + night;
     let h = tripBar(t);
     h += campCardH(t) + helpersH(t);
+    h += `<div class="card soft" style="display:flex;align-items:center;gap:12px"><div class="gr" style="flex:1"><b class="f">&#127912; Coloring pages</b><small style="display:block;opacity:.7">Campfires, forest friends and camp gear to print for quiet time.</small></div><button class="btn sm a" data-hcopen="${esc(t.camp || '')}">Print</button></div>`;
     h += `<div class="card"><div class="h" style="margin:0 0 4px"><h2 style="font-size:21px">&#128293; ${st === 'now' ? 'Tonight\'s jobs' : 'Camp jobs'}</h2><span><button class="btn ghost sm" id="sh">Rotate</button><button class="btn ghost sm" id="ce">Edit</button></span></div>
       ${rot.length && chores.length ? chores.map((ch, i) => `<div class="chore"><div class="gr">${esc(ch)}</div><span class="nm">${esc(rot[(i + shift) % rot.length].name)}</span></div>`).join('') : `<p class="note">${c.length ? 'Pick who\'s in the rotation under Edit.' : 'Add who\'s coming to the trip, and the jobs rotate each night.'}</p>`}
       <p class="note">${st === 'now' ? '' : 'Shown for night 1. '}Jobs rotate on their own each night. Parents: read them out at dinner. Fire jobs always with a grown-up.</p></div>`;
@@ -1360,7 +1364,7 @@ a.btn{text-decoration:none;display:inline-block}
     let box = document.getElementById('prtArea'); if (!box) { box = document.createElement('div'); box.id = 'prtArea'; document.body.appendChild(box); }
     box.innerHTML = html; document.body.classList.add('printing');
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
+    setTimeout(() => { HPrint.print(box, tname(t) || 'Camp photo book'); setTimeout(() => { document.body.classList.remove('printing'); box.innerHTML = ''; }, 800); }, 80);
   }
 
   // ---------- TRIP HEADER ART ----------
