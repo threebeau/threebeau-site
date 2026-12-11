@@ -1097,7 +1097,7 @@ a.btn{text-decoration:none;display:inline-block}
     if (/beach|coast|ocean|shore|bay|harbor|harris|tillicum|cape|seaside|cannon|newport|florence|brookings|lincoln city|dunes/.test(q)) out.push(['&#127754;', 'Ocean safety', 'Never turn your back on the ocean. Sneaker waves can run far up the beach with no warning. Keep kids above the wet sand line and off logs near the water. Know which way is uphill if a tsunami siren sounds or the ground shakes.']);
     if (/lake|river|creek|reservoir|falls|clear lake|crater/.test(q)) out.push(['&#128167;', 'Water safety', U.hasKids() ? 'Life jackets on kids near the water, even for wading. One grown-up is the water watcher at all times, phone down. Mountain lakes and rivers stay cold all summer.' : 'Mountain lakes and rivers stay cold all summer, and currents are stronger than they look. Swim with a buddy and know where the shore exits are.']);
     if (/forest|national|mountain|wilderness|sawtooth|crater|cascade|pine|woods|camp/.test(q)) out.push(['&#127794;', 'In the woods', U.hasKids() ? 'Store food, coolers and trash in the car or a locker at night. Give every kid a whistle: three blasts means "I need help." Teach them to hug a tree and stay put if they get lost. Check for ticks each night.' : 'Store food, coolers and trash in the car or a locker at night. Carry a whistle: three blasts means "I need help." Check for ticks each night.']);
-    out.push(['&#128293;', 'Fire', (U.hasKids() ? 'Fire jobs always with a grown-up. ' : '') + 'Drown, stir and feel the ashes until they are cold before bed or leaving. Check fire rules in At Camp before you light one.']);
+    out.push(['&#128293;', 'Fire', (U.hasKids() ? 'Fire jobs always with a grown-up. ' : '') + 'Drown, stir and feel the ashes until they are cold before bed or leaving. Fire rules change fast, so check them before you light one.']);
     return out;
   }
   function planText(t) {
@@ -1129,7 +1129,7 @@ a.btn{text-decoration:none;display:inline-block}
     h += `<div class="card"><b class="f" style="font-size:19px">&#9989; Before you lose signal</b>
       ${pre.map(([k, n]) => `<div class="row ${pd.includes(k) ? 'done' : ''}"><button class="chk ${pd.includes(k) ? 'on' : ''}" data-pre="${k}"></button><div class="gr">${n}</div></div>`).join('')}
       <button class="btn w a" id="sfTell" style="margin-top:10px">Send our plan to someone</button></div>`;
-    h += `<div class="h"><h2 style="font-size:20px">&#128735; Know before you go</h2></div>` + areaNotes(t).map(([i, n, d]) => `<div class="card sm"><b class="f">${i} ${n}</b><p class="note" style="margin:4px 0 0;opacity:.85">${d}</p></div>`).join('');
+    h += `<div class="h"><h2 style="font-size:20px">&#128735; Know before you go</h2></div>` + areaNotes(t).map(([i, n, d]) => `<div class="card sm"><b class="f">${i} ${n}</b><p class="note" style="margin:4px 0 0;opacity:.85">${d}</p>${n === 'Fire' ? `${condH(t)}<button class="btn sm smb" id="sfFire" style="margin-top:8px;width:100%">${t.cond ? 'Check fire rules again' : 'Check today\'s fire rules'} &#10024;</button>${smartFoot()}` : ''}</div>`).join('');
     const nd = kit.filter(x => kitDone.includes(x)).length;
     h += `<div class="card"><div class="h" style="margin:0 0 6px"><b class="f" style="font-size:19px">&#129657; First aid kit</b><small>${nd}/${kit.length}</small></div>
       ${kit.map((x, i) => `<div class="row ${kitDone.includes(x) ? 'done' : ''}"><button class="chk ${kitDone.includes(x) ? 'on' : ''}" data-kit="${i}"></button><div class="gr">${esc(x)}</div><button class="btn ghost sm" data-kitx="${i}" aria-label="Remove">&times;</button></div>`).join('')}
@@ -1141,6 +1141,7 @@ a.btn{text-decoration:none;display:inline-block}
     const setS = o => { H.setting('c.settings', Object.assign({}, S(), o)); keepY(app.rerender); };
     m.onclick = async e => {
       const g = e.target.closest('button, a'); if (!g) return;
+      if (g.id === 'sfFire') return checkCond(t).then(() => keepY(app.rerender));
       if (g.id === 'sfGps') { if (!navigator.geolocation) return U.toast('This phone can\'t share its location'); U.toast('Finding you…'); navigator.geolocation.getCurrentPosition(pos => { const v = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); save({ gps: v }); U.toast('Saved your exact spot'); }, () => U.toast('Location is off. Turn it on in Settings to use this.'), { enableHighAccuracy: true, timeout: 15000 }); }
       if (g.id === 'sfCopy') { const txt = [t.camp + (t.site ? ', site ' + t.site : ''), sp && sp.area, sf.gps ? 'GPS ' + sf.gps : ''].filter(Boolean).join('. '); try { await navigator.clipboard.writeText(txt); U.toast('Copied'); } catch (x) { U.toast(txt); } }
       if (g.id === 'sfTell') { const txt = planText(t); if (navigator.share) { try { await navigator.share({ text: txt }); } catch (x) { return; } } else { try { await navigator.clipboard.writeText(txt); U.toast('Plan copied. Paste it into a text.'); } catch (x) { } } const p = (t.saf || {}).pre || []; if (!p.includes('told')) save({ pre: p.concat('told') }); }

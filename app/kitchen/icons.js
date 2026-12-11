@@ -1,6 +1,7 @@
 // heaps Kitchen: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '🖨': 'printer', '🥣': 'bowl', '🧁': 'cupcake',
     '✨': 'sparkle', '\u{1F4F7}': 'camera', '\u{1F5D3}': 'calendar', '\u{1F4C5}': 'calendar', '\u{1F319}': 'moon',
     '\u{1F6D2}': 'cart', '\u{1FAD9}': 'jar', '\u{1F37D}': 'plate', '\u{1F914}': 'bubble', '❄': 'snowflake',
     '♥': 'heart', '❤': 'heart', '\u{1F96B}': 'pantry', '\u{1F4D6}': 'book', '\u{1F35E}': 'loaf', '☀': 'sun',

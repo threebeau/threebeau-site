@@ -63,7 +63,7 @@
 .plist{background:#fff;border-radius:14px;padding:8px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .plist b{font:600 15px Fredoka,sans-serif}.plist ul{margin:4px 0 0;padding-left:20px}.plist li{margin:2px 0;font-size:14.5px}
 .plist li.have{opacity:.45}
-.nres{background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.catf{margin:2px 0 14px;width:100%}.nres{background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .nres .ntop{display:flex;gap:10px;align-items:flex-start}
 .nres .ne{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 14%,#fff);flex:none;font-size:19px}
 .nres .gr{flex:1;min-width:0}.nres .gr b{font:600 16px Fredoka,sans-serif;overflow-wrap:anywhere}
@@ -372,14 +372,14 @@
 
   // ---------- smart: find things near you ----------
   const NB = {}; // per trip: { ask, chips:[], places, safety, note, sources }
-  const NCHIPS_ALL = [['Rainy day'], ['Easy for little kids', 'kids'], ['Cheap eats'], ['Low-key and easy']];
+  const NCHIPS_ALL = [['Easy for little kids', 'kids'], ['Cheap eats'], ['Low-key and easy']];
   const nchips = () => NCHIPS_ALL.filter(c => c[1] !== 'kids' || U.hasKids()).map(c => c[0]);
   const PTMAP = { food: 'food', fun: 'fun', hike: 'beach', outdoors: 'beach', rainy: 'rain', shop: 'other' };
   function nearSmartH(t) {
     const st = NB[t.id] || (NB[t.id] = { ask: '', chips: [] }), where = t.stayAddr || t.place || t.stay;
     const saved = new Set(H.list('t.places').filter(p => p.trip === t.id).map(p => p.name.toLowerCase()));
-    let h = `<div class="card sm" id="nbc"><div class="smh"><b class="f">&#10024; Find things near you</b><span class="smt">Smart feature</span></div>
-      <p class="note" style="margin:4px 0 6px">Food and things to do near ${esc(where || 'where you\'re staying')}, free and paid, picked for who's coming.</p>
+    let h = `<div class="card sm" id="nbc"><div class="smh"><b class="f">&#10024; Looking for something specific?</b><span class="smt">Smart feature</span></div>
+      <p class="note" style="margin:4px 0 6px">Anything else near ${esc(where || 'where you\'re staying')}, free and paid, picked for who's coming.</p>
       <div class="chips">${nchips().map(c => `<button class="pill ${st.chips.includes(c) ? 'on' : ''}" data-nch="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       <div class="add" style="margin:6px 0 8px"><input id="nq" placeholder="Anything special? (optional)" value="${esc(st.ask)}"></div>
       <button class="btn w smb" id="nbGo">Find things near you &#10024;</button>${smartFoot()}`;
@@ -405,6 +405,36 @@
     const res = r && r.result || {};
     Object.assign(st, { places: cleanPlaces(res), safety: typeof res.safety === 'string' ? res.safety : '', note: typeof res.note === 'string' ? res.note : '', sources: Array.isArray(r.sources) ? r.sources.filter(s => s && safeUrl(s.url)) : [] });
     keepY(app.rerender);
+  }
+  const CATASK = { food: 'Good places to eat', coffee: 'Coffee shops and cafes', groceries: 'Grocery stores and markets', beach: 'Beaches, parks and playgrounds', fun: 'Fun things to do', rain: 'Indoor things to do on a rainy day' };
+  const NBC = {}; // per trip, per category: { places, safety, note, sources }
+  async function findCat(t, k) {
+    const kids = going(t).filter(p => p.age != null && p.age < 18).map(p => p.age), guests = (t.guests || []).filter(Boolean);
+    const input = { kind: 'trip', where: t.stayAddr || t.place || t.stay || '', ages: kids, ask: CATASK[k] + '. Only this kind of place.' };
+    if (t.place && input.where !== t.place) input.area = t.place;
+    if (guests.length) input.guests = guests;
+    let r; try { r = await HSmart.run('nearby', input, 'Looking around for you…'); } catch (e) { return; }
+    const res = r && r.result || {};
+    (NBC[t.id] = NBC[t.id] || {})[k] = { places: cleanPlaces(res), safety: typeof res.safety === 'string' ? res.safety : '', note: typeof res.note === 'string' ? res.note : '', sources: Array.isArray(r.sources) ? r.sources.filter(s => s && safeUrl(s.url)) : [] };
+    keepY(app.rerender);
+  }
+  function catResH(t, k) {
+    const st = (NBC[t.id] || {})[k], where = t.stayAddr || t.place || t.stay;
+    let h = `<button class="btn sm smb catf" data-fc="${k}">${st ? 'Find more' : 'Find'} ${({ food: 'places to eat', coffee: 'coffee', groceries: 'groceries', beach: 'beaches and parks', fun: 'things to do', rain: 'rainy day spots' })[k]} nearby &#10024;</button>`;
+    if (!st) return h;
+    const saved = new Set(H.list('t.places').filter(p => p.trip === t.id).map(p => p.name.toLowerCase()));
+    h += `<div class="card sm" style="margin-top:8px">` + (st.places.length ? st.places.map((p, i) => { const sv = saved.has(p.name.toLowerCase());
+      return `<div class="nres"><div class="ntop"><div class="ne">${PT[k][0]}</div><div class="gr"><b>${esc(p.name)}</b>${p.free === true ? ' <span class="tg2">Free</span>' : p.free === false ? ' <span class="tg2">Paid</span>' : ''}${p.why ? `<p>${esc(p.why)}</p>` : ''}</div></div>
+        <div class="acts2">${sv ? '<span class="tag">Saved to your map</span>' : `<button class="btn sm a" data-csv="${k}:${i}">Save to our map</button>`}${p.url ? `<a class="btn sm ghost" href="${esc(p.url)}" target="_blank" rel="noopener">Website</a>` : ''}<a class="btn sm ghost" href="${mapsA(p.name + (where ? ', ' + (t.place || where) : ''))}" target="_blank" rel="noopener">Map</a></div></div>`; }).join('')
+      : `<p class="note">Nothing came back for that. Try again in a minute.</p>`);
+    if (st.safety) h += `<div class="bt" style="margin:8px 0">${esc(st.safety)}</div>`;
+    if (st.note) h += `<p class="note">${esc(st.note)}</p>`;
+    return h + HSmart.sourcesHTML(st.sources) + `<p class="note" style="font-weight:700;opacity:.8">Always check hours before you go.</p><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>${smartFoot()}</div>`;
+  }
+  function saveCat(t, k, i) {
+    const p = (((NBC[t.id] || {})[k] || {}).places || [])[i]; if (!p) return;
+    H.put('t.places', { trip: t.id, name: p.name, type: k, note: [p.why, p.free === true ? 'Free' : p.free === false ? 'Paid' : ''].filter(Boolean).join(' '), url: p.url, addr: '', src: 'smart', sort: Date.now() });
+    U.toast(p.name + ' saved to ' + PT[k][1]); keepY(app.rerender);
   }
   function saveNear(t, i) {
     const p = (NB[t.id].places || [])[i]; if (!p) return;
@@ -1149,9 +1179,10 @@
       ${home ? `<div class="acts"><a class="cpy go" href="${mapsA(home)}" target="_blank" rel="noopener">Apple Maps</a><a class="cpy" href="${mapsG(home)}" target="_blank" rel="noopener">Google Maps</a>${t.stayAddr ? `<button class="cpy" data-cp="${esc(t.stayAddr)}">Copy address</button>` : ''}</div>` : ''}</div>`;
     if (numbered.length || home) h += `<div class="mapw real"><div id="lmap"></div><div class="mapfb">${numbered.length ? svg : ''}</div><div class="maploading" id="mapld">Finding your places…</div></div>
       ${numbered.length ? `<div class="mlegend">${grouped.map(([k, l]) => `<span><i style="background:${PCOL[k] || PCOL.other}"></i>${PT[k][1]} · ${l.length}</span>`).join('')}</div>` : ''}<p class="note" id="mapnote" style="margin:-2px 0 6px">Tap a pin for directions.</p>`;
-    h += grouped.map(([k, list]) => `<div class="h"><h2 style="font-size:20px">${PT[k][0]} ${PT[k][1]}</h2></div>` + list.map(p => { const q = [p.name, p.addr].filter(Boolean).join(', ');
+    const shown = order.map(k => [k, ps.filter(p => (PT[p.type] ? p.type : 'other') === k)]).filter(g => g[0] !== 'other' || g[1].length);
+    h += shown.map(([k, list]) => `<div class="h"><h2 style="font-size:20px">${PT[k][0]} ${PT[k][1]}</h2></div>` + (list.length ? '' : `<p class="note" style="margin:-4px 0 8px">Nothing saved here yet.</p>`) + list.map(p => { const q = [p.name, p.addr].filter(Boolean).join(', ');
       return `<div class="card soft"><div class="trow"><span class="num" style="background:${PCOL[PT[p.type] ? p.type : 'other']}">${num(p.id)}</span><div style="flex:1;min-width:0"><b class="f">${esc(p.name)}</b>${p.far ? ` <span class="tag">${esc(p.far)} away</span>` : ''}${p.addr ? `<small style="display:block;opacity:.65">${esc(p.addr)}</small>` : ''}</div><button class="ib" data-ep="${p.id}" aria-label="Edit">&#9998;</button></div>${p.note ? `<p class="note" style="opacity:.8">${esc(p.note)}</p>` : ''}
-      <div class="acts"><a class="cpy go" href="${mapsA(q)}" target="_blank" rel="noopener">Open in Apple Maps</a><a class="cpy" href="${mapsG(q)}" target="_blank" rel="noopener">Google Maps</a>${safeUrl(p.url) ? `<a class="cpy" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`; }).join('')).join('');
+      <div class="acts"><a class="cpy go" href="${mapsA(q)}" target="_blank" rel="noopener">Open in Apple Maps</a><a class="cpy" href="${mapsG(q)}" target="_blank" rel="noopener">Google Maps</a>${safeUrl(p.url) ? `<a class="cpy" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`; }).join('') + (CATASK[k] ? catResH(t, k) : '')).join('');
     if (!numbered.length) h += `<div class="card soft"><p class="empty" style="padding:16px 6px">Save the beach, the coffee spot and the grocery store. They'll show up around where you're staying, with one tap to directions.</p></div>`;
     h += `<p class="note">Always check hours and details before you go.</p>` + nearSmartH(t);
     m.innerHTML = h;
@@ -1160,6 +1191,8 @@
     m.onclick = e => {
       if (e.target.id === 'ap') return placeSheet({ trip: t.id, type: 'fun' });
       if (e.target.id === 'es') return tripSheet(t);
+      const fc = e.target.closest('[data-fc]'); if (fc) return findCat(t, fc.dataset.fc);
+      const cs = e.target.closest('[data-csv]'); if (cs) { const [k, i] = cs.dataset.csv.split(':'); return saveCat(t, k, +i); }
       if (e.target.closest('#nbGo')) return findNear(t);
       const nc = e.target.closest('[data-nch]'); if (nc) { const st = NB[t.id], c = nc.dataset.nch; st.chips = st.chips.includes(c) ? st.chips.filter(x => x !== c) : st.chips.concat(c); return keepY(app.rerender); }
       const ns = e.target.closest('[data-nsv]'); if (ns) return saveNear(t, +ns.dataset.nsv);

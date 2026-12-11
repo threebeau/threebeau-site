@@ -1,6 +1,8 @@
 // heaps Budget: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '👀': 'eyes',
+    '✎': 'pencil', '🔁': 'repeat',
     '✨': 'sparkle', '\u{1F389}': 'party', '\u{1F9FE}': 'receipt', '\u{1F3AF}': 'target', '\u{1F4B2}': 'coins', '\u{1F4B0}': 'coins',
     '\u{1F4C5}': 'calendar', '\u{1F4C6}': 'calendar', '\u{1F5D3}': 'calendar', '\u{1F437}': 'piggy', '\u{1F4BC}': 'briefcase',
     '\u{1F4A1}': 'bulb', '\u{1F4F7}': 'camera', '\u{1F4F1}': 'phone', '\u{1F697}': 'car', '✈': 'plane', '\u{1F951}': 'avocado',
