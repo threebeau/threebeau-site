@@ -1712,6 +1712,6 @@ fc.addEventListener('input',function(){if(window.heapsOwnOK){window.heapsOwnOK=f
 h.style.removeProperty('font-size');var f=parseFloat(getComputedStyle(h).fontSize),mx=0;h.querySelectorAll('.hl').forEach(function(l){var r=document.createRange();r.selectNodeContents(l);mx=Math.max(mx,r.getBoundingClientRect().width)});
 var t=c.getBoundingClientRect().width;if(mx>0&&t>0)h.style.setProperty('font-size',(f*t/mx).toFixed(2)+'px','important');clear()}
 function clear(){var h=document.querySelector('.hp-hero h1'),n=document.querySelector('nav');if(!h||!n)return;h.style.removeProperty('margin-top');if(innerWidth>700)return;
-var nb=n.getBoundingClientRect().bottom,hy=h.getBoundingClientRect().top+scrollY,need=nb+34;if(scrollY<5&&hy<need){var m=parseFloat(getComputedStyle(h).marginTop)||0;h.style.setProperty('margin-top',(m+need-hy).toFixed(0)+'px','important')}}
+var nb=n.getBoundingClientRect().bottom,hy=h.getBoundingClientRect().top+scrollY,need=nb+58;if(scrollY<5&&hy<need){var m=parseFloat(getComputedStyle(h).marginTop)||0;h.style.setProperty('margin-top',(m+need-hy).toFixed(0)+'px','important')}}
 var tm;addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fit,60)});addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);fit()})();</script></body>
 </html>
