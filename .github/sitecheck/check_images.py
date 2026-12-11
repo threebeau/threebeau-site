@@ -14,7 +14,7 @@ import os, re, sys, glob, threading, http.server, socketserver, functools
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT = r'(?:png|jpe?g|webp|gif|svg|avif|ico|mp4|webm)'
-SKIP_DIRS = {'.git', '.github', 'node_modules'}
+SKIP_DIRS = {'.git', '.github', 'node_modules', 'vendor'}  # vendor: third-party minified libraries, not our pages
 problems = []
 IGNORE = {'photo.jpg'}  # default name for customer uploads, not a site file
 
