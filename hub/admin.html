@@ -111,7 +111,20 @@ body{background:#E6D9BF;-webkit-font-smoothing:antialiased}
 input[type=text],input[type=email],input[type=url],input[type=number],select,textarea{border-radius:12px!important;border-color:rgba(26,24,21,.3)!important}
 .fam{background:#F7F1E4;border:2.5px solid #1A1815;border-radius:16px;box-shadow:3px 3px 0 #1A1815;padding:12px 14px;margin-bottom:10px}
 </style><meta name="apple-mobile-web-app-title" content="TB Dashboard"><link rel="apple-touch-icon" href="/img/brand/threebeau-small.png">
-</head>
+<style id="heaps-v2">
+.fam2{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fam2 .fam-t{flex:1;min-width:0}.fam2 .fam-t b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis}.fam2 .fam-t i{display:block;font-style:normal;font-size:13px;color:#6b645a;overflow:hidden;text-overflow:ellipsis}
+.fam-go{font-size:28px;font-weight:700;line-height:1}
+.fam2:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1A1815}
+.pill2{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;border:2px solid #1A1815;white-space:nowrap}
+.pill2.g{background:#6EDC7B}.pill2.p{background:#F084BA}.pill2.b{background:#93AEF7}.pill2.y{background:#F7D67A}
+.next2{background:#F7D67A!important}
+.tl2{list-style:none;margin:0;padding:0}.tl2 li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #cfc5b2}.tl2 li:last-child{border:0}
+.tl2 li span{width:12px;height:12px;border-radius:50%;background:#1A1815;flex:none}.tl2 li.q span{background:#fff;border:2px dashed #1A1815}
+.tl2 li b{flex:1}.tl2 li i{font-style:normal;font-size:13px;color:#6b645a}
+.kv{padding:8px 0;border-bottom:1px solid #e3d9c6}.kv:last-child{border:0}.kv dt{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#6b645a}.kv dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.danger2{border-color:#C8412B!important}.del2{background:#C8412B!important;color:#fff!important;margin-top:10px}.del2:disabled{opacity:.4}
+</style></head>
 <body>
 <div id="app"></div><script id="blank-guard">(function(){function show(m){var a=document.getElementById('app');if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="max-width:440px;margin:60px auto;padding:22px;background:#F7F1E4;border:3px solid #1A1815;border-radius:20px;font:16px/1.45 Hanken Grotesk,system-ui,sans-serif"><b style="font-size:20px">Something didn\u2019t load.</b><p style="margin-top:8px">Screenshot this and send it to Claude:</p><p style="margin-top:8px;font-family:monospace;font-size:13px;word-break:break-word">'+String(m).replace(/[<>&]/g,'')+'</p><p style="margin-top:14px"><a href="/hub/admin" onclick="try{localStorage.removeItem(\'tb.admin\')}catch(e){}" style="font-weight:700">Start over</a></p></div>'}}
 window.addEventListener('error',function(e){show((e.message||'error')+' @ '+(e.lineno||''))});
@@ -225,19 +238,40 @@ function confirmTwice(b,msg){if(b.dataset.sure){return true}b.dataset.sure=1;var
 function upload(id,files,meta){return files.reduce(function(pr,f){return pr.then(function(){return tbShrink(f).then(function(x){f=x;return api('upload',{id:id,name:f.name,size:f.size,mime:f.type})}).then(function(u){return fetch(u.url,{method:'PUT',headers:{'Content-Type':f.type||'application/octet-stream'},body:f}).then(function(r){if(!r.ok)throw new Error('Upload failed');var m=meta(f);
   var p1=api('post',{id:id,type:m.type,text:m.text,path:u.path,name:f.name,size:f.size,mime:f.type});
   return m.file?p1.then(function(){return api('post',{id:id,type:'update',text:m.text})}).catch(function(){}):p1})})})},Promise.resolve()).then(function(){toast('Uploaded')}).catch(function(e){toast(e.message)})}
-// heaps: each family's emails, in order, from the email log.
-function heaps(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api('heaps').then(function(j){
-  var STEP=[['order','Paid'],['remind1','Reminder 1'],['remind2','Reminder 2'],['intake_got','Form in'],['ready','Apps sent'],['day25','Day 25 check-in'],['trial_end','Smart trial ending']];
-  var fam={};j.log.forEach(function(l){if(!STEP.some(function(s){return s[0]===l.template}))return;(fam[l.to_email]=fam[l.to_email]||{e:l.to_email,s:{},q:{}}).s[l.template]=l.at});
-  j.queue.forEach(function(q){(fam[q.to_email]=fam[q.to_email]||{e:q.to_email,s:{},q:{}}).q[q.template]=q.send_at});
-  var list=Object.values(fam).sort(function(a,b){var t=function(x){return Math.max.apply(null,Object.values(x.s).map(function(d){return+new Date(d)}).concat([0]))};return t(b)-t(a)});
-  var waiting=list.filter(function(f){return f.s.order&&!f.s.intake_got&&!f.s.ready}).length,building=list.filter(function(f){return f.s.intake_got&&!f.s.ready}).length,act=list.filter(function(f){return f.s.ready}).length;
+// heaps: each family's emails and forms. Tap a family to see everything.
+var HSTEP=[['order','Paid'],['remind1','Reminder 1'],['remind2','Reminder 2'],['intake_got','Form in'],['ready','Apps sent'],['day25','Day 25 check-in'],['trial_end','Smart trial ending']];
+var FORMNAME={'heaps-intake':'Setup form','heaps-new-apps':'New-app list sign-up','heaps-addon':'Add-on'};
+function nice(k){k=String(k).replace(/^_+/,'').replace(/[_-]+/g,' ');return k.charAt(0).toUpperCase()+k.slice(1)}
+function famsFrom(j){var fam={};var get=function(e){e=String(e||'').toLowerCase();return fam[e]=fam[e]||{e:e,s:{},q:{},forms:[]}};
+  j.log.forEach(function(l){if(HSTEP.some(function(s){return s[0]===l.template}))get(l.to_email).s[l.template]=l.at});
+  j.queue.forEach(function(q){if(HSTEP.some(function(s){return s[0]===q.template}))get(q.to_email).q[q.template]=q.send_at});
+  (j.forms||[]).forEach(function(f){if(f.form==='heaps-new-apps')return;var x=get(f.email);x.forms.push(f);if(f.form==='heaps-intake'&&!x.s.intake_got)x.s.intake_got=f.at});
+  return Object.values(fam).map(function(f){var it=f.forms.filter(function(x){return x.form==='heaps-intake'})[0];f.name=it&&(it.data.family_name||it.data.your_name)||'';
+    f.state=f.s.ready?'live':f.s.intake_got?'build':f.s.order?'wait':'other';return f})
+  .sort(function(a,b){var t=function(x){return Math.max.apply(null,Object.values(x.s).map(function(d){return+new Date(d)}).concat([0]))};return t(b)-t(a)})}
+var HSTATE={wait:['Paid · form not in yet','g'],build:['Form in · build their apps','p'],live:['Apps sent','b'],other:['Started','y']};
+function heaps(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api('heaps').then(function(j){V.hj=j;
+  var list=famsFrom(j),n=function(st){return list.filter(function(f){return f.state===st}).length};
   var wl=j.list.filter(function(l){return l.list==='heaps-new-apps'&&!l.unsub});
-  var h='<div class="stats"><div class="stat"><b>'+waiting+'</b><span>Paid, form not in yet</span></div><div class="stat"><b>'+building+'</b><span>Form in: build their apps</span></div><div class="stat"><b>'+act+'</b><span>Families with apps</span></div><div class="stat"><b>'+wl.length+'</b><span>On the new-app list</span></div></div>';
-  h+='<p class="note" style="margin-bottom:10px">Each family’s journey, from their emails. Solid = sent, dashed = scheduled. When a family’s form is in, build their apps, then tell me so I send their "apps are ready" email.</p>';
-  h+=list.length?list.map(function(f){return'<div class="fam"><b>'+esc(f.e)+'</b><div class="jr">'+STEP.map(function(s){return f.s[s[0]]?'<span class="y">'+s[1]+' · '+day(f.s[s[0]])+'</span>':f.q[s[0]]?'<span class="q">'+s[1]+' · '+day(f.q[s[0]])+'</span>':''}).join('')+'</div></div>'}).join(''):'<p class="note">No heaps orders yet. They show up here after the first Square payment.</p>';
+  var h='<div class="stats"><div class="stat"><b>'+n('wait')+'</b><span>Paid, form not in yet</span></div><div class="stat"><b>'+n('build')+'</b><span>Form in: build their apps</span></div><div class="stat"><b>'+n('live')+'</b><span>Families with apps</span></div><div class="stat"><b>'+wl.length+'</b><span>On the new-app list</span></div></div>';
+  h+=list.length?list.map(function(f,i){var st=HSTATE[f.state];return'<button class="fam fam2" data-i="'+i+'"><span class="fam-t"><b>'+esc(f.name||f.e)+'</b>'+(f.name?'<i>'+esc(f.e)+'</i>':'')+'</span><span class="pill2 '+st[1]+'">'+st[0]+'</span><span class="fam-go" aria-hidden="true">›</span></button>'}).join(''):'<p class="note">No heaps orders yet. They show up here after the first Square payment.</p>';
   if(wl.length)h+='<div class="card"><h3>New-app list</h3><p class="note">'+wl.map(function(l){return esc(l.email)}).join(', ')+'</p></div>';
-  w.innerHTML=h}).catch(function(e){if(e.message!=='signin')w.innerHTML='<p class="note">Couldn’t load: '+esc(e.message)+'</p>'})}
+  w.innerHTML=h;$$('.fam2',w).forEach(function(b){b.onclick=function(){famPane(list[+b.dataset.i])}})}).catch(function(e){if(e.message!=='signin')w.innerHTML='<p class="note">Couldn’t load: '+esc(e.message)+'</p>'})}
+function famPane(f){var st=HSTATE[f.state];
+  var next=f.state==='wait'?'<b>Waiting on their setup form.</b> '+(f.q.remind1||f.q.remind2?'A reminder email goes out automatically '+day(f.q.remind1||f.q.remind2)+'.':'You can nudge them by email.'):
+    f.state==='build'?'<b>Build their apps</b> from the setup form below. When they’re done, tell Claude and their "apps are ready" email goes out.':
+    f.state==='live'?'<b>Their apps are live.</b> The day-25 check-in goes out on its own.':'<b>No payment yet.</b>';
+  var jr=HSTEP.map(function(s){var d=f.s[s[0]],q=f.q[s[0]];if(!d&&!q)return'';return'<li class="'+(d?'y':'q')+'"><span></span><b>'+s[1]+'</b><i>'+(d?day(d):'scheduled '+day(q))+'</i></li>'}).join('');
+  var forms=f.forms.map(function(x){var rows=Object.keys(x.data).filter(function(k){var v=x.data[k];return k.charAt(0)!=='_'&&v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)}).map(function(k){var v=x.data[k];v=typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);return'<div class="kv"><dt>'+esc(nice(k))+'</dt><dd>'+esc(v)+'</dd></div>'}).join('');
+    return'<div class="card"><h3>'+esc(FORMNAME[x.form]||nice(x.form))+' <span class="note">· '+day(x.at)+'</span></h3><dl>'+(rows||'<p class="note">Empty.</p>')+'</dl>'+(x.photos?'<p class="note" style="margin-top:8px">'+x.photos+' recipe photo'+(x.photos>1?'s':'')+' uploaded.</p>':'')+'</div>'}).join('');
+  pane('<div class="ph"><div><p class="note" style="margin:0">heaps family</p><h2>'+esc(f.name||f.e)+'</h2><p style="margin-top:4px"><a href="mailto:'+esc(f.e)+'">'+esc(f.e)+'</a></p></div><button class="x" aria-label="Close">×</button></div>'+
+    '<p style="margin:12px 0"><span class="pill2 '+st[1]+'">'+st[0]+'</span></p>'+
+    '<div class="card next2"><h3>Next step</h3><p>'+next+'</p><p style="margin-top:10px"><a class="btn" href="mailto:'+esc(f.e)+'">Email them</a></p></div>'+
+    (jr?'<div class="card"><h3>Their emails</h3><ul class="tl2">'+jr+'</ul></div>':'')+
+    (forms||'<div class="card"><h3>Forms</h3><p class="note">No forms yet.</p></div>')+
+    '<div class="card danger2"><h3>Delete forever</h3><p class="note">Removes this family’s forms, emails and scheduled emails from the dashboard. Square keeps its payment record. This can’t be undone.</p><label class="f" for="dl">Type their email to confirm</label><input id="dl" type="email" autocomplete="off" placeholder="'+esc(f.e)+'"><button class="btn del2" id="dlg" disabled>Delete forever</button></div>',
+  function(p,close){var i=$('#dl',p),g=$('#dlg',p);i.oninput=function(){g.disabled=i.value.trim().toLowerCase()!==f.e};
+    g.onclick=function(){g.disabled=true;g.textContent='Deleting…';api('heaps_del',{email:f.e}).then(function(){close();toast('Deleted '+f.e);heaps()}).catch(function(e){g.disabled=false;g.textContent='Delete forever';toast(e.message)})}})}
 if(S)shell();else login();
 })();
 </script>
