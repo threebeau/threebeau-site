@@ -31,9 +31,22 @@
     const draw = (s) => {
       const ps = H.list('fam.people');
       s.querySelector('#fl').innerHTML = ps.length ? ps.map(p => `<div class="row"><div class="gr"><b class="f">${esc(p.name)}</b><small>${age(p) != null ? age(p) + ' yrs' : 'Grown-up'}${p.guest ? ' · staying ' + (p.from || '') + ' to ' + (p.to || '') : ''}${p.note ? ' · ' + esc(p.note) : ''}</small></div><button class="btn ghost sm" data-ed="${p.id}">Edit</button></div>`).join('') : '<p class="empty">No one yet.</p>';
+      const pt = pets(); s.querySelector('#pl').innerHTML = pt.length ? pt.map(p => `<div class="row"><div class="gr"><b class="f">${esc(p.name)}</b><small>${esc(p.kind || 'Pet')}${p.note ? ' · ' + esc(p.note) : ''}</small></div><button class="btn ghost sm" data-pe="${p.id}">Edit</button></div>`).join('') : '<p class="empty">No pets yet. Add one and their food and gear show up in your lists.</p>';
     };
-    sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button>`, (s) => {
+    sheet(`<h2>Your family</h2><p class="note" style="margin-bottom:10px">Every heaps app uses this list for portions, kid jobs and plans. Ages update on their own on birthdays.</p><div class="card soft" id="fl"></div><button class="btn w" id="fadd">+ Add someone</button><h2 style="margin-top:22px">Pets</h2><div class="card soft" id="pl"></div><button class="btn w ghost" id="padd">+ Add a pet</button>`, (s) => {
       draw(s);
+      s.addEventListener('click', e => {
+        const pe = e.target.closest('[data-pe]'); if (!pe && e.target.id !== 'padd') return;
+        const p = pe ? H.get('fam.pets', pe.dataset.pe) : {};
+        sheet(`<h2>${pe ? 'Edit pet' : 'Add a pet'}</h2>
+          <label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}" placeholder="Biscuit"></label>
+          <label class="fld"><span>Kind</span><input name="kind" value="${esc(p.kind)}" placeholder="Dog, cat, chickens..."></label>
+          <label class="fld"><span>Food, vet and meds</span><input name="note" value="${esc(p.note)}" placeholder="Purina Pro Plan, Dr. Lee, flea pill monthly"></label>
+          <button class="btn w a" id="sv">Save</button>${pe ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>' : ''}`, (s2, close) => {
+          s2.querySelector('#sv').onclick = () => { const f = form(s2); if (!f.name) return; H.put('fam.pets', Object.assign({ id: p.id }, p, f)); close(); draw(s); };
+          const rm = s2.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('fam.pets', p.id); close(); draw(s); };
+        });
+      });
       if (editId) setTimeout(() => { const b = s.querySelector('[data-ed="' + editId + '"]'); if (b) b.click(); }, 0);
       s.addEventListener('click', e => {
         const ed = e.target.closest('[data-ed]'); if (!ed && e.target.id !== 'fadd') return;
@@ -415,7 +428,15 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       w.addEventListener('click', e => { if (e.target === w) later(); });
     }
   })();
+  // ---------- pets: one shared list (fam.pets) every app reads ----------
+  function pets() { try { return H.list('fam.pets'); } catch (e) { return []; } }
+  function seedPets(d) { try { if (d && d.pets && d.pets.length && !H.list('fam.pets').length) d.pets.forEach(p => H.put('fam.pets', p)); } catch (e) { } }
+  function petPack() {
+    const ps = pets(); if (!ps.length) return [];
+    const k = ps.map(p => (p.kind || '') + ' ' + (p.name || '')).join(' ').toLowerCase(), dog = /dog|pup/.test(k), cat = /cat|kitt/.test(k);
+    return ps.map(p => (p.name || 'Pet') + '\u2019s food and treats').concat(['Pet bowls'], dog ? ['Leash, collar and ID tags', 'Poop bags'] : [], cat ? ['Litter box and litter'] : [], ['Pet bed or crate', 'Pet meds and vet records']);
+  }
   function hasApp(k) { try { if (!H.code) return true; return owned().includes(k); } catch (e) { return false; } }
   async function shareText(title, text) { try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your notes or a text'); } catch (e) { toast('Could not copy on this phone'); } }
-  window.HUI = { addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
 })();

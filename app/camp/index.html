@@ -307,6 +307,7 @@ a.btn{text-decoration:none;display:inline-block}
   const S = () => H.setting('c.settings');
   async function loadSeed() { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok && !S().seeded) seed(await r.json()); } catch (e) { } }
   function seed(d) {
+    U.seedPets(d);
     (d.people || []).forEach(p => { if (!H.get('fam.people', p.id)) H.put('fam.people', p); });
     (d.recipes || []).forEach(r => H.put('c.recipes', r));
     (d.spots || []).forEach(r => H.put('c.spots', r));
@@ -552,7 +553,7 @@ a.btn{text-decoration:none;display:inline-block}
     if (people.length) h += `<div class="pills"><button class="pill ${!whoF ? 'on' : ''}" data-w="">Everyone</button>${people.map(p => `<button class="pill ${whoF === p ? 'on' : ''}" data-w="${esc(p)}">${esc(p)} <span class="cnt">${list.filter(i => i.who === p && !i.done).length}</span></button>`).join('')}${list.some(i => !i.who) ? `<button class="pill ${whoF === '-' ? 'on' : ''}" data-w="-">Not handed out</button>` : ''}</div>`;
     h += `<div class="card soft">${shown.length ? shown.map(i => `<div class="row ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="Check off"></button><div class="gr mrow" data-ed="${i.id}">${esc(i.text)}${i.src === 'forecast' ? '<small class="fromwx">&#10024; From the forecast</small>' : ''}</div><button class="who ${i.who ? '' : 'none'}" data-as="${i.id}">${i.who ? esc(i.who) : 'Assign'}</button><button class="ib" data-x="${i.id}" aria-label="Remove">&times;</button></div>`).join('')
       : `<p class="empty">${list.length ? 'Nothing here for that person.' : curList === 'gear' ? 'No gear on the list yet. Start with the list below for how you camp, then add your own.' : 'Nothing here yet. Add your own or start with ours.'}</p>`}</div>`;
-    const starter = curList === 'gear' ? COMMON.concat(STARTER[setupK] || []) : curList === 'house' ? STARTER_HOUSE : STARTER_CAR;
+    const starter = curList === 'gear' ? COMMON.concat(STARTER[setupK] || [], U.petPack()) : curList === 'house' ? STARTER_HOUSE : STARTER_CAR;
     const have = new Set(list.map(i => i.text.toLowerCase())), missing = starter.filter(x => !have.has(x.toLowerCase()));
     h += `<div style="display:grid;gap:8px">${missing.length ? `<button class="btn ghost" id="stg">+ Starter ${curList === 'gear' ? 'gear for ' + setupOf(setupK)[1].toLowerCase() : 'list'} <span class="cnt">(${missing.length})</span></button>` : ''}<button class="btn ghost" id="rs">Reset after the trip</button></div>
       <p class="note">Reset unchecks all three lists, so they're ready for next time. Jobs stay handed out.</p>`;

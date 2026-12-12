@@ -205,6 +205,7 @@
   }
   function seed(d) {
     (d.people || []).forEach(p => { if (!H.get('fam.people', p.id)) H.put('fam.people', p); });
+    U.seedPets(d);
     const t0 = U.iso(U.today()), trips = {};
     (d.trips || []).forEach(t => { const from = addDays(t0, t.fromIn || 0); const r = Object.assign({}, t, { from, to: addDays(from, t.nights || 0) }); delete r.fromIn; delete r.nights; trips[t.id] = r; H.put('t.trips', r); });
     (d.plan || []).forEach((p, i) => { const t = trips[p.trip]; if (!t) return; const r = Object.assign({}, p, { date: addDays(t.from, p.day || 0) }); delete r.day; H.put('t.plan', r); });
@@ -750,7 +751,7 @@
       if (e.target.closest('#pfGo')) return packForecast(t);
       if (e.target.closest('#pfAdd')) return addForecast(t);
       if (e.target.id === 'st' || e.target.id === 'ad') {
-        const have = list.map(i => i.text.toLowerCase()), src = STARTER[curWho === 'all' ? 'all' : band(cur.age)];
+        const have = list.map(i => i.text.toLowerCase()), src = curWho === 'all' ? STARTER.all.concat(U.petPack()) : STARTER[band(cur.age)];
         const nw = src.filter(x => !have.includes(x.toLowerCase())); nw.forEach((x, i) => H.put('t.pack', { who: curWho, text: x, sort: list.length + i }));
         U.toast(nw.length ? nw.length + ' starter items added' : 'All the starter items are already here');
       }

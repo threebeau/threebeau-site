@@ -26,6 +26,7 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     optHas: t => t === 'biz' && (H.list('b.tx').some(x => x.biz) || H.list('b.bizrec').length > 0) };
   const seed = d => {
     if (!H.list('fam.people').length) (d.people || []).forEach(p => H.put('fam.people', p));
+    U.seedPets(d);
     (d.cats || []).filter(c => !c.kidsOnly || U.hasKids()).forEach((c, i) => { const r = Object.assign({ sort: i }, c); delete r.kidsOnly; H.put('b.cats', r); });
     (d.goals || []).forEach(g => H.put('b.goals', g));
     (d.bizcats ? H.setting('b.settings', { bizcats: d.bizcats }) : 0);
