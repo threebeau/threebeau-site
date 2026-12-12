@@ -62,6 +62,55 @@ details summary{cursor:pointer;font-weight:700}
 @media(max-width:600px){.top .tabs{order:3;width:100%;margin:0}.tabs button{flex:1}.out{margin-left:auto}.board{grid-auto-columns:78%}}
 pre{white-space:pre-wrap;font-size:12px;background:#fff;padding:10px;border-radius:4px;max-height:320px;overflow:auto}
 </style>
+<style id="dash-v2">
+body{background:#E6D9BF;-webkit-font-smoothing:antialiased}
+.login2{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(circle at 88% 6%,rgba(255,91,31,.16) 0 150px,transparent 151px),radial-gradient(circle at 6% 94%,rgba(46,224,111,.22) 0 180px,transparent 181px),#E6D9BF}
+.lg-card{width:min(460px,100%);background:#F7F1E4;border:3px solid #1A1815;border-radius:28px;padding:28px 24px 24px;box-shadow:8px 8px 0 #1A1815}
+.lg-brand{display:flex;align-items:center;gap:12px}.lg-brand b{font:900 25px/.82 "Darker Grotesque",sans-serif}
+.lg-tile{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#E6D9BF;border:2.5px solid #1A1815;flex:none}.lg-tile svg{width:34px;height:34px}.lg-tile svg path{fill:#FF5B1F}
+.lg-tile.sm{width:38px;height:38px;border-radius:11px;border:0}.lg-tile.sm svg{width:24px;height:24px}
+.lg-k{margin-top:24px;font:800 13px/1 "Hanken Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E2470E}
+.lg-card h1{font-size:38px;line-height:.95;margin-top:10px}
+.lg-sub{margin-top:12px;color:var(--soft);font-size:15.5px}
+.lg-card label.f{margin-top:20px}
+.lg-card input{border:2.5px solid #1A1815!important;border-radius:14px!important;padding:13px 14px!important;font-size:17px!important}
+.btn.big{width:100%;margin-top:12px;min-height:58px;border:2.5px solid #1A1815;border-radius:14px;font-size:23px;box-shadow:4px 4px 0 #1A1815;background:#2EE06F}
+.btn.big:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1A1815}
+.lg-how{list-style:none;padding:16px 0 0;margin:18px 0 0;border-top:2px dashed rgba(26,24,21,.2);display:grid;gap:9px}
+.lg-how li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.lg-how b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1A1815;color:#F7F1E4;font:800 13px/1 "Hanken Grotesk";flex:none}
+.top2{position:sticky;top:0;z-index:6;padding:10px 12px 0;background:linear-gradient(#E6D9BF 75%,rgba(230,217,191,0))}
+.top2 .tb,.top2 .tabs2{max-width:1500px;margin:0 auto}
+.top2 .tb{display:flex;align-items:center;gap:12px;background:#1A1815;color:#F7F1E4;border-radius:22px 22px 0 0;padding:10px 14px}
+.mk2{display:flex;align-items:center;gap:10px}.mk2 .lg-tile{background:#E6D9BF}.mk2 b{font:900 22px/1 "Darker Grotesque",sans-serif}.mk2 i{font-style:normal;font-weight:700;font-size:13px;color:#B9AE99;border-left:1.5px solid #4a443b;padding-left:10px}
+.top2 .out{margin-left:auto;background:none;border:0;color:#B9AE99;font-weight:600;font-size:14px;text-decoration:underline}
+.tabs2{display:flex;gap:8px;background:#1A1815;border-radius:0 0 22px 22px;padding:2px 14px 14px}
+.tabs2 button{flex:1;border:2.5px solid transparent;border-radius:99px;padding:10px 14px;font:800 18px/1 "Darker Grotesque",sans-serif;background:#2b2823;color:#EFE6D3}
+.tabs2 button[data-tab=clients].on{background:#2EE06F;color:#1A1815;border-color:#F7F1E4}
+.tabs2 button[data-tab=heaps].on{background:#FFD66B;color:#1A1815;border-color:#F7F1E4}
+.wrap{padding:6px 16px 80px}
+.hello{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:12px 2px 16px}.hello h1{font-size:40px}.hello p{color:var(--soft);font-weight:600}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr!important}}
+.stat{border:2.5px solid #1A1815;border-radius:18px!important;padding:14px 16px!important;box-shadow:4px 4px 0 #1A1815}
+.stat:nth-child(1){background:#2EE06F}.stat:nth-child(2){background:#FF7DBE}.stat:nth-child(3){background:#8FB0FF}.stat:nth-child(4){background:#FFD66B}
+.stat b{font-size:40px!important}.stat span{color:#1A1815!important;font-weight:700;font-size:13.5px!important}
+.bar{margin:22px 0 14px}.chip{border:2.5px solid #1A1815!important;background:#F7F1E4;padding:7px 14px!important}.chip.on{background:#1A1815!important;color:#F7F1E4!important}
+.bar .btn{border:2.5px solid #1A1815;box-shadow:3px 3px 0 #1A1815;font-size:20px;min-height:44px;border-radius:12px}
+.board{grid-auto-columns:minmax(230px,1fr)!important;gap:14px!important}
+.col{background:rgba(247,241,228,.55)!important;border:2px solid rgba(26,24,21,.14);border-radius:18px!important;padding:12px!important}
+.col h3{font-size:21px!important;align-items:center}.col h3 span{background:#1A1815;color:#F7F1E4!important;border-radius:99px;padding:3px 9px;font-size:12.5px!important}
+.cc{border:2px solid #1A1815!important;border-left:8px solid var(--k,#999)!important;border-radius:14px!important;padding:13px!important;box-shadow:3px 3px 0 #1A1815;margin-bottom:10px!important}
+.cc b{font-size:17px!important}
+.tag{border:1.5px solid rgba(26,24,21,.22)}.tag.new{border-color:#FF5B1F}
+.pane>div{background:#E6D9BF!important;border-left:3px solid #1A1815}
+.card{border:2.5px solid #1A1815;border-radius:18px!important;box-shadow:4px 4px 0 #1A1815;background:#F7F1E4}
+.steps button{border-radius:99px!important;border:2px solid #1A1815!important}
+.x{border:2.5px solid #1A1815!important}
+.pane .btn{border:2px solid #1A1815;border-radius:12px}
+input[type=text],input[type=email],input[type=url],input[type=number],select,textarea{border-radius:12px!important;border-color:rgba(26,24,21,.3)!important}
+.fam{background:#F7F1E4;border:2.5px solid #1A1815;border-radius:16px;box-shadow:3px 3px 0 #1A1815;padding:12px 14px;margin-bottom:10px}
+</style><meta name="apple-mobile-web-app-title" content="TB Dashboard"><link rel="apple-touch-icon" href="/img/brand/threebeau-small.png">
 </head>
 <body>
 <div id="app"></div>
@@ -82,11 +131,11 @@ var S=null;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 function fresh(){if(!S)return Promise.reject(new Error('signin'));if(S.exp>Date.now()/1000+60)return Promise.resolve(S.at);
   return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})}).then(function(r){if(!r.ok)throw new Error('signin');return r.json()}).then(function(j){S={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Date.now()/1000+3600};localStorage.setItem(LS,JSON.stringify(S));return S.at})}
 function api(op,b){return fresh().then(function(t){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(Object.assign({op:op},b||{}))})}).then(function(r){return r.json().then(function(j){if(r.status===401){localStorage.removeItem(LS);S=null;login();throw new Error('signin')}if(!r.ok)throw new Error(j.message||j.error||'error');return j})})}
-function login(){$('#app').innerHTML='<div class="login"><div style="display:flex;gap:8px;align-items:center;font:900 24px Darker Grotesque">'+LEAF.replace('<svg','<svg width="22"')+'Three Beau</div><h2 style="margin-top:14px">Your dashboard</h2><p class="note" style="margin-top:8px">We’ll email a sign-in link. No password needed.</p><label class="f" for="em">Email</label><input type="email" id="em" value="hello@threebeau.com" autocomplete="email"><button class="btn" id="go" style="margin-top:12px;width:100%">Email me a sign-in link</button><p class="note" id="msg" style="margin-top:10px">'+esc(window.__err||'')+'</p></div>';
+function login(){$('#app').innerHTML='<div class="login2"><div class="lg-card"><div class="lg-brand"><span class="lg-tile">'+LEAF+'</span><b>three<br>beau</b></div><p class="lg-k">Owner dashboard</p><h1>Every client and every heaps family, in one place.</h1><p class="lg-sub">Only you and Travis use this page. Clients never see it. They each get their own Client Hub link.</p><label class="f" for="em">Your email</label><input type="email" id="em" value="hello@threebeau.com" autocomplete="email"><button class="btn big" id="go">Email me a sign-in link</button><p class="note" id="msg" style="margin-top:10px">'+esc(window.__err||'')+'</p><ul class="lg-how"><li><b>1</b>Tap the link in your email</li><li><b>2</b>You stay signed in on this device</li><li><b>3</b>On your phone: Share, then Add to Home Screen</li></ul></div></div>';
   $('#go').onclick=function(){var e=$('#em').value.trim();$('#go').disabled=true;fetch(SB+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:e,create_user:true})}).then(function(r){$('#msg').textContent=r.ok?'Check '+e+' for your sign-in link. It works once, for about an hour.':'That didn’t send. Wait a minute and try again.';$('#go').disabled=false})}}
 var V={tab:'clients',kind:'all',data:null};
-function shell(){$('#app').innerHTML='<div class="top"><span class="mk">'+LEAF+'Dashboard</span><div class="tabs"><button data-tab="clients">Three Beau clients</button><button data-tab="heaps">heaps families</button></div><button class="out" id="so">Sign out</button></div><div class="wrap" id="w"></div>';
-  $$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===V.tab);b.onclick=function(){V.tab=b.dataset.tab;shell()}});
+function shell(){$('#app').innerHTML='<div class="top2"><div class="tb"><span class="mk2"><span class="lg-tile sm">'+LEAF+'</span><b>three beau</b><i>dashboard</i></span><button class="out" id="so">Sign out</button></div><div class="tabs2"><button data-tab="clients"><span>Clients</span></button><button data-tab="heaps"><span>heaps families</span></button></div></div><div class="wrap"><div class="hello"><h1>'+(function(){var h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'})()+'</h1><p>'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</p></div><div id="w"></div></div>';
+  $$('.tabs2 button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===V.tab);b.onclick=function(){V.tab=b.dataset.tab;shell()}});
   $('#so').onclick=function(){localStorage.removeItem(LS);S=null;login()};
   if(V.tab==='clients')clients();else heaps()}
 function clients(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api('list').then(function(j){V.data=j;var cs=j.clients.filter(function(c){return !c.archived&&(V.kind==='all'||c.kind===V.kind)});
