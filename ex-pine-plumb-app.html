@@ -123,7 +123,7 @@ form.f input,form.f select,form.f textarea{font:400 16px Archivo;padding:12px;bo
 .ad-row .t small{display:block;font-weight:400;opacity:.65;font-size:12px;margin-top:2px}
 .ad-pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;background:var(--pillbg,rgba(0,0,0,.07));white-space:nowrap}
 .ad-pill.go{background:var(--a);color:var(--aink,#fff)}
-.ad-chk{width:24px;height:24px;border-radius:8px;border:2px solid var(--p);flex:none;display:grid;place-items:center;cursor:pointer;transition:.15s}
+.ad-row:has(.ad-chk){cursor:pointer;user-select:none;-webkit-user-select:none}.ad-nav{z-index:20}.ad-chk{width:24px;height:24px;border-radius:8px;border:2px solid var(--p);flex:none;display:grid;place-items:center;cursor:pointer;transition:.15s}
 .ad-chk.on{background:var(--p)}
 .ad-chk.on:after{content:"";width:9px;height:5px;border:2.5px solid var(--pink2,#fff);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .ad-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
@@ -358,7 +358,7 @@ function go(d){show(KEYS[(cur+d+KEYS.length)%KEYS.length])}
 document.getElementById('adX').onclick=close;document.getElementById('adN').onclick=()=>go(1);document.getElementById('adP').onclick=()=>go(-1);
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 let tt,CUR=null;function toast(m){const t=(CUR||document).querySelector('.ad-toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-function H(e){const scr=e.currentTarget;CUR=scr;const c=e.target.closest('.ad-chk');if(c){c.classList.toggle('on');c.setAttribute('aria-checked',c.classList.contains('on'));const box=c.closest('[data-count]');if(box)scr.querySelector('#'+box.dataset.count).textContent=box.querySelectorAll('.ad-chk.on').length;return}
+function H(e){const scr=e.currentTarget;CUR=scr;const c=e.target.closest('.ad-chk')||((e.target.closest('.ad-row')&&!e.target.closest('button,a,[data-toast],.ad-pill'))?e.target.closest('.ad-row').querySelector('.ad-chk'):null);if(c){c.classList.toggle('on');c.setAttribute('aria-checked',c.classList.contains('on'));const box=c.closest('[data-count]');if(box)scr.querySelector('#'+box.dataset.count).textContent=box.querySelectorAll('.ad-chk.on').length;return}
  const ch=e.target.closest('.ad-chip');if(ch){ch.parentNode.querySelectorAll('.ad-chip').forEach(x=>x.classList.remove('sel'));ch.classList.add('sel');return}
  const b=e.target.closest('[data-add]');if(b){const m=scr.querySelector('#adMin');m.textContent=+m.textContent+ +b.dataset.add;toast('Nice! 15 minutes logged');return}
  const mo=e.target.closest('[data-mvopen]');if(mo){const r=mo.closest('li').querySelector('.hk-mv');r.hidden=!r.hidden;return}
@@ -367,7 +367,7 @@ function H(e){const scr=e.currentTarget;CUR=scr;const c=e.target.closest('.ad-ch
  const cr=e.target.closest('[data-crew]');if(cr){const b=scr.querySelector('#hcCrew');const n=Math.max(1,Math.min(12,+b.textContent+ +cr.dataset.crew));b.textContent=n;scr.querySelectorAll('.hc-q').forEach(q=>{const u=q.dataset.u;q.textContent=+(q.dataset.base*n/5).toFixed(1)+' '+u});return}
  const tb=e.target.closest('[data-toast]');if(tb){toast(tb.dataset.toast);return}
  const tab=e.target.closest('.ad-tabs span');if(tab){toast('Demo: this screen is the star');}}
-scr.addEventListener('click',H);
+scr.addEventListener('click',H);scr.addEventListener('mousedown',e=>{if(e.target.closest('.ad-chk'))e.preventDefault()});
 function K(e){if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('ad-chk')){e.preventDefault();e.target.click()}}scr.addEventListener('keydown',K);
 window.renderDemoInto=function(el,k){const a=A[k];el.setAttribute('style',a.v);if(REAL[k]){el.innerHTML=IFR(k);requestAnimationFrame(()=>FIT(el));return}el.innerHTML=`<div class="ad-sb"><span>9:41</span><span>●●● ▮</span></div><div class="ad-scroll"><div class="ad-hd">${a.logo}<div><b>${a.brand[0]}</b><small>${a.brand[1]}</small></div></div>${a.body()}<p class="ad-copy">© ${new Date().getFullYear()} ${a.n.indexOf('heaps')>-1||a.n.indexOf('by heaps')>-1?'Three Beau · heaps':(a.client?a.client+' · App by Three Beau':'Three Beau')}</p></div>${TABS(a.tabs)}<div class="ad-toast"></div>`;if(!el._h){el.addEventListener('click',H);el.addEventListener('keydown',K);el._h=1}};
 document.querySelectorAll('[data-inline-demo]').forEach(el=>window.renderDemoInto(el,el.dataset.inlineDemo));
