@@ -1,5 +1,5 @@
 // heaps of good: works offline once it's on your phone.
-const V='hog-v1';
+const V='hog-v2';
 const CORE=['/heaps-give','/heaps-give?app=1','/img/hero-good-d.webp','/img/brand/apps/good-192.png','/img/brand/apps/good-512.png','/img/brand/heaps-small.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hog-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
