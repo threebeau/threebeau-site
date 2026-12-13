@@ -1,0 +1,18 @@
+{
+  "name": "heaps of good",
+  "short_name": "heaps of good",
+  "description": "Small, kind things you can do for someone else, from your kitchen table, your backyard or your corner of Central Oregon.",
+  "id": "/heaps-give",
+  "start_url": "/heaps-give?app=1",
+  "scope": "/heaps-give",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3E4",
+  "theme_color": "#FBF3E4",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    {"src": "/img/brand/apps/good-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/img/brand/apps/good-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/img/brand/apps/good-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
