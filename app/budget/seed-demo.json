@@ -1,1 +1,302 @@
-{"family": {"name": "Parker"}, "people": [{"id": "p-jamie", "name": "Jamie"}, {"id": "p-sam", "name": "Sam"}], "cats": [{"name": "Groceries", "emoji": "🥑", "target": 0}, {"name": "Household", "emoji": "🧻", "target": 0}, {"name": "Kids", "emoji": "🧸", "target": 0, "kidsOnly": true}, {"name": "Eating out", "emoji": "🌮", "target": 0}, {"name": "Gas", "emoji": "⛽", "target": 0}, {"name": "Fun", "emoji": "🎟️", "target": 0}], "goals": []}
+{
+ "family": {
+  "name": "Parker"
+ },
+ "people": [
+  {
+   "id": "p-jamie",
+   "name": "Jamie",
+   "bday": "1987-03-14"
+  },
+  {
+   "id": "p-sam",
+   "name": "Sam",
+   "bday": "1986-08-02"
+  },
+  {
+   "id": "p-maya",
+   "name": "Maya",
+   "bday": "2014-06-20"
+  },
+  {
+   "id": "p-leo",
+   "name": "Leo",
+   "bday": "2018-04-12"
+  },
+  {
+   "id": "p-ava",
+   "name": "Ava",
+   "bday": "2021-09-03"
+  }
+ ],
+ "cats": [
+  {
+   "name": "Groceries",
+   "emoji": "🥑",
+   "target": 1100
+  },
+  {
+   "name": "Household",
+   "emoji": "🧻",
+   "target": 180
+  },
+  {
+   "name": "Kids",
+   "emoji": "🧸",
+   "target": 250,
+   "kidsOnly": true
+  },
+  {
+   "name": "Eating out",
+   "emoji": "🌮",
+   "target": 220
+  },
+  {
+   "name": "Gas",
+   "emoji": "⛽",
+   "target": 260
+  },
+  {
+   "name": "Fun",
+   "emoji": "🎟️",
+   "target": 150
+  },
+  {
+   "name": "Pets",
+   "emoji": "🐾",
+   "target": 90
+  },
+  {
+   "name": "Gifts",
+   "emoji": "🎁",
+   "target": 300
+  }
+ ],
+ "goals": [
+  {
+   "id": "g-maui",
+   "name": "Maui trip",
+   "target": 4500,
+   "saved": 3150
+  },
+  {
+   "id": "g-rainy",
+   "name": "Rainy-day fund",
+   "target": 5000,
+   "saved": 2200
+  },
+  {
+   "id": "g-bikes",
+   "name": "New bikes for the kids",
+   "target": 600,
+   "saved": 180
+  }
+ ],
+ "pets": [
+  {
+   "id": "pet-biscuit",
+   "name": "Biscuit",
+   "kind": "Dog",
+   "note": "Purina Pro Plan, Dr. Lee at Coast Vet, flea pill monthly"
+  }
+ ],
+ "tx": [
+  {
+   "amount": 186.42,
+   "cat": "Groceries",
+   "note": "Costco run",
+   "ago": 11
+  },
+  {
+   "amount": 64.18,
+   "cat": "Gas",
+   "note": "Fill up",
+   "ago": 10
+  },
+  {
+   "amount": 42.5,
+   "cat": "Eating out",
+   "note": "Pizza night",
+   "ago": 9
+  },
+  {
+   "amount": 38.9,
+   "cat": "Kids",
+   "note": "Ski lesson snacks",
+   "ago": 9,
+   "who": "Leo"
+  },
+  {
+   "amount": 124.37,
+   "cat": "Groceries",
+   "note": "Safeway",
+   "ago": 8
+  },
+  {
+   "amount": 27.99,
+   "cat": "Household",
+   "note": "Target",
+   "ago": 7
+  },
+  {
+   "amount": 58.0,
+   "cat": "Gifts",
+   "note": "Teacher gifts",
+   "ago": 6
+  },
+  {
+   "amount": 46.12,
+   "cat": "Pets",
+   "note": "Biscuit's food",
+   "ago": 6
+  },
+  {
+   "amount": 71.4,
+   "cat": "Gas",
+   "note": "Fill up",
+   "ago": 5
+  },
+  {
+   "amount": 96.8,
+   "cat": "Groceries",
+   "note": "Newport Market",
+   "ago": 4
+  },
+  {
+   "amount": 24.0,
+   "cat": "Fun",
+   "note": "Movie matinee",
+   "ago": 3
+  },
+  {
+   "amount": 85.0,
+   "cat": "Gifts",
+   "note": "Grandma's present",
+   "ago": 3
+  },
+  {
+   "amount": 31.25,
+   "cat": "Eating out",
+   "note": "Bagels after practice",
+   "ago": 2
+  },
+  {
+   "amount": 55.0,
+   "cat": "Kids",
+   "note": "Maya's art class",
+   "ago": 2,
+   "who": "Maya"
+  },
+  {
+   "amount": 142.66,
+   "cat": "Groceries",
+   "note": "Trader Joe's",
+   "ago": 1
+  },
+  {
+   "amount": 18.75,
+   "cat": "Household",
+   "note": "Lightbulbs",
+   "ago": 1
+  },
+  {
+   "amount": 12.5,
+   "cat": "Kids",
+   "note": "Book fair",
+   "ago": 0,
+   "who": "Ava"
+  }
+ ],
+ "bills": [
+  {
+   "id": "bl-mort",
+   "name": "Mortgage",
+   "amt": 2150,
+   "day": 1,
+   "auto": true,
+   "kind": "House"
+  },
+  {
+   "id": "bl-car",
+   "name": "Car payment",
+   "amt": 389,
+   "day": 5,
+   "auto": true,
+   "kind": "Car"
+  },
+  {
+   "id": "bl-power",
+   "name": "Pacific Power",
+   "amt": 142,
+   "day": 8,
+   "kind": "Utilities"
+  },
+  {
+   "id": "bl-net",
+   "name": "Internet",
+   "amt": 70,
+   "day": 15,
+   "kind": "Phone & internet"
+  },
+  {
+   "id": "bl-phone",
+   "name": "Phones",
+   "amt": 95,
+   "day": 20,
+   "kind": "Phone & internet"
+  },
+  {
+   "id": "bl-netflix",
+   "name": "Netflix",
+   "amt": 15.49,
+   "day": 12,
+   "auto": true,
+   "kind": "Subscriptions"
+  },
+  {
+   "id": "bl-ins",
+   "name": "Car insurance",
+   "amt": 118,
+   "day": 22,
+   "kind": "Insurance"
+  }
+ ],
+ "paidBills": [
+  "bl-power"
+ ],
+ "kids": [
+  {
+   "id": "p-maya",
+   "jars": {
+    "spend": 18,
+    "save": 42,
+    "share": 6
+   },
+   "goal": "Art supplies kit",
+   "goalAmt": 60,
+   "allowance": 8
+  },
+  {
+   "id": "p-leo",
+   "jars": {
+    "spend": 9,
+    "save": 23,
+    "share": 4
+   },
+   "goal": "Lego set",
+   "goalAmt": 40,
+   "allowance": 5
+  },
+  {
+   "id": "p-ava",
+   "jars": {
+    "spend": 4,
+    "save": 7,
+    "share": 2
+   },
+   "goal": "Stuffed fox",
+   "goalAmt": 15,
+   "allowance": 3
+  }
+ ]
+}

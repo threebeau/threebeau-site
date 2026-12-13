@@ -5,11 +5,28 @@
  "people": [
   {
    "id": "p-jamie",
-   "name": "Jamie"
+   "name": "Jamie",
+   "bday": "1987-03-14"
   },
   {
    "id": "p-sam",
-   "name": "Sam"
+   "name": "Sam",
+   "bday": "1986-08-02"
+  },
+  {
+   "id": "p-maya",
+   "name": "Maya",
+   "bday": "2014-06-20"
+  },
+  {
+   "id": "p-leo",
+   "name": "Leo",
+   "bday": "2018-04-12"
+  },
+  {
+   "id": "p-ava",
+   "name": "Ava",
+   "bday": "2021-09-03"
   }
  ],
  "stores": [
@@ -644,10 +661,10 @@
    "store": "Costco"
   },
   {
-   "name": "Frozen broccoli",
+   "name": "Broccoli",
    "qty": 1,
    "low": 1,
-   "place": "Freezer",
+   "place": "Fridge",
    "store": "Costco"
   },
   {
@@ -712,33 +729,92 @@
    "low": 0,
    "place": "Pantry",
    "store": "Costco"
+  },
+  {
+   "name": "Dog food (Purina Pro Plan)",
+   "qty": "Half a bag",
+   "low": false,
+   "place": "Pets",
+   "store": "Groceries"
   }
  ],
  "week": [
   {
-   "d": "r-tacos",
-   "b": "r-oats"
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-tacos"
   },
   {
-   "d": "r-sheetpan",
-   "l": "r-wraps"
+   "b": "r-pancakes",
+   "l": "r-wraps",
+   "d": "r-sheetpan"
   },
   {
+   "b": "r-oats",
+   "l": "r-wraps",
    "d": "r-pasta"
   },
   {
-   "d": "r-chili",
-   "b": "r-pancakes"
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-chili"
   },
   {
+   "b": "r-pancakes",
+   "l": "r-wraps",
    "d": "r-pizza"
   },
   {
-   "b": "r-pancakes"
+   "b": "r-pancakes",
+   "l": "r-wraps",
+   "d": "r-tacos"
   },
   {
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-sheetpan"
+  },
+  {
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-chili"
+  },
+  {
+   "b": "r-pancakes",
+   "l": "r-wraps",
+   "d": "r-pasta"
+  },
+  {
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-sheetpan"
+  },
+  {
+   "b": "r-oats",
+   "l": "r-wraps",
+   "d": "r-tacos"
+  },
+  {
+   "b": "r-pancakes",
+   "l": "r-wraps",
+   "d": "r-pizza"
+  },
+  {
+   "b": "r-pancakes",
+   "d": "r-chili"
+  },
+  {
+   "b": "r-oats",
    "d": "r-sheetpan"
   }
  ],
- "recipeVersion": 2
+ "recipeVersion": 2,
+ "pets": [
+  {
+   "id": "pet-biscuit",
+   "name": "Biscuit",
+   "kind": "Dog",
+   "note": "Purina Pro Plan, Dr. Lee at Coast Vet, flea pill monthly"
+  }
+ ]
 }

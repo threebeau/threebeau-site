@@ -30,6 +30,12 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     (d.cats || []).filter(c => !c.kidsOnly || U.hasKids()).forEach((c, i) => { const r = Object.assign({ sort: i }, c); delete r.kidsOnly; H.put('b.cats', r); });
     (d.goals || []).forEach(g => H.put('b.goals', g));
     (d.bizcats ? H.setting('b.settings', { bizcats: d.bizcats }) : 0);
+    // sample month (demo data): spending is placed relative to today so the month always looks lived-in
+    const t0 = U.today(), m0 = new Date(t0.getFullYear(), t0.getMonth(), 1), ago = n => { const x = new Date(t0); x.setDate(t0.getDate() - (+n || 0)); return U.iso(x < m0 ? m0 : x); };
+    (d.tx || []).forEach(x => H.put('b.tx', { amount: +x.amount, cat: x.cat, note: x.note || '', who: x.who || '', date: ago(x.ago) }));
+    (d.bills || []).forEach(x => H.put('b.bills', x));
+    (d.paidBills || []).forEach(id => H.put('b.paid', { id: id + '|' + U.iso(t0).slice(0, 7), at: U.iso(t0) }));
+    (d.kids || []).forEach(k => H.put('b.kids', k));
   };
   const has = await H.start({ seed: async h => { if (!h.list('b.cats').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) seed(await r.json()); } catch (e) { } } } });
   if (!has && !H.list('b.cats').length) { try { const r = await fetch('seed.json'); if (r.ok) seed(await r.json()); } catch (e) { } }
