@@ -36,7 +36,13 @@
 .sp{flex-wrap:wrap}
 .pill .ct{background:var(--a);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:2px}.pill.on .ct{background:#fff;color:var(--ink)}
 .ghostp{border-style:dashed;opacity:.75}
-.jnow{background:#3D7A3A!important}.li .gr{font-size:17px}.prc{flex:none;border:0;background:color-mix(in srgb,var(--a) 12%,#fff);color:var(--ink);font:700 14px Fredoka,sans-serif;border-radius:99px;padding:6px 10px;min-width:44px}.prc.none{background:none;opacity:.35;font-weight:600}.li.done .prc{opacity:.6}
+.jnow{background:#3D7A3A!important}
+.kd-prep{margin-top:10px;background:#ECF0FF;border:2px solid #5B6FD6;border-radius:16px;padding:8px 10px 6px;box-shadow:3px 3px 0 #5B6FD6}
+.kd-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;background:none;border:0;padding:2px 2px 6px;color:#2E3B8F;font:inherit;text-align:left;cursor:pointer}.kd-ph b{font:700 15px Fredoka,sans-serif}.kd-ph small{font-weight:600;opacity:.75;flex:none}
+.kd-pt{display:flex;gap:9px;align-items:flex-start;width:100%;background:none;border:0;border-top:1.5px solid #D3DAFA;padding:8px 2px;text-align:left;color:var(--ink);font:500 14.5px/1.35 "Hanken Grotesk",sans-serif;cursor:pointer}
+.kd-pt>i{flex:none;width:20px;height:20px;border-radius:6px;border:2.5px solid #5B6FD6;background:#fff;margin-top:1px}.kd-pt.done>i{background:#5B6FD6;position:relative}.kd-pt.done>i:after{content:"\2713";position:absolute;inset:0;color:#fff;font:800 12px/16px sans-serif;text-align:center}
+.kd-pt.done span{opacity:.45;text-decoration:line-through}.kd-pt small{display:block;opacity:.7;font-size:13px;margin-top:2px}.kd-pt b{font-weight:700}
+.kd-st{font-style:normal;font:700 11.5px Fredoka,sans-serif;background:#F6E7CF;color:#7A4E1B;border-radius:99px;padding:1px 7px;white-space:nowrap}.li .gr{font-size:17px}.prc{flex:none;border:0;background:color-mix(in srgb,var(--a) 12%,#fff);color:var(--ink);font:700 14px Fredoka,sans-serif;border-radius:99px;padding:6px 10px;min-width:44px}.prc.none{background:none;opacity:.35;font-weight:600}.li.done .prc{opacity:.6}
 .ktot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 8px;font-size:14.5px}.ktot b{font:700 17px Fredoka,sans-serif}.ktot small{opacity:.6}
 .sck .gr{min-width:0}.hn{display:flex;flex:none;border:2px solid var(--ink);border-radius:99px;overflow:hidden}.hn button{border:0;background:#fff;font:600 13.5px Fredoka,sans-serif;padding:8px 11px;color:var(--ink)}.hn button.on{background:var(--ink);color:#fff}.hn button.on.need{background:var(--a)}
 .ix{background:none;border:0;font-size:22px;line-height:1;opacity:.35;padding:6px 8px;color:inherit}.ix:hover{opacity:.8}
@@ -639,6 +645,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         ${evOn(di).map(ev => `<button class="kd-ev" data-ev="${ev.id}">${ev.icon || '\u2728'} ${esc(ev.title)}${ev.every != null ? '<small>weekly</small>' : ''}</button>`).join('')}
         ${din.length ? din.map(x => `<button class="kd-din" data-meal="${x.id}">${nm(x)}</button>`).join('') : `<button class="kd-add" data-plan="${di}|d">+ Plan dinner</button>`}
         <div class="kd-sm">${[['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack']].map(([sl, n]) => { const ms = mealsOn(di).filter(x => x.slot === sl); return ms.length ? ms.map(x => `<button class="kd-chip" data-meal="${x.id}"><small>${n}</small>${nm(x)}</button>`).join('') : `<button class="kd-chip ghost" data-plan="${di}|${sl}">+ ${n}</button>`; }).join('')}</div>
+        ${H.list('k.days').filter(pl => pl.date === di && (pl.timeline || []).length).map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline, left = tl.filter((_, j) => !dn.has(j)).length;
+          return `<div class="kd-prep"><button class="kd-ph" data-dayplan="${pl.id}"><b>\u{1F963} ${esc(pl.title || 'Prep')}</b><small>${left ? left + ' to do' : 'All done \u2713'}</small></button>${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); return `<button class="kd-pt${dn.has(j) ? ' done' : ''}" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}"><i aria-hidden="true"></i><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}</span></button>`; }).join('')}</div>`; }).join('')}
       </div></section>`;
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
@@ -658,6 +666,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const w = e.target.closest('[data-wk]'); if (w) { wkOff += +w.dataset.wk; return app.rerender(); }
       const p = e.target.closest('[data-plan]'); if (p) return planSheet(...p.dataset.plan.split('|'));
       const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('k.meals', ml.dataset.meal));
+      const pt = e.target.closest('[data-pt]'); if (pt) { const [pid, j] = pt.dataset.pt.split('|'), pl = H.get('k.days', pid); if (!pl) return; const dn = new Set(pl.done || []); dn.has(+j) ? dn.delete(+j) : dn.add(+j); HJoy.tick(pt); H.put('k.days', { id: pid, done: [...dn] }); return; }
+      const dpb = e.target.closest('[data-dayplan]'); if (dpb) return daySheet(H.get('k.days', dpb.dataset.dayplan));
       if (e.target.closest('#prw')) return printWeek(mon);
       if (e.target.id === 'wl') { const ents = []; for (let k = 0; k < 7; k++) { const di = U.iso(addDays(mon, k)); if (wkOff === 0 && U.pd(di) < U.today()) continue; mealsOn(di).forEach(x => { const r = rec(x.recipe); ents.push(r ? { r } : { text: x.text, from: x.text }); }); } return shopReview('Shopping for ' + (wkOff === 0 ? 'the rest of this week' : 'that week'), ents); }
     };
