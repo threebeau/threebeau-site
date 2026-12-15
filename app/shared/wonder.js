@@ -309,8 +309,8 @@
       if (e.target.closest('[data-wrc]')) return goodSheet(key);
       const t = e.target.closest('[data-wt]'); if (t) return tools[+t.dataset.wt][2](key);
     };
-    const jn = [...m.querySelectorAll('.jnow')].find(x => !x.closest('.exbar, .tourc, [hidden]') && getComputedStyle(x).display !== 'none');
-    if (jn) jn.after(el); else { const ncb = m.querySelector('.ncb'); ncb ? ncb.after(el) : m.prepend(el); }
+    // A small extra at the very end of the screen, never ahead of the app's own content.
+    el.style.marginTop = '28px'; m.append(el);
   }
   function settingsHTML() { return `<div class="card soft"><label class="fld ck" style="margin:0"><input type="checkbox" id="wndon" ${on() ? 'checked' : ''}><span><b>Wonder and good things</b><br><small style="opacity:.75">A daily wonder, your Good Things jar and the little joy tools in every heaps app.</small></span></label></div>`; }
   function settingsWire(s) { const c = s.querySelector('#wndon'); if (c) c.onchange = () => { H.setting('fam.joy', { off: !c.checked }); U().toast(c.checked ? 'Wonder is on ✨' : 'Wonder is off'); }; }
