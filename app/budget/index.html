@@ -22,6 +22,8 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
 .stmv{display:flex;flex-direction:column;gap:2px;flex:none}.stmv .ib{width:34px;height:30px;font-size:16px}
 .nxt{background:#fff;--sh:#4A86C5}.nxr{gap:10px}.nxr .btn{flex:none;min-width:72px;min-height:42px}.nxr .stt b{font-family:Fredoka,sans-serif}
 .cal .hs:after{content:'';width:7px;height:7px;border-radius:50%;background:#4A86C5;margin-top:2px}
+.owe{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;background:#fff;border:2.5px dashed var(--ks,#E8B64C);border-radius:16px;padding:10px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.owe small{display:block;font:600 12.5px "Hanken Grotesk",sans-serif;opacity:.7}.owe b{font:700 24px Fredoka,sans-serif;color:#B23A17}.owe-r{font-size:13px;opacity:.75;text-align:right}.owe0{margin-top:10px;width:100%}
+.owet{background:#FFF1CC;--sh:#E8957F}.owet small{display:block;font-weight:600;opacity:.7}.owet b{font-size:20px}
 details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10px 2px;opacity:.75}
 </style><script src="icons.js?v=1796961755"></script>
 </head><body>
@@ -46,6 +48,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     (d.paidBills || []).forEach(id => H.put('b.paid', { id: id + '|' + U.iso(t0).slice(0, 7), at: U.iso(t0) }));
     (d.kids || []).forEach(k => H.put('b.kids', k));
     (d.debts || []).forEach(x => H.put('b.debts', x));
+    (d.owe || []).forEach(x => { const r = Object.assign({ paid: '' }, x); r.date = U.iso(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - (+x.ago || 0), 12)); delete r.ago; H.put('b.owe', r); });
     const inD = n => { const x = new Date(t0); x.setDate(t0.getDate() + (+n || 0)); return U.iso(x); };
     (d.paychecks || []).forEach(p => { const r = Object.assign({}, p); if (r.startIn != null) { r.start = inD(r.startIn); delete r.startIn; } H.put('b.paychecks', r); });
     (d.steps || []).forEach((x, i) => { const r = Object.assign({ status: 'upcoming', note: '', doneAt: '', sort: i }, x); r.date = inD(x.in); delete r.in; if (r.status === 'done') r.doneAt = r.date; H.put('b.steps', r); });
@@ -133,6 +136,8 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     upSteps().forEach(s => { const n = daysTo(s.date), k = STK[s.kind] || STK.other, w = stepWhat(s);
       if (n >= 0 && n <= 3) items.push({ key: 'stp' + s.id + s.date, kick: n === 0 ? 'Plan step today' : 'Plan step in ' + n + ' day' + (n > 1 ? 's' : ''), icon: k[1], title: w + ' ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'), body: $$(s.amt || 0) + (s.note && s.kind !== 'other' ? ' · ' + s.note : '') + '. Tap Done once it’s handled.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] });
       else if (n < 0 && n >= -7) items.push({ key: 'stl' + s.id + s.date, kick: 'Did this happen?', icon: k[1], title: w + ' ' + $$(s.amt || 0) + ' was planned for ' + U.pd(s.date).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Check it off, or skip it, so the plan stays right.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] }); });
+    { const kp = nextKidPayday(), kn = daysTo(kp), ow = oweKids().map(k => [k, oweTot(k.id)]).filter(x => x[1] > 0), ot = ow.reduce((a, x) => a + x[1], 0);
+      if (ot > 0 && kn <= 1) items.push({ key: 'kpay' + kp, kick: kn === 0 ? 'Kid payday' : 'Kid payday tomorrow', icon: '\u{1F3E7}', title: 'You owe the kids ' + $$(ot), body: ow.map(([k, v]) => k.name + ' ' + $$(v)).join(', ') + '. Grab that much cash on the ATM run.', acts: [{ t: 'Pay them', fn: () => ow.length === 1 ? oweSheet(ow[0][0].id) : app.go('kids') }] }); }
     const byC = {}; tx(cm).forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), left = dim - t.getDate();
     cats().filter(c => c.target && (byC[c.name] || 0) / c.target > .85).slice(0, 1).forEach(c => { const over = (byC[c.name] || 0) > c.target; items.push({ key: 'hot' + c.id + cm, icon: '\u{1F4B2}', title: c.name + (over ? ' is over for the month' : ' is close to the limit'), body: $$(byC[c.name] || 0) + ' of ' + $$(c.target) + (left ? ' with ' + left + ' days to go.' : '.'), acts: [{ t: 'See ' + c.name, fn: () => txSheet({ cat: c.name }) }] }); });
@@ -777,11 +782,61 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
 
   }
 
+  // ---------- WHAT WE OWE THE KIDS (IOUs, paid on kid paydays) ----------
+  const oweOpen = id => H.list('b.owe').filter(x => x.kid === id && !x.paid).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const oweTot = id => Math.round(oweOpen(id).reduce((a, x) => a + (+x.amt || 0), 0) * 100) / 100;
+  const kidPaydays = () => { const d = H.setting('b.settings').kidPaydays; return Array.isArray(d) && d.length ? d.map(Number).filter(n => n >= 1 && n <= 31).sort((a, b) => a - b) : [1, 15]; };
+  function nextKidPayday() { const t = U.today(); for (let i = 0; i < 62; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i, 12), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); if (kidPaydays().some(n => Math.min(n, dim) === d.getDate())) return U.iso(d); } return U.iso(t); }
+  const payTxtKid = iso => { const n = daysTo(iso); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : U.pd(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  const oweKids = () => U.people().filter(p => { const a = U.age(p); return a != null && a < 18; });
+  // Pay oldest first. A partial payment splits the IOU it lands on.
+  function owePay(id, amount, toJar) {
+    let left = Math.round(amount * 100) / 100; const td = U.iso(U.today()), undo = [];
+    for (const x of oweOpen(id)) { if (left <= 0) break; const a = +x.amt || 0;
+      if (left >= a - .001) { undo.push(Object.assign({}, x)); H.put('b.owe', { id: x.id, paid: td }); left = Math.round((left - a) * 100) / 100; }
+      else { undo.push(Object.assign({}, x)); H.put('b.owe', { id: x.id, amt: Math.round((a - left) * 100) / 100 }); const nid = H.put('b.owe', { kid: id, date: x.date, amt: left, note: x.note, paid: td, part: x.id }).id; undo.push({ id: nid, _new: 1 }); left = 0; } }
+    const paid = Math.round((amount - Math.max(0, left)) * 100) / 100; let K0 = null;
+    if (toJar !== false && paid > 0) { const K = H.get('b.kids', id) || { id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 }; K0 = JSON.parse(JSON.stringify(K)); const up = Object.assign({}, K, { jars: Object.assign({}, K.jars), log: (K.log || []).concat([{ t: Date.now(), d: td, amt: paid, src: 'IOU paid', jar: toJar || '' }]).slice(-60) }); if (toJar) up.jars[toJar] = (up.jars[toJar] || 0) + paid; H.put('b.kids', up); }
+    return { paid, undo: () => { undo.forEach(x => x._new ? H.del('b.owe', x.id) : H.put('b.owe', Object.assign(x, { paid: x.paid || '' }))); if (K0) H.put('b.kids', K0); } };
+  }
+  function oweBox(k) {
+    const t = oweTot(k.id), n = oweOpen(k.id).length;
+    return t > 0 ? `<button class="owe" data-owe="${k.id}"><span><small>We owe ${esc(k.name)}</small><b>${$$(t)}</b></span><span class="owe-r">${n} IOU${n > 1 ? 's' : ''} · payday ${esc(payTxtKid(nextKidPayday()))} ›</span></button>`
+      : `<button class="btn sm ghost owe0" data-oweadd="${k.id}">+ We owe ${esc(k.name)}</button>`;
+  }
+  function oweSheet(id, adding) {
+    const p = H.get('fam.people', id) || { name: 'them' }, a = U.age(p), open = oweOpen(id), tot = oweTot(id), hist = H.list('b.owe').filter(x => x.kid === id && x.paid).sort((x, y) => (y.paid || '').localeCompare(x.paid || '')).slice(0, 8);
+    const WHY = ['Didn’t have cash', 'Allowance', 'Chores', 'Borrowed from them', 'Birthday or gift money', 'Other'];
+    const jars = a != null && a <= 6 ? [['spend', 'Spend'], ['save', 'Save'], ['share', 'Share']] : a != null && a <= 11 ? [['spend', 'Spending money'], ['save', 'Saving']] : [];
+    U.sheet(`<p class="note" style="margin:0">Next payday ${esc(payTxtKid(nextKidPayday()))}</p><h2 style="margin-top:2px">We owe ${esc(p.name)} ${$$(tot)}</h2>
+      ${open.length ? `<div class="card soft">${open.map(x => `<div class="row"><div class="gr">${esc(x.note || 'IOU')}<small>${U.pd(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div><b>${$$(x.amt)}</b><button class="ib" data-odel="${x.id}" aria-label="Remove this IOU" style="width:34px;height:34px;font-size:14px">&#10005;</button></div>`).join('')}</div>` : '<p class="note">Nothing owed right now. \u{1F389}</p>'}
+      <details class="cart" ${adding || !open.length ? 'open' : ''} id="oadd"><summary>+ Add an IOU</summary><div class="grid2"><label class="fld"><span>How much?</span><input name="amt" inputmode="decimal" placeholder="$10"></label><label class="fld"><span>When</span><input type="date" name="date" value="${U.iso(U.today())}"></label></div>
+        <div class="chips" id="owy" style="margin-bottom:10px">${WHY.map((w, i) => `<button type="button" class="pill${i ? '' : ' on'}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><button class="btn w a" id="oav">Add IOU</button></details>
+      ${open.length ? `<div class="card" style="margin-top:12px;--sh:#E8B64C"><b class="f">Payday</b><p class="note" style="margin:4px 0 8px">Hand over the cash, then tap here. Pays the oldest IOUs first.</p>
+        <div class="add"><input id="opa" inputmode="decimal" value="${tot}"><button class="btn sm a" id="opg">Paid</button></div>
+        <label class="fld ck" style="margin-top:8px"><input type="checkbox" id="ojr" checked><span>Also add it to ${esc(p.name)}’s money</span></label>
+        ${jars.length ? `<div class="chips" id="ojar">${jars.map(([v, n], i) => `<button type="button" class="pill${i ? '' : ' on'}" data-j="${v}">${n}</button>`).join('')}</div>` : ''}</div>` : ''}
+      ${hist.length ? `<details class="cart"><summary>Paid back (${hist.length})</summary><div class="card soft">${hist.map(x => `<div class="row"><div class="gr">${esc(x.note || 'IOU')}<small>Paid ${U.pd(x.paid).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div><b>${$$(x.amt)}</b></div>`).join('')}</div></details>` : ''}
+      <p class="note" style="margin-top:10px">Kid paydays: the ${kidPaydays().map(ord).join(' and ')} of each month. <button class="btn ghost sm" id="opd" style="padding:3px 10px">Change</button></p>`, (s, close) => {
+      s.onclick = e => { const w = e.target.closest('#owy [data-w], #ojar [data-j]'); if (w) { w.parentNode.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === w)); }
+        const dl = e.target.closest('[data-odel]'); if (dl) { const keep = Object.assign({}, H.get('b.owe', dl.dataset.odel)); H.del('b.owe', keep.id); close(); U.toast('IOU removed', { act: 'Undo', fn: () => H.put('b.owe', Object.assign(keep, { _del: 0 })) }); } };
+      s.querySelector('#oav').onclick = () => { const f = U.form(s), v = num(f.amt); if (!v) return U.toast('Add the amount'); const w = s.querySelector('#owy .on'); const id2 = H.put('b.owe', { kid: id, amt: v, date: /^\d{4}-\d{2}-\d{2}$/.test(f.date || '') ? f.date : U.iso(U.today()), note: w ? w.dataset.w : '', paid: '' }).id; close(); U.toast('IOU: ' + $$(v) + ' for ' + p.name, { act: 'Undo', fn: () => H.del('b.owe', id2) }); };
+      const pg = s.querySelector('#opg'); if (pg) pg.onclick = () => { const v = num(s.querySelector('#opa').value); if (!v) return; const jb = s.querySelector('#ojar .on'), r = owePay(id, Math.min(v, tot), s.querySelector('#ojr').checked ? (jb ? jb.dataset.j : '') : false); close(); U.toast(r.paid >= tot - .001 ? p.name + ' is all paid up \u{1F389}' : $$(r.paid) + ' paid. ' + $$(oweTot(id)) + ' still owed.', { act: 'Undo', fn: r.undo }); };
+      s.querySelector('#opd').onclick = () => { close(); setTimeout(paydaySheet, 60); };
+    });
+  }
+  function paydaySheet() {
+    const d = kidPaydays();
+    U.sheet(`<h2>Kid paydays</h2><p class="note" style="margin-bottom:10px">The days you pay the kids what you owe them, like an ATM run. We remind you on the morning of each one.</p><div class="grid2"><label class="fld"><span>First payday</span><input name="a" inputmode="numeric" value="${d[0] || 1}"></label><label class="fld"><span>Second payday (optional)</span><input name="b" inputmode="numeric" value="${d[1] || ''}"></label></div><button class="btn w a" id="sv">Save</button>`, (s, close) => {
+      s.querySelector('#sv').onclick = () => { const f = U.form(s), L = [parseInt(f.a), parseInt(f.b)].filter(n => n >= 1 && n <= 31); H.setting('b.settings', { kidPaydays: L.length ? [...new Set(L)] : [1, 15] }); close(); };
+    });
+  }
   // ---------- KIDS ----------
   function kids(m) {
     const ks = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; }).sort((x, y) => (x.bday && y.bday) ? x.bday.localeCompare(y.bday) : U.age(y) - U.age(x));
     if (!ks.length) { m.innerHTML = `<div class="card hero"><h1>Kids get their own budget</h1><p>Add your kids and their birthdays under Settings &rarr; Your family. Each one gets a first budget made for their age.</p></div><button class="btn w" id="fm">Open Your family</button>`; m.querySelector('#fm').onclick = () => U.familySheet('budget'); return; }
-    let h = '';
+    const owed = ks.map(k => [k, oweTot(k.id)]).filter(x => x[1] > 0), oweAll = owed.reduce((a, x) => a + x[1], 0);
+    let h = oweAll ? `<div class="card owet"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span><small>Payday ${esc(payTxtKid(nextKidPayday()))}</small><b class="f">We owe the kids ${$$(oweAll)}</b></span><button class="btn ghost sm" id="opd2">Paydays</button></div><p class="note" style="margin:4px 0 0">${owed.map(([k, v]) => esc(k.name) + ' ' + $$(v)).join(' \u00B7 ')}. Grab that much cash on the ATM run.</p></div>` : '';
     ks.forEach(k => {
       const a = U.age(k), K = H.get('b.kids', k.id) || { id: k.id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 };
       const tot = K.jars.spend + K.jars.save + K.jars.share;
@@ -796,12 +851,15 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
         h += `<div class="row"><div class="gr">Paycheck or allowance</div><b>${$$(+K.income || 0)}</b></div>${extra ? `<div class="row"><div class="gr">Extra money this month<small>Babysitting, gifts, odd jobs</small></div><b>${$$(extra)}</b></div>` : ''}${lines.map(l => `<div class="row"><div class="gr">${esc(l[0])}</div><b>&minus;${$$(l[1])}</b></div>`).join('')}<div class="row"><div class="gr"><b class="f" style="color:var(--a)">${esc(K.goal || 'Savings')}</b></div><b class="f" style="color:var(--a)">${$$(inc - used)}</b></div>`;
       }
       const lg = (K.log || []).slice(-3).reverse();
+      h += oweBox(k);
       h += `<div class="grid2" style="margin-top:10px"><button class="btn sm a" data-kin="${k.id}">+ Money in</button><button class="btn sm ghost" data-kout="${k.id}">&minus; Spent some</button></div>${lg.length ? `<div style="margin-top:8px">${lg.map(x => `<div class="row" style="padding:6px 0;cursor:pointer" data-klog="${k.id}|${x.t || x.d + x.amt}" title="Tap to remove"><div class="gr">${esc(x.src)}<small>${U.pd(x.d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${x.jar && a <= 11 ? ' · ' + ({ spend: 'Spend', save: 'Save', share: 'Share' }[x.jar] || '') : ''}</small></div><b style="color:${x.amt < 0 ? '#B23A17' : 'var(--a)'}">${x.amt < 0 ? '&minus;' : '+'}${$$(Math.abs(x.amt))}</b></div>`).join('')}</div>` : ''}<button class="btn sm ghost" data-kset="${k.id}" style="margin-top:10px">Set up</button></div>`;
     });
     h += `<p class="note">You stay in charge. Sit down and track it together. No bank accounts or cards for kids, just tracking. It levels up on their birthday.</p>`;
     m.innerHTML = h;
     const getK = id => H.get('b.kids', id) || { id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 };
     m.onclick = e => {
+      const ow = e.target.closest('[data-owe],[data-oweadd]'); if (ow) return oweSheet(ow.dataset.owe || ow.dataset.oweadd, !!ow.dataset.oweadd);
+      if (e.target.id === 'opd2') return paydaySheet();
       const j = e.target.closest('[data-jar]'); if (j) { const [id, jar] = j.dataset.jar.split('|'); const K = getK(id); const jars = Object.assign({}, K.jars); jars[jar] = (jars[jar] || 0) + 1; H.put('b.kids', Object.assign({}, K, { jars })); return; }
       const ka = e.target.closest('[data-kadd]'); if (ka) { const [id, n] = ka.dataset.kadd.split('|'); const K = getK(id); const jars = Object.assign({}, K.jars); jars.save += +n; H.put('b.kids', Object.assign({}, K, { jars })); return; }
       const kpb = e.target.closest('[data-kp]'); if (kpb) return U.familySheet('budget', kpb.dataset.kp);

@@ -421,5 +421,28 @@
    "goal": "g-bikes",
    "what": "Move to New bikes for the kids"
   }
+ ],
+ "owe": [
+  {
+   "id": "ow-1",
+   "kid": "p-maya",
+   "amt": 10,
+   "note": "Didn’t have cash",
+   "ago": 3
+  },
+  {
+   "id": "ow-2",
+   "kid": "p-leo",
+   "amt": 4,
+   "note": "Borrowed from them",
+   "ago": 1
+  },
+  {
+   "id": "ow-3",
+   "kid": "p-maya",
+   "amt": 8,
+   "note": "Allowance",
+   "ago": 0
+  }
  ]
 }
