@@ -6,7 +6,7 @@
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const pd = s => { const [a, b, c] = String(s).split('-').map(Number); return new Date(a, b - 1, c); };
-  const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(+n || 0).toFixed(2).replace(/\.00$/, '');
+  const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(+n || 0).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const LOGO = (a, b) => `<svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="${a}"/><circle cx="34" cy="27" r="11" fill="${b}"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
 
   function age(p) { if (!p.bday) return p.age ?? null; const b = pd(p.bday), t = today(); let a = t.getFullYear() - b.getFullYear(); if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a--; return a; }

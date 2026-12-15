@@ -87,7 +87,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 </style></head><body>
 <script src="icons.js?v=1796961755"></script>
 <script src="../shared/sync.js?v=1797340000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1797330000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
+<script src="../shared/ui.js?v=1797350000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
@@ -892,7 +892,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   const pkey = t => String(t || '').toLowerCase().trim();
   const priceMem = t => { const m = (H.setting('k.prices') || {})[pkey(t)]; return m && +m.p > 0 ? m : null; };
   const priceOf = i => i.price != null && i.price !== '' ? +i.price : (priceMem(i.text) || {}).p || null;
-  const money2 = v => '$' + (+v || 0).toFixed(2).replace(/\.00$/, '');
+  const money2 = v => U.money(v);
   function priceSheet(i) {
     const m = priceMem(i.text), cur = i.price != null && i.price !== '' ? i.price : m ? m.p : '';
     U.sheet(`<h2 style="margin-top:0">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}</h2>
