@@ -1,7 +1,6 @@
 {
  "name": "heaps Campfire Crew",
  "short_name": "Campfire Crew",
- "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#F3E9D2",

@@ -107,11 +107,11 @@
     });
   }
   function settingsSheet(app) {
-    const link = location.origin + location.pathname + '#code=' + H.pretty();
+    const link = location.origin + location.pathname + '?code=' + H.pretty();
     sheet(`<h2>Settings</h2>
-      <div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.code ? H.pretty() : 'Not set up'}</p>
-      <p class="note">Anyone with this code can open your family's apps. Share it only with your household. It never leaves your phones, and we can't see your data.</p>
-      ${H.code ? '<button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button>' : ''}</div>
+      ${H.code ? `<div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.pretty()}</p>
+      <p class="note">Anyone with this code can open your family's apps. Share it only with your household. We can't see your data.</p>
+      <button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button></div>` : H.demo ? '' : codeCard()}
       ${window.HAPP_EXTRA && HAPP_EXTRA.key === app ? HAPP_EXTRA.html() : ''}
       ${H.code ? appsCard(app) : ''}
       ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">Free for 30 days, then $7.99/mo if you want them. Planning and typed recipes are free; photos and lookups use 1 of 100 a month. ${esc(HSmart.trialLine().startsWith('\u2728') ? '' : HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
@@ -125,11 +125,12 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       ${window.HAPP_PHOTOS && HAPP_PHOTOS.key === app ? '<button class="btn w ghost" id="pbk" style="margin-bottom:8px">Back up my photos</button><label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Put backed-up photos back<input type="file" id="prf" accept="image/*" multiple hidden></label>' : ''}
       ${H.code ? '<button class="btn w ghost" id="eml">Email me my link</button>' : ''}</div>
       <button class="btn w ghost" id="tw" style="margin-bottom:8px">Help &amp; feedback</button>
-      <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'This phone only', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
+      <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'Not connected to your family', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
       <details style="margin-top:14px"><summary class="note">Leave or delete</summary>
       <button class="btn w ghost sm" id="lv" style="margin-top:8px">Leave on this phone</button>
       <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
       if (window.HAPP_EXTRA && HAPP_EXTRA.key === app) HAPP_EXTRA.wire(s, close);
+      codeWire(s);
       const cp = s.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Invite link copied')); };
       s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { close(); addSheet(app, b.dataset.add); });
       s.querySelector('#fm').onclick = () => { close(); familySheet(app); };
@@ -142,7 +143,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       s.querySelector('#rf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0; close(); restoreConfirm(d, 'the backup from ' + (f.name.match(/\d{4}-\d\d-\d\d/) || ['that file'])[0]); } catch (x) { toast('That file isn\u2019t a heaps backup'); } };
       const pbk = s.querySelector('#pbk'); if (pbk) pbk.onclick = () => photoBackup();
       const prf = s.querySelector('#prf'); if (prf) prf.onchange = e => photoRestore([...e.target.files]);
-      const eml = s.querySelector('#eml'); if (eml) eml.onclick = () => { const link = location.origin + location.pathname + '#code=' + H.pretty(); location.href = 'mailto:?subject=' + encodeURIComponent('My heaps app link (keep this!)') + '&body=' + encodeURIComponent('This is the private link to our heaps apps. Open it on any phone to get everything back.\n\n' + link + '\n\nKeep this email. Anyone with the link can open our apps, so only share it with people in our house.'); };
+      const eml = s.querySelector('#eml'); if (eml) eml.onclick = () => { const link = location.origin + location.pathname + '?code=' + H.pretty(); location.href = 'mailto:?subject=' + encodeURIComponent('My heaps app link (keep this!)') + '&body=' + encodeURIComponent('This is the private link to our heaps apps. Open it on any phone to get everything back.\n\n' + link + '\n\nKeep this email. Anyone with the link can open our apps, so only share it with people in our house.'); };
       s.querySelector('#tw').onclick = () => { close(); sheet(`<h2>Help &amp; feedback</h2><p style="margin:0 0 8px">Have a question, an idea, or something acting up? Tell us what happened and which screen you were on. We&rsquo;ll email you back within one business day.</p><p class="note" style="margin:0 0 12px">Most fixes don&rsquo;t need anything from you. If we ever need to see your app to sort something out, we&rsquo;ll ask first and walk you through it.</p><label class="fld"><textarea name="t" rows="4" placeholder="What happened, and what screen were you on?"></textarea></label><button class="btn w a" id="go">Email us</button><p class="note" style="margin-top:8px;text-align:center">Opens your email app. Or write to hello@threebeau.com.</p>`, (s3, c3) => { s3.querySelector('#go').onclick = () => { const t = s3.querySelector('textarea').value.trim(); const fam = (H.setting('fam.info').name || ''), an = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby' }[app] || app; if (t) H.put('fam.requests', { app, text: t, at: new Date().toISOString(), status: 'new' }); location.href = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps ' + an + ' help' + (fam ? ' (' + fam + ')' : '')) + '&body=' + encodeURIComponent((t || '') + '\n\n---\nApp: heaps ' + an + '\nPhone: ' + navigator.userAgent.replace(/\).*$/, ')')); c3(); }; }); };
       s.querySelector('#lv').onclick = () => { if (confirmIn(s, 'Leave on this phone? Your family keeps everything.')) H.leave(); };
       s.querySelector('#del').onclick = () => { if (confirmIn(s, 'Delete every list, plan and note for your whole family? This cannot be undone.')) H.forget(); };
@@ -150,19 +151,43 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   }
   function confirmIn(s, msg) { const b = s.querySelector('[data-cf]'); if (b && b.dataset.cf === msg) return true; const p = document.createElement('p'); p.className = 'note'; p.dataset.cf = msg; p.style.color = '#B23A17'; p.textContent = msg + ' Tap again to confirm.'; s.querySelectorAll('[data-cf]').forEach(x => x.remove()); s.appendChild(p); return false; }
 
-  function lockScreen(app) {
-    document.body.innerHTML = `<div class="lock"><div class="top" style="position:static;border:0;padding:0">${app.logo}</div>
-      <h1>Open your family's ${esc(app.name)}</h1><p>Type the family code from your welcome email. Everyone in your house uses the same code.</p>
-      <label class="fld"><input id="cd" placeholder="ABCD-EFGH-JK23" autocapitalize="characters" style="font:700 20px Fredoka;letter-spacing:.08em;text-transform:uppercase"></label>
-      <button class="btn w a" id="go">Open</button><p class="note" id="er"></p></div>`;
-    $('#go').onclick = () => { const c = H.normCode($('#cd').value); if (c.length < 12) { $('#er').textContent = 'That code looks too short.'; return; } H.useCode(c); };
+  const standalone = () => { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } };
+  // A Home Screen app keeps its own storage, so the first time it opens without a code we ask for it instead of showing an empty app.
+  function needCode() { try { return !H.code && !H.demo && !!H.fresh && standalone() && !H.skipped(); } catch (e) { return false; } }
+  const codeIn = `<label class="fld"><input id="cd" placeholder="ABCD-EFGH-JK23" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font:700 20px Fredoka;letter-spacing:.08em;text-transform:uppercase"></label>`;
+  const codeGo = (root, btn) => { const c = H.normCode(root.querySelector('#cd').value), er = root.querySelector('#er'); if (c.length !== 12) { er.textContent = c.length < 12 ? 'That code looks too short. It has 12 letters and numbers.' : 'That code looks too long. It has 12 letters and numbers.'; return; } if (btn) btn.textContent = 'Opening\u2026'; H.useCode(c); };
+  function lockScreen(app, opts) {
+    opts = opts || {};
+    if (app.a) { document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b); document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg); }
+    const logo = app.logo || `<div class="lg">${LOGO(app.a, app.b)}<div><b>heaps <i>${esc(app.name)}</i></b></div></div>`;
+    document.body.innerHTML = `<div class="lock"><div class="top" style="position:static;border:0;padding:0">${logo}</div>
+      <h1>Open your family's ${esc(app.name)}</h1><p>Type the family code from your welcome email. Everyone in your house uses the same code.${opts.fresh ? ' Your Home Screen app keeps its own copy, so it needs the code once.' : ''}</p>
+      ${codeIn}<button class="btn w a" id="go">Open</button><p class="note" id="er" style="color:#B23A17"></p>
+      ${opts.fresh ? '<button class="btn w ghost sm" id="skip" style="margin-top:10px">No code yet? Use it on this phone for now</button>' : ''}</div>`;
+    $('#go').onclick = () => codeGo(document.body, $('#go'));
+    $('#cd').onkeydown = e => { if (e.key === 'Enter') codeGo(document.body, $('#go')); };
+    const sk = $('#skip'); if (sk) sk.onclick = () => H.skipCode();
   }
+  // Enter a code, or start a brand-new family (everything on this phone moves into it).
+  function codeCard() {
+    return `<div class="card soft ncard"><b class="f">Not connected to your family</b><p class="note" style="margin:4px 0 10px">Already have a code? It\u2019s in your welcome email. Enter it and everything syncs to every phone in your house.</p>
+      ${codeIn}<button class="btn w a" id="cdgo">Connect</button><p class="note" id="er" style="color:#B23A17"></p>
+      <button class="btn w ghost sm" id="cdnew" style="margin-top:6px">Start a new family code</button><p class="note" style="font-size:12.5px;margin-top:6px">Starting a new code makes a fresh family and moves everything on this phone into it. Share the invite link so the rest of your house can join.</p></div>`;
+  }
+  function codeWire(s) {
+    const go = s.querySelector('#cdgo'); if (!go) return;
+    go.onclick = () => codeGo(s, go); s.querySelector('#cd').onkeydown = e => { if (e.key === 'Enter') codeGo(s, go); };
+    s.querySelector('#cdnew').onclick = () => { if (!confirmIn(s.querySelector('.ncard'), 'This makes a brand-new family code.')) return; H.newFamily(); };
+  }
+  function codeSheet() { sheet(`<h2>Connect to your family</h2>${codeCard()}`, s => codeWire(s)); }
+  function codeBanner() { return H.code || H.demo ? '' : `<button class="ncb" id="ncb" type="button"><span aria-hidden="true">\u26A0\uFE0F</span><span><b>Not connected to your family</b><small>Enter your code so everything syncs and stays safe</small></span><span class="ncb-go">Enter code</span></button>`; }
 
   function shell(app) {
     app.logo = `<div class="lg">${LOGO(app.a, app.b)}<div><span class="fam" id="famname"></span><b>heaps<sup style="font-size:.45em;line-height:0;font-weight:600;margin-left:.04em;vertical-align:1em">&trade;</sup> <i>${esc(app.name)}</i></b></div></div>`;
     document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b);
     document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg);
     document.title = 'heaps ' + app.name;
+    if (needCode()) return lockScreen(app, { fresh: true });
     document.body.innerHTML = `<header class="top">${app.logo}<button class="dot" id="syncdot" aria-label="Sync status"></button><button class="ib" id="st" aria-label="Settings">&#9881;</button></header><main id="m"></main>
       <nav class="tabs">${app.tabs.map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
     let cur = sessionStorage.getItem('tab.' + app.key) || app.tabs[0][0];
@@ -171,10 +196,10 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
-    $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Saved on this phone only', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
+    $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
     let focus = null;
     let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
@@ -438,5 +463,5 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   }
   function hasApp(k) { try { if (!H.code) return true; return owned().includes(k); } catch (e) { return false; } }
   async function shareText(title, text) { try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your notes or a text'); } catch (e) { toast('Could not copy on this phone'); } }
-  window.HUI = { addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO };
+  window.HUI = { addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO, needCode, codeSheet, codeBanner };
 })();

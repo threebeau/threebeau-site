@@ -160,13 +160,22 @@
     async start(opts) {
       opts = opts || {};
       if (DEMO) { this.demo = true; this.data = {}; this.ready = true; this.setStatus('local'); this.emit('ready'); return false; }
-      const fromLink = new URLSearchParams(location.hash.slice(1)).get('code');
-      if (fromLink) { localStorage.setItem(LS + 'code', normCode(fromLink)); history.replaceState(null, '', location.pathname + location.search); }
+      // The family code rides along in the link (?code=, or #code= from older invite emails) and stays there,
+      // so "Add to Home Screen" saves it too. A Home Screen app keeps its own storage, separate from Safari.
+      const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1));
+      const fromLink = normCode(hs.get('code') || qs.get('code') || '');
+      if (fromLink.length >= 12) localStorage.setItem(LS + 'code', fromLink);
       const code = localStorage.getItem(LS + 'code');
-      if (!code) { this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); setTimeout(() => this.snapDaily(), 4000); return false; }
-      this.code = code; await this.derive(code); this.loadLocal(); this.ready = true; this.emit('ready');
+      if (code) this.linkCode(code);
+      if (!code) { this.fresh = !localStorage.getItem(LS + 'data.local') || !!localStorage.getItem(LS + 'askcode'); if (this.fresh) localStorage.setItem(LS + 'askcode', '1'); this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); setTimeout(() => this.snapDaily(), 4000); return false; }
+      this.code = code; await this.derive(code); this.loadLocal();
+      if (localStorage.getItem(LS + 'carry')) { // a brand-new family code: bring along what this phone already had
+        localStorage.removeItem(LS + 'carry');
+        if (!Object.keys(this.data).length) { let L = {}; try { L = JSON.parse(localStorage.getItem(LS + 'data.local')) || {}; } catch (e) { } this.data = L; Object.keys(L).forEach(k => this.dirty.add(k)); this.saveLocal(); }
+      }
+      this.ready = true; this.emit('ready');
       try {
-        this.setStatus('saving'); await this.session(); await this.join(); await this.pull();
+        this.setStatus('saving'); await this.session(); await this.join(); await this.pull(); if (this.dirty.size) await this.push();
         if (opts.seed) await opts.seed(this);
         this.setStatus('synced'); this.online = true;
       } catch (e) { this.setStatus(e.message === 'wrongcode' ? 'wrongcode' : 'offline'); }
@@ -176,9 +185,14 @@
       window.addEventListener('online', () => { this.pull().then(() => this.push()).catch(() => { }); });
       return true;
     },
-    async useCode(code) { if (DEMO) return; localStorage.setItem(LS + 'code', normCode(code)); location.reload(); },
+    // Put the code in the address (and take it out) without reloading.
+    linkCode(code) { try { const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1)); hs.delete('code'); if (code) qs.set('code', this.pretty(code)); else qs.delete('code'); const q = qs.toString(), h = hs.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + (h ? '#' + h : '')); } catch (e) { } },
+    async useCode(code) { if (DEMO) return; localStorage.setItem(LS + 'code', normCode(code)); localStorage.removeItem(LS + 'skipcode'); localStorage.removeItem(LS + 'askcode'); this.linkCode(normCode(code)); location.reload(); },
+    newFamily() { if (DEMO) return; localStorage.setItem(LS + 'carry', '1'); this.useCode(newCode()); },
+    skipCode() { localStorage.setItem(LS + 'skipcode', '1'); localStorage.removeItem(LS + 'askcode'); location.reload(); },
+    skipped() { return !!localStorage.getItem(LS + 'skipcode'); },
     pretty(c) { c = normCode(c || this.code); return c.replace(/(.{4})(?=.)/g, '$1-'); },
-    leave() { if (DEMO) return; localStorage.removeItem(LS + 'code'); location.reload(); },
+    leave() { if (DEMO) return; localStorage.removeItem(LS + 'code'); this.linkCode(''); location.reload(); },
     async forget() {
       if (DEMO) return;
       await fetch(URL_ + '/rest/v1/rpc/hb_forget', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid }) });

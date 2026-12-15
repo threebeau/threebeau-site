@@ -1,7 +1,6 @@
 {
  "name": "heaps Trips",
  "short_name": "Trips",
- "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#FBF0DD",

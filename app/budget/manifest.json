@@ -1,7 +1,6 @@
 {
  "name": "heaps Budget",
  "short_name": "Budget",
- "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#EEF6F1",

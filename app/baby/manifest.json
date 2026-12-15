@@ -1,7 +1,6 @@
 {
  "name": "heaps Baby",
  "short_name": "Baby",
- "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#FFF6EC",
