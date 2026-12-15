@@ -6,7 +6,7 @@
   const P = id => H.get('h.plan', id);
   const meta = P('meta');
   if (!meta) { document.getElementById('main').innerHTML = '<div class="card"><h3>No school year yet</h3><p>Your plan hasn’t been added to this family code yet.</p></div>'; return; }
-  document.body.classList.add('fam');
+  document.body.classList.add('fam'); document.title = 'heaps Homeschool';
   const PAL = ['#EE7458', '#2E8C7A', '#E3B53C', '#8FB3E8', '#E8957F', '#7BC6A4', '#F28C38', '#234A36', '#F2C94C', '#4A6FA5'];
   const ppl = H.list('fam.people'); const nm = id => (ppl.find(p => p.id === id) || {}).name || '';
   const KID = [{ id: 'her', pid: meta.kids.her, c: '#8FB3E8' }, { id: 'kid', pid: meta.kids.kid, c: '#EE7458' }, { id: 'two', pid: meta.kids.two, c: '#7BC6A4' }].map(k => Object.assign(k, { n: nm(k.pid) || ({ her: 'Oldest', kid: 'Middle', two: 'Youngest' })[k.id] }));

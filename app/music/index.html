@@ -272,4 +272,5 @@ function runSess(b){if(sess){clearInterval(sess);sess=null;b.textContent='Start'
  let used=(total-left)/60,acc=0;[4,3,12,6,20].forEach((mn,i)=>{const f=Math.max(0,Math.min(1,(used-acc)/mn));if(bl[i])bl[i].style.width=f*100+'%';acc+=mn});
  const L2=document.getElementById('clkL');if(L2&&st.kid==='lila'){const names=['Warm-up','Sight-reading','Minuet, bars 9–16','Morning Waltz','Guitar: blues + her pick'];let a=0,ix=0;[4,3,12,6,20].forEach((mn,i)=>{if(used>=a)ix=i;a+=mn});L2.textContent='Now: '+names[ix]}},250)}
 render();
-</script></body></html>
+</script><script>if(/[?&#]code=/.test(location.href)){document.getElementById('main').innerHTML='<div class="card">Loading your practice plan…</div>';document.querySelectorAll('.pcap,#plan').forEach(e=>e.style.display='none');['../shared/sync.js?v=1797340000','family.js?v=1797410200'].reduce((p,src)=>p.then(()=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s)})),Promise.resolve())}</script>
+</body></html>
