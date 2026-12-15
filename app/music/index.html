@@ -99,7 +99,8 @@ nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:colu
 .demo{font-size:12px;color:var(--mute);text-align:center;margin:18px 0 0}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Music"><meta name="theme-color" content="#FFF4E2">
+</head><body>
 <header><div class="hd"><svg class="lg" viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F2C94C"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><small>heaps Music</small><b>The Parker House</b></div><span class="streak" id="streak"></span></div>
 <div class="pcap">Tap a plan · Level up = we build the practice path</div><div class="plan" id="plan"></div></header>
 <main id="main"></main>
