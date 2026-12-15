@@ -651,12 +651,17 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
     const wkHasR = [0, 1, 2, 3, 4, 5, 6].some(k => mealsOn(U.iso(addDays(mon, k))).some(x => x.recipe && rec(x.recipe)));
+    h += `<section class="card sm ask" style="margin:6px 0 14px"><b class="f">\u2728 Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Swap Sunday's ziti, we have lasagna right before" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
+      <div class="chips" style="margin:8px 0 0">${['Swap Sunday dinner for something lighter', 'Move Thursday dinner to Friday'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div></section>`;
     h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}`;
     const dow = (t.getDay() + 6) % 7;
 
     m.innerHTML = h; if (wkOff === 0) guide(m);
+    { const at = m.querySelector('#askt'); if (at) at.onkeydown = e => { if (e.key === 'Enter') askKitchen(at.value.trim()); }; }
     m.onclick = e => {
       if (e.target.id === 'early') { showEarly = !showEarly; return app.rerender(); }
+      if (e.target.id === 'askgo') return askKitchen(m.querySelector('#askt').value.trim());
+      const ak = e.target.closest('[data-ask]'); if (ak) { const ta = m.querySelector('#askt'); ta.value = ak.dataset.ask; ta.focus(); return; }
       const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }
       const evb = e.target.closest('[data-ev]'); if (evb) return eventSheet(H.get('k.events', evb.dataset.ev));
       if (e.target.closest('#pmd')) return dayPlanAsk();
@@ -706,14 +711,29 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       s.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (r) { H.put('k.meals', { date, slot, recipe: r.dataset.r }); close(); } });
     });
   }
+  // Pick one of your recipes to replace a meal. Recipes already planned nearby go to the bottom.
+  function swapPick(ml) {
+    const r0 = rec(ml.recipe), name = r0 ? r0.name : ml.text || 'this meal', d0 = U.pd(ml.date), near = new Set();
+    for (let i = -4; i <= 4; i++) mealsOn(U.iso(addDays(d0, i))).forEach(x => x.recipe && near.add(x.recipe));
+    const fit = x => ml.slot === 'b' ? (x.tags || []).some(t => /breakfast/i.test(t)) : ml.slot === 's' ? (x.tags || []).some(t => /snack/i.test(t)) : !(x.tags || []).some(t => /breakfast|snack|bread|dressing|sauce/i.test(t));
+    const all = H.list('k.recipes').filter(x => x.id !== ml.recipe && x.name), list = (all.some(fit) ? all.filter(fit) : all).sort((a, b) => (near.has(a.id) - near.has(b.id)) || a.name.localeCompare(b.name));
+    const rows = q => list.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 60).map(x => `<button data-r="${x.id}">${esc(x.name)}${near.has(x.id) ? '<small>Already planned this week</small>' : ''}</button>`).join('') || '<p class="note">No match. Try another word.</p>';
+    U.sheet(`<h2 style="margin-top:0">Swap ${esc(name)}</h2><p class="note" style="margin-bottom:10px">${esc(DAYS[d0.getDay()])} ${esc((SLOTS.find(x => x[0] === ml.slot) || [, ''])[1].toLowerCase())}. Tap a recipe to put it in its place.</p>
+      <div class="add" style="margin-bottom:10px"><input id="sq" placeholder="Search your recipes" autocomplete="off"></div><div class="jpick" id="sl2">${rows('')}</div>`, (s, close) => {
+      s.querySelector('#sq').oninput = e => { s.querySelector('#sl2').innerHTML = rows(e.target.value.toLowerCase().trim()); };
+      s.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const was = { id: ml.id, recipe: ml.recipe || '', text: ml.text || '' }, nr = rec(b.dataset.r); HJoy.tick(b);
+        H.put('k.meals', { id: ml.id, recipe: b.dataset.r, text: '' }); close(); U.toast(name + ' \u2192 ' + nr.name, { act: 'Undo', fn: () => H.put('k.meals', was) }); });
+    });
+  }
   function mealSheet(ml) {
     const r = rec(ml.recipe);
-    U.sheet(`<h2>${esc(r ? r.name : ml.text)}</h2>${r ? '<button class="btn w" id="op" style="margin-bottom:8px">Open recipe</button>' : ''}${ml.slot === 'd' ? '<button class="btn w ghost" id="qk" style="margin-bottom:8px">Too much tonight? Quick options</button>' : ''}
+    U.sheet(`<h2>${esc(r ? r.name : ml.text)}</h2>${r ? '<button class="btn w" id="op" style="margin-bottom:8px">Open recipe</button>' : ''}<button class="btn w ghost" id="sw" style="margin-bottom:8px">\u21C4 Swap for another recipe</button>${ml.slot === 'd' ? '<button class="btn w ghost" id="qk" style="margin-bottom:8px">Too much tonight? Quick options</button>' : ''}
       <label class="fld"><span>Move to</span><input type="date" id="dt" value="${ml.date}"></label>
       <label class="fld"><span>Meal</span><select id="sl">${SLOTS.map(s => `<option value="${s[0]}" ${s[0] === ml.slot ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
       <button class="btn w a" id="mv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove from the plan</button>`, (s, close) => {
       const op = s.querySelector('#op'); if (op) op.onclick = () => { close(); recipeSheet(r); };
       const qk = s.querySelector('#qk'); if (qk) qk.onclick = () => { close(); quickSwap(ml); };
+      s.querySelector('#sw').onclick = () => { close(); setTimeout(() => swapPick(ml), 60); };
       s.querySelector('#mv').onclick = () => { H.put('k.meals', { id: ml.id, date: s.querySelector('#dt').value, slot: s.querySelector('#sl').value }); close(); U.toast('Moved. The whole house sees it.'); };
       s.querySelector('#rm').onclick = () => { H.del('k.meals', ml.id); close(); };
     });
@@ -840,6 +860,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
             if (!isISO(a.from_date) || !isISO(a.to_date)) break; const on = mealsOn(a.from_date); const ml = on.find(x => x.slot === okSlot(a.slot)) || (on.length === 1 ? on[0] : null); if (!ml) break;
             const was = { id: ml.id, date: ml.date, slot: ml.slot }; H.put('k.meals', { id: ml.id, date: a.to_date }); undo.push(() => H.put('k.meals', was));
             done.push(`Moved ${(ml.recipe && rec(ml.recipe) ? rec(ml.recipe).name : ml.text || 'a meal')} to ${dn(a.to_date)}`); break;
+          }
+          case 'swap_meal': case 'remove_meal': {
+            if (!isISO(a.date)) break; const slot = okSlot(a.slot), on = mealsOn(a.date).filter(x => x.slot === slot), q = String(a.replace || '').toLowerCase().trim();
+            const nmOf = x => (x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '');
+            const ml = (q && on.find(x => nmOf(x).toLowerCase().includes(q))) || on[0]; if (!ml) break; const was = Object.assign({}, ml);
+            if (a.type === 'remove_meal') { H.del('k.meals', ml.id); undo.push(() => H.put('k.meals', Object.assign(was, { _del: 0 }))); done.push(`Took ${nmOf(was)} off ${dn(a.date)}`); break; }
+            let rr = rec(a.recipe_id) || recByName(a.name);
+            if (!rr) { const nm = String(a.name || '').trim(); if (!nm) break; rr = H.put('k.recipes', { name: nm, tags: ['quick'], ingredients: [], steps: [] }); made('k.recipes', rr); }
+            H.put('k.meals', { id: ml.id, recipe: rr.id, text: '' }); undo.push(() => H.put('k.meals', { id: was.id, recipe: was.recipe || '', text: was.text || '' }));
+            done.push(`${dn(a.date)}: ${nmOf(was)} \u2192 ${rr.name}`); break;
           }
           case 'add_store': { const nm = String(a.name || a.store || '').trim(); const ss = stores(); if (!nm || ss.some(x => x.toLowerCase() === nm.toLowerCase())) break; H.setting('k.settings', { stores: ss.concat(nm) }); undo.push(() => H.setting('k.settings', { stores: stores().filter(x => x !== nm) })); done.push(`Added ${nm} to your stores`); break; }
           case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break; made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
