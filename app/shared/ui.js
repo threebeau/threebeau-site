@@ -112,7 +112,7 @@
       ${H.code ? `<div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.pretty()}</p>
       <p class="note">Anyone with this code can open your family's apps. Share it only with your household. We can't see your data.</p>
       <button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button></div>` : H.demo ? '' : codeCard()}
-      ${window.HAPP_EXTRA && HAPP_EXTRA.key === app ? HAPP_EXTRA.html() : ''}
+      ${window.HAPP_EXTRA && HAPP_EXTRA.key === app ? HAPP_EXTRA.html() : ''}${window.HWonder ? HWonder.settingsHTML() : ''}
       ${H.code ? appsCard(app) : ''}
       ${window.HSmart && app !== 'baby' ? `<div class="card soft"><b class="f">&#10024; Smart features</b><p class="note" style="margin-top:4px">Free for 30 days, then $7.99/mo if you want them. Planning and typed recipes are free; photos and lookups use 1 of 100 a month. ${esc(HSmart.trialLine().startsWith('\u2728') ? '' : HSmart.trialLine())} You only use them if you tap a &#10024; button. After 30 free days they stay off unless you turn them on.</p><a class="btn sm" style="margin-top:8px" href="mailto:hello@threebeau.com?subject=${encodeURIComponent('Turn on heaps smart features')}">Keep smart features on ($7.99/mo)</a></div>` : ''}<button class="btn w ghost" id="fm" style="margin-bottom:8px">Your family</button>
       ${(() => { const A = window.HAPP; if (!A || A.key !== app || !(A.optional || []).length) return ''; return `<div class="card soft"><b class="f">Your tabs</b><p class="note" style="margin:4px 0 8px">Turn on the extras you use. Turning one off only hides it. Nothing is deleted.</p>${A.optional.map(o => `<label class="optrow"><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span><input type="checkbox" data-opt="${o[0]}" ${optOn(A, o[0]) ? 'checked' : ''}></label>`).join('')}</div>`; })()}
@@ -130,6 +130,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       <button class="btn w ghost sm" id="lv" style="margin-top:8px">Leave on this phone</button>
       <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
       if (window.HAPP_EXTRA && HAPP_EXTRA.key === app) HAPP_EXTRA.wire(s, close);
+      if (window.HWonder) HWonder.settingsWire(s);
       codeWire(s);
       const cp = s.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(link).then(() => toast('Invite link copied')); };
       s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { close(); addSheet(app, b.dataset.add); });
@@ -196,7 +197,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
