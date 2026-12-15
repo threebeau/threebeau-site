@@ -36,7 +36,10 @@
 .sp{flex-wrap:wrap}
 .pill .ct{background:var(--a);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:2px}.pill.on .ct{background:#fff;color:var(--ink)}
 .ghostp{border-style:dashed;opacity:.75}
-.li .gr{font-size:17px}.ix{background:none;border:0;font-size:22px;line-height:1;opacity:.35;padding:6px 8px;color:inherit}.ix:hover{opacity:.8}
+.li .gr{font-size:17px}.prc{flex:none;border:0;background:color-mix(in srgb,var(--a) 12%,#fff);color:var(--ink);font:700 14px Fredoka,sans-serif;border-radius:99px;padding:6px 10px;min-width:44px}.prc.none{background:none;opacity:.35;font-weight:600}.li.done .prc{opacity:.6}
+.ktot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 8px;font-size:14.5px}.ktot b{font:700 17px Fredoka,sans-serif}.ktot small{opacity:.6}
+.sck .gr{min-width:0}.hn{display:flex;flex:none;border:2px solid var(--ink);border-radius:99px;overflow:hidden}.hn button{border:0;background:#fff;font:600 13.5px Fredoka,sans-serif;padding:8px 11px;color:var(--ink)}.hn button.on{background:var(--ink);color:#fff}.hn button.on.need{background:var(--a)}
+.ix{background:none;border:0;font-size:22px;line-height:1;opacity:.35;padding:6px 8px;color:inherit}.ix:hover{opacity:.8}
 .empty-st{text-align:center;padding:18px 6px}.empty-st b{font:600 18px Fredoka,sans-serif}.empty-st p{margin:4px 0 12px;opacity:.7}
 .smb2{padding:9px 16px;font-size:15px;background:var(--a)}
 details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fredoka,sans-serif;opacity:.7;padding:8px 0;list-style:none}details.cart summary::-webkit-details-marker{display:none}details.cart summary:before{content:"\25B8  "}details.cart[open] summary:before{content:"\25BE  "}
@@ -847,12 +850,15 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const mine = H.list('k.items').filter(i => i.store === curStore), todo = mine.filter(i => !i.done), got = mine.filter(i => i.done);
     const cnt = s => H.list('k.items').filter(i => i.store === s && !i.done).length;
     const reps = H.list('k.repeat').sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
-    const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr" data-mv="${i.id}" style="cursor:pointer">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
+    const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr" data-mv="${i.id}" style="cursor:pointer">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from ? `<small>for ${esc(i.from)}</small>` : ''}</div>${(() => { const pr = priceOf(i); return `<button class="prc${pr == null ? ' none' : ''}" data-pr="${i.id}" aria-label="${pr == null ? 'Add a price' : 'Price ' + money2(pr)}">${pr == null ? '+$' : money2(pr)}</button>`; })()}<button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
+    const TT = sumPrices(todo), TC = sumPrices(got);
     m.innerHTML = `<div class="pills sp">${ss.map(s => `<button class="pill ${s === curStore ? 'on' : ''}" data-st="${esc(s)}">${esc(s)}${cnt(s) ? ` <b class="ct">${cnt(s)}</b>` : ''}</button>`).join('')}<button class="pill ghostp" id="stn">Edit stores</button></div>
       <div class="add"><input id="it" placeholder="Add to ${esc(curStore)}" autocomplete="off" enterkeyhint="done"><button class="btn" id="ia">Add</button></div>
       ${ss.length > 1 && todo.length >= 2 ? `<button class="lk" id="sortst" style="margin:-4px 0 10px">\u21C4 Sort this list into stores</button>` : ''}
+      ${TT.n || TC.n ? `<div class="ktot"><span>${!todo.length ? 'All in the cart' : TT.n ? 'About <b>' + money2(TT.t) + '</b> to go' + (TT.miss ? ` <small>(${TT.miss} without a price)</small>` : '') : todo.length + ' to go <small>(tap +$ to add prices)</small>'}</span>${TC.n ? `<span>In the cart <b>${money2(TC.t)}</b></span>` : ''}</div>` : ''}
       <div class="card soft">${todo.length ? todo.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : (H.list('k.meals').some(x => x.date >= U.iso(U.today())) ? 'Add something above, or tap What do I need to buy? on the Week tab to fill it from your plan.' : 'Add something above, or plan your week and we’ll fill it in for you.')}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
         ${got.length ? `<details class="cart"><summary>In the cart (${got.length})</summary>${got.map(row).join('')}<button class="lk" id="cl" style="margin-top:10px">Clear the cart</button></details>` : ''}</div>
+      ${H.list('k.pantry').length ? `<button class="tool" id="scheck"><span aria-hidden="true">\u{1F9FA}</span><span><b>Before you shop: staples check</b><small>Run down the basics in one minute. Need it puts it on the right list.</small></span></button>` : ''}
       <section class="card soft staples"><div class="h3"><b class="f">Weekly staples</b><button class="lk" id="rpn">+ Add one</button></div>
         <p class="note" style="margin:2px 0 6px">Things you buy every week. On their day, they hop onto your list by themselves.</p>
         ${reps.length ? reps.map(r => `<div class="row"><div class="gr">${esc(r.text)}<small>Every ${DAYS[r.weekday] || '?'} · ${esc(okStore(r.store))}</small></div><button class="ix" data-rx="${r.id}" aria-label="Stop ${esc(r.text)} repeating">&times;</button></div>`).join('') : `<p class="note" style="opacity:.8">Like milk on Sundays or ice cream on Fridays.</p>`}</section>
@@ -865,6 +871,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     m.onclick = e => {
       const st = e.target.closest('[data-st]'); if (st) { curStore = st.dataset.st; return app.rerender(); }
       if (e.target.closest('#sortst')) return sortStores(curStore);
+      const pr = e.target.closest('[data-pr]'); if (pr) return priceSheet(H.get('k.items', pr.dataset.pr));
+      if (e.target.closest('#scheck')) return staplesCheck();
       const mv = e.target.closest('[data-mv]'); if (mv) return moveItem(H.get('k.items', mv.dataset.mv));
       const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('k.items', ck.dataset.ck); if (i.done) { H.put('k.items', { id: i.id, done: false }); return; }
         const last = H.list('k.items').filter(x => x.store === curStore && !x.done).length === 1;
@@ -873,12 +881,66 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const rx = e.target.closest('[data-rx]'); if (rx) { const r = H.get('k.repeat', rx.dataset.rx); H.del('k.repeat', rx.dataset.rx); return U.toast((r ? r.text : 'That') + ' won’t repeat anymore'); }
       const ak = e.target.closest('[data-ask]'); if (ak) { const ta = m.querySelector('#askt'); ta.value = ak.dataset.ask; ta.focus(); return; }
       if (e.target.id === 'askgo') return askKitchen(m.querySelector('#askt').value.trim());
-      if (e.target.id === 'cl') { got.forEach(i => H.del('k.items', i.id)); return U.toast('Cart cleared'); }
+      if (e.target.id === 'cl') return clearCart(got, curStore);
       if (e.target.closest('#rc')) return HReceipt.open();
       if (e.target.id === 'pmw2') return planMyWeek();
       if (e.target.id === 'rpn') return stapleSheet();
       if (e.target.id === 'stn') U.sheet(`<h2>Your stores</h2><p class="note" style="margin-bottom:10px">One per line, in the order you shop them.</p><label class="fld"><textarea rows="6" id="ss">${esc(ss.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { const v = s.querySelector('#ss').value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) return U.toast('Keep at least one store'); H.setting('k.settings', { stores: v }); close(); }; });
     };
+  }
+  // ---------- PRICES (remembered per item, totals per store, trip logged to Budget) ----------
+  const pkey = t => String(t || '').toLowerCase().trim();
+  const priceMem = t => { const m = (H.setting('k.prices') || {})[pkey(t)]; return m && +m.p > 0 ? m : null; };
+  const priceOf = i => i.price != null && i.price !== '' ? +i.price : (priceMem(i.text) || {}).p || null;
+  const money2 = v => '$' + (+v || 0).toFixed(2).replace(/\.00$/, '');
+  function priceSheet(i) {
+    const m = priceMem(i.text), cur = i.price != null && i.price !== '' ? i.price : m ? m.p : '';
+    U.sheet(`<h2 style="margin-top:0">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}</h2>
+      <label class="fld"><span>Price${i.store ? ' at ' + esc(i.store) : ''}</span><input id="pp" inputmode="decimal" value="${cur === '' ? '' : esc(cur)}" placeholder="$0.00"></label>
+      ${m ? `<p class="note" style="margin:-4px 2px 12px">Last time: ${money2(m.p)}${m.s ? ' at ' + esc(m.s) : ''}${m.d ? ', ' + U.pd(m.d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</p>` : '<p class="note" style="margin:-4px 2px 12px">We’ll remember it, so next time it shows up already priced.</p>'}
+      <button class="btn w a" id="sv">Save</button>${cur !== '' ? '<button class="btn w ghost" id="rmv" style="margin-top:8px">No price</button>' : ''}`, (s, close) => {
+      const inp = s.querySelector('#pp'); setTimeout(() => inp.focus(), 200);
+      const save = () => { const v = parseFloat(String(inp.value).replace(/[^0-9.]/g, '')); if (!(v >= 0)) return U.toast('Type a price, like 4.29');
+        H.put('k.items', { id: i.id, price: Math.round(v * 100) / 100 }); H.setting('k.prices', { [pkey(i.text)]: { p: Math.round(v * 100) / 100, s: i.store || '', d: U.iso(U.today()) } }); close(); };
+      s.querySelector('#sv').onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+      const rv = s.querySelector('#rmv'); if (rv) rv.onclick = () => { H.put('k.items', { id: i.id, price: '' }); close(); };
+    });
+  }
+  const sumPrices = its => { let t = 0, n = 0; its.forEach(i => { const p = priceOf(i); if (p != null) { t += p; n++; } }); return { t: Math.round(t * 100) / 100, n, miss: its.length - n }; };
+  // Clearing the cart can log the trip as grocery spending in Budget.
+  function clearCart(got, store) {
+    const T = sumPrices(got), bc = H.list('b.cats'), hasB = U.hasApp ? U.hasApp('budget') : true;
+    const done = () => { got.forEach(i => { const p = priceOf(i); if (p != null) H.setting('k.prices', { [pkey(i.text)]: { p, s: store, d: U.iso(U.today()) } }); H.del('k.items', i.id); }); };
+    if (!hasB || !T.t) { done(); return U.toast('Cart cleared'); }
+    const cats = bc.length ? bc.map(c => c.name) : ['Groceries'], def = cats.find(c => /grocer|food/i.test(c)) || cats[0];
+    U.sheet(`<h2 style="margin-top:0">Log this ${esc(store)} trip?</h2><p class="note" style="margin-bottom:10px">Adds it to your Budget so your grocery spending stays up to date.${T.miss ? ' ' + T.miss + ' item' + (T.miss > 1 ? 's' : '') + ' had no price, so check the total.' : ''}</p>
+      <div class="grid2"><label class="fld"><span>Total</span><input id="ct" inputmode="decimal" value="${T.t.toFixed(2)}"></label><label class="fld"><span>Category</span><select id="cc">${cats.map(c => `<option ${c === def ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+      <button class="btn w a" id="lg">Log it and clear the cart</button><button class="btn w ghost" id="jc" style="margin-top:8px">Just clear the cart</button>`, (s, close) => {
+      s.querySelector('#lg').onclick = () => { const v = parseFloat(String(s.querySelector('#ct').value).replace(/[^0-9.]/g, '')) || 0; done(); let id = null;
+        if (v) id = H.put('b.tx', { amount: Math.round(v * 100) / 100, cat: s.querySelector('#cc').value, note: store + ' run', date: U.iso(U.today()), from: 'kitchen' }).id;
+        close(); U.toast(v ? money2(v) + ' logged in Budget' : 'Cart cleared', id ? { act: 'Undo', fn: () => H.del('b.tx', id) } : undefined); };
+      s.querySelector('#jc').onclick = () => { done(); close(); U.toast('Cart cleared'); };
+    });
+  }
+  // ---------- STAPLES CHECK (before you shop) ----------
+  function staplesCheck() {
+    const all = H.list('k.pantry').filter(p => !p.make), marked = all.filter(p => p.staple), its = (marked.length ? marked : all.filter(p => p.low == null || +p.low >= 0)).sort((a, b) => (a.place || '').localeCompare(b.place || '') || a.name.localeCompare(b.name));
+    const onList = n => H.list('k.items').find(i => !i.done && i.text.toLowerCase() === n.toLowerCase());
+    if (!its.length) return U.toast('Add things to your pantry first, then mark your staples');
+    const rowH = p => { const li = onList(p.name), m = priceMem(p.name); return `<div class="row sck" data-sp="${p.id}"><div class="gr">${esc(p.name)}<small>${li ? '✓ On your ' + esc(li.store) + ' list' : 'Have ' + (+p.qty || 0) + ' · ' + esc(okStore(p.store))}${m ? ' · ' + money2(m.p) : ''}</small></div><div class="hn"><button class="${li ? '' : 'on'}" data-have="${p.id}">Have it</button><button class="${li ? 'on need' : ''}" data-need="${p.id}">Need it</button></div></div>`; };
+    U.sheet(`<h2 style="margin-top:0">Staples check</h2><p class="note" style="margin-bottom:10px">Before you shop, run down the basics. Tap <b>Need it</b> and it goes on that store’s list.${marked.length ? '' : ' Showing your whole pantry. Mark your staples in each item’s ⋮ menu to keep this short.'}</p>
+      ${PLACES().map(pl => { const xs = its.filter(p => (p.place || 'Pantry') === pl); return xs.length ? `<p class="lbl2">${pl}</p><div class="card soft">${xs.map(rowH).join('')}</div>` : ''; }).join('')}
+      <div class="stick"><button class="btn w a" id="ok">Done</button></div>`, (s, close) => {
+      let added = 0;
+      s.addEventListener('click', e => {
+        const n = e.target.closest('[data-need]'), hv = e.target.closest('[data-have]'); const b = n || hv; if (!b) return;
+        const p = H.get('k.pantry', b.dataset.need || b.dataset.have), li = onList(p.name);
+        if (n && !li) { H.put('k.items', { text: p.name, store: okStore(p.store), from: 'staples check' }); added++; }
+        if (hv && li && li.from === 'staples check') { H.del('k.items', li.id); added = Math.max(0, added - 1); }
+        HJoy.tick(b); const r = s.querySelector(`[data-sp="${p.id}"]`); r.outerHTML = rowH(H.get('k.pantry', p.id));
+      });
+      s.querySelector('#ok').onclick = () => { H.setting('k.scheck', { at: Date.now() }); close(); app.rerender(); if (added) HJoy.done(added + ' added to your lists', 'Ready to shop.'); };
+    });
   }
   function stapleSheet() {
     const ss = stores(), td = U.today().getDay();
@@ -919,10 +981,11 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         U.sheet(`<h2>${esc(p.name)}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label><div class="grid2"><label class="fld"><span>Where</span><select name="place">${PLACES().map(x => `<option ${x === (p.place || 'Pantry') ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="fld"><span>Counts as low at</span><input name="low" inputmode="numeric" value="${+p.low || 0}"></label></div><div class="mbt" role="group" aria-label="When it runs low"><button type="button" data-mb="buy" class="${p.make ? '' : 'on'}">&#128722; Buy it</button><button type="button" data-mb="make" class="${p.make ? 'on' : ''}">&#129379; Make it</button></div>
           <div id="mbBuy" ${p.make ? 'hidden' : ''}><label class="fld"><span>When it's low, add it to</span><select name="store">${stores().map(x => `<option ${x === p.store ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
           <div id="mbMake" ${p.make ? '' : 'hidden'}><label class="fld"><span>Your recipe</span><select name="make">${H.list('k.recipes').sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${r.id}" ${r.id === p.make ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}<option value="later" ${p.make === 'later' ? 'selected' : ''}>I'll add the recipe later</option></select></label><p class="note" style="margin:-4px 2px 12px">When it runs low, we'll remind you to make it and put only the missing ingredients on your list.</p></div>
+          <label class="fld ck"><input type="checkbox" name="staple" ${p.staple ? 'checked' : ''}><span>Staple: ask about it in the staples check</span></label>
           <button class="btn w a" id="sv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove</button>`, (s, close) => {
           let mb = p.make ? 'make' : 'buy';
           s.querySelectorAll('[data-mb]').forEach(b => b.onclick = () => { mb = b.dataset.mb; s.querySelectorAll('[data-mb]').forEach(x => x.classList.toggle('on', x === b)); s.querySelector('#mbBuy').hidden = mb !== 'buy'; s.querySelector('#mbMake').hidden = mb !== 'make'; });
-          s.querySelector('#sv').onclick = () => { const f = U.form(s); const make = mb === 'make' ? (f.make || 'later') : ''; delete f.make; H.put('k.pantry', Object.assign({ id: p.id }, f, { low: +f.low || 0, make, makeDue: make ? p.makeDue || '' : '' })); close(); };
+          s.querySelector('#sv').onclick = () => { const f = U.form(s); const make = mb === 'make' ? (f.make || 'later') : ''; delete f.make; H.put('k.pantry', Object.assign({ id: p.id }, f, { low: +f.low || 0, make, makeDue: make ? p.makeDue || '' : '', staple: !!f.staple })); close(); };
           s.querySelector('#rm').onclick = () => { H.del('k.pantry', p.id); close(); };
         }); }
     };
