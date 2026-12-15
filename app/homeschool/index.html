@@ -192,5 +192,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-plan],[dat
 document.addEventListener('mousedown',e=>{if(e.target.closest('.row'))e.preventDefault()});
 const q=new URLSearchParams(location.search);if(q.get('plan')&&PLANS.some(p=>p.id===q.get('plan')))st.plan=q.get('plan');
 render();
-</script><script>if(/[?&#]code=/.test(location.href)){document.getElementById('main').innerHTML='<div class="card">Loading your school year…</div>';document.querySelectorAll('.pcap,#plan').forEach(e=>e.style.display='none');['../shared/sync.js?v=1797340000','family.js?v=1797410300'].reduce((p,src)=>p.then(()=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s)})),Promise.resolve())}</script>
+</script><script>if(/[?&#]code=/.test(location.href)){document.getElementById('main').innerHTML='<div class="card">Loading your school year…</div>';document.querySelectorAll('.pcap,#plan').forEach(e=>e.style.display='none');['../shared/sync.js?v=1797340000','family.js?v=1797410400'].reduce((p,src)=>p.then(()=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s)})),Promise.resolve())}</script>
 </body></html>

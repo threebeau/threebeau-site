@@ -26,6 +26,7 @@
   const W = n => P('w' + n) || { days: {}, info: {} };
   const TH = t => P('t' + t) || {};
   const col = t => PAL[(t - 1) % PAL.length];
+  const light = c => { const v = parseInt(c.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) > 160; };
   const key = (n, d, k, who) => n + d + '_' + who + '_' + k;
   const isDone = (n, d, k, who) => { const r = H.get('h.done', key(n, d, k, who)); return !!(r && r.v); };
   const itemsFor = (n, d, who) => { const day = W(n).days[d] || {}; if (who === 'her') return day.her || []; const kid = day.kid || []; return who === 'two' ? kid.filter(x => x.two) : kid.filter(x => !x.two); };
@@ -46,7 +47,7 @@
   }
   function hero(n, d) {
     const w = W(n), t = w.info.theme, T = TH(t), day = w.days[d] || {}, tb = day.tb || {}, s = tb.s;
-    let h = `<div class="card fth" style="--c:${col(t)}"><small>Theme ${t} · week ${w.info.tw || ''} of this theme</small><h3>${E(T.name || '')}</h3>${T.big ? `<p class="fbig">${E(T.big)}</p>` : ''}`;
+    let h = `<div class="hero${light(col(t)) ? ' lt' : ''}" style="--c:${col(t)}"><div class="hsc"><img src="img/t${t}.webp" alt=""></div><div class="hpn"><h3>${E(T.name || '')}</h3><div>Theme ${t} · week ${w.info.tw || ''} of this theme${T.final ? ' · final: ' + E(T.final) : ''}</div></div></div><div class="card fth" style="--c:${col(t)}">${T.big ? `<p class="fbig">${E(T.big)}</p>` : ''}`;
     if (s) h += `<details><summary>Today’s theme lesson: ${E(s.title)}</summary>${s.make ? `<p><b>Makes:</b> ${E(s.make)}</p>` : ''}${s.reading ? `<p><b>Read:</b> ${E(s.reading)}</p>` : ''}${s.supplies ? `<p><b>Supplies:</b> ${E(s.supplies)}</p>` : ''}${(s.steps || []).length ? `<ol>${s.steps.map(x => `<li>${E(x)}</li>`).join('')}</ol>` : ''}</details>`;
     const j = (w.info.joke || {})[d]; if (j) h += `<details><summary>Joke of the day</summary><p>${E(j[0])}</p><p><b>${E(j[1])}</b></p></details>`;
     return h + '</div>';
@@ -122,7 +123,7 @@
   H.on && H.on(() => draw());
   const st2 = document.createElement('style');
   st2.textContent = `.fnav{display:flex;gap:6px}.fnav button{min-width:40px;height:38px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 15px Fredoka;padding:0 10px}.fnav button:disabled{opacity:.3}
-  .kids.k3{grid-template-columns:repeat(3,1fr)}.fth{border-top:8px solid var(--c)}.fth h3{margin:2px 0 4px}.fbig{font-style:italic;opacity:.8;margin:0 0 6px}.fth details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.fth summary{font:700 14.5px Fredoka;cursor:pointer}.fth ol{padding-left:20px}
+  .kids.k3{grid-template-columns:repeat(3,1fr)}.fth{border-top:8px solid var(--c)}.hero.lt .hpn{color:var(--ink)}.fth h3{margin:2px 0 4px}.fbig{font-style:italic;opacity:.8;margin:0 0 6px}.fth details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.fth summary{font:700 14.5px Fredoka;cursor:pointer}.fth ol{padding-left:20px}
   .row.nock{cursor:default;opacity:.85}.row .tx p{margin:2px 0 0;font-size:14px}.note{font-size:13px;opacity:.7}
   .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}
   .rib{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px}.rw{display:grid;gap:3px}.rc{width:14px;height:14px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--c) 18%,#fff)}.rc.part{background:color-mix(in srgb,var(--c) 55%,#fff)}.rc.full{background:var(--c)}.rc.now{outline:2px solid var(--ink);outline-offset:1px}
