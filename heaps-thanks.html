@@ -78,7 +78,7 @@ footer a{font-weight:600}
 @media(max-width:600px){.mail li{grid-template-columns:1fr;gap:4px;padding:14px 16px}.btn{width:100%;justify-content:center}.help{font-size:12.5px}}
 </style>
 <script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
-</head>
+<style id="appic">img.appic{aspect-ratio:1/1;height:auto;border-radius:24%;object-fit:cover;display:inline-block;vertical-align:middle}</style></head>
 <body>
 <header class="top">
   <div class="bar">
@@ -103,11 +103,11 @@ footer a{font-weight:600}
       <b id="eta">3 business days from your form</b>
       <p>We count business days from the day we get your form. The same link is in your email, so you can come back to it anytime.</p>
       <div class="ph" aria-hidden="true">
-        <span style="background:#FDE3DC"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#E8553D"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
-        <span style="background:#DCEFEA"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#2E8C7A"/><circle cx="34" cy="27" r="11" fill="#FFD66B"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
-        <span style="background:#FDEBDB"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F28C38"/><circle cx="34" cy="27" r="11" fill="#2F6FB5"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
-        <span style="background:#E1E8E3"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#D8592A"/><circle cx="34" cy="27" r="11" fill="#234A36"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
-        <span style="background:#FBE6E0"><svg viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#E8957F"/><circle cx="34" cy="27" r="11" fill="#A8D5BA"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
+        <span style="background:#FDE3DC"><img src="app/kitchen/icon-192.png" alt="" aria-hidden="true" class=" appic" width="48" height="48"></span>
+        <span style="background:#DCEFEA"><img src="app/budget/icon-192.png" alt="" aria-hidden="true" class=" appic" width="48" height="48"></span>
+        <span style="background:#FDEBDB"><img src="app/trips/icon-192.png" alt="" aria-hidden="true" class=" appic" width="48" height="48"></span>
+        <span style="background:#E1E8E3"><img src="app/camp/icon-192.png" alt="" aria-hidden="true" class=" appic" width="48" height="48"></span>
+        <span style="background:#FBE6E0"><img src="app/baby/icon-192.png" alt="" aria-hidden="true" class=" appic" width="48" height="48"></span>
       </div>
     </aside>
   </section>
