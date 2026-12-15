@@ -23,11 +23,11 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
 .nxt{background:#fff;--sh:#4A86C5}.nxr{gap:10px}.nxr .btn{flex:none;min-width:72px;min-height:42px}.nxr .stt b{font-family:Fredoka,sans-serif}
 .cal .hs:after{content:'';width:7px;height:7px;border-radius:50%;background:#4A86C5;margin-top:2px}
 .owe{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;background:#fff;border:2.5px dashed var(--ks,#E8B64C);border-radius:16px;padding:10px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.owe small{display:block;font:600 12.5px "Hanken Grotesk",sans-serif;opacity:.7}.owe b{font:700 24px Fredoka,sans-serif;color:#B23A17}.owe-r{font-size:13px;opacity:.75;text-align:right}.owe0{margin-top:10px;width:100%}
-.owet{background:#FFF1CC;--sh:#E8957F}.owet small{display:block;font-weight:600;opacity:.7}.owet b{font-size:20px}
+.owet{background:var(--ink)!important;color:#FFF6E5;--sh:#E8B64C}.owet small{display:block;font-weight:600;opacity:.75}.owet b{font-size:21px;color:#FFF6E5}.owet .note{color:#FFF6E5;opacity:.8}.owet .btn.ghost{color:#FFF6E5;border-color:#FFF6E5;background:transparent}
 details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10px 2px;opacity:.75}
 </style><script src="icons.js?v=1796961755"></script>
 </head><body>
-<script src="../shared/sync.js?v=1797330000"></script><script src="../shared/ui.js?v=1797330000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
+<script src="../shared/sync.js?v=1797340000"></script><script src="../shared/ui.js?v=1797330000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -134,8 +134,8 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     bills().forEach(b => { const d = dueDate(b, cm), n = daysTo(d); if (!isPaid(b, cm) && n >= 0 && n <= 2) items.push({ key: 'bill' + b.id + cm, kick: n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due in 2 days', icon: '\u{1F9FE}', title: b.name + ' ' + $$(b.amt), body: b.auto ? 'On autopay. Just make sure the money\u2019s there.' : 'Tap when it\u2019s paid and we\u2019ll check it off.', acts: [{ t: b.auto ? 'Got it' : 'Mark it paid', fn: () => { if (!b.auto) markPaid(b, cm, true); else HJoy.hide('bill' + b.id + cm); app.rerender(); } }] });
       else if (!isPaid(b, cm) && n < 0 && n >= -5 && !b.auto) items.push({ key: 'late' + b.id + cm, kick: 'Did this get paid?', icon: '\u{1F9FE}', title: b.name + ' was due ' + U.pd(d).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Tap if it\u2019s handled so your month stays accurate.', acts: [{ t: 'Yes, it\u2019s paid', fn: () => { markPaid(b, cm, true); app.rerender(); } }] }); });
     upSteps().forEach(s => { const n = daysTo(s.date), k = STK[s.kind] || STK.other, w = stepWhat(s);
-      if (n >= 0 && n <= 3) items.push({ key: 'stp' + s.id + s.date, kick: n === 0 ? 'Plan step today' : 'Plan step in ' + n + ' day' + (n > 1 ? 's' : ''), icon: k[1], title: w + ' ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'), body: $$(s.amt || 0) + (s.note && s.kind !== 'other' ? ' · ' + s.note : '') + '. Tap Done once it’s handled.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] });
-      else if (n < 0 && n >= -7) items.push({ key: 'stl' + s.id + s.date, kick: 'Did this happen?', icon: k[1], title: w + ' ' + $$(s.amt || 0) + ' was planned for ' + U.pd(s.date).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Check it off, or skip it, so the plan stays right.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] }); });
+      if (n >= 0 && n <= 3) items.push({ key: 'stp' + s.id + s.date, kick: n === 0 ? 'Plan step today' : 'Plan step in ' + n + ' day' + (n > 1 ? 's' : ''), icon: k[1], title: w + ' ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'), body: $$(s.amt || 0) + (s.note && s.kind !== 'other' ? ' · ' + s.note : '') + '. Tap Done once it’s handled.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: goPlan }] });
+      else if (n < 0 && n >= -7) items.push({ key: 'stl' + s.id + s.date, kick: 'Did this happen?', icon: k[1], title: w + ' ' + $$(s.amt || 0) + ' was planned for ' + U.pd(s.date).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Check it off, or skip it, so the plan stays right.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: goPlan }] }); });
     { const kp = nextKidPayday(), kn = daysTo(kp), ow = oweKids().map(k => [k, oweTot(k.id)]).filter(x => x[1] > 0), ot = ow.reduce((a, x) => a + x[1], 0);
       if (ot > 0 && kn <= 1) items.push({ key: 'kpay' + kp, kick: kn === 0 ? 'Kid payday' : 'Kid payday tomorrow', icon: '\u{1F3E7}', title: 'You owe the kids ' + $$(ot), body: ow.map(([k, v]) => k.name + ' ' + $$(v)).join(', ') + '. Grab that much cash on the ATM run.', acts: [{ t: 'Pay them', fn: () => ow.length === 1 ? oweSheet(ow[0][0].id) : app.go('kids') }] }); }
     const byC = {}; tx(cm).forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
@@ -242,7 +242,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
       const mm = e.target.closest('[data-m]'); if (mm) { const d = new Date(curM + '-01T12:00'); d.setMonth(d.getMonth() + +mm.dataset.m); curM = ym(U.iso(d)); return app.rerender(); }
       if (e.target.id === 'more') { const w = m.querySelector('#mw'); w.hidden = !w.hidden; e.target.textContent = w.hidden ? 'More ways to add' : 'Fewer options'; return; }
       if (e.target.id === 'ax') return txSheet({ cat: (cs[0] || {}).name });
-      if (e.target.id === 'seeplan') return app.go('bills');
+      if (e.target.id === 'seeplan') return goPlan();
       const nd = e.target.closest('[data-ndone]'); if (nd) { const s = H.get('b.steps', nd.dataset.ndone); if (s) confirmDone(s); return; }
       const se = e.target.closest('[data-sed]'); if (se) { const s = H.get('b.steps', se.dataset.sed); if (s) stepSheet(s); return; }
       if (e.target.id === 'rc') return HReceipt.open();
@@ -485,6 +485,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     if (a.date !== nd) U.toast('Moved to ' + sd(nd));
   }
   let stEdit = false;
+  const goPlan = () => { app.go('bills'); setTimeout(() => { const h = document.getElementById('planh'); if (h) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); }, 120); };
   function stepRow(s, C) {
     const k = STK[s.kind] || STK.other, sta = stSt(s), late = sta === 'upcoming' && daysTo(s.date) < 0, aft = C && sta === 'upcoming' && C.after[s.id] != null ? C.after[s.id] : null, low = aft != null && C.low && aft < C.low;
     const lead = stEdit ? `<span class="stmv"><button class="ib" data-sup="${s.id}" aria-label="Move up">&#8593;</button><button class="ib" data-sdn="${s.id}" aria-label="Move down">&#8595;</button></span>`
@@ -565,11 +566,11 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), first = new Date(t.getFullYear(), t.getMonth(), 1).getDay();
     const onDay = d => bs.filter(b => Math.min(+b.day || 1, dim) === d);
     let h = `<div class="card hero"><small style="opacity:.85;font-weight:600">Bills this month</small><h1>${$$(tot)}</h1><div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${bs.length ? paid.length / bs.length * 100 : 0}%;background:#E8B64C"></i></div><small>${paid.length} of ${bs.length} paid${up.length ? ' \u00B7 next: ' + esc(up[0][0].name) + ' ' + U.pd(up[0][1]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</small></div>
-      ${planBlock()}
-      <div class="h"><h2>Bills</h2></div>
+
       <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<b>${d}</b>`).join('')}${Array(first).fill('<span></span>').join('')}${[...Array(dim)].map((_, i) => { const d = i + 1, bb = onDay(d), pd = bb.length && bb.every(b => isPaid(b, cm)), hs = upSteps().some(s => s.date === cm + '-' + String(d).padStart(2, '0')); return `<span class="${d === t.getDate() ? 'td' : ''} ${bb.length ? (pd ? 'pd' : 'due') : ''}${hs ? ' hs' : ''}" ${bb.length ? `title="${esc(bb.map(b => b.name).join(', '))}"` : ''}>${d}${bb.length ? `<i>${$$(bb.reduce((a, b) => a + (+b.amt || 0), 0)).replace('.00', '')}</i>` : ''}</span>`; }).join('')}</div>
       <div class="h"><h2>Bills coming up</h2><button class="btn sm a" id="nb">+ Add a bill</button></div><div class="card soft">${up.map(([b, d]) => { const n = daysTo(d); return `<div class="row"><button class="chk" data-pb="${b.id}" aria-label="Mark ${esc(b.name)} paid"></button><div class="gr" data-eb="${b.id}" style="cursor:pointer">${esc(b.name)}<small>${n < 0 ? 'Was due ' + U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${b.auto ? ' \u00B7 autopay' : ''}</small></div><b>${$$(b.amt)}</b></div>`; }).join('') || '<p class="empty">' + (bs.length ? '\u{1F389} Every bill is paid this month.' : 'Rent or mortgage, utilities, phones, insurance, subscriptions.') + '</p>'}</div>
       ${paid.length ? `<details class="cart"><summary>Paid this month (${paid.length})</summary><div class="card soft">${paid.map(b => `<div class="row"><button class="chk on" data-ub="${b.id}" aria-label="Unmark ${esc(b.name)}"></button><div class="gr" data-eb="${b.id}" style="cursor:pointer">${esc(b.name)}</div><b>${$$(b.amt)}</b></div>`).join('')}</div></details>` : ''}
+      ${planBlock()}
       ${polBlock()}
       ${debtBlock()}`;
     m.innerHTML = h;
@@ -836,7 +837,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const ks = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; }).sort((x, y) => (x.bday && y.bday) ? x.bday.localeCompare(y.bday) : U.age(y) - U.age(x));
     if (!ks.length) { m.innerHTML = `<div class="card hero"><h1>Kids get their own budget</h1><p>Add your kids and their birthdays under Settings &rarr; Your family. Each one gets a first budget made for their age.</p></div><button class="btn w" id="fm">Open Your family</button>`; m.querySelector('#fm').onclick = () => U.familySheet('budget'); return; }
     const owed = ks.map(k => [k, oweTot(k.id)]).filter(x => x[1] > 0), oweAll = owed.reduce((a, x) => a + x[1], 0);
-    let h = oweAll ? `<div class="card owet"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span><small>Payday ${esc(payTxtKid(nextKidPayday()))}</small><b class="f">We owe the kids ${$$(oweAll)}</b></span><button class="btn ghost sm" id="opd2">Paydays</button></div><p class="note" style="margin:4px 0 0">${owed.map(([k, v]) => esc(k.name) + ' ' + $$(v)).join(' \u00B7 ')}. Grab that much cash on the ATM run.</p></div>` : '';
+    let h = oweAll ? `<div class="card owet"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span><small>\u{1F3E7} Payday ${esc(payTxtKid(nextKidPayday()))}</small><b class="f">We owe the kids ${$$(oweAll)}</b></span><button class="btn ghost sm" id="opd2">Paydays</button></div><p class="note" style="margin:4px 0 0">${owed.map(([k, v]) => esc(k.name) + ' ' + $$(v)).join(' \u00B7 ')}. Grab that much cash on the ATM run.</p></div>` : '';
     ks.forEach(k => {
       const a = U.age(k), K = H.get('b.kids', k.id) || { id: k.id, jars: { spend: 0, save: 0, share: 0 }, goal: '', goalAmt: 0, allowance: 0 };
       const tot = K.jars.spend + K.jars.save + K.jars.share;

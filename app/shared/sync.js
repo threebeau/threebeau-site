@@ -30,7 +30,7 @@
   }
   const enc = new TextEncoder(), dec = new TextDecoder();
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+  const b64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }; // in pieces: spreading a big array overflows the stack
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const now = () => Date.now();
   const rid = () => now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -132,7 +132,10 @@
       if (!r.ok) throw new Error('pull ' + r.status);
       let changed = false;
       for (const row of await r.json()) {
-        try { if (this.merge(row.k, await this.open(row.data))) changed = true; } catch (e) { console.warn('skip', row.k); }
+        // Big collections are stored in pieces: "k.recipes", "k.recipes~1", "k.recipes~2"...
+        const m = /^(.*)~(\d+)$/.exec(row.k), base = m ? m[1] : row.k;
+        if (m) this.chunkMax[base] = Math.max(this.chunkMax[base] || 0, +m[2]);
+        try { if (this.merge(base, await this.open(row.data))) changed = true; } catch (e) { console.warn('skip', row.k); }
       }
       if (changed) { this.saveLocal(); this.emit('remote'); }
       return changed;
@@ -143,12 +146,29 @@
       try {
         this.setStatus('saving');
         await this.pull();
-        const rows = [];
-        for (const k of names) rows.push({ vault_id: this.vid, k, data: await this.seal(this.col(k)) });
-        const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(rows) });
-        if (!r.ok) throw new Error('push ' + r.status);
+        // Each collection is saved on its own, so one that fails can't stop the rest from syncing.
+        const failed = [];
+        for (const k of names) {
+          try {
+            const parts = this.splitCol(k), prev = this.chunkMax[k] || 0, rows = [];
+            for (let i = 0; i < Math.max(parts.length, prev + 1); i++) rows.push({ vault_id: this.vid, k: i ? k + '~' + i : k, data: await this.seal(parts[i] || {}) });
+            for (const row of rows) { // one piece per request keeps each request small
+              const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([row]) });
+              if (!r.ok) throw new Error('push ' + r.status);
+            }
+            this.chunkMax[k] = Math.max(parts.length - 1, prev);
+          } catch (e) { failed.push(k); }
+        }
+        if (failed.length) throw new Error('push');
         this.setStatus('synced');
       } catch (e) { names.forEach(n => this.dirty.add(n)); this.setStatus('offline'); setTimeout(() => this.push(), 8000); }
+    },
+    // Split a collection into pieces that each stay well under the 2 MB-per-row server limit (after encryption).
+    chunkMax: {},
+    splitCol(name) {
+      const c = this.col(name), out = [{}]; let size = 0; const LIM = 900000;
+      for (const id in c) { const n = enc.encode(JSON.stringify(c[id])).length + id.length + 8; if (size + n > LIM && Object.keys(out[out.length - 1]).length) { out.push({}); size = 0; } out[out.length - 1][id] = c[id]; size += n; }
+      return out;
     },
     async join() {
       const r = await fetch(URL_ + '/rest/v1/rpc/hb_open', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid, key: this.jk }) });
