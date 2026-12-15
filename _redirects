@@ -1,4 +1,15 @@
 # Domain redirects (heapsapps.com, studiothreebeau.com, www) are set up in Cloudflare at launch.
+# heapsapps.com short links (Squarespace forwards heapsapps.com/<path> to threebeau.com/heaps/<path>)
+/heaps/homeschool /heaps-homeschool 301
+/heaps/music /heaps-music 301
+/heaps/kitchen /heaps-kitchen 301
+/heaps/budget /heaps-budget 301
+/heaps/trips /heaps-trips 301
+/heaps/camp /heaps-camp 301
+/heaps/baby /heaps-baby 301
+/heaps/good /heaps-give 301
+/heaps/start /heaps-intake 301
+/heaps/story /heaps-story 301
 # Retired example sites (Dec 2026)
 /ex-cove-about /ex-cove-stylists 301
 /ex-cove-about.html /ex-cove-stylists 301
