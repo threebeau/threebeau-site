@@ -14,9 +14,18 @@
 .card.sm{background:#E3F1E8!important;border:2.5px solid var(--ink)!important;box-shadow:4px 4px 0 #E8B64C!important}.hero{box-shadow:4px 4px 0 #E8B64C}.card.soft.fl{background:#fff}
 .btn.a{box-shadow:3px 3px 0 var(--ink)}.btn.smb{box-shadow:3px 3px 0 #E8B64C}
 main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14px}.seg.wide button{flex:1;padding:9px 6px;font-size:14.5px}#snap,#stm{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;margin:0}.moreways{display:grid;gap:8px;margin-top:8px}.moreways[hidden]{display:none}
+.lbl2{margin:12px 0 6px;font:600 14px Fredoka,sans-serif}
+.stl{padding-top:4px}.stm{margin:12px 0 0;font:700 12px Fredoka,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.55}.stl .stm:first-child{margin-top:4px}
+.stp .chk{width:30px;height:30px}.stp .gr{min-width:0}.stt{display:block;font:600 16px Fredoka,sans-serif;line-height:1.25}.stp small{display:block}.staft{opacity:.6;font-size:12.5px}.stlow{color:#B23A17;font-weight:700;font-size:12.5px}
+.stp.late,.nxr.late{background:#FDE9DF;border-radius:14px;padding-left:10px;padding-right:10px;box-shadow:inset 4px 0 #E8957F;border-bottom-color:transparent;margin:3px 0}.stp.late small:first-of-type,.nxr.late small{color:#B23A17;font-weight:600}.stp.late .sta{color:#B23A17}
+.stp.st-done,.stp.st-skipped{opacity:.5}.stp.st-skipped .stt{text-decoration:line-through}.stp.st-done .chk.on{background:var(--a);border-color:var(--a)}
+.stmv{display:flex;flex-direction:column;gap:2px;flex:none}.stmv .ib{width:34px;height:30px;font-size:16px}
+.nxt{background:#fff;--sh:#4A86C5}.nxr{gap:10px}.nxr .btn{flex:none;min-width:72px;min-height:42px}.nxr .stt b{font-family:Fredoka,sans-serif}
+.cal .hs:after{content:'';width:7px;height:7px;border-radius:50%;background:#4A86C5;margin-top:2px}
+details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10px 2px;opacity:.75}
 </style><script src="icons.js?v=1796961755"></script>
 </head><body>
-<script src="../shared/sync.js?v=1796961755"></script><script src="../shared/ui.js?v=1796961755"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
+<script src="../shared/sync.js?v=1796961755"></script><script src="../shared/ui.js?v=1797300000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/receipt.js"></script><script src="../shared/joy.js"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -36,6 +45,11 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     (d.bills || []).forEach(x => H.put('b.bills', x));
     (d.paidBills || []).forEach(id => H.put('b.paid', { id: id + '|' + U.iso(t0).slice(0, 7), at: U.iso(t0) }));
     (d.kids || []).forEach(k => H.put('b.kids', k));
+    (d.debts || []).forEach(x => H.put('b.debts', x));
+    const inD = n => { const x = new Date(t0); x.setDate(t0.getDate() + (+n || 0)); return U.iso(x); };
+    (d.paychecks || []).forEach(p => { const r = Object.assign({}, p); if (r.startIn != null) { r.start = inD(r.startIn); delete r.startIn; } H.put('b.paychecks', r); });
+    (d.steps || []).forEach((x, i) => { const r = Object.assign({ status: 'upcoming', note: '', doneAt: '', sort: i }, x); r.date = inD(x.in); delete r.in; if (r.status === 'done') r.doneAt = r.date; H.put('b.steps', r); });
+    if (d.cash) H.setting('b.settings', { checkStart: d.cash.start, checkLow: d.cash.low, checkAsOf: U.iso(t0) });
   };
   const has = await H.start({ seed: async h => { if (!h.list('b.cats').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) seed(await r.json()); } catch (e) { } } } });
   if (!has && !H.list('b.cats').length) { try { const r = await fetch('seed.json'); if (r.ok) seed(await r.json()); } catch (e) { } }
@@ -116,6 +130,9 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
     H.list('b.pol').forEach(x => { const nx = nextRenew(x); if (!nx) return; const n = daysTo(nx), w = +x.warn || 30; if (n >= 0 && n <= w) items.push({ key: 'pol' + x.id + nx, kick: n === 0 ? 'Renews today' : 'Renews in ' + n + ' day' + (n > 1 ? 's' : ''), icon: '\u2602\uFE0F', title: (x.name ? x.name + ' ' : '') + (x.type || 'Renewal') + (x.co ? ' with ' + x.co : ''), body: /insur/i.test(x.type || '') || /^(Life|Health|Umbrella|Pet|Home or renters)$/.test(x.type || '') ? 'A good time to compare a quote or two before it renews.' + (+x.cost ? ' Last time: ' + $$(x.cost) + '.' : '') : 'Get it on the calendar so it doesn\u2019t sneak up on you.', acts: [{ t: 'Got it', fn: () => { HJoy.hide('pol' + x.id + nx); app.rerender(); } }] }); });
     bills().forEach(b => { const d = dueDate(b, cm), n = daysTo(d); if (!isPaid(b, cm) && n >= 0 && n <= 2) items.push({ key: 'bill' + b.id + cm, kick: n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due in 2 days', icon: '\u{1F9FE}', title: b.name + ' ' + $$(b.amt), body: b.auto ? 'On autopay. Just make sure the money\u2019s there.' : 'Tap when it\u2019s paid and we\u2019ll check it off.', acts: [{ t: b.auto ? 'Got it' : 'Mark it paid', fn: () => { if (!b.auto) markPaid(b, cm, true); else HJoy.hide('bill' + b.id + cm); app.rerender(); } }] });
       else if (!isPaid(b, cm) && n < 0 && n >= -5 && !b.auto) items.push({ key: 'late' + b.id + cm, kick: 'Did this get paid?', icon: '\u{1F9FE}', title: b.name + ' was due ' + U.pd(d).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Tap if it\u2019s handled so your month stays accurate.', acts: [{ t: 'Yes, it\u2019s paid', fn: () => { markPaid(b, cm, true); app.rerender(); } }] }); });
+    upSteps().forEach(s => { const n = daysTo(s.date), k = STK[s.kind] || STK.other, w = stepWhat(s);
+      if (n >= 0 && n <= 3) items.push({ key: 'stp' + s.id + s.date, kick: n === 0 ? 'Plan step today' : 'Plan step in ' + n + ' day' + (n > 1 ? 's' : ''), icon: k[1], title: w + ' ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'), body: $$(s.amt || 0) + (s.note && s.kind !== 'other' ? ' · ' + s.note : '') + '. Tap Done once it’s handled.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] });
+      else if (n < 0 && n >= -7) items.push({ key: 'stl' + s.id + s.date, kick: 'Did this happen?', icon: k[1], title: w + ' ' + $$(s.amt || 0) + ' was planned for ' + U.pd(s.date).toLocaleDateString('en-US', { weekday: 'long' }), body: 'Check it off, or skip it, so the plan stays right.', acts: [{ t: 'Done', fn: () => confirmDone(s) }, { t: 'See the plan', alt: 1, fn: () => app.go('bills') }] }); });
     const byC = {}; tx(cm).forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), left = dim - t.getDate();
     cats().filter(c => c.target && (byC[c.name] || 0) / c.target > .85).slice(0, 1).forEach(c => { const over = (byC[c.name] || 0) > c.target; items.push({ key: 'hot' + c.id + cm, icon: '\u{1F4B2}', title: c.name + (over ? ' is over for the month' : ' is close to the limit'), body: $$(byC[c.name] || 0) + ' of ' + $$(c.target) + (left ? ' with ' + left + ' days to go.' : '.'), acts: [{ t: 'See ' + c.name, fn: () => txSheet({ cat: c.name }) }] }); });
@@ -128,16 +145,26 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
   // ---------- ASK YOUR BUDGET (smart, doesn't count toward 100) ----------
   async function askBudget(text) {
     if (!text) return;
-    let res; try { res = await HSmart.run('budget_ask', { text, today: U.iso(U.today()), cats: cats().map(c => c.name), bills: bills().map(b => b.name), goals: H.list('b.goals').map(g => g.name) }, 'Got it\u2026'); } catch (e) { return; }
+    let res; try { res = await HSmart.run('budget_ask', { text, today: U.iso(U.today()), cats: cats().map(c => c.name), bills: bills().map(b => b.name), goals: H.list('b.goals').map(g => g.name), debts: H.list('b.debts').map(d => d.name), steps: upSteps().slice(0, 30).map(s => ({ what: stepWhat(s), amount: +s.amt || 0, date: s.date })) }, 'Got it\u2026'); } catch (e) { return; }
     const r = res.result || {}, done = [];
     (Array.isArray(r.actions) ? r.actions : []).forEach(a => { if (!a) return;
       if (a.type === 'spend' && +a.amount) { const c = cats().find(x => x.name === a.cat) || cats()[0]; const id = H.put('b.tx', { amount: Math.round(+a.amount * 100) / 100, cat: c ? c.name : 'Other', note: String(a.note || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : U.iso(U.today()) }).id; done.push(['b.tx', id]); }
       if (a.type === 'bill' && a.name && +a.amount) done.push(['b.bills', H.put('b.bills', { name: String(a.name).slice(0, 60), amt: +a.amount, day: Math.min(31, Math.max(1, +a.day || 1)) }).id]);
       if (a.type === 'paid') { const b = bills().find(x => x.name.toLowerCase() === String(a.bill || '').toLowerCase()); if (b) markPaid(b, ym(U.iso(U.today())), true); }
       if (a.type === 'goal_add' && +a.amount) { const g = H.list('b.goals').find(x => x.name.toLowerCase() === String(a.goal || '').toLowerCase()); if (g) H.put('b.goals', { id: g.id, saved: (+g.saved || 0) + +a.amount, log: glog(g, (+g.saved || 0) + +a.amount) }); }
-      if (a.type === 'goal_new' && a.name) done.push(['b.goals', H.put('b.goals', { name: String(a.name).slice(0, 60), target: +a.target || 0, saved: 0, by: a.by || '' }).id]); });
+      if (a.type === 'goal_new' && a.name) done.push(['b.goals', H.put('b.goals', { name: String(a.name).slice(0, 60), target: +a.target || 0, saved: 0, by: a.by || '' }).id]);
+      const nm = (list, q) => { q = String(q || '').toLowerCase().trim(); return q ? list.find(x => (x.name || '').toLowerCase() === q) || list.find(x => (x.name || '').toLowerCase().includes(q) || q.includes((x.name || '').toLowerCase())) : null; };
+      const okD = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : U.iso(U.today());
+      if (a.type === 'step_new' && (+a.amount || a.note)) { const d = nm(H.list('b.debts'), a.debt), g = nm(H.list('b.goals'), a.goal), kind = STK[a.kind] ? a.kind : d ? 'pay' : g ? 'save' : 'other';
+        const rec = { date: okD(a.date), kind, amt: Math.round((+a.amount || 0) * 100) / 100, debt: kind === 'pay' && d ? d.id : '', goal: kind === 'save' && g ? g.id : '', dir: kind === 'move' || kind === 'other' ? (a.dir === 'in' ? 'in' : 'out') : '', note: String(a.note || (kind === 'pay' && !d && a.debt ? a.debt : kind === 'save' && !g && a.goal ? a.goal : '')).slice(0, 80), status: 'upcoming', doneAt: '', sort: Date.now() / 1e13 };
+        rec.what = stepWhat(rec); done.push(['b.steps', H.put('b.steps', rec).id]); }
+      if (a.type === 'step_done') { const q = String(a.debt || a.goal || a.what || '').toLowerCase().trim(), amt = +a.amount || 0;
+        const hit = s => { if (!q) return true; const xs = [stepWhat(s), s.note, (dOf(s.debt) || {}).name, (gOf(s.goal) || {}).name].filter(Boolean).map(x => String(x).toLowerCase()); return xs.some(x => x.includes(q) || q.includes(x.replace(/^(pay|move to) /, ''))); };
+        const ref = okD(a.date), c = upSteps().filter(hit).filter(s => !amt || Math.abs((+s.amt || 0) - amt) < 1 || q).sort((x, y) => Math.abs(U.pd(x.date) - U.pd(ref)) - Math.abs(U.pd(y.date) - U.pd(ref)))[0];
+        if (c) { if (amt && amt !== +c.amt) H.put('b.steps', { id: c.id, amt }); applyStep(H.get('b.steps', c.id)); done.push(() => unapplyStep(H.get('b.steps', c.id))); }
+        else { const d = nm(H.list('b.debts'), a.debt), g = nm(H.list('b.goals'), a.goal); if ((d || g) && amt) { const id = H.put('b.steps', { date: U.iso(U.today()), kind: d ? 'pay' : 'save', amt, debt: d ? d.id : '', goal: g && !d ? g.id : '', note: '', status: 'upcoming', doneAt: '' }).id; applyStep(H.get('b.steps', id)); done.push(() => { unapplyStep(H.get('b.steps', id)); H.del('b.steps', id); }); } } } });
     const box = document.querySelector('#askt'); if (box) box.value = '';
-    U.toast(String(r.reply || 'Done.').slice(0, 140), done.length ? { act: 'Undo', fn: () => done.forEach(([c, id]) => H.del(c, id)) } : undefined);
+    U.toast(String(r.reply || 'Done.').slice(0, 140), done.length ? { act: 'Undo', fn: () => done.slice().reverse().forEach(x => typeof x === 'function' ? x() : H.del(x[0], x[1])) } : undefined);
   }
   // ---------- SNAP A STATEMENT (smart) ----------
   const stIn = document.createElement('input'); stIn.type = 'file'; stIn.accept = 'image/*'; stIn.hidden = true;
@@ -186,10 +213,11 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
       <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${Math.min(100, target ? tot / target * 100 : 0)}%;background:#E8B64C"></i></div>
       <small>${!target ? 'Set your monthly amounts to see what\u2019s left' : target - tot >= 0 ? $$(target - tot) + ' left' : $$(tot - target) + ' over'}${left ? ' · ' + left + ' days to go' : ''}</small></div>
       ${(() => { if (curM !== ym(U.iso(t))) { const top = Object.entries(byC).sort((a, b) => b[1] - a[1]).slice(0, 3); const under = cs.filter(c => c.target && (byC[c.name] || 0) <= c.target).length, over = cs.filter(c => c.target && (byC[c.name] || 0) > c.target); return `<div class="card soft"><b class="f">Month recap</b><p style="margin:6px 0">${target ? (tot <= target ? '\u{1F389} ' + $$(target - tot) + ' under your plan.' : $$(tot - target) + ' over your plan.') : $$(tot) + ' spent.'} ${under} categor${under === 1 ? 'y' : 'ies'} on track${over.length ? ', ' + over.map(c => esc(c.name)).join(' and ') + ' over' : ''}.</p>${top.length ? `<small>Biggest: ${top.map(([c, v]) => esc(c) + ' ' + $$(v)).join(' \u00B7 ')}</small>` : ''}<button class="btn smb w" id="ci" style="margin-top:10px">Money check-in for ${esc(monthName(curM).split(' ')[0])} \u2728</button></div>`; } const sf = safeToSpend(); return sf ? `<div class="card sts" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFF1CC;--sh:#E8957F"><div><b class="f">${sf.left >= 0 ? 'Safe to spend this week' : 'Everyday spending is over'}</b><small style="display:block;opacity:.7">${sf.left >= 0 ? 'About ' + $$(Math.max(0, sf.perDay)) + ' a day for groceries, gas and fun' : 'Pantry meals and free outings help'}</small></div><b class="f" style="font-size:24px;color:${sf.left >= 0 ? 'var(--a)' : '#E0532F'}">${$$(sf.left >= 0 ? sf.week : -sf.left)}</b></div>` : ''; })()}
+      ${curM === ym(U.iso(t)) ? nextUp() : ''}
       <div class="grid2"><button class="btn" id="ax">+ Add spending</button><button class="btn ghost" id="more">More ways to add</button></div>
       <div class="moreways" id="mw" hidden><button class="btn a sm" id="rc">+ Type a receipt (many items)</button><button class="btn smb sm" id="snap">&#128247; Snap a receipt &#10024;</button><button class="btn smb sm" id="stm">&#128241; Snap a bank statement &#10024;</button></div>
-      <section class="card sm" style="margin-top:12px"><b class="f">&#10024; Tell your budget</b><p class="note" style="margin:4px 0 0">Type it like a text. One line can log spending, add or pay a bill, or move money into a goal.</p><div class="add" style="margin-top:8px"><input id="askt" placeholder="Spent $42 at Target on school stuff" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
-        <div class="chips" style="margin:8px 0 0">${['Paid the electric bill', 'Put $50 in the trip fund', 'Netflix is $15.49 on the 12th'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <section class="card sm" style="margin-top:12px"><b class="f">&#10024; Tell your budget</b><p class="note" style="margin:4px 0 0">Type it like a text. One line can log spending, add or pay a bill, move money into a goal, or plan a money step.</p><div class="add" style="margin-top:8px"><input id="askt" placeholder="Spent $42 at Target on school stuff" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
+        <div class="chips" style="margin:8px 0 0">${['Paid the electric bill', 'Put $50 in the trip fund', 'Remind me to pay Citi $1,981 on Dec 22'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>
         <p class="note" style="font-size:12.5px;margin:6px 2px 0">${esc(HSmart.trialLine())}</p></section>
       <div class="h"><h2>By category</h2><button class="btn ghost sm" id="ec">Edit</button></div><div class="card soft">`;
     h += cs.map((c, ci) => { const s = byC[c.name] || 0, p = c.target ? s / c.target : 0; return `<div class="row" data-cat="${esc(c.name)}" style="cursor:pointer;display:block"><div style="display:flex;justify-content:space-between;gap:10px"><b class="f">${esc(c.emoji || '')} ${esc(c.name)}</b><span>${$$(s)}${c.target ? ' <small style="opacity:.55">/ ' + $$(c.target) + '</small>' : ''}</span></div>${c.target ? `<div class="bar" style="margin-top:6px;height:9px"><i style="width:${Math.min(100, p * 100)}%;background:${p > 1 ? '#E0532F' : PAL[ci % PAL.length]}"></i></div>${p > .85 && p <= 1 ? '<small style="color:#B23A17;font-weight:600">Almost at the limit</small>' : p > 1 ? '<small style="color:#B23A17;font-weight:600">Over by ' + $$(s - c.target) + '</small>' : ''}` : ''}</div>`; }).join('') || '<p class="empty">Add your categories to get started.</p>';
@@ -209,6 +237,9 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
       const mm = e.target.closest('[data-m]'); if (mm) { const d = new Date(curM + '-01T12:00'); d.setMonth(d.getMonth() + +mm.dataset.m); curM = ym(U.iso(d)); return app.rerender(); }
       if (e.target.id === 'more') { const w = m.querySelector('#mw'); w.hidden = !w.hidden; e.target.textContent = w.hidden ? 'More ways to add' : 'Fewer options'; return; }
       if (e.target.id === 'ax') return txSheet({ cat: (cs[0] || {}).name });
+      if (e.target.id === 'seeplan') return app.go('bills');
+      const nd = e.target.closest('[data-ndone]'); if (nd) { const s = H.get('b.steps', nd.dataset.ndone); if (s) confirmDone(s); return; }
+      const se = e.target.closest('[data-sed]'); if (se) { const s = H.get('b.steps', se.dataset.sed); if (s) stepSheet(s); return; }
       if (e.target.id === 'rc') return HReceipt.open();
       if (e.target.closest('#snap')) { snapIn.value = ''; return snapIn.click(); }
       if (e.target.closest('#stm')) { stIn.value = ''; return stIn.click(); }
@@ -328,19 +359,217 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
   }
 
 
+  // ---------- MONEY PLAN: dated money steps + paychecks + cash check ----------
+  const STK = { pay: ['Pay a card or debt', '\u{1F4B3}', '#E8957F'], save: ['Move to savings / goal', '\u{1F3AF}', '#4A86C5'], move: ['Move between accounts', '\u{1F501}', '#2E8C7A'], other: ['Other', '\u{1F4DD}', '#C9A45C'] };
+  const num = v => parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')) || 0;
+  const sd = iso => U.pd(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const dOf = id => id ? H.list('b.debts').find(x => x.id === id) : null;
+  const gOf = id => id ? H.list('b.goals').find(x => x.id === id) : null;
+  const stSt = s => s.status || 'upcoming';
+  const steps = () => H.list('b.steps').filter(s => s.date).sort((a, b) => a.date.localeCompare(b.date) || (+a.sort || 0) - (+b.sort || 0) || (a._c || 0) - (b._c || 0));
+  const upSteps = () => steps().filter(s => stSt(s) === 'upcoming');
+  const stepWhat = s => { const d = dOf(s.debt), g = gOf(s.goal);
+    return s.kind === 'pay' ? 'Pay ' + (d ? d.name : 'a card or debt') : s.kind === 'save' ? 'Move to ' + (g ? g.name : 'savings') : s.kind === 'move' ? (s.dir === 'in' ? 'Move money into checking' : 'Move money out of checking') : (s.note || 'Money step'); };
+  const whenTxt = (iso, sta) => { const n = daysTo(iso); return sta && sta !== 'upcoming' ? sd(iso) : n < 0 ? 'Overdue · was ' + sd(iso) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : U.pd(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  const inDays = (iso, n) => { const x = U.pd(iso); x.setDate(x.getDate() + n); return U.iso(x); };
+  const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  // Every payday for one paycheck between two dates (inclusive).
+  function payDays(p, from, to) {
+    const out = []; if (!from || !to || from > to) return out;
+    if (p.every === 'date') { if (p.start && p.start >= from && p.start <= to) out.push(p.start); return out; }
+    if (p.every === 'monthly') { const A = U.pd(from), B = U.pd(to), d = new Date(A.getFullYear(), A.getMonth(), 1, 12); while (d <= B) { const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), x = U.iso(new Date(d.getFullYear(), d.getMonth(), Math.min(+p.day || 1, dim), 12)); if (x >= from && x <= to) out.push(x); d.setMonth(d.getMonth() + 1); } return out; }
+    if (!p.start) return out; let x = p.start; while (x < from) x = inDays(x, 14); while (x <= to) { out.push(x); x = inDays(x, 14); } return out;
+  }
+  const nextPay = p => payDays(p, U.iso(U.today()), inDays(U.iso(U.today()), 400))[0];
+  const payTxt = p => { const nx = nextPay(p); return p.every === 'monthly' ? 'Monthly on the ' + ord(+p.day || 1) : p.every === 'date' ? 'One time · ' + (p.start ? sd(p.start) : 'no date') : 'Every 2 weeks' + (nx ? ' · next ' + sd(nx) : ''); };
+  // Walk checking forward from the balance the family entered: paychecks in, bills and plan steps out.
+  function cashRun() {
+    const S = H.setting('b.settings'); if (S.checkStart === undefined || S.checkStart === null || S.checkStart === '') return null;
+    const td = U.iso(U.today()), from = S.checkAsOf && S.checkAsOf <= td ? S.checkAsOf : td, up = upSteps();
+    let to = inDays(td, 30); if (up.length && up[up.length - 1].date > to) to = up[up.length - 1].date; if (to > inDays(td, 400)) to = inDays(td, 400);
+    const ev = []; let np = 0, nb = 0;
+    H.list('b.paychecks').forEach(p => payDays(p, inDays(from, 1), to).forEach(d => { np++; ev.push({ d, o: 0, v: +p.amt || 0 }); }));
+    const m = U.pd(from); m.setDate(1); while (U.iso(m) <= to) { const mo = ym(U.iso(m)); bills().forEach(b => { const d = dueDate(b, mo); if (d > from && d <= to && !isPaid(b, mo)) { nb++; ev.push({ d, o: 1, v: -(+b.amt || 0) }); } }); m.setMonth(m.getMonth() + 1); }
+    up.forEach((s, i) => { const a = +s.amt || 0, inn = (s.kind === 'move' || s.kind === 'other') && s.dir === 'in'; ev.push({ d: s.date < from ? from : s.date, o: 2, i, v: inn ? a : -a, s: s.id }); });
+    ev.sort((a, b) => a.d.localeCompare(b.d) || a.o - b.o || (a.i || 0) - (b.i || 0));
+    let bal = +S.checkStart || 0, minBal = bal, minD = from; const after = {}, pts = [{ d: from, bal }];
+    ev.forEach(e => { bal = Math.round((bal + e.v) * 100) / 100; if (e.s) after[e.s] = bal; pts.push({ d: e.d, bal, s: e.s }); if (bal < minBal) { minBal = bal; minD = e.d; } });
+    return { after, low: +S.checkLow || 0, start: +S.checkStart || 0, from, to, pts, minBal, minD, np, nb };
+  }
+  function cashSvg(C) {
+    const W = 320, Hh = 86, P = 6, t0 = +U.pd(C.from), t1 = Math.max(+U.pd(C.to), t0 + 864e5), vals = C.pts.map(p => p.bal).concat([C.low]);
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .12 || 50; lo -= pad; hi += pad;
+    const X = d => (P + (+U.pd(d) - t0) / (t1 - t0) * (W - P * 2)).toFixed(1), Y = v => (P + (hi - v) / (hi - lo) * (Hh - P * 2)).toFixed(1);
+    let path = 'M' + X(C.from) + ' ' + Y(C.pts[0].bal); C.pts.slice(1).forEach(p => { path += 'H' + X(p.d) + 'V' + Y(p.bal); }); path += 'H' + X(C.to);
+    const dots = C.pts.filter(p => p.s).map(p => `<circle cx="${X(p.d)}" cy="${Y(p.bal)}" r="4" fill="${p.bal < C.low ? '#E0532F' : '#123D3A'}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}" preserveAspectRatio="none" role="img" aria-label="Checking balance over the plan" style="display:block;margin:8px 0 6px;overflow:visible">
+      ${C.low ? `<line x1="0" x2="${W}" y1="${Y(C.low)}" y2="${Y(C.low)}" stroke="#E0532F" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}
+      <path d="${path}" fill="none" stroke="#2E8C7A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+  }
+  function cashLine(C) {
+    if (!C) return `<button class="tool" id="cash" style="margin:12px 0 22px"><span aria-hidden="true">\u{1F4B5}</span><span><b>Cash check</b><small>Enter your checking balance once. We’ll show how it looks after every step, with paychecks and bills counted.</small></span></button>`;
+    const bad = C.minBal < C.low;
+    return `<div class="card soft cashc" id="cash" style="cursor:pointer;margin-bottom:22px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="f">\u{1F4B5} Cash check</b><small style="opacity:.7">${$$(C.start)} on ${sd(C.from)} · <u>Edit</u></small></div>${C.pts.some(x => x.s) ? cashSvg(C) : '<p class="note" style="margin:6px 0">Add a step and you\u2019ll see checking after each one.</p>'}
+      <small style="display:block;${bad ? 'color:#B23A17;font-weight:600' : ''}">${bad ? '⚠️ ' : ''}Lowest point: ${$$(C.minBal)} on ${sd(C.minD)}${C.low ? (bad ? ', under your ' + $$(C.low) + '.' : '. Stays above your ' + $$(C.low) + '.') : '.'}</small>
+      <small style="display:block;opacity:.65;margin-top:3px">Counts ${C.np} paycheck${C.np === 1 ? '' : 's'} and ${C.nb} bill${C.nb === 1 ? '' : 's'} through ${sd(C.to)}.${H.list('b.paychecks').length ? '' : ' Add your paychecks so money coming in counts too.'}</small></div>`;
+  }
+  // Checking a step off does the real thing: a payment on the debt, or money into the goal.
+  function applyStep(s) {
+    const a = +s.amt || 0, ap = {}, td = U.iso(U.today());
+    if (s.kind === 'pay') { const d = dOf(s.debt); if (d && a) { const nb = Math.max(0, Math.round(((+d.bal || 0) - a) * 100) / 100); ap.debt = d.id; ap.cut = Math.round(((+d.bal || 0) - nb) * 100) / 100; H.put('b.debts', { id: d.id, bal: nb, log: (d.log || []).concat([{ d: td, amt: a, step: s.id }]).slice(-200) }); } }
+    if (s.kind === 'save') { const g = gOf(s.goal); if (g && a) { ap.goal = g.id; ap.add = a; H.put('b.goals', { id: g.id, saved: Math.round(((+g.saved || 0) + a) * 100) / 100, log: (g.log || []).concat([{ d: td, amt: a, step: s.id }]).slice(-200) }); } }
+    H.put('b.steps', { id: s.id, status: 'done', doneAt: td, applied: ap });
+  }
+  function unapplyStep(s) {
+    if (!s) return; const ap = s.applied || {};
+    if (ap.debt) { const d = dOf(ap.debt); if (d) H.put('b.debts', { id: d.id, bal: Math.round(((+d.bal || 0) + (+ap.cut || 0)) * 100) / 100, log: (d.log || []).filter(e => e.step !== s.id) }); }
+    if (ap.goal) { const g = gOf(ap.goal); if (g) H.put('b.goals', { id: g.id, saved: Math.max(0, Math.round(((+g.saved || 0) - (+ap.add || 0)) * 100) / 100), log: (g.log || []).filter(e => e.step !== s.id) }); }
+    H.put('b.steps', { id: s.id, status: 'upcoming', doneAt: '', applied: null });
+  }
+  function confirmDone(s0) {
+    const s = H.get('b.steps', s0.id) || s0, k = STK[s.kind] || STK.other;
+    const fx = a => { const d = s.kind === 'pay' ? dOf(s.debt) : null, g = s.kind === 'save' ? gOf(s.goal) : null;
+      return d ? 'Logs a ' + $$(a) + ' payment on ' + d.name + ', so the balance goes from ' + $$(d.bal || 0) + ' to ' + $$(Math.max(0, (+d.bal || 0) - a)) + '.' : g ? 'Adds ' + $$(a) + ' to ' + g.name + ': ' + $$(g.saved || 0) + ' → ' + $$((+g.saved || 0) + a) + '.' : 'Checks it off. Nothing else changes.'; };
+    U.sheet(`<p class="note" style="margin:0">${esc(whenTxt(s.date, 'upcoming'))}${s.note && s.kind !== 'other' ? ' · ' + esc(s.note) : ''}</p><h2 style="margin-top:2px">${k[1]} ${esc(stepWhat(s))}?</h2>
+      <label class="fld"><span>Amount</span><input id="cda" inputmode="decimal" value="${esc(s.amt || '')}"></label><p class="note" id="cdfx" style="margin:-2px 0 12px">${esc(fx(+s.amt || 0))}</p>
+      <button class="btn w a" id="cdy">Yes, it’s done</button><button class="btn w ghost" id="cds" style="margin-top:8px">Skip this one</button>`, (sh, close) => {
+      const inp = sh.querySelector('#cda'); inp.oninput = () => { sh.querySelector('#cdfx').textContent = fx(num(inp.value)); };
+      sh.querySelector('#cdy').onclick = () => { const a = num(inp.value); if (a !== (+s.amt || 0)) H.put('b.steps', { id: s.id, amt: a }); close(); const s2 = H.get('b.steps', s.id); applyStep(s2); HJoy.tick && HJoy.tick(); U.toast(stepWhat(s2) + ': done', { act: 'Undo', fn: () => unapplyStep(H.get('b.steps', s.id)) }); };
+      sh.querySelector('#cds').onclick = () => { H.put('b.steps', { id: s.id, status: 'skipped' }); close(); U.toast('Skipped', { act: 'Undo', fn: () => H.put('b.steps', { id: s.id, status: 'upcoming' }) }); };
+    });
+  }
+  function stepSheet(s0) {
+    const s = Object.assign({ kind: 'pay', status: 'upcoming', date: U.iso(U.today()), dir: 'out' }, s0 || {}), sta = stSt(s), isDone = sta === 'done';
+    let kind = STK[s.kind] ? s.kind : 'other', dir = s.dir === 'in' ? 'in' : 'out';
+    const lk = k => { const ds = H.list('b.debts'), gs = H.list('b.goals');
+      if (k === 'pay') return ds.length ? `<label class="fld"><span>Which card or debt?</span><select name="debt"><option value="">Not linked</option>${ds.map(d => `<option value="${d.id}" ${s.debt === d.id ? 'selected' : ''}>${esc(d.name)} (${$$(d.bal || 0)} left)</option>`).join('')}</select></label>` : '<p class="note" style="margin:0 0 12px">Add your cards and loans under Paying off (on this tab) to link payments to them.</p>';
+      if (k === 'save') return gs.length ? `<label class="fld"><span>Which goal?</span><select name="goal"><option value="">Not linked</option>${gs.map(g => `<option value="${g.id}" ${s.goal === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>` : '<p class="note" style="margin:0 0 12px">Add a goal on the Goals tab to link this to it.</p>';
+      return `<p class="fld" style="margin-bottom:4px"><span>Checking money goes</span></p><div class="seg wide" id="sdir"><button type="button" data-dir="out" class="${dir !== 'in' ? 'on' : ''}">Out of checking</button><button type="button" data-dir="in" class="${dir === 'in' ? 'on' : ''}">Into checking</button></div>`; };
+    U.sheet(`<h2>${s.id ? 'Edit step' : 'New money step'}</h2>
+      <div class="chips" id="skd" style="margin-bottom:12px">${Object.entries(STK).map(([k, v]) => `<button type="button" class="pill${kind === k ? ' on' : ''}" data-k="${k}">${v[1]} ${v[0]}</button>`).join('')}</div>
+      <div class="grid2"><label class="fld"><span>Date</span><input type="date" name="date" value="${esc(s.date)}"></label><label class="fld"><span>Amount</span><input name="amt" inputmode="decimal" value="${esc(s.amt == null ? '' : s.amt)}" placeholder="$" ${isDone ? 'disabled' : ''}></label></div>
+      <div id="slk">${lk(kind)}</div>
+      <label class="fld"><span id="snl">${kind === 'other' ? 'What is it?' : 'Note (optional)'}</span><input name="note" value="${esc(s.note || '')}" placeholder="${kind === 'other' ? 'Cancel the gym before it renews' : 'After the Dec 25 paycheck'}" maxlength="80"></label>
+      ${isDone ? `<p class="note">Done ${s.doneAt ? sd(s.doneAt) : ''}. To change the amount, mark it not done first.</p>` : ''}
+      <button class="btn w a" id="sv">Save</button>
+      ${s.id ? (isDone ? '<button class="btn w ghost" id="sund" style="margin-top:8px">Mark not done</button>' : sta === 'skipped' ? '<button class="btn w ghost" id="sbk" style="margin-top:8px">Bring it back</button>' : '<div class="grid2" style="margin-top:8px"><button class="btn ghost" id="sdo">Mark done</button><button class="btn ghost" id="ssk">Skip it</button></div>') + '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete step</button>' : ''}`, (sh, close) => {
+      sh.onclick = e => {
+        const kb = e.target.closest('#skd [data-k]'); if (kb) { kind = kb.dataset.k; sh.querySelectorAll('#skd .pill').forEach(x => x.classList.toggle('on', x === kb)); sh.querySelector('#slk').innerHTML = lk(kind); sh.querySelector('#snl').textContent = kind === 'other' ? 'What is it?' : 'Note (optional)'; return; }
+        const db = e.target.closest('#sdir [data-dir]'); if (db) { dir = db.dataset.dir; sh.querySelectorAll('#sdir button').forEach(x => x.classList.toggle('on', x === db)); }
+      };
+      sh.querySelector('#sv').onclick = () => { const f = U.form(sh), a = isDone ? +s.amt || 0 : num(f.amt);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || '')) return U.toast('Pick a date');
+        if (!a && kind !== 'other') return U.toast('Add an amount');
+        if (kind === 'other' && !(f.note || '').trim()) return U.toast('Say what it is in the note');
+        const rec = { id: s.id, date: f.date, kind, amt: a, debt: kind === 'pay' ? f.debt || '' : '', goal: kind === 'save' ? f.goal || '' : '', dir: kind === 'move' || kind === 'other' ? dir : '', note: (f.note || '').trim(), status: sta, doneAt: s.doneAt || '' };
+        if (!s.id) rec.sort = Date.now() / 1e13; rec.what = stepWhat(rec); H.put('b.steps', rec); close(); if (!s.id) U.toast('Added to your plan'); };
+      const q = id => sh.querySelector(id);
+      if (q('#sund')) q('#sund').onclick = () => { unapplyStep(H.get('b.steps', s.id)); close(); U.toast('Marked not done' + ((s.applied || {}).debt || (s.applied || {}).goal ? '. The logged money was put back.' : '')); };
+      if (q('#sbk')) q('#sbk').onclick = () => { H.put('b.steps', { id: s.id, status: 'upcoming' }); close(); };
+      if (q('#sdo')) q('#sdo').onclick = () => { close(); setTimeout(() => confirmDone(s), 60); };
+      if (q('#ssk')) q('#ssk').onclick = () => { H.put('b.steps', { id: s.id, status: 'skipped' }); close(); U.toast('Skipped', { act: 'Undo', fn: () => H.put('b.steps', { id: s.id, status: 'upcoming' }) }); };
+      if (q('#rm')) q('#rm').onclick = () => { const keep = Object.assign({}, H.get('b.steps', s.id)); H.del('b.steps', s.id); close(); U.toast('Step deleted' + (isDone ? ' (the logged money stays)' : ''), { act: 'Undo', fn: () => H.put('b.steps', Object.assign(keep, { _del: 0 })) }); };
+    });
+  }
+  // Reorder: the list is in date order, so moving a step past one on another day moves it to that day.
+  function moveStep(id, dir) {
+    const L = steps(), i = L.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return;
+    const a = L[i], b = L[j], nd = b.date, grp = L.filter(x => x.date === nd && x.id !== a.id), bi = grp.findIndex(x => x.id === b.id);
+    grp.splice(a.date === nd ? (dir < 0 ? bi : bi + 1) : (dir > 0 ? bi + 1 : bi), 0, a);
+    grp.forEach((x, n) => H.put('b.steps', x.id === a.id ? { id: x.id, sort: n, date: nd } : { id: x.id, sort: n }));
+    if (a.date !== nd) U.toast('Moved to ' + sd(nd));
+  }
+  let stEdit = false;
+  function stepRow(s, C) {
+    const k = STK[s.kind] || STK.other, sta = stSt(s), late = sta === 'upcoming' && daysTo(s.date) < 0, aft = C && sta === 'upcoming' && C.after[s.id] != null ? C.after[s.id] : null, low = aft != null && C.low && aft < C.low;
+    const lead = stEdit ? `<span class="stmv"><button class="ib" data-sup="${s.id}" aria-label="Move up">&#8593;</button><button class="ib" data-sdn="${s.id}" aria-label="Move down">&#8595;</button></span>`
+      : `<button class="chk${sta === 'done' ? ' on' : ''}" data-sdone="${s.id}" aria-label="${sta === 'upcoming' ? 'Mark done: ' : 'Open: '}${esc(stepWhat(s))}"></button>`;
+    return `<div class="row stp${late ? ' late' : ''} st-${sta}" style="--sc:${k[2]}">${lead}<div class="gr" data-sed="${s.id}" style="cursor:pointer"><span class="stt">${k[1]} ${esc(stepWhat(s))}</span><small>${esc(whenTxt(s.date, sta))}${sta === 'skipped' ? ' · skipped' : ''}${sta === 'done' && s.doneAt ? ' · done' : ''}${s.note && s.kind !== 'other' ? ' · ' + esc(s.note) : ''}</small>${aft != null ? `<small class="${low ? 'stlow' : 'staft'}">${low ? '⚠️ ' : ''}Checking after: ${$$(aft)}${low ? ', below your ' + $$(C.low) : ''}</small>` : ''}</div><b class="sta">${$$(s.amt || 0)}</b></div>`;
+  }
+  function planBlock() {
+    const all = steps(), m0 = ym(U.iso(U.today())) + '-01', C = cashRun();
+    const shown = all.filter(s => stSt(s) === 'upcoming' || s.date >= m0), older = all.filter(s => stSt(s) !== 'upcoming' && s.date < m0), up = all.filter(s => stSt(s) === 'upcoming');
+    let h = `<div class="h" id="planh"><h2>Plan</h2><span style="display:flex;gap:6px">${shown.length > 1 ? `<button class="btn sm ghost" id="sord">${stEdit ? 'Done' : 'Reorder'}</button>` : ''}<button class="btn sm a" id="nst">+ Add a step</button></span></div>`;
+    if (!shown.length) h += `<div class="card soft"><p class="empty" style="margin:0">Your money to-do list, with dates. “Pay the Visa on the 22nd.” “Move $200 to savings after payday.” Check each one off when it’s done.</p></div>`;
+    else { h += `<p class="note" style="margin:-6px 0 8px">${up.length ? up.length + ' to do · ' + $$(up.reduce((a, s) => a + (+s.amt || 0), 0)) : 'All caught up \u{1F389}'}</p><div class="card soft stl">`; let cur = '';
+      shown.forEach(s => { const mo = ym(s.date); if (mo !== cur) { cur = mo; h += `<p class="stm">${esc(monthName(mo))}</p>`; } h += stepRow(s, C); }); h += '</div>'; }
+    if (older.length) h += `<details class="cart"><summary>Earlier steps (${older.length})</summary><div class="card soft">${older.slice().reverse().map(s => stepRow(s, null)).join('')}</div></details>`;
+    return h + cashLine(C);
+  }
+  function wirePlan(e) {
+    if (e.target.id === 'nst') { stepSheet({}); return true; }
+    if (e.target.id === 'sord') { stEdit = !stEdit; app.rerender(); return true; }
+    if (e.target.closest('#cash')) { moneySheet(); return true; }
+    const up = e.target.closest('[data-sup]'); if (up) { moveStep(up.dataset.sup, -1); return true; }
+    const dn = e.target.closest('[data-sdn]'); if (dn) { moveStep(dn.dataset.sdn, 1); return true; }
+    const dk = e.target.closest('[data-sdone]'); if (dk) { const s = H.get('b.steps', dk.dataset.sdone); if (s) stSt(s) === 'upcoming' ? confirmDone(s) : stepSheet(s); return true; }
+    const ed = e.target.closest('[data-sed]'); if (ed) { const s = H.get('b.steps', ed.dataset.sed); if (s) stepSheet(s); return true; }
+    return false;
+  }
+  function nextUp() {
+    const up = upSteps().slice(0, 2); if (!up.length) return '';
+    const C = cashRun();
+    return `<div class="card nxt"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="f">\u{1F5D3}️ Next up</b><button class="btn ghost sm" id="seeplan">See the plan</button></div>${up.map(s => { const k = STK[s.kind] || STK.other, late = daysTo(s.date) < 0, aft = C ? C.after[s.id] : null, low = aft != null && C.low && aft < C.low;
+      return `<div class="row nxr${late ? ' late' : ''}"><div class="gr" data-sed="${s.id}" style="cursor:pointer"><span class="stt">${k[1]} ${esc(stepWhat(s))} <b>${$$(s.amt || 0)}</b></span><small>${esc(whenTxt(s.date, 'upcoming'))}${low ? ' · ⚠️ checking dips to ' + $$(aft) : ''}</small></div><button class="btn sm a" data-ndone="${s.id}">Done</button></div>`; }).join('')}</div>`;
+  }
+  // Settings: checking balance, the floor, and paychecks. Shown in Settings and from the Cash check.
+  function moneyHTML() {
+    const S = H.setting('b.settings'), ps = H.list('b.paychecks');
+    return `<div class="card soft"><b class="f">\u{1F4B5} Cash check</b><p class="note" style="margin:4px 0 8px">Your Plan uses these to show how checking looks after each step. Private to your family.</p>
+      <div class="grid2"><label class="fld"><span>Checking right now</span><input id="mcs" inputmode="decimal" value="${S.checkStart === undefined || S.checkStart === '' ? '' : esc(S.checkStart)}" placeholder="$"></label><label class="fld"><span>Lowest I’m OK with</span><input id="mcl" inputmode="decimal" value="${S.checkLow ? esc(S.checkLow) : ''}" placeholder="$500"></label></div>
+      ${S.checkAsOf ? `<small style="opacity:.65;display:block;margin-top:-4px">Balance last updated ${sd(S.checkAsOf)}. Update it anytime.</small>` : ''}
+      <p class="lbl2" style="margin-top:12px">Paychecks</p>${ps.map(p => `<div class="row" data-pce="${p.id}" style="cursor:pointer"><div class="gr">${esc(p.name || 'Paycheck')}<small>${esc(payTxt(p))}</small></div><b>${$$(p.amt || 0)}</b></div>`).join('') || '<p class="note" style="margin:0">None yet. Add each one so money coming in counts.</p>'}
+      <button class="btn sm ghost" id="mpa" style="margin-top:8px">+ Add a paycheck</button></div>`;
+  }
+  function moneyWire(s, close) {
+    const cs = s.querySelector('#mcs'), cl = s.querySelector('#mcl'); if (!cs) return;
+    cs.onchange = () => H.setting('b.settings', { checkStart: cs.value.trim() === '' ? '' : num(cs.value), checkAsOf: U.iso(U.today()) });
+    cl.onchange = () => H.setting('b.settings', { checkLow: num(cl.value) });
+    s.querySelector('#mpa').onclick = () => { close(); setTimeout(() => paySheet({}), 60); };
+    s.querySelectorAll('[data-pce]').forEach(r => r.onclick = () => { close(); setTimeout(() => paySheet(H.get('b.paychecks', r.dataset.pce)), 60); });
+  }
+  function moneySheet() { U.sheet(`<h2>Cash check</h2>${moneyHTML()}<button class="btn w a" id="mdn">Done</button>`, (s, close) => { moneyWire(s, close); s.querySelector('#mdn').onclick = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setTimeout(close, 30); }; }); }
+  window.HAPP_EXTRA = { key: 'budget', html: moneyHTML, wire: moneyWire };
+  function paySheet(p) {
+    let ev = p.every || '2wk';
+    const fld = () => ev === 'monthly' ? `<label class="fld"><span>Day of the month</span><input name="day" inputmode="numeric" value="${esc(p.day || '')}" placeholder="1"></label>` : `<label class="fld"><span>${ev === 'date' ? 'Date' : 'Next payday'}</span><input type="date" name="start" value="${esc(p.start || '')}"></label>`;
+    U.sheet(`<h2>${p.id ? 'Edit paycheck' : 'New paycheck'}</h2><div class="grid2"><label class="fld"><span>Name</span><input name="name" value="${esc(p.name || '')}" placeholder="Jamie’s paycheck"></label><label class="fld"><span>Amount (take-home)</span><input name="amt" inputmode="decimal" value="${esc(p.amt || '')}" placeholder="$"></label></div>
+      <p class="fld" style="margin-bottom:4px"><span>How often</span></p><div class="seg wide" id="pev">${[['2wk', 'Every 2 weeks'], ['monthly', 'Monthly'], ['date', 'One date']].map(([k, n]) => `<button type="button" data-ev="${k}" class="${ev === k ? 'on' : ''}">${n}</button>`).join('')}</div><div id="pfl">${fld()}</div>
+      <button class="btn w a" id="sv">Save</button>${p.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete paycheck</button>' : ''}`, (s, close) => {
+      s.querySelector('#pev').onclick = e => { const b = e.target.closest('[data-ev]'); if (!b) return; ev = b.dataset.ev; s.querySelectorAll('#pev button').forEach(x => x.classList.toggle('on', x === b)); s.querySelector('#pfl').innerHTML = fld(); };
+      s.querySelector('#sv').onclick = () => { const f = U.form(s), a = num(f.amt); if (!a) return U.toast('Add the amount');
+        if (ev !== 'monthly' && !/^\d{4}-\d{2}-\d{2}$/.test(f.start || '')) return U.toast('Pick a date');
+        H.put('b.paychecks', { id: p.id, name: (f.name || '').trim() || 'Paycheck', amt: a, every: ev, day: ev === 'monthly' ? Math.min(31, Math.max(1, parseInt(f.day) || 1)) : '', start: ev === 'monthly' ? '' : f.start }); close(); setTimeout(moneySheet, 60); };
+      const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { const keep = Object.assign({}, p); H.del('b.paychecks', p.id); close(); U.toast('Paycheck deleted', { act: 'Undo', fn: () => H.put('b.paychecks', Object.assign(keep, { _del: 0 })) }); };
+    });
+  }
+  // Smart goal plan -> dated steps the family can add with one tap.
+  function goalSteps(g, r) {
+    const td = U.iso(U.today()), left = g2left(g); let out = [];
+    if (Array.isArray(r.steps)) out = r.steps.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') && x.date >= td && +x.amount > 0).slice(0, 24).map(x => ({ date: x.date, amt: Math.round(+x.amount * 100) / 100, note: String(x.note || '').slice(0, 80) }));
+    if (!out.length && +r.monthly > 0 && left > 0) { const per = Math.round(+r.monthly * 100) / 100, ps = H.list('b.paychecks'), t = U.today(); let rem = left;
+      for (let i = 0; i < 24 && rem > .5; i++) { const ms = new Date(t.getFullYear(), t.getMonth() + i + (t.getDate() > 20 ? 1 : 0), 1, 12), me = new Date(ms.getFullYear(), ms.getMonth() + 1, 0, 12), from = U.iso(ms) < td ? td : U.iso(ms);
+        const pd = ps.map(p => payDays(p, from, U.iso(me))[0]).filter(Boolean).sort()[0], a = Math.min(per, Math.round(rem * 100) / 100);
+        out.push({ date: pd || from, amt: a, note: pd ? 'After payday' : '' }); rem -= a; } }
+    return out;
+  }
+
   // ---------- BILLS + DEBT ----------
   function billsTab(m) {
     const t = U.today(), cm = ym(U.iso(t)), bs = bills(), tot = bs.reduce((a, b) => a + (+b.amt || 0), 0), paid = bs.filter(b => isPaid(b, cm)), up = bs.filter(b => !isPaid(b, cm)).map(b => [b, dueDate(b, cm)]).sort((a, b) => a[1].localeCompare(b[1]));
     const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), first = new Date(t.getFullYear(), t.getMonth(), 1).getDay();
     const onDay = d => bs.filter(b => Math.min(+b.day || 1, dim) === d);
     let h = `<div class="card hero"><small style="opacity:.85;font-weight:600">Bills this month</small><h1>${$$(tot)}</h1><div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${bs.length ? paid.length / bs.length * 100 : 0}%;background:#E8B64C"></i></div><small>${paid.length} of ${bs.length} paid${up.length ? ' \u00B7 next: ' + esc(up[0][0].name) + ' ' + U.pd(up[0][1]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</small></div>
-      <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<b>${d}</b>`).join('')}${Array(first).fill('<span></span>').join('')}${[...Array(dim)].map((_, i) => { const d = i + 1, bb = onDay(d), pd = bb.length && bb.every(b => isPaid(b, cm)); return `<span class="${d === t.getDate() ? 'td' : ''} ${bb.length ? (pd ? 'pd' : 'due') : ''}" ${bb.length ? `title="${esc(bb.map(b => b.name).join(', '))}"` : ''}>${d}${bb.length ? `<i>${$$(bb.reduce((a, b) => a + (+b.amt || 0), 0)).replace('.00', '')}</i>` : ''}</span>`; }).join('')}</div>
-      <div class="h"><h2>Coming up</h2><button class="btn sm a" id="nb">+ Add a bill</button></div><div class="card soft">${up.map(([b, d]) => { const n = daysTo(d); return `<div class="row"><button class="chk" data-pb="${b.id}" aria-label="Mark ${esc(b.name)} paid"></button><div class="gr" data-eb="${b.id}" style="cursor:pointer">${esc(b.name)}<small>${n < 0 ? 'Was due ' + U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${b.auto ? ' \u00B7 autopay' : ''}</small></div><b>${$$(b.amt)}</b></div>`; }).join('') || '<p class="empty">' + (bs.length ? '\u{1F389} Every bill is paid this month.' : 'Rent or mortgage, utilities, phones, insurance, subscriptions.') + '</p>'}</div>
+      ${planBlock()}
+      <div class="h"><h2>Bills</h2></div>
+      <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<b>${d}</b>`).join('')}${Array(first).fill('<span></span>').join('')}${[...Array(dim)].map((_, i) => { const d = i + 1, bb = onDay(d), pd = bb.length && bb.every(b => isPaid(b, cm)), hs = upSteps().some(s => s.date === cm + '-' + String(d).padStart(2, '0')); return `<span class="${d === t.getDate() ? 'td' : ''} ${bb.length ? (pd ? 'pd' : 'due') : ''}${hs ? ' hs' : ''}" ${bb.length ? `title="${esc(bb.map(b => b.name).join(', '))}"` : ''}>${d}${bb.length ? `<i>${$$(bb.reduce((a, b) => a + (+b.amt || 0), 0)).replace('.00', '')}</i>` : ''}</span>`; }).join('')}</div>
+      <div class="h"><h2>Bills coming up</h2><button class="btn sm a" id="nb">+ Add a bill</button></div><div class="card soft">${up.map(([b, d]) => { const n = daysTo(d); return `<div class="row"><button class="chk" data-pb="${b.id}" aria-label="Mark ${esc(b.name)} paid"></button><div class="gr" data-eb="${b.id}" style="cursor:pointer">${esc(b.name)}<small>${n < 0 ? 'Was due ' + U.pd(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${b.auto ? ' \u00B7 autopay' : ''}</small></div><b>${$$(b.amt)}</b></div>`; }).join('') || '<p class="empty">' + (bs.length ? '\u{1F389} Every bill is paid this month.' : 'Rent or mortgage, utilities, phones, insurance, subscriptions.') + '</p>'}</div>
       ${paid.length ? `<details class="cart"><summary>Paid this month (${paid.length})</summary><div class="card soft">${paid.map(b => `<div class="row"><button class="chk on" data-ub="${b.id}" aria-label="Unmark ${esc(b.name)}"></button><div class="gr" data-eb="${b.id}" style="cursor:pointer">${esc(b.name)}</div><b>${$$(b.amt)}</b></div>`).join('')}</div></details>` : ''}
       ${polBlock()}
       ${debtBlock()}`;
     m.innerHTML = h;
     m.onclick = e => {
+      if (wirePlan(e)) return;
       if (e.target.id === 'nb') return billSheet({});
       const eb = e.target.closest('[data-eb]'); if (eb) return billSheet(H.get('b.bills', eb.dataset.eb));
       const pb = e.target.closest('[data-pb]'); if (pb) { const b = H.get('b.bills', pb.dataset.pb); HJoy.check(pb, () => { markPaid(b, cm, true); U.toast(b.name + ' paid', { act: 'Undo', fn: () => markPaid(b, cm, false) }); }); return; }
@@ -414,8 +643,11 @@ main>.card.soft:first-of-type{}.seg.wide{display:flex;width:100%;margin:2px 0 14
       ${g.id && g.target ? `<button class="btn smb w" id="gp" style="margin-bottom:8px">Plan how to get there \u2728</button>` : ''}
       <button class="btn w ${g.id ? 'ghost' : 'a'}" id="sv">Save</button>${g.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete goal</button>' : ''}`, (s, close) => {
       const gp = s.querySelector('#gp'); if (gp) gp.onclick = async () => { const P = H.setting('b.plan'), left = (+P.income || 0) - bills().reduce((a, b) => a + (+b.amt || 0), 0) - (+P.everyday || 0);
-        let res; try { res = await HSmart.run('goal_plan', { goal: { name: g.name, target: +g.target || 0, saved: +g.saved || 0, by: g.by || '' }, monthly_left: Math.max(0, Math.round(left)), other_goals: H.list('b.goals').filter(x => x.id !== g.id).map(x => x.name), today: U.iso(U.today()) }, 'Running the numbers\u2026'); } catch (x) { return; }
-        const r = res.result || {}; close(); U.sheet(`<p class="note" style="margin:0">${esc(g.name)}</p><h2 style="margin-top:2px">${esc(r.headline || '')}</h2><div class="card soft"><div class="row"><div class="gr">Each month</div><b class="f">${$$(+r.monthly || 0)}</b></div><div class="row"><div class="gr">Months to go</div><b class="f">${+r.months || '?'}</b></div></div>${r.fits === false ? '<p class="note">That\u2019s more than what\u2019s left each month right now. A later date or a smaller target makes it fit.</p>' : ''}${strs(r.ideas).length ? `<p class="lbl2">Ways to get there faster</p><ul style="margin:0 0 0 18px;padding:0">${strs(r.ideas).map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>` : ''}<p class="sm-dis">${esc(HSmart.DISCLAIM)} Not financial advice.</p>`); };
+        let res; try { res = await HSmart.run('goal_plan', { goal: { name: g.name, target: +g.target || 0, saved: +g.saved || 0, by: g.by || '' }, paychecks: H.list('b.paychecks').map(p => ({ name: p.name, amount: +p.amt || 0, every: p.every, day: p.day || '', next: nextPay(p) || '' })), monthly_left: Math.max(0, Math.round(left)), other_goals: H.list('b.goals').filter(x => x.id !== g.id).map(x => x.name), today: U.iso(U.today()) }, 'Running the numbers\u2026'); } catch (x) { return; }
+        const r = res.result || {}; close(); U.sheet(`<p class="note" style="margin:0">${esc(g.name)}</p><h2 style="margin-top:2px">${esc(r.headline || '')}</h2><div class="card soft"><div class="row"><div class="gr">Each month</div><b class="f">${$$(+r.monthly || 0)}</b></div><div class="row"><div class="gr">Months to go</div><b class="f">${+r.months || '?'}</b></div></div>${r.fits === false ? '<p class="note">That\u2019s more than what\u2019s left each month right now. A later date or a smaller target makes it fit.</p>' : ''}${strs(r.ideas).length ? `<p class="lbl2">Ways to get there faster</p><ul style="margin:0 0 0 18px;padding:0">${strs(r.ideas).map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>` : ''}${(() => { const P2 = goalSteps(g, r); return P2.length ? `<p class="lbl2">Dated steps for your Plan</p><div class="card soft" id="gps">${P2.map((x, i) => `<label class="row" style="gap:10px"><input type="checkbox" data-gs="${i}" checked><span class="gr">\u{1F3AF} Move to ${esc(g.name)}<small>${esc(whenTxt(x.date, 'upcoming'))}${x.note ? ' \u00B7 ' + esc(x.note) : ''}</small></span><b>${$$(x.amt)}</b></label>`).join('')}</div><button class="btn w a" id="gadd" style="margin-top:4px">Add ${P2.length} step${P2.length > 1 ? 's' : ''} to the Plan</button>` : ''; })()}<p class="sm-dis">${esc(HSmart.DISCLAIM)} Not financial advice.</p>`, (s2, close2) => { const ga = s2.querySelector('#gadd'), P2 = goalSteps(g, r); if (!ga) return;
+          const sync = () => { const n = s2.querySelectorAll('[data-gs]:checked').length; ga.textContent = n ? 'Add ' + n + ' step' + (n > 1 ? 's' : '') + ' to the Plan' : 'Pick at least one step'; }; s2.querySelectorAll('[data-gs]').forEach(c => c.onchange = sync);
+          ga.onclick = () => { const ids = []; P2.forEach((x, i) => { if (!s2.querySelector(`[data-gs="${i}"]`).checked) return; const rec = { date: x.date, kind: 'save', amt: x.amt, goal: g.id, note: x.note, status: 'upcoming', doneAt: '', sort: i / 100 }; rec.what = stepWhat(rec); ids.push(H.put('b.steps', rec).id); });
+            if (!ids.length) return; close2(); U.toast(ids.length + ' step' + (ids.length > 1 ? 's' : '') + ' added to your Plan', { act: 'Undo', fn: () => ids.forEach(id => H.del('b.steps', id)) }); }; }); };
       const add = n => { H.put('b.goals', { id: g.id, saved: (+g.saved || 0) + n, log: glog(g, (+g.saved || 0) + n) }); close(); U.toast($$(n) + ' added to ' + g.name); };
       s.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(+b.dataset.add));
       const aa = s.querySelector('#aa'); if (aa) aa.onclick = () => { const n = parseFloat(s.querySelector('#amt').value); if (n) add(n); };

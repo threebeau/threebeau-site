@@ -184,7 +184,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
 
 
   // ---------- KEEP IT SAFE ----------
-  const CNAME = { 'k.recipes': 'Recipe', 'k.items': 'List item', 'k.pantry': 'Pantry item', 'k.meals': 'Meal', 'k.days': 'Day plan', 'k.sourlog': 'Sourdough log', 'b.tx': 'Spending', 'b.bills': 'Bill', 'b.goals': 'Goal', 'b.cats': 'Category', 'b.debts': 'Debt', 'b.pol': 'Policy', 't.trips': 'Trip', 't.plan': 'Plan', 't.conf': 'Confirmation', 't.pack': 'Packing item', 't.check': 'List item', 't.places': 'Place', 't.book': 'Scrapbook page', 'c.trips': 'Camping trip', 'c.spots': 'Campsite', 'c.meals': 'Camp meal', 'c.gear': 'Gear', 'c.book': 'Scrapbook page', 'fam.people': 'Person' };
+  const CNAME = { 'k.recipes': 'Recipe', 'k.items': 'List item', 'k.pantry': 'Pantry item', 'k.meals': 'Meal', 'k.days': 'Day plan', 'k.sourlog': 'Sourdough log', 'b.tx': 'Spending', 'b.bills': 'Bill', 'b.goals': 'Goal', 'b.cats': 'Category', 'b.debts': 'Debt', 'b.pol': 'Policy', 'b.steps': 'Money step', 'b.paychecks': 'Paycheck', 't.trips': 'Trip', 't.plan': 'Plan', 't.conf': 'Confirmation', 't.pack': 'Packing item', 't.check': 'List item', 't.places': 'Place', 't.book': 'Scrapbook page', 'c.trips': 'Camping trip', 'c.spots': 'Campsite', 'c.meals': 'Camp meal', 'c.gear': 'Gear', 'c.book': 'Scrapbook page', 'fam.people': 'Person' };
   const PREFIX = { kitchen: 'k.', budget: 'b.', trips: 't.', camp: 'c.', baby: 'y.' };
   const recLabel = r => String(r.name || r.text || r.title || r.task || r.q || r.what || r.note || r.cap || r.camp || r.place || 'Untitled').slice(0, 60);
   function trashSheet(app) {

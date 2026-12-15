@@ -90,6 +90,12 @@
    "name": "New bikes for the kids",
    "target": 600,
    "saved": 180
+  },
+  {
+   "id": "g-tax",
+   "name": "Taxes (April)",
+   "target": 4600,
+   "saved": 1200
   }
  ],
  "pets": [
@@ -297,6 +303,123 @@
    "goal": "Stuffed fox",
    "goalAmt": 15,
    "allowance": 3
+  }
+ ],
+ "debts": [
+  {
+   "id": "d-citi",
+   "name": "Citi card",
+   "bal": 1981,
+   "rate": 24.9,
+   "min": 60
+  },
+  {
+   "id": "d-chase",
+   "name": "Chase Freedom",
+   "bal": 1240,
+   "rate": 21.5,
+   "min": 45
+  }
+ ],
+ "paychecks": [
+  {
+   "id": "pc-jamie",
+   "name": "Jamie's paycheck",
+   "amt": 2850,
+   "every": "2wk",
+   "startIn": -10
+  },
+  {
+   "id": "pc-sam",
+   "name": "Sam's paycheck",
+   "amt": 2200,
+   "every": "monthly",
+   "day": 1
+  }
+ ],
+ "cash": {
+  "start": 1450,
+  "low": 500
+ },
+ "steps": [
+  {
+   "id": "st-1",
+   "in": -6,
+   "kind": "save",
+   "amt": 200,
+   "goal": "g-rainy",
+   "note": "Leftover from the grocery budget",
+   "status": "done",
+   "what": "Move to Rainy-day fund"
+  },
+  {
+   "id": "st-2",
+   "in": -2,
+   "kind": "pay",
+   "amt": 150,
+   "debt": "d-chase",
+   "note": "Minimum plus a little",
+   "what": "Pay Chase Freedom"
+  },
+  {
+   "id": "st-3",
+   "in": 4,
+   "kind": "save",
+   "amt": 400,
+   "goal": "g-maui",
+   "note": "After Jamie's paycheck",
+   "what": "Move to Maui trip"
+  },
+  {
+   "id": "st-4",
+   "in": 7,
+   "kind": "pay",
+   "amt": 1981,
+   "debt": "d-citi",
+   "note": "Pays it off before interest hits",
+   "what": "Pay Citi card"
+  },
+  {
+   "id": "st-5",
+   "in": 9,
+   "kind": "other",
+   "amt": 60,
+   "note": "Venmo Grandma for the gift split",
+   "what": "Venmo Grandma for the gift split"
+  },
+  {
+   "id": "st-6",
+   "in": 11,
+   "kind": "save",
+   "amt": 1000,
+   "goal": "g-tax",
+   "note": "Holiday bonus",
+   "what": "Move to Taxes (April)"
+  },
+  {
+   "id": "st-7",
+   "in": 21,
+   "kind": "save",
+   "amt": 400,
+   "goal": "g-maui",
+   "note": "After Jamie's paycheck",
+   "what": "Move to Maui trip"
+  },
+  {
+   "id": "st-8",
+   "in": 24,
+   "kind": "pay",
+   "amt": 300,
+   "debt": "d-chase",
+   "what": "Pay Chase Freedom"
+  },
+  {
+   "id": "st-9",
+   "in": 30,
+   "kind": "save",
+   "amt": 100,
+   "goal": "g-bikes",
+   "what": "Move to New bikes for the kids"
   }
  ]
 }
