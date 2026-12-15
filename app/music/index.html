@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E5"><title>heaps Music · demo</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3A2140;--mute:#6f6475;--bg:#FFF6E5;--line:color-mix(in srgb,var(--ink) 12%,transparent);--gold:#F2C94C;--mint:#7BC6A4;--coral:#FF6B4A;--peach:#FFC4B5;--blue:#8FB3E8;--k:#7BC6A4}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 'Hanken Grotesk',sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.ico{width:20px;height:20px}.i18{width:18px;height:18px;vertical-align:-3px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px 8px}
+.hd{display:flex;align-items:center;gap:10px}.hd svg.lg{width:34px;flex:none}.hd b{font:700 19px/1 Fredoka,sans-serif;display:block}.hd small{font:600 11px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.streak{margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:var(--gold);border:2px solid var(--ink);border-radius:99px;padding:3px 10px 3px 6px;font:700 14px Fredoka}
+.pcap{font:600 10.5px Fredoka,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:8px 0 5px}.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.plan button{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:5px 2px;font:700 13px/1.1 Fredoka,sans-serif;white-space:nowrap}.plan button small{display:block;font:600 11.5px Fredoka;opacity:.7;margin-top:1px}.plan button.on{background:var(--ink);color:#fff}
+main{padding:14px 16px 110px;max-width:560px;margin:0 auto}
+.hero{border-radius:24px;overflow:hidden;border:2.5px solid var(--ink);margin-bottom:12px;background:var(--gold);box-shadow:5px 5px 0 var(--ink)}
+.hsc{position:relative;aspect-ratio:16/8.4;background:#FBF0E2}.hsc img{width:100%;height:100%;object-fit:cover;display:block}
+.hsc .pill{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 11px 4px 5px;font:600 13px Fredoka}
+.hsc .pill i{width:24px;height:24px;border-radius:50%;background:var(--gold);display:grid;place-items:center}.hsc .pill i svg{width:15px;height:15px}
+.hsc .cd{position:absolute;right:10px;top:10px;background:var(--ink);color:#fff;border-radius:14px;padding:6px 10px;text-align:center;font:600 11px Fredoka;line-height:1.1;transform:rotate(3deg)}.hsc .cd b{display:block;font:700 22px Fredoka}
+.hpn{padding:12px 16px 14px;border-top:2.5px solid var(--ink)}.hpn h3{margin:0;font:700 23px/1.1 Fredoka,sans-serif}.hpn div{font:600 14px Fredoka,sans-serif;margin-top:3px}
+.day{margin:2px 0 12px}.day h2{margin:0;font:700 22px Fredoka,sans-serif}.day small{display:block;color:var(--mute);font-size:13px}
+.kids{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.kids button{border:2.5px solid color-mix(in srgb,var(--ink) 18%,transparent);background:#fff;border-radius:99px;padding:7px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px Fredoka,sans-serif}
+.kids button small{font:600 12px Fredoka;color:var(--mute)}
+.kids button.on{border-color:var(--ink);background:var(--kc);box-shadow:3px 3px 0 var(--ink)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px Fredoka;background:#fff;border:2px solid var(--ink)}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 2px;font:700 20px Fredoka,sans-serif}.card .sub{color:var(--mute);font-size:13.5px}
+.sec{font:700 13px Fredoka,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);opacity:.75;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}.sec:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k);border:2px solid var(--ink)}
+/* session */
+.sess{background:var(--ink);color:#FFF6E5;border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.sess .top{display:flex;align-items:center;gap:12px}.sess .clock{font:700 40px/1 Fredoka;letter-spacing:-.02em;min-width:110px}.sess .lab{flex:1;font-size:13.5px;opacity:.85}.sess .lab b{display:block;font:700 16px Fredoka;opacity:1;color:#fff}
+.sess button.go{border:2.5px solid #FFF6E5;background:var(--gold);color:var(--ink);border-radius:99px;padding:9px 16px;font:700 15px Fredoka;box-shadow:3px 3px 0 #FFF6E5}
+.blocks{display:flex;gap:4px;margin-top:12px}.blocks i{height:10px;border-radius:6px;background:rgba(255,246,229,.2);position:relative;overflow:hidden}.blocks i b{position:absolute;inset:0;background:var(--c);width:0}
+.blocks+.bl{display:flex;justify-content:space-between;font:600 11.5px Fredoka;opacity:.75;margin-top:4px}
+/* steps */
+.st{border-top:1.5px solid var(--line);padding:12px 0;display:flex;gap:12px}.st:first-of-type{border-top:0}
+.st .tg{flex:none;width:42px;height:42px;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center;background:var(--c,#fff)}
+.st .tx{flex:1;min-width:0}.st .tm{font:600 12px Fredoka;color:var(--mute)}.st b.t{display:block;font:700 16.5px/1.25 Fredoka}.st p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.st .tag{display:inline-block;margin-top:6px;font:700 11px Fredoka;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1.5px solid var(--ink);background:var(--c,#fff)}
+.ck{width:34px;height:34px;border-radius:11px;border:2.5px solid var(--ink);background:#fff;flex:none;display:grid;place-items:center;align-self:center}
+.ck.on{background:var(--k)}.ck.on::after{content:'';width:12px;height:7px;border:3px solid var(--ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+.st.done b.t{text-decoration:line-through;opacity:.5}
+/* coach */
+.coach{margin-top:10px;background:#FBF6EE;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:16px;padding:10px 12px}
+.coach .cs{display:flex;align-items:center;gap:8px;padding:5px 0;font:600 14px Fredoka}.coach .cs button{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:#fff;flex:none}.coach .cs.on button{background:var(--gold)}.coach .cs.on span{opacity:.55;text-decoration:line-through}
+.three{display:flex;align-items:center;gap:8px;margin-top:6px;font:600 13.5px Fredoka}.three button{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font:700 13px Fredoka}.three button.on{background:var(--mint)}
+.three small{color:var(--mute);font-weight:500}
+.meas{display:flex;gap:4px;margin:8px 0 2px}.meas span{flex:1;height:34px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font:700 12px Fredoka;background:#fff;position:relative}
+.meas span.hot{background:var(--peach)}.meas span.hot::after{content:"";position:absolute;inset:-6px;border:2.5px solid var(--coral);border-radius:50%}
+.theory{margin-top:8px;background:#EAF1FC;border-radius:14px;padding:9px 12px;font-size:14px}.theory b{font:700 13px Fredoka}.theory button{border:0;background:none;color:var(--ink);text-decoration:underline;font:600 13px Fredoka;padding:0;margin-left:4px}
+/* little kid picture page */
+.pic{margin-top:10px;border:2.5px solid var(--ink);border-radius:18px;padding:10px;background:#fff;overflow:hidden}
+.grid{display:grid;grid-template-columns:46px repeat(8,minmax(0,1fr));gap:3px;align-items:center}
+.grid .lb{font:700 11px Fredoka;text-align:right;padding-right:4px}
+.grid button{aspect-ratio:1;min-width:0;border-radius:8px;border:2px solid var(--ink);background:#fff;font:700 14px Fredoka;padding:0}
+.grid button.on{background:var(--c)}.grid button.beat{outline:3px solid var(--gold);outline-offset:1px}
+.grid .num{font:700 11px Fredoka;text-align:center;color:var(--mute)}
+.pbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{border:2.5px solid var(--ink);background:var(--gold);border-radius:99px;padding:8px 14px;font:700 14px Fredoka;box-shadow:3px 3px 0 var(--ink)}.btn.alt{background:#fff}.btn.sm{padding:6px 11px;font-size:13px}
+.got svg{width:24px;height:24px;flex:none}.got{margin-top:10px;display:flex;gap:10px;align-items:center;background:#E7F5EE;border-radius:14px;padding:9px 12px;font-size:14px}.got b{font:700 13px Fredoka;display:block}
+.say{margin-top:8px;background:#FFF1C9;border-radius:14px;padding:9px 12px;font-size:14px}.say b{font:700 12px Fredoka;letter-spacing:.05em;text-transform:uppercase;display:block}
+/* keyboard */
+.kb{position:relative;height:150px;margin-top:10px;user-select:none;touch-action:manipulation}
+.kb .w{position:absolute;bottom:0;height:150px;border:2.5px solid var(--ink);border-radius:0 0 12px 12px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;font:700 15px Fredoka}
+.kb .w .fg{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 13px Fredoka;margin-bottom:4px;background:var(--gold)}
+.kb .w.dn,.kb .b.dn{background:var(--mint)!important}.kb .w.lit{background:#FFF1C9}
+.kb .b{position:absolute;top:0;height:92px;background:var(--ink);border-radius:0 0 8px 8px;z-index:2;border:2px solid var(--ink)}
+.tune{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tune span{width:32px;height:32px;font-size:14px!important;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font:700 16px Fredoka;background:#fff}.tune span.now{background:var(--gold);transform:scale(1.12)}
+/* metronome */
+.met{display:flex;align-items:center;gap:12px}.met .bpm{font:700 42px/1 Fredoka}.met .bpm small{display:block;font:600 12px Fredoka;color:var(--mute)}
+.met input{flex:1;accent-color:var(--ink)}
+.dots{display:flex;gap:8px;margin-top:10px}.dots i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}.dots i.on{background:var(--coral)}.dots i.on:first-child{background:var(--gold)}
+/* week */
+.wk{display:grid;grid-template-columns:52px 1fr;gap:0;border-top:1.5px solid var(--line)}.wk:first-of-type{border-top:0}
+.wk .d{font:700 15px Fredoka;padding:11px 0}.wk .d small{display:block;font:600 11px Fredoka;color:var(--mute)}
+.wk .p{padding:9px 0}.wk .p div{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:14px}.wk .p i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);flex:none;background:var(--c)}
+.wk.today{background:#FFF8E1;margin:0 -16px;padding:0 16px}
+.path{display:flex;flex-wrap:wrap;gap:6px}.path span{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 12px Fredoka;background:#fff}
+.path span.dn{background:var(--mint)}.path span.now{background:var(--gold);box-shadow:0 0 0 3px var(--ink)}.path span.star{border-style:dashed;background:#FFE7E0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:4px}
+/* songs */
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.song{border:2.5px solid var(--ink);border-radius:16px;padding:10px 8px 9px;text-align:center;background:var(--c);transform:rotate(var(--r));box-shadow:3px 3px 0 var(--ink)}
+.song .em{width:40px;height:40px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center}.song .em svg{width:22px;height:22px}
+.song b{display:block;font:700 13.5px/1.15 Fredoka}.song small{display:block;font:600 11px Fredoka;opacity:.75;margin-top:2px}
+.song.lock{background:#fff;border-style:dashed;box-shadow:none;opacity:.7}
+.prog .li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1.5px solid var(--line)}.prog .li:first-child{border-top:0}.prog .n{width:28px;height:28px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:grid;place-items:center;font:700 13px Fredoka;flex:none}.prog .li .tx{flex:1}.prog .li b{display:block;font:700 15px Fredoka}.prog .li small{color:var(--mute)}
+/* grown-ups */
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:8px}.bars div{flex:1;text-align:center}.bars i{display:block;border:2px solid var(--ink);border-radius:8px 8px 3px 3px;background:var(--c)}.bars small{font:600 11px Fredoka;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#FBF6EE;border-radius:14px;padding:9px 11px}.stats b{display:block;font:700 24px Fredoka}.stats small{color:var(--mute);font-size:12px}
+.li2{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1.5px solid var(--line)}.li2:first-child{border-top:0}.li2 .tx{flex:1}.li2 b{display:block;font:700 15px Fredoka}.li2 small{color:var(--mute)}
+.ri{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--c,#FBF6EE);border:2px solid var(--ink)}
+.wonder{background:var(--blue);border:2.5px solid var(--ink);border-radius:22px;padding:13px 15px;margin-bottom:12px;box-shadow:4px 4px 0 var(--ink)}.wonder small{font:700 11px Fredoka;letter-spacing:.08em;text-transform:uppercase}.wonder b{display:block;font:700 17px/1.25 Fredoka;margin:3px 0 6px}.wonder p{margin:6px 0 0;font-size:14px;background:#fff;border-radius:12px;padding:8px 10px}
+.lock2{background:#F4EFE6;border:2px dashed #CFC6B6;border-radius:18px;padding:12px 14px;margin-bottom:12px;color:#6b6478;font-size:14px}.lock2 b{display:block;font:700 15px Fredoka;color:var(--ink);margin-bottom:2px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Fredoka;color:#9a92a8;padding:4px 0}nav.tabs button.on{color:var(--ink)}nav.tabs button.on svg{background:var(--gold);border-radius:10px;padding:2px;width:26px;height:26px;margin:-3px 0}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font:600 14px Fredoka;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1;transform:translateX(-50%)}
+.demo{font-size:12px;color:var(--mute);text-align:center;margin:18px 0 0}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style></head><body>
+<header><div class="hd"><svg class="lg" viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F2C94C"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><small>heaps Music</small><b>The Parker House</b></div><span class="streak" id="streak"></span></div>
+<div class="pcap">Tap a plan · Level up = we build the practice path</div><div class="plan" id="plan"></div></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav><div class="toast" id="toast"></div><div class="conf" id="conf"></div>
+<script>
+const IC={
+note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+piano:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M13 5v14M18 5v14"/><path d="M6.5 5v7M11 5v7M16 5v7" stroke-width="3"/>',
+guitar:'<path d="M14.5 9.5 20 4M18 2.5l3.5 3.5"/><path d="M14.5 9.5a4 4 0 0 0-5.6-.3c-.9.8-.9 2-1.9 2.6-1.4.8-3.4.4-4.3 2-1 1.8.2 4.6 2.4 5.6 2 .9 4.2.2 5-1.5.6-1.3.2-2.6 1-3.6.7-.9 2-.9 3-1.7a4 4 0 0 0 .4-3.1z"/><circle cx="9.5" cy="14.5" r="1.3"/>',
+drum:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M8.5 3l3 6M15.5 3l-3 6"/>',
+eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+star:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+fire:'<path d="M12 21c4 0 7-2.7 7-6.5 0-3-2-5-3.5-6.5 0 2-1 3-2.5 3.5.5-3-1-6-4-8 0 3.5-4 6-4 10.5C5 18.3 8 21 12 21z"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+play:'<path d="M7 4.5v15l13-7.5z"/>',
+users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+metro:'<path d="M8 3h8l4 18H4z"/><path d="M12 16l5-9"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+pencil:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.8.7-.8 1.3M12 16.5v.1"/>'
+};
+const icon=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.note}</svg>`;
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PLANS=[{id:'planner',n:'Planner',p:'$54'},{id:'w12',n:'12 weeks',p:'$79'},{id:'w24',n:'24 weeks',p:'$129'},{id:'w36',n:'36 weeks',p:'$179'}];
+const KIDS=[{id:'lila',n:'Lila',age:'11 · piano + guitar',c:'#7BC6A4'},{id:'theo',n:'Theo',age:'5 · 3 instruments',c:'#FFC4B5'}];
+let st={plan:'w36',tab:'today',kid:'lila',done:{},coach:{},three:0,ans:0,grid:null,bpm:80,songsKid:'lila'};
+try{Object.assign(st,JSON.parse(sessionStorage.getItem('hmu')||'{}'))}catch(e){}
+const L=()=>st.plan!=='planner';
+function save(){try{sessionStorage.setItem('hmu',JSON.stringify(st))}catch(e){}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function confetti(){const c=document.getElementById('conf');const cols=['#F2C94C','#7BC6A4','#FF6B4A','#8FB3E8','#FFC4B5'];for(let i=0;i<40;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.4+'s';c.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+
+/* ---------- sound (Web Audio, no files) ---------- */
+let AC=null;const ac=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume();return AC};
+const FREQ={C:261.63,'C#':277.18,D:293.66,'D#':311.13,E:329.63,F:349.23,'F#':369.99,G:392,'G#':415.3,A:440,'A#':466.16,B:493.88,C2:523.25};
+function tone(f,d=.5){const a=ac(),o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.4);o.connect(g);o2.connect(g);g.connect(a.destination);o.start(t);o2.start(t);o.stop(t+d+.5);o2.stop(t+d+.5)}
+function noise(a,dur){const b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
+function kick(){const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.32)}
+function snare(){const a=ac(),n=noise(a,.2),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;f.type='highpass';f.frequency.value=1200;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}
+function hat(){const a=ac(),n=noise(a,.06),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}
+function click(acc){const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06)}
+let loop=null;function stopLoop(){if(loop){clearInterval(loop.id);loop=null;document.querySelectorAll('.beat').forEach(b=>b.classList.remove('beat'));document.querySelectorAll('.dots i').forEach(b=>b.classList.remove('on'));document.querySelectorAll('[data-loop]').forEach(b=>b.textContent=b.dataset.idle)}}
+
+/* ---------- curriculum content (from the family's real plan) ---------- */
+const DEF_GRID={hat:[1,1,1,1,1,1,1,1],snare:[0,0,1,0,0,0,1,0],kick:[1,0,0,0,1,0,0,0]};
+if(!st.grid)st.grid=JSON.parse(JSON.stringify(DEF_GRID));
+const LILA=[
+ {k:'warm',c:'#FFF1C9',i:'piano',tm:'9:30 · 4 min',t:'Warm-up · A minor scale, hands together',p:'Slow and even. Thumb tucks on 3 and 4.',tag:'Technique'},
+ {k:'sight',c:'#EAF1FC',i:'eye',tm:'9:34 · 3 min',t:'Sight-reading · 8 bars in F major',p:'Look first for the key, the rests and the highest note. Then play it once, no stopping.',tag:'Reading'},
+ {k:'stretch',c:'#FFE1D8',i:'note',tm:'9:37 · 12 min',t:'Stretch piece · Minuet in G (Petzold), bars 9–16',p:'The new left-hand pattern. This is the hard one, so it comes while you\'re fresh.',tag:'Stretch',coach:1},
+ {k:'conf',c:'#E7F5EE',i:'star',tm:'9:49 · 6 min',t:'Confidence piece · "Morning Waltz"',p:'A little easier on purpose. Play it start to finish and enjoy it.',tag:'Confidence'},
+ {k:'gtr',c:'#FFF1C9',i:'guitar',tm:'9:55 · 10 min',t:'Guitar · 12-bar blues in A with a shuffle',p:'Two times through with the backing beat, then make up a 4-bar solo using the A minor pentatonic box.',tag:'Guitar'},
+ {k:'pick',c:'#FFE1D8',i:'heart',tm:'10:05 · 10 min',t:'Guitar · Her pick',p:'The song she found tab for this week. Chorus first, then the riff.',tag:'Her pick'}
+];
+const THEO={Mon:['piano','Piano','Hot Cross Buns with finger numbers 3-2-1'],Tue:['drum','Drums','Rock beat game'],Wed:['guitar','Guitar','Down strums on open strings'],Thu:['star','His pick','Play any song he knows for the family']};
+const THEO_TODAY=[
+ {k:'t1',c:'#FFF1C9',i:'drum',tm:'2 min',t:'Steady beat march',p:'March around the drum and tap the snare on every step. Count out loud: 1, 2, 3, 4.',say:'"Your feet are the drummer\'s clock!"'},
+ {k:'t2',c:'#FFE1D8',i:'drum',tm:'5 min',t:'Rock beat game',p:'Play the picture below. X is the cymbal, O is a drum. Tap the grid to change it, then Play to hear it.',grid:1,got:'He can keep the cymbal steady for 8 counts while the kick lands on 1 and 3.'},
+ {k:'t3',c:'#E7F5EE',i:'star',tm:'3 min',t:'Freeze dance fill',p:'You play the beat. When you stop, he plays a 4-hit fill on any drums. Switch!',say:'Ear protection on before drums!'}
+];
+const LILA_WEEK={Mon:[['piano','Piano 30','#E7F5EE'],['guitar','Guitar 15','#FFF1C9']],Tue:[['guitar','Guitar 30','#FFF1C9'],['piano','Piano 15','#E7F5EE']],Wed:[['piano','Piano 30','#E7F5EE'],['guitar','Guitar 15','#FFF1C9']],Thu:[['guitar','Guitar 30','#FFF1C9'],['star','Play-through: end on a piece she nails','#FFE1D8']]};
+const SONGS={lila:[['Cave Painting','Week 1','piano','#E7F5EE'],['Morning Waltz','Week 7','piano','#E7F5EE'],['Jingle Bells','Christmas','piano','#FFE1D8'],['Good King Wenceslas','Christmas','guitar','#FFF1C9'],['12-bar blues in A','Week 6','guitar','#FFF1C9'],['Ode to Joy','Week 3','piano','#EAF1FC'],['Minuet in G','In progress','piano',null],['Her own song','Week 26 project','guitar',null],['Concert piece','Week 12','star',null]],
+ theo:[['Hot Cross Buns','Week 2','piano','#FFF1C9'],['Rock beat #1','Week 3','drum','#FFE1D8'],['Jingle Bells','Christmas','piano','#E7F5EE'],['Jolly Old St. Nicholas','Christmas','guitar','#EAF1FC'],['Mary Had a Little Lamb','Week 8','piano',null],['First fill','Week 9','drum',null]]};
+const TUNE=['E','D','C','-','E','D','C','-','C','C','C','C','D','D','D','D','E','D','C'];
+const FING={C:1,D:2,E:3,F:4,G:5};
+
+function hdr(){document.getElementById('streak').innerHTML=`${icon('fire','i18')}9 days`;
+ document.getElementById('plan').innerHTML=PLANS.map(p=>`<button data-plan="${p.id}" class="${p.id===st.plan?'on':''}">${p.n}<small>${p.p}</small></button>`).join('')}
+function kidSw(){return `<div class="kids">${KIDS.map(k=>`<button data-kid="${k.id}" class="${k.id===st.kid?'on':''}" style="--kc:${k.c}"><span class="av">${k.n[0]}</span><span>${k.n}<br><small>${k.age}</small></span></button>`).join('')}</div>`}
+function ck(id){return `<button class="ck${st.done[id]?' on':''}" data-ck="${id}" aria-label="Done"></button>`}
+
+function vToday(){
+ const K=KIDS.find(k=>k.id===st.kid);document.documentElement.style.setProperty('--k',K.c);
+ let h=`<div class="day"><h2>Tuesday, Feb 2</h2><small>Week 7 of 36 · music at 9:30</small></div>`;
+ h+=`<div class="hero"><div class="hsc"><img src="img/hero.webp" alt="A cozy music corner with a piano, guitars and a music stand"><span class="pill"><i>${icon('note')}</i>Week 7 · Waltz time</span><span class="cd">Concert in<b>19</b>days</span></div><div class="hpn"><h3>Three-four time, all week</h3><div>Lila learns the waltz left hand · Theo learns his first rock beat</div></div></div>`;
+ h+=kidSw();
+ if(!L()&&st.kid==='lila'){h+=`<div class="lock2"><b>Planner</b>You add the pieces and books you already use, and heaps turns them into a 4-day practice plan with check-offs. Tap a Level up plan above to see the practice path we write for you.</div>`}
+ if(st.kid==='lila'){
+  const tot=LILA.length,dn=LILA.filter(s=>st.done[s.k]).length;
+  h+=`<div class="sess"><div class="top"><div class="clock" id="clk">45:00</div><div class="lab"><b id="clkL">Tuesday: guitar 30 · piano 15</b>Each block tells her what's next. No guessing.</div><button class="go" id="sessGo">Start</button></div><div class="blocks">${[['#F2C94C',4],['#8FB3E8',3],['#FF6B4A',12],['#7BC6A4',6],['#FFC4B5',20]].map(([c,m])=>`<i style="flex:${m};--c:${c}"><b></b></i>`).join('')}</div><div class="bl"><span>Piano 25</span><span>Guitar 20</span></div></div>`;
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Lila's practice</h3><span class="sub">${dn} of ${tot} done</span></div>`;
+  LILA.forEach(s=>{h+=`<div class="st${st.done[s.k]?' done':''}" style="--c:${s.c}"><span class="tg">${icon(s.i)}</span><div class="tx"><span class="tm">${s.tm}</span><b class="t">${E(s.t)}</b><p>${E(s.p)}</p><span class="tag">${s.tag}</span>`;
+   if(s.coach){const C=['Count it out loud first','Hands separately, slow','Fix the circled bar (bar 12)','3 perfect times in a row'];
+    h+=`<div class="coach"><b style="font:700 13px Fredoka">How to practice it</b>${C.map((c,i)=>`<div class="cs${st.coach[i]?' on':''}"><button data-coach="${i}" aria-label="${E(c)}"></button><span>${E(c)}</span></div>`).join('')}
+    <div class="meas">${[9,10,11,12,13,14,15,16].map(n=>`<span class="${n===12?'hot':''}">${n}</span>`).join('')}</div>
+    <div class="three">${[0,1,2].map(i=>`<button data-three="${i}" class="${i<st.three?'on':''}">${i+1}</button>`).join('')}<small>${st.three>=3?'Nailed it! Move on.':'Tap after each clean play. A mistake starts it over.'}</small>${st.three?'<button data-three="x" style="width:auto;border-radius:99px;padding:0 10px">Oops</button>':''}</div></div>`}
+   if(s.k==='sight')h+=`<div class="theory"><b>Theory question:</b> How many beats does a dotted half note get in 3/4?<button data-ans>${st.ans?'3 beats, a whole bar':'Show answer'}</button></div>`;
+   h+=`</div>${ck(s.k)}</div>`});
+  h+=`</div>`;
+ }else{
+  h+=`<div class="sess" style="background:#FF6B4A;color:#3A2140"><div class="top"><div class="clock" style="color:#3A2140" id="clk">10:00</div><div class="lab"><b style="color:#3A2140">Tuesday is drum day</b>Three games, 10 minutes. Stop while it's still fun.</div><button class="go" id="sessGo" style="border-color:#3A2140;box-shadow:3px 3px 0 #3A2140">Start</button></div></div>`;
+  h+=`<div class="card"><h3>Theo's 10 minutes</h3><p class="sub" style="margin:0 0 4px">A parent card: what to do, what to say, and how you know he's got it.</p>`;
+  THEO_TODAY.forEach(s=>{h+=`<div class="st${st.done[s.k]?' done':''}" style="--c:${s.c}"><span class="tg">${icon(s.i)}</span><div class="tx"><span class="tm">${s.tm}</span><b class="t">${E(s.t)}</b><p>${E(s.p)}</p>${s.say?`<div class="say"><b>Say it</b>${E(s.say)}</div>`:''}${s.grid?gridHTML():''}${s.got?`<div class="got">${icon('star')}<span><b>He's got it when</b>${E(s.got)}</span></div>`:''}</div>${ck(s.k)}</div>`});
+  h+=`</div>`;
+ }
+ h+=`<div class="wonder"><small>Music wonder</small><b>Why does a guitar string sound higher when you press it down?</b>${st.wond?`<p>Pressing makes the part that shakes shorter. Shorter strings wiggle faster, and faster wiggles sound higher. Try it on one string, fret by fret!</p>`:`<button class="btn sm alt" data-wond>Find out together</button>`}</div>`;
+ h+=`<p class="demo">Demo family · tap anything. Nothing here is saved.</p>`;return h}
+
+function gridHTML(){const rows=[['hat','Cymbal','X','#F2C94C'],['snare','Snare','O','#FFC4B5'],['kick','Kick','O','#7BC6A4']];
+ return `<div class="pic"><div class="grid"><span></span>${[1,'&',2,'&',3,'&',4,'&'].map(n=>`<span class="num">${n}</span>`).join('')}${rows.map(([r,l,s,c])=>`<span class="lb">${l}</span>${st.grid[r].map((v,i)=>`<button data-cell="${r}.${i}" data-col="${i}" class="${v?'on':''}" style="--c:${c}">${v?s:''}</button>`).join('')}`).join('')}</div>
+ <div class="pbar"><button class="btn" data-loop="drums" data-idle="▶ Play the beat">▶ Play the beat</button><button class="btn alt sm" data-reset>Reset</button><span class="sub" style="font-size:12.5px">${st.bpm} bpm</span></div></div>`}
+
+function kbHTML(){const W=['C','D','E','F','G','A','B','C2'],B=[['C#',0],['D#',1],['F#',3],['G#',4],['A#',5]];const w=100/W.length;
+ return `<div class="kb" id="kb">${W.map((n,i)=>`<div class="w" data-key="${n}" style="left:${i*w}%;width:${w}%">${FING[n]&&st.kid==='theo'?`<span class="fg">${FING[n]}</span>`:''}${n.replace('2','')}</div>`).join('')}${B.map(([n,i])=>`<div class="b" data-key="${n}" style="left:${(i+1)*w-w*.3}%;width:${w*.6}%"></div>`).join('')}</div>`}
+
+function vPlay(){let h=`<div class="day"><h2>Play</h2><small>Real sounds, right on the phone. Great for a quick warm-up.</small></div>`;
+ h+=`<div class="card"><h3>${icon('piano','i18')} Keyboard</h3><p class="sub" style="margin:0">Gold circles are Theo's finger numbers. Tap "Play the tune" and follow the lights.</p>${kbHTML()}
+ <div class="tune" id="tune">${TUNE.map((n,i)=>n==='-'?'<span style="border:0;background:none;width:10px"></span>':`<span data-ti="${i}">${n}</span>`).join('')}</div>
+ <div class="pbar"><button class="btn" data-tune>▶ Play Hot Cross Buns</button></div></div>`;
+ h+=`<div class="card"><h3>${icon('drum','i18')} Rock beat</h3><p class="sub" style="margin:0">Theo's picture page, but it plays. Tap squares to make your own.</p>${gridHTML()}</div>`;
+ h+=`<div class="card"><h3>${icon('metro','i18')} Metronome</h3><div class="met"><div class="bpm" id="bpmv">${st.bpm}<small>beats a minute</small></div><input type="range" min="40" max="160" value="${st.bpm}" id="bpm" aria-label="Tempo"></div><div class="dots">${[0,1,2,3].map(()=>'<i></i>').join('')}</div><div class="pbar"><button class="btn" data-loop="met" data-idle="▶ Start">▶ Start</button><button class="btn alt sm" data-tempo="60">Slow 60</button><button class="btn alt sm" data-tempo="92">Goal 92</button></div><p class="sub" style="margin:8px 0 0">Minuet goal: 92. She's at 80 this week, so the plan nudges it up 4 a week.</p></div>`;
+ return h}
+
+function vWeek(){let h=`<div class="day"><h2>This week</h2><small>Week 7 · Waltz time · 4 music days</small></div>`;
+ const days=[['Mon','Feb 1'],['Tue','Feb 2'],['Wed','Feb 3'],['Thu','Feb 4']];
+ h+=`<div class="card"><h3>Lila · 45 min at 9:30</h3><p class="sub" style="margin:0 0 6px">Piano and guitar swap the long block each day.</p>${days.map(([d,dt])=>`<div class="wk${d==='Tue'?' today':''}"><div class="d">${d}<small>${dt}</small></div><div class="p">${LILA_WEEK[d].map(([ic,t,c])=>`<div><i style="--c:${c}"></i>${E(t)}</div>`).join('')}</div></div>`).join('')}</div>`;
+ h+=`<div class="card"><h3>Theo · 10 min at 9:30</h3><p class="sub" style="margin:0 0 6px">One instrument a day, full of games.</p>${days.map(([d,dt])=>`<div class="wk${d==='Tue'?' today':''}"><div class="d">${d}<small>${dt}</small></div><div class="p"><div><i style="--c:#FFC4B5"></i><b style="font:700 14px Fredoka">${THEO[d][1]}</b>&nbsp;· ${E(THEO[d][2])}</div></div></div>`).join('')}</div>`;
+ const tot=L()?(st.plan==='w12'?12:st.plan==='w24'?24:36):26;
+ h+=`<div class="card"><h3>${icon('trophy','i18')} The path</h3><p class="sub" style="margin:0 0 8px">${L()?`${tot} weeks, built for your kids. A concert every 6 weeks, review weeks before each one.`:'Planner: you set the pace, we keep the days.'}</p><div class="path">${Array.from({length:tot},(_,i)=>{const w=i+1;return `<span class="${w<7?'dn':w===7?'now':''}${w%6===0?' star':''}">${w%6===0?'★':w}</span>`}).join('')}</div><div class="legend"><span><i style="background:#7BC6A4"></i>Done</span><span><i style="background:#F2C94C"></i>This week</span><span><i style="background:#FFE7E0;border-style:dashed"></i>Concert week</span></div></div>`;
+ return h}
+
+function vSongs(){const k=st.songsKid;let h=`<div class="day"><h2>Songs we know</h2><small>Every finished piece earns its spot on the wall.</small></div>`;
+ h+=`<div class="kids">${KIDS.map(x=>`<button data-skid="${x.id}" class="${x.id===k?'on':''}" style="--kc:${x.c}"><span class="av">${x.n[0]}</span>${x.n}</button>`).join('')}</div>`;
+ const S=SONGS[k];h+=`<div class="card"><h3>${S.filter(s=>s[3]).length} songs on the wall</h3><p class="sub" style="margin:0 0 10px">Dashed ones are coming up.</p><div class="wall">${S.map((s,i)=>`<div class="song${s[3]?'':' lock'}" style="--c:${s[3]||'#fff'};--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg"><span class="em">${icon(s[2])}</span><b>${E(s[0])}</b><small>${E(s[1])}</small></div>`).join('')}</div></div>`;
+ h+=`<div class="card"><h3>${icon('mic','i18')} Family concert · Sat, Feb 20</h3><p class="sub" style="margin:0 0 6px">Week 12. Pick from songs they already know, so it ends on a win.</p><div class="prog">${[['Lila','Morning Waltz','piano'],['Theo','Rock beat #1 with Dad on guitar','drum'],['Lila','12-bar blues in A, with her solo','guitar'],['Both','Jingle Bells duet (by request!)','star']].map((p,i)=>`<div class="li"><span class="n">${i+1}</span><div class="tx"><b>${E(p[1])}</b><small>${p[0]}</small></div>${icon(p[2])}</div>`).join('')}</div><div class="pbar"><button class="btn" data-t="Invite sent to Grandma and Grandpa">Invite the grandparents</button><button class="btn alt sm" data-t="Printed: concert program with their names">Print the program</button></div></div>`;
+ return h}
+
+function vGrown(){let h=`<div class="day"><h2>Grown-ups</h2><small>Your check-in, in two minutes.</small></div>`;
+ h+=`<div class="card"><h3>This week's practice</h3><div class="stats"><div><b>155</b><small>minutes, both kids</small></div><div><b>9</b><small>day streak</small></div><div><b>14</b><small>songs on the wall</small></div></div>
+ <div class="bars">${[['M',45,40],['T',30,10],['W',0,0],['T',0,0]].map(([d,a,b])=>`<div><i style="height:${a*1.6+4}px;--c:#7BC6A4"></i><i style="height:${b*1.6+4}px;--c:#FFC4B5;margin-top:3px"></i><small>${d}</small></div>`).join('')}</div><div class="legend"><span><i style="background:#7BC6A4"></i>Lila</span><span><i style="background:#FFC4B5"></i>Theo</span></div></div>`;
+ h+=`<div class="card"><h3>Your check-in</h3>${[['star','Lila nailed bar 12 three times','Monday · you initialed it','#E7F5EE'],['pencil','Theo: steady beat for 8 counts?','Tuesday\'s "got it when" check','#FFE1D8'],['eye','Sight-reading is still the slow spot','The plan adds 1 extra minute a day next week','#EAF1FC']].map(([ic,b,s,c])=>`<div class="li2"><span class="ri" style="--c:${c}">${icon(ic)}</span><div class="tx"><b>${E(b)}</b><small>${E(s)}</small></div></div>`).join('')}</div>`;
+ h+=`<div class="card"><h3>Printables for the music stand</h3>${[['Lila · Week 7 pages','Piano lesson, confidence piece, plan, guitar, practice log · 5 pages'],['Theo · Week 7 picture page','Keyboard, drum grid and strum arrows, big enough for a 5-year-old · 2 pages'],['Concert program','Fill-in names and pieces · 1 page']].map(([b,s])=>`<div class="li2"><span class="ri" style="--c:#FFF1C9">${icon('print')}</span><div class="tx"><b>${E(b)}</b><small>${E(s)}</small></div><button class="btn sm alt" data-t="Sent to the printer">Print</button></div>`).join('')}</div>`;
+ h+=`<div class="card"><h3>Music hours for your records</h3><p class="sub" style="margin:0">Got heaps Homeschool too? Every minute here counts as music class there, with hours added up for your portfolio.</p></div>`;
+ return h}
+
+const TABS=[['today','Today','note'],['play','Play','piano'],['week','Week','cal'],['songs','Songs','star'],['grown','Grown-ups','users']];
+function render(){stopLoop();hdr();const V={today:vToday,play:vPlay,week:vWeek,songs:vSongs,grown:vGrown}[st.tab];document.getElementById('main').innerHTML=V();
+ document.getElementById('tabs').innerHTML=TABS.map(([k,n,i])=>`<button data-tab="${k}" class="${k===st.tab?'on':''}">${icon(i)}${n}</button>`).join('');save()}
+
+/* ---------- interactions ---------- */
+let sess=null;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-key]');if(!t)return;const d=t.dataset;
+ if(d.tab){st.tab=d.tab;render();scrollTo(0,0);return}
+ if(d.plan){st.plan=d.plan;render();toast(d.plan==='planner'?'Planner: your books, our schedule':'Level up: we write the practice path');return}
+ if(d.kid){st.kid=d.kid;render();return}
+ if(d.skid){st.songsKid=d.skid;render();return}
+ if(d.ck){st.done[d.ck]=!st.done[d.ck];const all=(st.kid==='lila'?LILA:THEO_TODAY).every(s=>st.done[s.k]);render();if(st.done[d.ck])toast(all?'Practice done! Streak: 10 days':'Nice. On to the next one.');if(all&&st.done[d.ck])confetti();return}
+ if(d.coach){st.coach[d.coach]=!st.coach[d.coach];render();return}
+ if(d.three){if(d.three==='x'){st.three=0;toast('Start the count over. You\'ve got this.')}else{st.three=Math.min(3,st.three+1);if(st.three===3){confetti();toast('3 perfect times. Bar 12 is fixed!')}}render();return}
+ if('ans' in d){st.ans=1;render();return}
+ if('wond' in d){st.wond=1;render();return}
+ if(d.t){toast(d.t);return}
+ if(d.cell){const[r,i]=d.cell.split('.');st.grid[r][i]=st.grid[r][i]?0:1;({hat,snare,kick})[r]();const was=loop&&loop.k==='drums';render();if(was)startDrums(document.querySelector('[data-loop="drums"]'));return}
+ if('reset' in d){st.grid=JSON.parse(JSON.stringify(DEF_GRID));render();return}
+ if(d.tempo){st.bpm=+d.tempo;render();return}
+ if(d.loop){if(loop&&loop.k===d.loop){stopLoop();return}stopLoop();d.loop==='drums'?startDrums(t):startMet(t);return}
+ if('tune' in d){playTune();return}
+ if(t.id==='sessGo'){runSess(t);return}
+});
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-key]');if(!k)return;e.preventDefault();tone(FREQ[k.dataset.key],.45);k.classList.add('dn');setTimeout(()=>k.classList.remove('dn'),220)});
+document.addEventListener('input',e=>{if(e.target.id==='bpm'){st.bpm=+e.target.value;document.getElementById('bpmv').firstChild.textContent=st.bpm;if(loop&&loop.k==='met'){const b=document.querySelector('[data-loop="met"]');stopLoop();startMet(b)}save()}});
+function startDrums(b){let s=0;const step=()=>{document.querySelectorAll('.beat').forEach(x=>x.classList.remove('beat'));document.querySelectorAll(`[data-col="${s}"]`).forEach(x=>x.classList.add('beat'));if(st.grid.hat[s])hat();if(st.grid.snare[s])snare();if(st.grid.kick[s])kick();s=(s+1)%8};ac();step();loop={k:'drums',id:setInterval(step,60000/st.bpm/2)};if(b)b.textContent='■ Stop'}
+function startMet(b){let s=0;const dots=document.querySelectorAll('.dots i');const step=()=>{dots.forEach((x,i)=>x.classList.toggle('on',i===s));click(s===0);s=(s+1)%4};ac();step();loop={k:'met',id:setInterval(step,60000/st.bpm)};if(b)b.textContent='■ Stop'}
+function playTune(){ac();const sp=[...document.querySelectorAll('#tune span[data-ti]')];let i=0;const go=()=>{document.querySelectorAll('.tune span.now,.kb .lit').forEach(x=>x.classList.remove('now','lit'));if(i>=TUNE.length){toast('Your turn! Follow the gold numbers.');return}const n=TUNE[i];if(n!=='-'){tone(FREQ[n],.35);const s=document.querySelector(`#tune span[data-ti="${i}"]`);s&&s.classList.add('now');const k=document.querySelector(`.kb [data-key="${n}"]`);k&&k.classList.add('lit')}i++;setTimeout(go,n==='-'?380:(i>8&&i<=16?190:380))};go()}
+function runSess(b){if(sess){clearInterval(sess);sess=null;b.textContent='Start';return}let left=st.kid==='lila'?45*60:600;const total=left;b.textContent='Pause';const clk=document.getElementById('clk'),bl=[...document.querySelectorAll('.blocks i b')];
+ sess=setInterval(()=>{left-=15;if(left<=0){clearInterval(sess);sess=null;confetti();toast('Session done. Great practice!');left=0}const m=Math.floor(left/60),s=left%60;clk.textContent=m+':'+String(s).padStart(2,'0');
+ let used=(total-left)/60,acc=0;[4,3,12,6,20].forEach((mn,i)=>{const f=Math.max(0,Math.min(1,(used-acc)/mn));if(bl[i])bl[i].style.width=f*100+'%';acc+=mn});
+ const L2=document.getElementById('clkL');if(L2&&st.kid==='lila'){const names=['Warm-up','Sight-reading','Minuet, bars 9–16','Morning Waltz','Guitar: blues + her pick'];let a=0,ix=0;[4,3,12,6,20].forEach((mn,i)=>{if(used>=a)ix=i;a+=mn});L2.textContent='Now: '+names[ix]}},250)}
+render();
+</script></body></html>
