@@ -1466,8 +1466,17 @@ document.querySelectorAll('form.tbf').forEach(function(f){f.addEventListener('su
   var ind=f.querySelector('select');if(ind&&ind.value)fd.append('fields[industry]',ind.value);
   fd.append('fields[source]',(f.dataset.list||'')+' · '+(location.pathname.split('/').pop()||'index.html'));
   fd.append('ml-submit','1');fd.append('anticsrf','true');
+  var em=f.querySelector('[type=email]'),bt=f.querySelector('button'),er=f.querySelector('.tbf-err');
+  if(!er){er=document.createElement('p');er.className='tbf-err';er.setAttribute('role','alert');er.style.cssText='margin:10px 0 0;font-weight:700';f.querySelector('.tbf-row').insertAdjacentElement('afterend',er)}
+  er.textContent='';if(!em.value.trim()||!em.checkValidity()){er.textContent='Please check your email address.';em.focus();return}
+  if(bt.disabled)return;bt.disabled=true;
   if(c.account&&id){fetch('https://assets.mailerlite.com/jsonp/'+c.account+'/forms/'+id+'/subscribe',{method:'POST',body:fd,mode:'no-cors'}).catch(function(){})}
-  f.classList.add('done');
+  /* every signup is emailed to hello@threebeau.com, the same way the contact form is */
+  var ck=f.dataset.list==='checklist';
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:'87204b25-7dd9-4d50-b392-27e8802f8b22',from_name:'Three Beau website',subject:(ck?'New checklist sign-up':'New Central Oregon list sign-up')+' \u2013 '+em.value.trim(),email:em.value.trim(),list:ck?'Before your build checklist':'The Central Oregon list',business_type:ind?ind.value:'',page:location.pathname})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok||j.success===false)throw 0})})
+  .then(function(){f.classList.add('done')})
+  .catch(function(){bt.disabled=false;er.textContent='That didn\u2019t send. Please try again, or email hello@threebeau.com.'});
 })});
 </script>
 <script id="mobnavjs">(function(){var y=scrollY,b=document.body,n=document.querySelector('.nl');
