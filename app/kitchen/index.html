@@ -39,7 +39,7 @@
 .jnow{background:#3D7A3A!important}
 .kd-prep{margin-top:10px;background:#FFF3D1;border:2px solid #3B2416;border-radius:16px;padding:8px 10px 6px;box-shadow:3px 3px 0 #FFD66B}
 .kd-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;background:none;border:0;padding:2px 2px 6px;color:#3B2416;font:inherit;text-align:left;cursor:pointer}.kd-ph b{font:700 15px Fredoka,sans-serif}.kd-ph small{font-weight:600;opacity:.75;flex:none}
-.kd-pt{display:flex;gap:6px;align-items:flex-start;width:100%;border-top:1.5px solid #F3DE9E;padding:4px 0}.kd-ck,.kd-tx{background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-align:left}.kd-ck{flex:none;padding:6px 4px}.kd-tx{flex:1;min-width:0;font:500 14.5px/1.35 "Hanken Grotesk",sans-serif}
+.kd-pt{display:flex;gap:6px;align-items:flex-start;width:100%;border-top:1.5px solid #F3DE9E;padding:4px 0}.kd-mo{flex:none;background:none;border:0;color:#3B2416;opacity:.55;font:800 20px/1 sans-serif;padding:8px 4px;cursor:pointer}.kd-mo:hover{opacity:1}.kd-ck,.kd-tx{background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-align:left}.kd-ck{flex:none;padding:6px 4px}.kd-tx{flex:1;min-width:0;font:500 14.5px/1.35 "Hanken Grotesk",sans-serif}
 .kd-rl{display:inline-block!important;margin-top:4px!important;opacity:1!important;color:#3B2416;font-weight:700;background:#fff;border-radius:99px;padding:2px 9px;font-size:12.5px!important}
 .kd-ck>i{flex:none;width:20px;height:20px;border-radius:6px;border:2.5px solid #3B2416;background:#fff;margin-top:1px}.kd-pt.done .kd-ck>i{background:#FFD66B;position:relative}.kd-pt.done .kd-ck>i:after{content:"\2713";position:absolute;inset:0;color:#3B2416;font:800 12px/16px sans-serif;text-align:center}
 .kd-ck>i{display:block;width:20px;height:20px;border-radius:6px;border:2.5px solid #3B2416;background:#fff}.kd-pt.done .kd-tx span{opacity:.45;text-decoration:line-through}.kd-pt small{display:block;opacity:.7;font-size:13px;margin-top:2px}.kd-pt b{font-weight:700}
@@ -647,7 +647,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         ${din.length ? din.map(x => `<button class="kd-din" data-meal="${x.id}">${nm(x)}</button>`).join('') : `<button class="kd-add" data-plan="${di}|d">+ Plan dinner</button>`}
         <div class="kd-sm">${[['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack']].map(([sl, n]) => { const ms = mealsOn(di).filter(x => x.slot === sl); return ms.length ? ms.map(x => `<button class="kd-chip" data-meal="${x.id}"><small>${n}</small>${nm(x)}</button>`).join('') : `<button class="kd-chip ghost" data-plan="${di}|${sl}">+ ${n}</button>`; }).join('')}</div>
         ${H.list('k.days').filter(pl => pl.date === di && (pl.timeline || []).length).map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline, left = tl.filter((_, j) => !dn.has(j)).length;
-          return `<div class="kd-prep"><button class="kd-ph" data-dayplan="${pl.id}"><b>\u{1F963} ${esc(pl.title || 'Prep')}</b><small>${left ? left + ' to do' : 'All done \u2713'}</small></button>${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); return `<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pt="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">\u{1F4D6} ${esc(rr.name)} \u203A</small>` : ''}</span></button></div>`; }).join('')}</div>`; }).join('')}
+          return `<div class="kd-prep"><button class="kd-ph" data-dayplan="${pl.id}"><b>\u{1F963} ${esc(pl.title || 'Prep')}</b><small>${left ? left + ' to do' : 'All done \u2713'}</small></button>${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); return `<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pt="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">\u{1F4D6} ${esc(rr.name)} \u203A</small>` : ''}</span></button><button class="kd-mo" data-pe="${pl.id}|${j}" aria-label="Change this task">\u22EF</button></div>`; }).join('')}</div>`; }).join('')}
       </div></section>`;
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
@@ -672,6 +672,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const w = e.target.closest('[data-wk]'); if (w) { wkOff += +w.dataset.wk; return app.rerender(); }
       const p = e.target.closest('[data-plan]'); if (p) return planSheet(...p.dataset.plan.split('|'));
       const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('k.meals', ml.dataset.meal));
+      const pe = e.target.closest('[data-pe]'); if (pe) { const [pid, j] = pe.dataset.pe.split('|'); return prepEdit(pid, +j); }
       const pt = e.target.closest('[data-pt]'); if (pt) { const [pid, j] = pt.dataset.pt.split('|'), pl = H.get('k.days', pid); if (!pl) return; const dn = new Set(pl.done || []); dn.has(+j) ? dn.delete(+j) : dn.add(+j); HJoy.tick(pt); H.put('k.days', { id: pid, done: [...dn] }); return; }
       const prr = e.target.closest('[data-prr]'); if (prr) { const r = rec(prr.dataset.prr); if (r) return recipeSheet(r); }
       const dpb = e.target.closest('[data-dayplan]'); if (dpb) return daySheet(H.get('k.days', dpb.dataset.dayplan));
@@ -1266,6 +1267,35 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         const plan = H.put('k.days', { date: day, request, title: String(r.title || 'Today').slice(0, 60), note: clip(r.note, 500), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
         close(); daySheet(plan);
       };
+    });
+  }
+  function prepEdit(pid, j) {
+    const pl = H.get('k.days', pid); if (!pl || !pl.timeline[j]) return;
+    const x = pl.timeline[j], base = U.pd(pl.date), tmr = addDays(base, 1);
+    const days = [...Array(7)].map((_, k) => addDays(base, k + 1));
+    const recs = H.list('k.recipes').slice().sort((a, b) => a.name.localeCompare(b.name));
+    U.sheet(`<p class="note" style="margin:0">${esc(base.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }))} &middot; ${esc(pl.title || 'Prep')}</p><h2 style="margin-top:2px">Change this task</h2>
+      <button class="btn w a" id="pmT">Move to tomorrow (${esc(tmr.toLocaleDateString('en-US', { weekday: 'long' }))})</button>
+      <p class="lbl2">Or move it to</p><div class="chips">${days.slice(1).map(d => `<button class="pill" data-mv="${U.iso(d)}">${esc(d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}</button>`).join('')}</div>
+      <p class="lbl2">Task</p><textarea id="peT" rows="3" style="width:100%;font:inherit;border:2px solid #3B2416;border-radius:12px;padding:8px 10px">${esc(x.task || '')}</textarea>
+      <p class="lbl2">Recipe it opens</p><select id="peR" style="width:100%;font:inherit;border:2px solid #3B2416;border-radius:12px;padding:8px 10px;background:#fff"><option value="">No recipe</option>${recs.map(r => `<option value="${r.id}" ${r.id === x.r ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
+      <button class="btn w" id="peS" style="margin-top:12px">Save changes</button>
+      <button class="lk" id="peX" style="margin-top:12px">Delete this task</button>`, (s, close) => {
+      const strip = () => { const tl = pl.timeline.slice(), item = tl.splice(j, 1)[0], dn = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k); return { tl, item, dn }; };
+      const moveTo = di => {
+        const { tl, item, dn } = strip();
+        H.put('k.days', { id: pl.id, timeline: tl, done: dn });
+        const tgt = H.list('k.days').find(q => q.id !== pl.id && q.date === di && (q.title || '') === (pl.title || '')) || H.list('k.days').find(q => q.id !== pl.id && q.date === di);
+        if (tgt) H.put('k.days', { id: tgt.id, timeline: (tgt.timeline || []).concat([item]) });
+        else H.put('k.days', { date: di, title: pl.title || 'Prep and baking', timeline: [item], done: [] });
+        close(); U.toast('Moved to ' + U.pd(di).toLocaleDateString('en-US', { weekday: 'long' })); app.rerender();
+      };
+      s.addEventListener('click', e => {
+        if (e.target.id === 'pmT') return moveTo(U.iso(tmr));
+        const mv = e.target.closest('[data-mv]'); if (mv) return moveTo(mv.dataset.mv);
+        if (e.target.id === 'peS') { const tl = pl.timeline.slice(), nx = Object.assign({}, x, { task: s.querySelector('#peT').value.trim() || x.task }), rv = s.querySelector('#peR').value; if (rv) { nx.r = rv; nx.recipe = (rec(rv) || {}).name; } else { delete nx.r; delete nx.recipe; } tl[j] = nx; H.put('k.days', { id: pl.id, timeline: tl }); close(); U.toast('Saved'); app.rerender(); return; }
+        if (e.target.id === 'peX') { const keep = pl.timeline.slice(), keepD = (pl.done || []).slice(), { tl, dn } = strip(); H.put('k.days', { id: pl.id, timeline: tl, done: dn }); close(); app.rerender(); U.toast('Task deleted', { act: 'Undo', fn: () => { H.put('k.days', { id: pl.id, timeline: keep, done: keepD }); app.rerender(); } }); }
+      });
     });
   }
   function daySheet(p) {
