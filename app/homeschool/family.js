@@ -343,6 +343,7 @@
   .gtest{display:grid;gap:6px;margin:8px 0}.gtest div{background:#FAF6EE;border-radius:12px;padding:8px 12px}.gtest b{font:700 15px Fredoka;margin-right:6px}.gtest small{font-size:13px}
   .glinks{display:flex;flex-wrap:wrap;gap:6px}.glinks a{border:1.5px solid var(--ink);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600;color:inherit;text-decoration:none}.gnow{background:#FFF4D6;border-radius:8px}.gtcap{margin-top:8px;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:5px 12px;font:600 13px inherit;font-family:inherit}
   
+  .tabs{padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}.tabs button{min-width:0;font-size:clamp(10.5px,3vw,12.5px)!important;white-space:nowrap;letter-spacing:-.01em}.tabs button svg{flex:none}
   .pps{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.pps button{flex:none;border:2px solid var(--ink);border-radius:99px;background:#fff;padding:7px 13px;font:700 14px Fredoka}.pps button.on{background:var(--ink);color:#fff}
   .ppimg{display:block;width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;margin:0 0 10px;cursor:zoom-in;min-height:120px}.ppimg img{display:block;width:100%}
   @media(max-width:520px){.pfrow{grid-template-columns:1fr 1fr}.pfrow label:first-child{grid-column:span 2}}`;
