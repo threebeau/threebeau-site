@@ -3,6 +3,7 @@
   try {
     var q = new URLSearchParams(location.search);
     if (q.get('code')) return;
+    try { if (window.self !== window.top) return; } catch (e) { return; }
     if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return;
     if (navigator.standalone) return;
     var ref = document.referrer, back = '/heaps';
