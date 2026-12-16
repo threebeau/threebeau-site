@@ -31,7 +31,7 @@ window.heapsCheckoutHref = function (apps, own, total) {
   if (sq) { try { localStorage.setItem('heaps.apps', apps.join(',')); } catch (e) { } return sq; }
   var url = window.HEAPS_CHECKOUT_URL;
   if (!url) {
-    var names = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby' };
+    var names = { kitchen: 'Kitchen', budget: 'Budget', trips: 'Trips', camp: 'Campfire Crew', baby: 'Baby', homeschool: 'Homeschool', music: 'Music' };
     return 'mailto:hello@threebeau.com?subject=' + encodeURIComponent((own ? 'Adding to my heaps: ' : 'I want heaps: ') + apps.map(function (k) { return names[k] || k; }).join(', '));
   }
   return url
@@ -44,9 +44,11 @@ window.heapsCheckoutHref = function (apps, own, total) {
 window.heapsGo = function (apps, own, fallback, btn) {
   var t = btn && btn.textContent; if (btn) { btn.textContent = 'Opening checkout\u2026'; btn.style.pointerEvents = 'none'; }
   try { localStorage.setItem('heaps.apps', (apps || []).join(',')); } catch (e) { }
-  var p = own && window.heapsOwnProof || {}, done = false;
+  var p = own && window.heapsOwnProof || {}, done = false, lu = (window.heapsLU || []).slice();
+  // The fixed links can't carry Level Up, so with Level Up the fallback is an email instead of a wrong charge.
+  if (lu.length) fallback = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps order: ' + (apps || []).join(', ') + (apps && apps.length ? ' + ' : '') + lu.map(function (x) { return x.k + ' Level Up ' + x.plan + (x.kids > 1 ? ' x' + x.kids : ''); }).join(', '));
   var go = function (u) { if (done) return; done = true; if (btn) { btn.textContent = t; btn.style.pointerEvents = ''; } location.href = u; };
   setTimeout(function () { go(fallback); }, 9000);
-  fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: apps, own: !!own, v: p.v, key: p.key } }) })
+  fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: apps, own: !!own, v: p.v, key: p.key, lu: lu } }) })
     .then(function (r) { return r.json(); }).then(function (j) { go(j && j.ok && j.url ? j.url : fallback); }).catch(function () { go(fallback); });
 };
