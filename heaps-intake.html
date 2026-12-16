@@ -189,7 +189,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     <textarea hidden name="budget_goals"></textarea>
     <input type="hidden" name="budget_kids">
     <input type="hidden" name="budget_business">
-    <input type="hidden" name="trips_next"><textarea hidden name="homeschool_kids"></textarea><textarea hidden name="homeschool_state"></textarea><textarea hidden name="homeschool_days"></textarea><textarea hidden name="homeschool_start"></textarea><textarea hidden name="homeschool_curriculum"></textarea><textarea hidden name="homeschool_level_up"></textarea><textarea hidden name="homeschool_topics"></textarea><textarea hidden name="homeschool_field_trips"></textarea><textarea hidden name="music_players"></textarea><textarea hidden name="music_days"></textarea><textarea hidden name="music_level_up"></textarea><textarea hidden name="music_songs"></textarea><textarea hidden name="music_goal"></textarea>
+    <input type="hidden" name="trips_next"><textarea hidden name="kitchen_cooking_level"></textarea><textarea hidden name="homeschool_kids"></textarea><textarea hidden name="homeschool_state"></textarea><textarea hidden name="homeschool_days"></textarea><textarea hidden name="homeschool_start"></textarea><textarea hidden name="homeschool_curriculum"></textarea><textarea hidden name="homeschool_level_up"></textarea><textarea hidden name="homeschool_topics"></textarea><textarea hidden name="homeschool_field_trips"></textarea><textarea hidden name="music_players"></textarea><textarea hidden name="music_days"></textarea><textarea hidden name="music_level_up"></textarea><textarea hidden name="music_songs"></textarea><textarea hidden name="music_goal"></textarea>
     <input type="hidden" name="trips_when">
     <input type="hidden" name="trips_airport">
     <textarea hidden name="trips_forget"></textarea>
@@ -246,7 +246,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
   var S={apps:[],fromUrl:false,order:'',family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],pets:[{n:'',t:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
-    due:'',partner:'',theme:'',helpers:[{n:'',x:''}],school:[{n:'',g:'',x:''}],hState:'',hDays:[],hStart:'',hBooks:'',hLU:'',hTopics:'',hTrips:'',players:[{n:'',i:'',l:'',t:''}],mDays:[],mMin:'',mLU:'',mSongs:'',mGoal:'',email:'',notes:''};
+    due:'',partner:'',kWeek:'',kWkend:'',theme:'',helpers:[{n:'',x:''}],school:[{n:'',g:'',x:''}],hState:'',hDays:[],hStart:'',hBooks:'',hLU:'',hTopics:'',hTrips:'',players:[{n:'',i:'',l:'',t:''}],mDays:[],mMin:'',mLU:'',mSongs:'',mGoal:'',email:'',notes:''};
   try{var lq=new URLSearchParams(location.search).get('lu')||'';if(/hs/.test(lq))S.hLU='Yes, we got Level Up';if(/mu/.test(lq))S.mLU='Yes, we got Level Up'}catch(e){}
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')Object.keys(S).forEach(function(k){if(k in saved)S[k]=saved[k]})}catch(e){}
   // apps from the URL win over saved ones (?apps=kitchen,budget)
@@ -320,6 +320,8 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
       body:function(){return chips('stores',STORES,'Another store')}},
     {id:'k_meals',sec:'Kitchen',k:'kitchen',h:'What does everyone love to eat?',sub:'Weeknight wins, family classics, the thing you make when nobody can decide. We load these into your recipes and meal plan.',
       body:function(){return fld('f_meals','Favorite meals',S.meals,{ta:1,ph:'Taco Tuesday, Grandma’s lasagna, sheet pan chicken, breakfast for dinner'})}},
+    {id:'k_cook',sec:'Kitchen',k:'kitchen',h:'How much cooking sounds good?',sub:'We match your recipes and meal plan to it. Pick one for each.',
+      body:function(){return '<p style="margin:0 0 6px;font-weight:800">Weeknights</p>'+tiles('kWeek',[{v:'Easy: 30 minutes, few steps',em:ic('star')},{v:'Medium: an hour is fine',em:ic('eat')},{v:'Bring it on: I love a project',em:ic('cupcake')}],false)+'<p style="margin:16px 0 6px;font-weight:800">Weekends</p>'+tiles('kWkend',[{v:'Easy: keep it simple',em:ic('star')},{v:'Medium: an hour is fine',em:ic('eat')},{v:'Bring it on: bake, braise, try something new',em:ic('cupcake')}],false)}},
     {id:'k_recipes',sec:'Kitchen',k:'kitchen',h:'Got recipes you already love?',sub:'Paste links, or snap photos of recipe cards and cookbook pages. We turn them into recipes in your app, then delete the photos.',
       body:function(){return fld('f_rlinks','Links or notes',S.rlinks,{ta:1,ph:'A link to the chili we make every week, Grandma’s cinnamon rolls (photo below)'})+
         '<label class="btn ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px">'+ic('camera')+' Add photos<input type="file" accept="image/*" multiple id="rphotos" hidden></label>'+
@@ -442,7 +444,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;case 'b_biz':return S.biz;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
-    case 'y_due':return S.due||S.partner;case 'y_theme':return S.theme;case 'y_help':return cnt(S.helpers);case 'h_kids':return cnt(S.school);case 'h_rules':return S.hState||S.hDays.length||S.hStart;case 'h_books':return S.hBooks;case 'h_lu':return S.hLU;case 'h_lu2':return S.hTopics||S.hTrips;case 'm_kids':return cnt(S.players);case 'm_days':return S.mDays.length||S.mMin;case 'm_lu':return S.mLU;case 'm_lu2':return S.mSongs||S.mGoal;default:return true}}
+    case 'y_due':return S.due||S.partner;case 'y_theme':return S.theme;case 'y_help':return cnt(S.helpers);case 'k_cook':return S.kWeek||S.kWkend;case 'h_kids':return cnt(S.school);case 'h_rules':return S.hState||S.hDays.length||S.hStart;case 'h_books':return S.hBooks;case 'h_lu':return S.hLU;case 'h_lu2':return S.hTopics||S.hTrips;case 'm_kids':return cnt(S.players);case 'm_days':return S.mDays.length||S.mMin;case 'm_lu':return S.mLU;case 'm_lu2':return S.mSongs||S.mGoal;default:return true}}
   function label(){var L=active(),st=L[at],b=$('wzNext');
     if(at===L.length-1)b.innerHTML='Send it &rarr;';else if(!st.req&&!filled(st))b.innerHTML='Skip &rarr;';else b.innerHTML='Next &rarr;'}
 
@@ -498,7 +500,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');
     set('camp_setup',C?S.setup.join(', '):'');set('camp_favorites',C?S.campFav:'');set('camp_dream',C?S.campDream:'');
     set('baby_due',Y?S.due:'');set('baby_partner',Y?S.partner:'');set('baby_theme',Y?S.theme:'');set('baby_helpers',Y?lines(S.helpers,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
-    var H=has('homeschool'),M=has('music');
+    var H=has('homeschool'),M=has('music');set('kitchen_cooking_level',has('kitchen')&&(S.kWeek||S.kWkend)?'Weeknights: '+(S.kWeek||'not set')+' · Weekends: '+(S.kWkend||'not set'):'');
     set('homeschool_kids',H?lines(S.school,function(p){return p.n.trim()+(p.g.trim()?' · '+p.g.trim():'')+(p.x.trim()?' · loves '+p.x.trim():'')}):'');set('homeschool_state',H?S.hState:'');set('homeschool_days',H?S.hDays.join(', '):'');set('homeschool_start',H?S.hStart:'');set('homeschool_curriculum',H?S.hBooks:'');set('homeschool_level_up',H?S.hLU:'');set('homeschool_topics',H&&/^Yes/.test(S.hLU)?S.hTopics:'');set('homeschool_field_trips',H&&/^Yes/.test(S.hLU)?S.hTrips:'');
     set('music_players',M?lines(S.players,function(p){return p.n.trim()+(p.i.trim()?' · '+p.i.trim():'')+(p.l.trim()?' · '+p.l.trim():'')+(p.t.trim()?' · teacher: '+p.t.trim():'')}):'');set('music_days',M?S.mDays.join(', ')+(S.mMin?' · '+S.mMin:''):'');set('music_level_up',M?S.mLU:'');set('music_songs',M&&/^Yes/.test(S.mLU)?S.mSongs:'');set('music_goal',M&&/^Yes/.test(S.mLU)?S.mGoal:'');
     set('notes',S.notes);set('apps_arrive_by',arrive);
