@@ -61,7 +61,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 details summary{cursor:pointer;font-weight:700}
 @media(max-width:600px){.top .tabs{order:3;width:100%;margin:0}.tabs button{flex:1}.out{margin-left:auto}.board{grid-auto-columns:78%}}
 pre{white-space:pre-wrap;font-size:12px;background:#fff;padding:10px;border-radius:4px;max-height:320px;overflow:auto}
-</style>
+.fam-buy{display:block;font-style:normal;font-size:12.5px;opacity:.75;margin-top:2px}</style>
 <style id="dash-v2">
 body{background:#E6D9BF;-webkit-font-smoothing:antialiased}
 .login2{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(circle at 88% 6%,rgba(255,91,31,.16) 0 150px,transparent 151px),radial-gradient(circle at 6% 94%,rgba(46,224,111,.22) 0 180px,transparent 181px),#E6D9BF}
@@ -246,13 +246,14 @@ function upload(id,files,meta){return files.reduce(function(pr,f){return pr.then
   return m.file?p1.then(function(){return api('post',{id:id,type:'update',text:m.text})}).catch(function(){}):p1})})})},Promise.resolve()).then(function(){toast('Uploaded')}).catch(function(e){toast(e.message)})}
 // heaps: each family's emails and forms. Tap a family to see everything.
 var HSTEP=[['order','Paid'],['remind1','Reminder 1'],['remind2','Reminder 2'],['intake_got','Form in'],['ready','Apps sent'],['day25','Day 25 check-in'],['trial_end','Smart trial ending']];
-var FORMNAME={'heaps-intake':'Setup form','heaps-new-apps':'New-app list sign-up','heaps-addon':'Add-on'};
+var FORMNAME={'heaps-order':'What they ordered','heaps-intake':'Setup form','heaps-new-apps':'New-app list sign-up','heaps-addon':'Add-on'};
 function nice(k){k=String(k).replace(/^_+/,'').replace(/[_-]+/g,' ');return k.charAt(0).toUpperCase()+k.slice(1)}
 function famsFrom(j){var fam={};var get=function(e){e=String(e||'').toLowerCase();return fam[e]=fam[e]||{e:e,s:{},q:{},forms:[]}};
   j.log.forEach(function(l){if(HSTEP.some(function(s){return s[0]===l.template}))get(l.to_email).s[l.template]=l.at});
   j.queue.forEach(function(q){if(HSTEP.some(function(s){return s[0]===q.template}))get(q.to_email).q[q.template]=q.send_at});
   (j.forms||[]).forEach(function(f){if(f.form==='heaps-new-apps')return;var x=get(f.email);x.forms.push(f);if(f.form==='heaps-intake'&&!x.s.intake_got)x.s.intake_got=f.at});
   return Object.values(fam).map(function(f){var it=f.forms.filter(function(x){return x.form==='heaps-intake'})[0];f.name=it&&(it.data.family_name||it.data.your_name)||'';
+    var od=f.forms.filter(function(x){return x.form==='heaps-order'});f.orders=od;f.bought=od.map(function(x){return [x.data.apps,x.data.level_up?'Level Up: '+x.data.level_up:''].filter(Boolean).join(' + ')}).filter(Boolean).join(' · ');if(!f.name&&od[0]&&od[0].data.name)f.name=od[0].data.name;
     f.state=f.s.ready?'live':f.s.intake_got?'build':f.s.order?'wait':'other';return f})
   .sort(function(a,b){var t=function(x){return Math.max.apply(null,Object.values(x.s).map(function(d){return+new Date(d)}).concat([0]))};return t(b)-t(a)})}
 var HSTATE={wait:['Paid · form not in yet','g'],build:['Form in · build their apps','p'],live:['Apps sent','b'],other:['Started','y']};
@@ -260,7 +261,7 @@ function heaps(){var w=$('#w');w.innerHTML='<p class="note">Loading…</p>';api(
   var list=famsFrom(j),n=function(st){return list.filter(function(f){return f.state===st}).length};
   var wl=j.list.filter(function(l){return l.list==='heaps-new-apps'&&!l.unsub});
   var h='<div class="stats"><div class="stat"><b>'+n('wait')+'</b><span>Paid, form not in yet</span></div><div class="stat"><b>'+n('build')+'</b><span>Form in: build their apps</span></div><div class="stat"><b>'+n('live')+'</b><span>Families with apps</span></div><div class="stat"><b>'+wl.length+'</b><span>On the new-app list</span></div></div>';
-  h+=list.length?list.map(function(f,i){var st=HSTATE[f.state];return'<button class="fam fam2" data-i="'+i+'"><span class="fam-t"><b>'+esc(f.name||f.e)+'</b>'+(f.name?'<i>'+esc(f.e)+'</i>':'')+'</span><span class="pill2 '+st[1]+'">'+st[0]+'</span><span class="fam-go" aria-hidden="true">›</span></button>'}).join(''):'<p class="note">No heaps orders yet. They show up here after the first Square payment.</p>';
+  h+=list.length?list.map(function(f,i){var st=HSTATE[f.state];return'<button class="fam fam2" data-i="'+i+'"><span class="fam-t"><b>'+esc(f.name||f.e)+'</b>'+(f.name?'<i>'+esc(f.e)+'</i>':'')+(f.bought?'<i class="fam-buy">'+esc(f.bought)+'</i>':'')+'</span><span class="pill2 '+st[1]+'">'+st[0]+'</span><span class="fam-go" aria-hidden="true">›</span></button>'}).join(''):'<p class="note">No heaps orders yet. They show up here after the first Square payment.</p>';
   if(wl.length)h+='<div class="card"><h3>New-app list</h3><p class="note">'+wl.map(function(l){return esc(l.email)}).join(', ')+'</p></div>';
   w.innerHTML=h;$$('.fam2',w).forEach(function(b){b.onclick=function(){famPane(list[+b.dataset.i])}})}).catch(function(e){if(e.message!=='signin')w.innerHTML='<p class="note">Couldn’t load: '+esc(e.message)+'</p>'})}
 function famPane(f){var st=HSTATE[f.state];
@@ -268,7 +269,7 @@ function famPane(f){var st=HSTATE[f.state];
     f.state==='build'?'<b>Build their apps</b> from the setup form below. When they’re done, tell Claude and their "apps are ready" email goes out.':
     f.state==='live'?'<b>Their apps are live.</b> The day-25 check-in goes out on its own.':'<b>No payment yet.</b>';
   var jr=HSTEP.map(function(s){var d=f.s[s[0]],q=f.q[s[0]];if(!d&&!q)return'';return'<li class="'+(d?'y':'q')+'"><span></span><b>'+s[1]+'</b><i>'+(d?day(d):'scheduled '+day(q))+'</i></li>'}).join('');
-  var forms=f.forms.map(function(x){var rows=Object.keys(x.data).filter(function(k){var v=x.data[k];return k.charAt(0)!=='_'&&v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)}).map(function(k){var v=x.data[k];v=typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);return'<div class="kv"><dt>'+esc(nice(k))+'</dt><dd>'+esc(v)+'</dd></div>'}).join('');
+  var forms=f.forms.slice().sort(function(a,b){return (b.form==='heaps-order')-(a.form==='heaps-order')}).map(function(x){var rows=Object.keys(x.data).filter(function(k){var v=x.data[k];return k.charAt(0)!=='_'&&v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)}).map(function(k){var v=x.data[k];v=typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);return'<div class="kv"><dt>'+esc(nice(k))+'</dt><dd>'+esc(v)+'</dd></div>'}).join('');
     return'<div class="card"><h3>'+esc(FORMNAME[x.form]||nice(x.form))+' <span class="note">· '+day(x.at)+'</span></h3><dl>'+(rows||'<p class="note">Empty.</p>')+'</dl>'+(x.photos?'<p class="note" style="margin-top:8px">'+x.photos+' recipe photo'+(x.photos>1?'s':'')+' uploaded.</p>':'')+'</div>'}).join('');
   pane('<div class="ph"><div><p class="note" style="margin:0">heaps family</p><h2>'+esc(f.name||f.e)+'</h2><p style="margin-top:4px"><a href="mailto:'+esc(f.e)+'">'+esc(f.e)+'</a></p></div><button class="x" aria-label="Close">×</button></div>'+
     '<p style="margin:12px 0"><span class="pill2 '+st[1]+'">'+st[0]+'</span></p>'+
