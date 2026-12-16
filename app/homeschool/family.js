@@ -93,10 +93,65 @@
     if (T.trip && T.trip[0]) h += `<div class="card"><h3>Field trip</h3><p><b>${E(T.trip[0])}</b></p><p>${E(T.trip.slice(1).filter(Boolean).join(' · '))}</p></div>`;
     return h;
   }
+  const owns = (app, col) => { const l = (H.get('fam.apps', 'main') || {}).list || []; return l.includes(app) || H.list(col).length > 0; };
+  function vTrips() {
+    const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num), port = H.list('h.port'), ct = W(cur.n).info.theme;
+    let h = `<div class="day"><div><h2>Field trips</h2><small>One for each theme</small></div><div class="fnav"><button data-ftab="more">‹ Back</button></div></div>`;
+    h += ths.filter(T => T.trip && T.trip[0]).map(T => { const done = port.some(p => p.ref === 'trip:' + T.num); const wks = meta.weeks.map((_, i) => i + 1).filter(n => W(n).info.theme === T.num); return `<div class="card fth" style="--c:${col(T.num)}"><small>Theme ${T.num}: ${E(T.name)}${wks.length ? ' · ' + fmt(dateOf(wks[0], 'Mon'), { month: 'short', day: 'numeric' }) + ' to ' + fmt(dateOf(wks[wks.length - 1], 'Thu'), { month: 'short', day: 'numeric' }) : ''}${T.num === ct ? ' · now' : ''}</small><h3>${done ? '✓ ' : ''}${E(T.trip[0])}</h3><p class="gsup">${T.trip.slice(1).filter(Boolean).map(E).join(' · ')}</p>${done ? '<p class="note">Photos are in her portfolio.</p>' : `<button class="mini gtcap" data-pfcap="trip:${T.num}">+ Add trip photos to portfolio</button>`}</div>`; }).join('');
+    if (owns('trips', 't.trips')) h += `<div class="hub"><button data-href="../trips/${location.search}">${icon('out')}<b>Bigger trips</b><small>Plan travel in heaps Trips</small></button></div>`;
+    return h;
+  }
   function vMore() {
-    return `<div class="day"><div><h2>Grown-ups</h2><small>Your calendar and the other apps</small></div></div>
-    <div class="card"><h3>School calendar</h3>${meta.weeks.map((w, i) => `<div class="li"><div class="tx"><b>Week ${i + 1}</b> · ${fmt(parse(w), { month: 'short', day: 'numeric' })} · ${E(TH(W(i + 1).info.theme).name || '')}</div></div>`).join('')}${(meta.breaks || []).length ? `<p class="note">Break weeks: ${meta.breaks.map(b => fmt(parse(b), { month: 'short', day: 'numeric' })).join(', ')}</p>` : ''}</div>
-    <div class="hub"><button data-href="../music/${location.search}">${icon('music')}<b>Music practice</b><small>Piano, guitar and the practice plan</small></button><button data-href="../trips/${location.search}">${icon('out')}<b>Field trips + travel</b><small>In heaps Trips</small></button></div>`;
+    const port = H.list('h.port'), nph = port.reduce((a, p) => a + (p.photos || []).length, 0);
+    const cover = (port.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).find(p => (p.photos || []).length) || {}).photos;
+    let dn = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) DAYS.forEach(d => { tot++; if (ratio(n, d) >= 1) dn++; });
+    const w = W(cur.n), T = TH(w.info.theme), ses = (T.sessions || []).filter(x => x.w === w.info.tw);
+    const nextBreak = (meta.breaks || []).map(parse).filter(b => b >= now).sort((a, b) => a - b)[0];
+    // Oregon counts the first school year as the one where the child is 7 on Sept 1 (OAR 581-021-0026).
+    const syEnd = d => d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear(); // school year ending (Aug 15 of this year)
+    const tests = KID.map(k => { const p = ppl.find(x => x.id === k.pid); if (!p || !p.bday) return null; const b = parse(p.bday); const y1 = (b.getFullYear() + 7) + ((b.getMonth() > 8 || (b.getMonth() === 8 && b.getDate() > 1)) ? 1 : 0); const cy = syEnd(now); const yr = cy - y1; const g = [3, 5, 8, 10].find(x => x >= yr + 0); return { k, yr, g, due: g ? (y1 + g) : null }; }).filter(Boolean);
+    let h = `<div class="day"><div><h2>Grown-ups</h2><small>Records, requirements and the big picture</small></div></div>
+    <div class="gtiles">
+      <button class="gt big" data-ftab="port" style="--c:#F2C94C">${cover ? `<img data-ph="${E(cover[0])}" alt="">` : ''}<span><b>${E(KID[0].n)}’s portfolio</b><small>${port.length} entries · ${nph} photos</small></span></button>
+      ${owns('music', 'm.plan') ? `<button class="gt" data-href="../music/${location.search}" style="--c:#8FB3E8">${icon('music')}<b>Music practice</b><small>Opens heaps Music</small></button>` : ''}
+      <button class="gt" data-ftab="trips" style="--c:#7BC6A4">${icon('out')}<b>Field trips</b><small>One per theme</small></button>
+      <button class="gt" data-grec="1" style="--c:#EE7458">${icon('printer')}<b>Year record</b><small>Print for an evaluator</small></button>
+    </div>
+    <div class="card gwk" style="--c:${col(w.info.theme)}"><small>This week · week ${cur.n} of ${meta.weeks.length}</small><h3>Theme ${w.info.theme}: ${E(T.name || '')}</h3>
+      <div class="gst"><div><b>${dn}</b><small>days done</small></div><div><b>${Math.round(dn / tot * 100)}%</b><small>of the year</small></div><div><b>${nextBreak ? fmt(nextBreak, { month: 'short', day: 'numeric' }) : '—'}</b><small>next break</small></div></div>
+      ${ses.filter(x => x.supplies).length ? `<p class="gsup"><b>Supplies this week:</b> ${ses.filter(x => x.supplies).map(x => `${x.d}: ${E(x.supplies)}`).join(' · ')}</p>` : ''}
+      ${T.trip && T.trip[0] ? `<p class="gsup"><b>Field trip:</b> ${E(T.trip[0])}${T.trip[2] ? ' · ' + E(T.trip[2]) : ''}</p>` : ''}</div>
+    <details class="gd"><summary>${icon('flag')}<span><b>Oregon homeschool rules</b><small>Notice, testing and deadlines</small></span></summary><div class="gdb">
+      <p><b>Notice of intent:</b> one time, to your Education Service District (High Desert ESD for Bend), within 10 days of starting. No yearly renewal unless you move ESDs.</p>
+      <p><b>Testing:</b> an approved test with an approved tester at the end of grades 3, 5, 8 and 10, done by <b>August 15</b>. Keep the scores; send them to the ESD if asked. No required subjects, hours or records.</p>
+      <div class="gtest">${tests.map(t => `<div><b>${E(t.k.n)}</b><small>${t.yr < 1 ? 'Not school age for testing yet' : `School year ${t.yr} by Oregon’s age count`}${t.due ? ` · next test: grade ${t.g} by Aug 15, ${t.due}` : ''}</small></div>`).join('')}</div>
+      <p class="note">Oregon counts year 1 as the school year a child is 7 on September 1, or earlier if you choose. A child who left a public or private school gets 18 months before the first test. Confirm dates with your ESD.</p>
+      <p class="glinks"><a href="https://www.oregon.gov/ode/learning-options/homeschool/pages/infoforfamilies.aspx" target="_blank" rel="noopener">ODE: info for families</a><a href="https://www.oregon.gov/ode/learning-options/HomeSchool/Pages/infoabouttesting.aspx" target="_blank" rel="noopener">Testing + approved testers</a><a href="https://www.hdesd.org/" target="_blank" rel="noopener">High Desert ESD</a></p></div></details>
+    <details class="gd"><summary>${icon('star')}<span><b>State standards</b><small>What Oregon expects, by kid</small></span></summary><div class="gdb">
+      <h4>${E(KID[0].n)} · grade 6</h4>
+      <div class="gstd"><b>Math</b><ul><li>Ratios, rates and percents</li><li>Dividing fractions; multi-digit numbers; negative numbers</li><li>Expressions, equations and inequalities</li><li>Area, surface area and volume</li><li>Asking questions with data and describing it</li></ul></div>
+      <div class="gstd"><b>English</b><ul><li>Cite evidence from stories and nonfiction</li><li>Write arguments, explanations and narratives</li><li>Grammar: pronouns, sentence variety, punctuation</li><li>Greek and Latin roots, context clues</li><li>Discussions and short presentations</li></ul></div>
+      <div class="gstd"><b>Science</b><ul><li>Ask questions, plan fair tests, use evidence</li><li>Life, earth and physical science through labs</li><li>Engineering: design, test and improve</li></ul></div>
+      <div class="gstd"><b>Social science</b><ul><li>Early civilizations and how geography shaped them</li><li>Government, rules and power</li><li>Using sources to explain the past</li></ul></div>
+      <h4>${E(KID[1].n)} · kindergarten</h4>
+      <div class="gstd"><b>Big ideas</b><ul><li>Letters and sounds; reading simple words</li><li>Count to 100; add and subtract within 10</li><li>Shapes, comparing sizes, sorting</li><li>Telling and drawing stories</li></ul></div>
+      <p class="glinks"><a href="https://www.oregon.gov/ode/educator-resources/standards/mathematics/Documents/2021%20Grade%206%20Mathematics.pdf" target="_blank" rel="noopener">Grade 6 math (ODE)</a><a href="https://www.oregon.gov/ode/educator-resources/standards/ELA/Documents/ODE_2019_ELA_Standards%20-%20Grade%20(6).pdf" target="_blank" rel="noopener">Grade 6 English (ODE)</a><a href="https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx" target="_blank" rel="noopener">All Oregon standards</a></p>
+      <p class="note">Summaries in plain words. Oregon doesn’t require homeschoolers to follow them, but the tests are built on them.</p></div></details>
+    <details class="gd"><summary>${icon('cal')}<span><b>School calendar</b><small>${meta.weeks.length} weeks · ${fmt(parse(meta.weeks[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, 'Thu'), { month: 'short', day: 'numeric' })}</small></span></summary><div class="gdb">${meta.weeks.map((wk, i) => `<div class="li${i + 1 === cur.n ? ' gnow' : ''}"><div class="tx"><b>Week ${i + 1}</b> · ${fmt(parse(wk), { month: 'short', day: 'numeric' })} · ${E(TH(W(i + 1).info.theme).name || '')}</div></div>`).join('')}${(meta.breaks || []).length ? `<p class="note">Break weeks: ${meta.breaks.map(b => fmt(parse(b), { month: 'short', day: 'numeric' })).join(', ')}</p>` : ''}</div></details>`;
+    return h;
+  }
+  function yearRecord() {
+    const port = H.list('h.port').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    let dn = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) DAYS.forEach(d => { tot++; if (ratio(n, d) >= 1) dn++; });
+    const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num);
+    const byK = {}; port.forEach(p => { byK[p.kind] = (byK[p.kind] || 0) + 1; });
+    const wn = window.open('', '_blank'); if (!wn) { toast('Allow pop-ups to print'); return; }
+    wn.document.write(`<!doctype html><title>${E(KID[0].n)} · school year record</title><style>body{font:14px/1.45 -apple-system,Segoe UI,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#222}h1{margin:0}h2{border-bottom:2px solid #222;padding-bottom:4px;margin-top:26px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:5px 4px;text-align:left;vertical-align:top}small{color:#666}@media print{button{display:none}}</style>
+    <button onclick="print()">Print</button><h1>${E(KID[0].n)}’s school year</h1><p>${E(info.name || '')} · ${fmt(parse(meta.weeks[0]), { month: 'long', day: 'numeric', year: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, 'Thu'), { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+    <h2>Attendance</h2><p>${dn} of ${tot} planned school days fully completed so far.</p>
+    <h2>Themes studied</h2><table>${ths.map(T => `<tr><td><b>${T.num}. ${E(T.name)}</b><br><small>${E(T.big || '')}</small></td><td>${E(T.final || '')}</td></tr>`).join('')}</table>
+    <h2>Portfolio (${port.length} pieces)</h2><p>${Object.entries(byK).map(([k, v]) => `${v} ${E(k)}`).join(' · ')}</p><table><tr><th>Date</th><th>Work</th><th>Kind</th></tr>${port.map(p => `<tr><td>${E(p.date || '')}</td><td><b>${E(p.title)}</b>${p.note ? `<br><small>${E(p.note)}</small>` : ''}</td><td>${E(p.kind || '')}</td></tr>`).join('')}</table>`);
+    wn.document.close();
   }
 
   // ---------- Portfolio: photos of her projects, labs, art and writing, by theme ----------
@@ -107,7 +162,7 @@
   const thumb = id => `<img data-ph="${E(id)}" alt="" loading="lazy">`;
   function vPort() {
     const all = H.list('h.port'), ct = W(cur.n).info.theme;
-    let h = `<div class="day"><div><h2>${E(KID[0].n)}’s portfolio</h2><small>${all.length} ${all.length === 1 ? 'entry' : 'entries'} · ${all.reduce((a, p) => a + (p.photos || []).length, 0)} photos · projects, labs, art and writing</small></div><button class="pfadd" data-pf="new">+ Add</button></div>`;
+    let h = `<div class="day"><div><h2>${E(KID[0].n)}’s portfolio</h2><small>${all.length} ${all.length === 1 ? 'entry' : 'entries'} · ${all.reduce((a, p) => a + (p.photos || []).length, 0)} photos · projects, labs, art and writing</small></div><div class="fnav"><button data-ftab="more">‹ Back</button><button class="pfadd" data-pf="new">+ Add</button></div></div>`;
     if (pf) {
       const f = pf;
       h += `<div class="card pff"><h3>Add to portfolio</h3>
@@ -154,7 +209,7 @@
     if (ds.pf === 'new') { pf = { theme: W(cur.n).info.theme, kind: 'Project', date: iso(now), photos: [] }; draw(); scrollTo({ top: 0 }); return; }
     if (ds.pf === 'cancel') { pf = null; draw(); return; }
     if (ds.pf === 'save') { pfSave(); return; }
-    if (ds.pfcap) { const th = +ds.pfcap.split(':')[1], c = caps(th).find(x => x.ref === ds.pfcap); pf = { theme: th, kind: c.kind, title: c.title, ref: c.ref, date: iso(now), photos: [] }; draw(); scrollTo({ top: 0 }); return; }
+    if (ds.pfcap) { const th = +ds.pfcap.split(':')[1], c = caps(th).find(x => x.ref === ds.pfcap); pf = { theme: th, kind: c.kind, title: c.title, ref: c.ref, date: iso(now), photos: [] }; fs.tab = 'port'; draw(); scrollTo({ top: 0 }); return; }
     if (ds.pfdel) { pfDel = ds.pfdel; draw(); return; }
     if (ds.pfdel0) { pfDel = null; draw(); return; }
     if (ds.pfdel2) { const p = H.get('h.port', ds.pfdel2); pfDel = null; (p && p.photos || []).forEach(id => H.delPhoto(id)); H.del('h.port', ds.pfdel2); draw(); return; }
@@ -165,18 +220,18 @@
     for (const f of fs_) { try { pf.photos.push(await shrink(f)); } catch (x) { } }
     draw();
   });
-  const V = { today: vToday, week: vWeek, port: vPort, year: vYear, prep: vPrep, more: vMore };
-  const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['port', 'star', 'Portfolio'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
+  const V = { today: vToday, week: vWeek, port: vPort, trips: vTrips, year: vYear, prep: vPrep, more: vMore };
+  const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
   function draw() {
     document.getElementById('main').innerHTML = (V[fs.tab] || vToday)();
-    if (fs.tab === 'port') loadThumbs();
-    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === fs.tab ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
+    if (fs.tab === 'port' || fs.tab === 'more') loadThumbs();
+    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === ((fs.tab === 'port' || fs.tab === 'trips') ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
     fsave();
   }
   const step = (n, d, k) => { let i = (n - 1) * 4 + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * 4 - 1, i)); return { n: Math.floor(i / 4) + 1, d: DAYS[i % 4] }; };
   // take over clicks before the demo's handler
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
+    const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
     e.stopImmediatePropagation();
     const ds = t.dataset;
     if (ds.ftab || ds.tab) { fs.tab = ds.ftab || ds.tab; draw(); scrollTo({ top: 0 }); return; }
@@ -188,6 +243,7 @@
     if (ds.ft) { const t0 = W(fs.n).info.theme + +ds.ft; const n = meta.weeks.findIndex((_, i) => W(i + 1).info.theme === t0); if (n >= 0) { fs.n = n + 1; fs.d = 'Mon'; } draw(); return; }
     if (ds.go) { const [n, d] = ds.go.split('|'); fs.n = +n; fs.d = d; fs.tab = 'today'; draw(); scrollTo({ top: 0 }); return; }
     if (ds.href) { location.href = ds.href; return; }
+    if (ds.grec) { yearRecord(); return; }
   }, true);
   H.on && H.on(() => draw());
   const st2 = document.createElement('style');
@@ -197,7 +253,7 @@
   .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}
   .rib{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px}.rw{display:grid;gap:3px}.rc{width:14px;height:14px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--c) 18%,#fff)}.rc.part{background:color-mix(in srgb,var(--c) 55%,#fff)}.rc.full{background:var(--c)}.rc.now{outline:2px solid var(--ink);outline-offset:1px}
   .hub button[data-href]{cursor:pointer}
-  .tabs button{font-size:11px}
+
   .pfadd{border:2px solid var(--ink);border-radius:12px;background:#F2C94C;font:700 15px Fredoka;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
   .pff label{display:block;font:600 13px Fredoka;margin-top:10px}.pff input,.pff select,.pff textarea{display:block;width:100%;margin-top:4px;border:2px solid var(--line);border-radius:10px;padding:9px;font-size:15px;font-family:inherit;box-sizing:border-box}
   .pfrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.pfpick{display:block!important;text-align:center;border:2px dashed var(--ink)!important;border-radius:14px;padding:16px;font:700 16px Fredoka!important;cursor:pointer;background:#FFF8E5}
@@ -213,6 +269,15 @@
   .pfov{position:fixed;inset:0;z-index:60;background:rgba(15,12,20,.94);display:flex;flex-direction:column}.pfovt{display:flex;align-items:center;gap:10px;color:#fff;padding:12px 14px;font:15px Fredoka}.pfovt span{opacity:.7;flex:1}.pfovt button{background:#fff;border:0;border-radius:99px;width:36px;height:36px;font-size:17px}
   .pfovi{flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px 20px;min-height:0}.pfovi img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
   .pfnav{position:absolute;top:50%;width:44px;height:60px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:32px}.pfnav.l{left:8px}.pfnav.r{right:8px}
+  
+  .gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.gt{position:relative;border:2px solid var(--ink);border-radius:18px;background:color-mix(in srgb,var(--c) 30%,#fff);box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;font-family:inherit;overflow:hidden;cursor:pointer}
+  .gt svg{width:30px;height:30px;margin-bottom:6px}.gt b{font:700 16px Fredoka}.gt small{font-size:12.5px;opacity:.7}
+  .gt.big{grid-column:span 2;min-height:150px;justify-content:flex-end;background:var(--ink);color:#fff;padding:0}.gt.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gt.big span{position:relative;display:block;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.75))}.gt.big b{font-size:20px}.gt.big small{opacity:.9}
+  .gwk{border-top:8px solid var(--c)}.gwk h3{margin:2px 0 8px}.gst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.gst div{background:color-mix(in srgb,var(--c) 16%,#fff);border-radius:12px;padding:8px 4px}.gst b{display:block;font:700 20px Fredoka}.gst small{font-size:11.5px;opacity:.7}.gsup{font-size:14px;margin:10px 0 0}
+  .gd{background:#fff;border:2px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}.gd summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}.gd summary::-webkit-details-marker{display:none}.gd summary svg{width:28px;height:28px;flex:none}.gd summary span{flex:1}.gd summary b{display:block;font:700 16px Fredoka}.gd summary small{font-size:12.5px;opacity:.65}.gd summary:after{content:"+";font:700 22px Fredoka;transition:transform .2s}.gd[open] summary:after{transform:rotate(45deg)}
+  .gdb{padding:0 14px 14px;font-size:14.5px}.gdb h4{font:700 15px Fredoka;margin:12px 0 6px}.gdb p{margin:8px 0}.gstd{background:#FAF6EE;border-radius:12px;padding:8px 12px;margin:6px 0}.gstd b{font:700 13.5px Fredoka}.gstd ul{margin:4px 0;padding-left:18px}.gstd li{margin:2px 0}
+  .gtest{display:grid;gap:6px;margin:8px 0}.gtest div{background:#FAF6EE;border-radius:12px;padding:8px 12px}.gtest b{font:700 15px Fredoka;margin-right:6px}.gtest small{font-size:13px}
+  .glinks{display:flex;flex-wrap:wrap;gap:6px}.glinks a{border:1.5px solid var(--ink);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600;color:inherit;text-decoration:none}.gnow{background:#FFF4D6;border-radius:8px}.gtcap{margin-top:8px;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:5px 12px;font:600 13px inherit;font-family:inherit}
   @media(max-width:520px){.pfrow{grid-template-columns:1fr 1fr}.pfrow label:first-child{grid-column:span 2}}`;
   document.head.appendChild(st2);
   draw();
