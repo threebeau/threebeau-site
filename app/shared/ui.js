@@ -14,7 +14,7 @@
     const t = iso(today());
     return H.list('fam.people').filter(p => !p.guest || ((!p.from || p.from <= t) && (!p.to || p.to >= t)) || (opts && opts.all));
   }
-  function toast(m, o) { document.querySelectorAll('.toast.act').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast' + (o && o.act ? ' act' : ''); const sp = document.createElement('span'); sp.textContent = m; t.appendChild(sp);
+  function toast(m, o) { document.querySelectorAll('.toast.act').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast' + (o && o.act ? ' act' : ''); const sp = document.createElement('span'); m = String(m == null ? '' : m); if (m.length > 60) { const c = m.slice(0, 58); m = c.slice(0, Math.max(c.lastIndexOf(' '), 40)).replace(/[\s,(:;-]+$/, '') + '…'; } sp.textContent = m; t.style.borderRadius = '22px'; t.style.maxWidth = 'min(90vw, 440px)'; t.style.width = 'max-content'; t.appendChild(sp);
     if (o && o.act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.act; b.onclick = () => { t.remove(); try { o.fn && o.fn(); } catch (e) { } }; t.appendChild(b); }
     document.body.appendChild(t); setTimeout(() => t.remove(), o && o.ms || (o && o.act ? 5000 : 2200)); }
   function sheet(html, onMount) {
