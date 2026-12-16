@@ -91,10 +91,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 #prtK .pk-foot{margin-top:18pt;color:#999;font-size:9pt;text-align:center}
 @page{margin:0.6in}}
 .jnow{background:#22402B}.jnow:after{background:#8DBE7A;opacity:.9}
-#spdyn{margin-bottom:22px}#spdyn .jpick{margin-top:6px}</style></head><body>
+#spdyn{margin-bottom:22px}#spdyn .jpick{margin-top:6px}.ask .askcam{padding-left:12px;padding-right:12px;cursor:pointer;background:var(--card,#fff);color:inherit;border:2px solid currentColor}.askimg{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;line-height:1.35}.askimg img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0}.askimg .x{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
 <script src="../shared/sync.js?v=1797340000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1797420000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1796961755"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js?v=1797430000"></script>
+<script src="../shared/ui.js?v=1797420000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797500000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js"></script><script src="../shared/receipt.js?v=1797430000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
@@ -652,7 +652,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
     const wkHasR = [0, 1, 2, 3, 4, 5, 6].some(k => mealsOn(U.iso(addDays(mon, k))).some(x => x.recipe && rec(x.recipe)));
-    h += `<section class="card sm ask" style="margin:6px 0 14px"><b class="f">\u2728 Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Swap Sunday's ziti, we have lasagna right before" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
+    h += `<section class="card sm ask" style="margin:6px 0 14px"><b class="f">\u2728 Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Swap Sunday's ziti, we have lasagna right before" autocomplete="off"><label class="btn smb askcam" title="Ask about a photo" aria-label="Ask about a photo">\u{1F4F7}<input type="file" accept="image/*" class="askph" hidden></label><button class="btn smb" id="askgo">Go</button></div><div class="askimg" hidden></div>
       <div class="chips" style="margin:8px 0 0">${['Swap Sunday dinner for something lighter', 'Move Thursday dinner to Friday'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div></section>`;
     h += `<div class="grid2"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}`;
     const dow = (t.getDay() + 6) % 7;
@@ -849,12 +849,17 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
   const dn = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   const ASKS = ['Add ice cream every Friday', 'Move dinner to Thursday, we have soccer', 'Add Costco to my stores'];
+  let askImg = null;
+  function askImgShow() { document.querySelectorAll('.askimg').forEach(w => { if (!askImg) { w.hidden = true; w.innerHTML = ''; return; } w.hidden = false; w.innerHTML = `<img src="data:image/jpeg;base64,${askImg}" alt="Your photo"><span>Photo added. Now ask about it, like &ldquo;Is this 1/3 or 1 1/3 cup?&rdquo;</span><button class="x" aria-label="Remove photo">\u00D7</button>`; w.querySelector('.x').onclick = () => { askImg = null; askImgShow(); }; }); const at = document.querySelector('#askt'); if (at && askImg) { at.placeholder = 'What do you want to know about it?'; at.focus(); } }
+  document.addEventListener('change', async e => { if (!e.target.classList || !e.target.classList.contains('askph')) return; const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { askImg = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn\u2019t open. Try another.'); } askImgShow(); });
   async function askKitchen(text) {
+    if (!text && askImg) text = 'What does this say? Read it for me exactly.';
     if (!text) return U.toast('Type what you need first.');
     const t = U.today(), mon = monOf(t), week = [];
     for (let i = 0; i < 14; i++) { const d = addDays(mon, i), di = U.iso(d); week.push({ date: di, weekday: DAYS[d.getDay()], meals: mealsOn(di).map(x => ({ slot: x.slot, recipe: x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '' })) }); }
     const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
-    let res; try { res = await HSmart.run('ask_kitchen', { text, context }, 'On it…'); } catch (e) { return; }
+    const img = askImg; let res; try { res = await HSmart.run('ask_kitchen', img ? { text, context, image: { data: img, media_type: 'image/jpeg' } } : { text, context }, img ? 'Looking at your photo\u2026' : 'On it\u2026'); } catch (e) { return; }
+    if (img) { askImg = null; askImgShow(); }
     const r = res.result || {}, undo = [], done = [], notes = [];
     const made = (doc, rr) => undo.push(() => H.del(doc, rr.id));
     (Array.isArray(r.actions) ? r.actions : []).forEach(a => {
@@ -889,13 +894,13 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         }
       } catch (e) { console.warn('skip action', a); }
     });
-    U.sheet(`<h2>&#10024; Done</h2>${r.reply ? `<p style="margin:0 0 10px">${esc(r.reply)}</p>` : ''}
-      ${done.length ? `<div class="card soft">${done.map(d => `<div class="row"><span class="chk on" aria-hidden="true"></span><div class="gr">${esc(d)}</div></div>`).join('')}</div>` : (notes.length ? '' : '<p class="note">Nothing changed this time. Try saying it a different way.</p>')}
+    U.sheet(`<h2>&#10024; ${img && !done.length ? 'Here\u2019s what I see' : 'Done'}</h2>${img ? `<img src="data:image/jpeg;base64,${img}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:0 0 10px">` : ''}${r.reply ? `<p style="margin:0 0 10px">${esc(r.reply)}</p>` : ''}
+      ${done.length ? `<div class="card soft">${done.map(d => `<div class="row"><span class="chk on" aria-hidden="true"></span><div class="gr">${esc(d)}</div></div>`).join('')}</div>` : (notes.length || (img && r.reply) ? '' : '<p class="note">Nothing changed this time. Try saying it a different way.</p>')}
       ${notes.map(n => `<div class="bt" style="margin-bottom:8px">${esc(n)}</div>`).join('')}
       ${undo.length ? '<div class="grid2"><button class="btn ghost" id="un">Undo</button><button class="btn a" data-close>Looks good</button></div>' : '<button class="btn w a" data-close>OK</button>'}${smartFoot(res)}`, (s, close) => {
       const un = s.querySelector('#un'); if (un) un.onclick = () => { undo.reverse().forEach(f => { try { f(); } catch (e) { } }); close(); U.toast('Undone'); };
     });
-    if (done.length) { const ta = document.querySelector('#askt'); if (ta) ta.value = ''; }
+    if (done.length || img) { const ta = document.querySelector('#askt'); if (ta) { ta.value = ''; ta.placeholder = 'Ask anything, or add a photo'; } }
   }
   function list(m) {
     const ss = stores(); if (!curStore || !ss.includes(curStore)) curStore = ss[0];
@@ -919,7 +924,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         <p class="note" style="margin:2px 0 6px">Things you buy every week. On their day, they hop onto your list by themselves.</p>
         ${reps.length ? reps.map(r => `<div class="row"><div class="gr">${esc(r.text)}<small>Every ${DAYS[r.weekday] || '?'} · ${esc(okStore(r.store))}</small></div><button class="ix" data-rx="${r.id}" aria-label="Stop ${esc(r.text)} repeating">&times;</button></div>`).join('') : `<p class="note" style="opacity:.8">Like milk on Sundays or ice cream on Fridays.</p>`}</section>
       <button class="tool" id="rc"><span aria-hidden="true">\u{1F9FE}</span><span><b>Just got home from the store?</b><small>Snap the receipt and we’ll check things off and stock your pantry. ✨</small></span></button>
-      <section class="card sm ask"><b class="f">✨ Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Add milk to Costco and tacos on Friday" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
+      <section class="card sm ask"><b class="f">✨ Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Add milk to Costco and tacos on Friday" autocomplete="off"><label class="btn smb askcam" title="Ask about a photo" aria-label="Ask about a photo">\u{1F4F7}<input type="file" accept="image/*" class="askph" hidden></label><button class="btn smb" id="askgo">Go</button></div><div class="askimg" hidden></div>
         <div class="chips" style="margin:8px 0 0">${ASKS.slice(0, 2).map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>${trial()}</section>`;
     const add = () => { const inp = m.querySelector('#it'), v = inp.value.trim(); if (!v) return inp.focus(); H.put('k.items', { text: v, store: curStore }); HJoy.tick(m.querySelector('#ia')); setTimeout(() => { const n = document.querySelector('#it'); n && n.focus(); }, 60); };
     m.querySelector('#ia').onclick = add; m.querySelector('#it').onkeydown = e => { if (e.key === 'Enter') add(); };
