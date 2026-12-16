@@ -93,6 +93,67 @@
     if (T.trip && T.trip[0]) h += `<div class="card"><h3>Field trip</h3><p><b>${E(T.trip[0])}</b></p><p>${E(T.trip.slice(1).filter(Boolean).join(' · '))}</p></div>`;
     return h;
   }
+
+  // ---------- Parent pages: answer keys by subject + theme briefs (h.pp) ----------
+  const SUBJ = [['math', 'Math', 'Review sheets (Wed + Thu)'], ['concept', 'Math concept', 'Page 3 “Your Turn!”'], ['ela', 'ELA', 'Practice, Fix-Its, quick-write'], ['spelling', 'Spelling', 'Test sentences + Wed keys'], ['guides', 'Theme guides', 'Daily guide answers'], ['kcard', 'Kindergarten', 'Lesson card + math key']];
+  let ppW = null, ppS = 'math';
+  function ppImg(id, alt) { return `<button class="ppimg" data-ppv="${E(id)}"><img data-ph="${E(id)}" alt="${E(alt)}"></button>`; }
+  function vKeys() {
+    const n = ppW || cur.n, R = H.get('h.pp', 'w' + n) || {}, has = Object.keys(R.pages || {}).length || (R.guides || []).length;
+    let h = `<div class="day"><div><h2>Parent pages</h2><small>Week ${n} · ${E(TH(W(n).info.theme).name || '')}</small></div><div class="fnav"><button data-ftab="more">‹ Back</button><button data-ppw="-1" ${n <= 1 ? 'disabled' : ''}>‹</button><button data-ppw="1" ${n >= meta.weeks.length ? 'disabled' : ''}>›</button></div></div>`;
+    const subs = SUBJ.filter(([k]) => k === 'guides' ? (R.guides || []).length : (R.pages || {})[k]);
+    if (!has) return h + '<div class="card"><p>No answer keys for this week yet.</p><p class="note">With Homeschool Level Up, keys for every sheet we make show up here, sorted by subject.</p></div>';
+    if (!subs.find(x => x[0] === ppS)) ppS = subs[0][0];
+    h += `<div class="pps">${subs.map(([k, l]) => `<button class="${k === ppS ? 'on' : ''}" data-pps="${k}">${l}</button>`).join('')}</div>`;
+    const S = SUBJ.find(x => x[0] === ppS);
+    h += `<p class="note" style="margin:6px 2px 10px">${S[2]}</p>`;
+    if (ppS === 'guides') h += `<div class="card">${(R.guides || []).map(g => `<div class="li"><div class="tx"><small class="tm">${E(g.day)}${g.tag ? ' · ' + E(g.tag) : ''}</small><b>${E(g.title)}</b><p>${E(g.a)}</p></div></div>`).join('')}</div>`;
+    else h += ppImg(R.pages[ppS], S[1] + ' key, week ' + n);
+    return h;
+  }
+  function vBriefs() {
+    const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num);
+    let h = `<div class="day"><div><h2>Theme briefs</h2><small>A 20-minute read for grown-ups, one per theme</small></div><div class="fnav"><button data-ftab="more">‹ Back</button></div></div>`;
+    let any = 0;
+    ths.forEach(T => { const B = H.get('h.pp', 'brief' + T.num); if (!B) return; any++; h += `<details class="gd"${T.num === W(cur.n).info.theme ? ' open' : ''}><summary><span><b>Theme ${T.num}: ${E(T.name)}</b><small>${(B.pages || []).length} pages</small></span></summary><div class="gdb">${(B.pages || []).map((id, i) => ppImg(id, 'Theme ' + T.num + ' brief page ' + (i + 1))).join('')}</div></details>`; });
+    if (!any) h += '<div class="card"><p>Briefs show up here as each theme’s print reminder goes out.</p></div>';
+    return h;
+  }
+  function ppView(id) { const o = document.createElement('div'); o.className = 'pfov'; o.innerHTML = `<div class="pfovt"><span></span><button data-x="1" aria-label="Close">✕</button></div><div class="pfovi" style="overflow:auto;align-items:flex-start"><img alt="" style="max-height:none;background:#fff"></div>`; o.addEventListener('click', e => { if (e.target.closest('[data-x]')) o.remove(); }); document.body.appendChild(o); H.getPhoto(id).then(u => { if (u) o.querySelector('img').src = u; }); }
+
+  // ---------- Work + service: jobs and volunteering, per kid (h.pos + h.wlog) ----------
+  const SKILLS = ['Responsibility', 'Animal care', 'Customer service', 'Communication', 'Money handling', 'Time management', 'Teamwork', 'Leadership', 'Kindness', 'Problem solving'];
+  const money = v => '$' + (+v || 0).toFixed(2).replace(/\.00$/, '');
+  let wf = null;
+  function vWork() {
+    const K = KID.find(k => k.id === fs.kid) || KID[0], pos = H.list('h.pos').filter(p => (p.who || 'her') === K.id), logs = H.list('h.wlog').filter(l => (l.who || 'her') === K.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const sum = (kind, f) => logs.filter(l => (H.get('h.pos', l.pos) || {}).kind === kind).reduce((t, l) => t + (+l[f] || 0), 0);
+    let h = `<div class="day"><div><h2>Work + service</h2><small>Jobs and volunteering, for portfolios and applications</small></div><div class="fnav"><button data-ftab="more">‹ Back</button></div></div>`;
+    h += `<div class="kids k3">${KID.map(k => `<button data-kid="${k.id}" class="${k.id === K.id ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span>${E(k.n)}</button>`).join('')}</div>`;
+    h += `<div class="gst" style="margin:12px 0"><div><b>${sum('work', 'hours')}</b><small>hours worked</small></div><div><b>${money(sum('work', 'earned'))}</b><small>earned</small></div><div><b>${sum('volunteer', 'hours')}</b><small>volunteer hours</small></div></div>`;
+    if (wf) {
+      if (wf.t === 'pos') h += `<div class="card pff"><h3>${wf.kind === 'work' ? 'Add a job' : 'Add volunteering'}</h3><label>${wf.kind === 'work' ? 'Job' : 'Where'}<input id="wn" placeholder="${wf.kind === 'work' ? 'Dog walking' : 'Humane society'}"></label><label>${wf.kind === 'work' ? 'For' : 'Role'}<input id="wo"></label>${wf.kind === 'work' ? '<label>Usual pay per hour<input id="wr" type="number" step="0.5" inputmode="decimal"></label>' : ''}<div class="pfbtns"><button class="go" data-wk="savepos">Save</button><button data-wk="cancel">Cancel</button></div></div>`;
+      else { const P = H.get('h.pos', wf.pos) || {}; h += `<div class="card pff"><h3>Log time · ${E(P.name || '')}</h3><div class="pfrow"><label>Date<input type="date" id="wd" value="${iso(now)}"></label><label>Hours<input id="wh" type="number" step="0.25" inputmode="decimal" value="1"></label>${P.kind === 'work' ? `<label>Earned<input id="we" type="number" step="0.5" inputmode="decimal" value="${P.rate || ''}"></label>` : ''}</div><label>Skills used</label><div class="pftodo">${SKILLS.map(sk => `<button data-wsk="${sk}" class="${(wf.skills || []).includes(sk) ? 'got' : ''}" style="--c:#7BC6A4">${sk}</button>`).join('')}</div><label>Note<textarea id="wnote" rows="2" placeholder="What happened, what she learned"></textarea></label><div class="pfbtns"><button class="go" data-wk="savelog">Save</button><button data-wk="cancel">Cancel</button></div></div>`; }
+    }
+    h += `<div class="pfbtns" style="margin-bottom:10px"><button class="go" data-wk="pos:work">+ Add a job</button><button data-wk="pos:volunteer">+ Add volunteering</button></div>`;
+    if (!pos.length) h += `<div class="card"><p class="note">Add a job or a place ${E(K.n)} volunteers, then log time each time.</p></div>`;
+    pos.forEach(P => { const L = logs.filter(l => l.pos === P.id), hrs = L.reduce((t, l) => t + (+l.hours || 0), 0); h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><small class="tm">${P.kind === 'work' ? 'Job' : 'Volunteering'}${P.org ? ' · ' + E(P.org) : ''}</small><h3 style="margin:2px 0">${E(P.name)}</h3><small>${hrs} hr${P.kind === 'work' ? ' · ' + money(L.reduce((t, l) => t + (+l.earned || 0), 0)) : ''} · ${L.length} times</small></div><button class="mini gtcap" data-wk="log:${E(P.id)}">+ Log time</button></div>${L.slice(0, 6).map(l => `<div class="li"><div class="tx"><small class="tm">${fmt(parse(l.date), { month: 'short', day: 'numeric' })} · ${l.hours} hr${l.earned ? ' · ' + money(l.earned) : ''}</small>${(l.skills || []).length ? `<p>${l.skills.map(E).join(' · ')}</p>` : ''}${l.note ? `<p>${E(l.note)}</p>` : ''}</div><button class="mini" data-wk="del:${E(l.id)}" aria-label="Delete">✕</button></div>`).join('')}</div>`; });
+    return h;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-ppw],[data-pps],[data-ppv],[data-wk],[data-wsk]'); if (!t) return; e.stopImmediatePropagation(); const ds = t.dataset;
+    if (ds.ppw) { ppW = Math.max(1, Math.min(meta.weeks.length, (ppW || cur.n) + +ds.ppw)); draw(); return; }
+    if (ds.pps) { ppS = ds.pps; draw(); return; }
+    if (ds.ppv) { ppView(ds.ppv); return; }
+    if (ds.wsk) { const a = wf.skills = wf.skills || []; const i = a.indexOf(ds.wsk); i < 0 ? a.push(ds.wsk) : a.splice(i, 1); t.classList.toggle('got'); return; }
+    const [a, b] = ds.wk.split(':'); const v = id => (document.getElementById(id) || {}).value || '';
+    if (a === 'pos') { wf = { t: 'pos', kind: b }; draw(); return; }
+    if (a === 'log') { const P = H.get('h.pos', b); wf = { t: 'log', pos: b, skills: P && P.kind === 'work' ? ['Responsibility'] : [] }; draw(); return; }
+    if (a === 'cancel') { wf = null; draw(); return; }
+    if (a === 'savepos') { if (!v('wn').trim()) return; H.put('h.pos', { name: v('wn').trim(), org: v('wo').trim(), rate: +v('wr') || 0, kind: wf.kind, who: fs.kid }); wf = null; draw(); return; }
+    if (a === 'savelog') { H.put('h.wlog', { pos: wf.pos, date: v('wd') || iso(now), hours: +v('wh') || 0, earned: +v('we') || 0, skills: wf.skills || [], note: v('wnote').trim(), who: fs.kid }); wf = null; draw(); toast('Logged'); return; }
+    if (a === 'del') { H.del('h.wlog', b); draw(); return; }
+  }, true);
   const owns = (app, col) => { const l = (H.get('fam.apps', 'main') || {}).list || []; return l.includes(app) || H.list(col).length > 0; };
   function vTrips() {
     const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num), port = H.list('h.port'), ct = W(cur.n).info.theme;
@@ -115,6 +176,9 @@
       <button class="gt big" data-ftab="port" style="--c:#F2C94C">${cover ? `<img data-ph="${E(cover[0])}" alt="">` : ''}<span><b>${E(KID[0].n)}’s portfolio</b><small>${port.length} entries · ${nph} photos</small></span></button>
       ${owns('music', 'm.plan') ? `<button class="gt" data-href="../music/${location.search}" style="--c:#8FB3E8">${icon('music')}<b>Music practice</b><small>Opens heaps Music</small></button>` : ''}
       <button class="gt" data-ftab="trips" style="--c:#7BC6A4">${icon('out')}<b>Field trips</b><small>One per theme</small></button>
+      <button class="gt" data-ftab="keys" style="--c:#F2C94C">${icon('star')}<b>Parent pages</b><small>Answer keys by subject</small></button>
+      <button class="gt" data-ftab="briefs" style="--c:#E8957F">${icon('theme')}<b>Theme briefs</b><small>Background for you</small></button>
+      <button class="gt" data-ftab="work" style="--c:#8FB3E8">${icon('medal')}<b>Work + service</b><small>Jobs, volunteering, hours</small></button>
       <button class="gt" data-grec="1" style="--c:#EE7458">${icon('printer')}<b>Year record</b><small>Print for an evaluator</small></button>
     </div>
     <div class="card gwk" style="--c:${col(w.info.theme)}"><small>This week · week ${cur.n} of ${meta.weeks.length}</small><h3>Theme ${w.info.theme}: ${E(T.name || '')}</h3>
@@ -220,12 +284,12 @@
     for (const f of fs_) { try { pf.photos.push(await shrink(f)); } catch (x) { } }
     draw();
   });
-  const V = { today: vToday, week: vWeek, port: vPort, trips: vTrips, year: vYear, prep: vPrep, more: vMore };
+  const V = { today: vToday, week: vWeek, port: vPort, trips: vTrips, keys: vKeys, briefs: vBriefs, work: vWork, year: vYear, prep: vPrep, more: vMore };
   const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
   function draw() {
     document.getElementById('main').innerHTML = (V[fs.tab] || vToday)();
-    if (fs.tab === 'port' || fs.tab === 'more') loadThumbs();
-    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === ((fs.tab === 'port' || fs.tab === 'trips') ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
+    if (['port', 'more', 'keys', 'briefs'].includes(fs.tab)) loadThumbs();
+    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === (['port', 'trips', 'keys', 'briefs', 'work'].includes(fs.tab) ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
     fsave();
   }
   const step = (n, d, k) => { let i = (n - 1) * 4 + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * 4 - 1, i)); return { n: Math.floor(i / 4) + 1, d: DAYS[i % 4] }; };
@@ -278,6 +342,9 @@
   .gdb{padding:0 14px 14px;font-size:14.5px}.gdb h4{font:700 15px Fredoka;margin:12px 0 6px}.gdb p{margin:8px 0}.gstd{background:#FAF6EE;border-radius:12px;padding:8px 12px;margin:6px 0}.gstd b{font:700 13.5px Fredoka}.gstd ul{margin:4px 0;padding-left:18px}.gstd li{margin:2px 0}
   .gtest{display:grid;gap:6px;margin:8px 0}.gtest div{background:#FAF6EE;border-radius:12px;padding:8px 12px}.gtest b{font:700 15px Fredoka;margin-right:6px}.gtest small{font-size:13px}
   .glinks{display:flex;flex-wrap:wrap;gap:6px}.glinks a{border:1.5px solid var(--ink);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600;color:inherit;text-decoration:none}.gnow{background:#FFF4D6;border-radius:8px}.gtcap{margin-top:8px;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:5px 12px;font:600 13px inherit;font-family:inherit}
+  
+  .pps{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.pps button{flex:none;border:2px solid var(--ink);border-radius:99px;background:#fff;padding:7px 13px;font:700 14px Fredoka}.pps button.on{background:var(--ink);color:#fff}
+  .ppimg{display:block;width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;margin:0 0 10px;cursor:zoom-in;min-height:120px}.ppimg img{display:block;width:100%}
   @media(max-width:520px){.pfrow{grid-template-columns:1fr 1fr}.pfrow label:first-child{grid-column:span 2}}`;
   document.head.appendChild(st2);
   draw();
