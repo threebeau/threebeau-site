@@ -102,7 +102,7 @@ nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:colu
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Music"><meta name="theme-color" content="#FFF4E2">
 </head><body>
 <header><div class="hd"><svg class="lg" viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F2C94C"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><small>heaps Music</small><b>The Parker House</b></div><span class="streak" id="streak"></span></div>
-<div class="pcap">Tap a plan · Level up = we build the practice path</div><div class="plan" id="plan"></div></header>
+<div class="pcap">Tap a plan · Level Up = we build the practice path</div><div class="plan" id="plan"></div></header>
 <main id="main"></main>
 <nav class="tabs" id="tabs"></nav><div class="toast" id="toast"></div><div class="conf" id="conf"></div>
 <script>
@@ -180,7 +180,7 @@ function vToday(){
  let h=`<div class="day"><h2>Tuesday, Feb 2</h2><small>Week 7 of 36 · music at 9:30</small></div>`;
  h+=`<div class="hero"><div class="hsc"><img src="img/hero.webp" alt="A cozy music corner with a piano, guitars and a music stand"><span class="pill"><i>${icon('note')}</i>Week 7 · Waltz time</span><span class="cd">Concert in<b>19</b>days</span></div><div class="hpn"><h3>Three-four time, all week</h3><div>Lila learns the waltz left hand · Theo learns his first rock beat</div></div></div>`;
  h+=kidSw();
- if(!L()&&st.kid==='lila'){h+=`<div class="lock2"><b>Planner</b>You add the pieces and books you already use, and heaps turns them into a 4-day practice plan with check-offs. Tap a Level up plan above to see the practice path we write for you.</div>`}
+ if(!L()&&st.kid==='lila'){h+=`<div class="lock2"><b>Planner</b>You add the pieces and books you already use, and heaps turns them into a 4-day practice plan with check-offs. Tap a Level Up plan above to see the practice path we write for you.</div>`}
  if(st.kid==='lila'){
   const tot=LILA.length,dn=LILA.filter(s=>st.done[s.k]).length;
   h+=`<div class="sess"><div class="top"><div class="clock" id="clk">45:00</div><div class="lab"><b id="clkL">Tuesday: guitar 30 · piano 15</b>Each block tells her what's next. No guessing.</div><button class="go" id="sessGo">Start</button></div><div class="blocks">${[['#F2C94C',4],['#8FB3E8',3],['#FF6B4A',12],['#7BC6A4',6],['#FFC4B5',20]].map(([c,m])=>`<i style="flex:${m};--c:${c}"><b></b></i>`).join('')}</div><div class="bl"><span>Piano 25</span><span>Guitar 20</span></div></div>`;
@@ -247,7 +247,7 @@ function render(){stopLoop();hdr();const V={today:vToday,play:vPlay,week:vWeek,s
 let sess=null;
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-key]');if(!t)return;const d=t.dataset;
  if(d.tab){st.tab=d.tab;render();scrollTo(0,0);return}
- if(d.plan){st.plan=d.plan;render();toast(d.plan==='planner'?'Planner: your books, our schedule':'Level up: we write the practice path');return}
+ if(d.plan){st.plan=d.plan;render();toast(d.plan==='planner'?'Planner: your books, our schedule':'Level Up: we write the practice path');return}
  if(d.kid){st.kid=d.kid;render();return}
  if(d.skid){st.songsKid=d.skid;render();return}
  if(d.ck){st.done[d.ck]=!st.done[d.ck];const all=(st.kid==='lila'?LILA:THEO_TODAY).every(s=>st.done[s.k]);render();if(st.done[d.ck])toast(all?'Practice done! Streak: 10 days':'Nice. On to the next one.');if(all&&st.done[d.ck])confetti();return}
