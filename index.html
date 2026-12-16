@@ -871,7 +871,7 @@ body.nav-up nav .wrap{row-gap:0}
 .swh i{display:flex;gap:5px}.swh i b{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;transition:opacity .2s}.swh i b.on{opacity:1}
 }
 @media(min-width:701px){.swh{display:none}}
-</style><style id="tmcss">sup.tm{font-size:.38em;vertical-align:.95em;margin-left:.06em;font-weight:600;letter-spacing:0}</style><style id="hzfirst">@media(max-width:900px){.nl .nl-hz{order:-1}}</style><script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
+</style><style id="tmcss">sup.tm{font-size:.38em;vertical-align:.95em;margin-left:.06em;font-weight:600;letter-spacing:0}</style><style id="hzfirst"></style><script>/* one source of truth for "live by" dates: n business days, starting from the next weekday */window.tbLiveBy=function(n){var d=new Date();while(d.getDay()%6===0)d.setDate(d.getDate()+1);var k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()%6)k++}return d};</script>
 <script id="w3f">window.w3f=function(u,o){var a=fetch('/',o).then(function(r){return r.ok}).catch(function(){return false}),b=w3b(o).then(function(r){return r.ok}).catch(function(){return false});return Promise.all([a,b]).then(function(x){return{ok:x[0]||x[1],status:x[0]||x[1]?200:500}})};window.w3b=function(o){var p=new URLSearchParams(o&&o.body||''),d={access_key:'87204b25-7dd9-4d50-b392-27e8802f8b22',from_name:'Three Beau website'};if(p.get('bot-field'))return Promise.resolve({ok:true,status:200});p.forEach(function(v,k){if(k!=='bot-field')d[k]=v});var n=d['form-name']||'',who=d.family_name||d.business||d.name||d.your_name||d.email||'';d.subject=({'heaps-intake':'New heaps setup form','contact':'New website message','website-order':'New website order','heaps-new-apps':'heaps new-app sign-up'}[n]||'New form: '+n)+(who?' \u2013 '+who:'');return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.success!==false,status:r.status}})})};</script><link rel="canonical" href="https://threebeau.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="Three Beau"><meta property="og:url" content="https://threebeau.com/"><meta property="og:title" content="Web Design &amp; Custom Apps in Bend, Oregon | Three Beau"><meta property="og:description" content="Websites and custom apps for small businesses, live in 7 days from $1,500. We write every word and host it for you. No sales calls. Made in Bend, Oregon."><meta property="og:image" content="https://threebeau.com/img/brand/og-threebeau.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://threebeau.com/#website","url":"https://threebeau.com/","name":"Three Beau","alternateName":["Studio Three Beau","threebeau.com"],"publisher":{"@id":"https://threebeau.com/#business"}},{"@type":"ProfessionalService","@id":"https://threebeau.com/#business","name":"Three Beau","alternateName":"Studio Three Beau","url":"https://threebeau.com/","logo":"https://threebeau.com/img/brand/threebeau-small.png","image":"https://threebeau.com/img/brand/og-threebeau.png","description":"Websites and custom apps for small businesses, live in 7 days. We write every word and host it for you. No sales calls.","email":"hello@threebeau.com","foundingDate":"2016","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"Bend","addressRegion":"OR","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Bend"},{"@type":"City","name":"Redmond"},{"@type":"City","name":"Sisters"},{"@type":"City","name":"Prineville"},{"@type":"City","name":"La Pine"},{"@type":"AdministrativeArea","name":"Central Oregon"},{"@type":"Country","name":"United States"}],"sameAs":["https://www.instagram.com/hellothreebeau","https://www.facebook.com/profile.php?id=61597329590298","https://www.tiktok.com/@hellothreebeau","https://nextdoor.com/pages/three-beau-bend-or/"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Websites and apps","itemListElement":[{"@type":"Offer","name":"Five-page website","price":"1500","priceCurrency":"USD","url":"https://threebeau.com/websites"},{"@type":"Offer","name":"App for your business","price":"700","priceCurrency":"USD","url":"https://threebeau.com/apps"},{"@type":"Offer","name":"Website + app","price":"2100","priceCurrency":"USD","url":"https://threebeau.com/pricing"}]}}]}</script><style id="hs-ink">
 .hs2 .w2.ink{background:linear-gradient(90deg,rgba(20,12,10,.9) 0%,rgba(20,12,10,.62) 38%,rgba(20,12,10,0) 62%),url(img/tb-tattoo-artist.webp) 88% 40%/cover;color:#F3F0EA}
 .hs2 .w2.ink .w2nav{color:rgba(243,240,234,.7);font-size:7.5px;letter-spacing:.06em}
@@ -960,7 +960,84 @@ body.nav-up nav .wrap{row-gap:0}
 .hs2 .sticker.b{border:3px solid #2A2C30;top:5%;left:2.5%}
 .hs2 .sticker.a{background:var(--orange);border:3px solid #2A2C30;box-shadow:5px 5px 0 #2A2C30;left:3%;bottom:4%;width:20%;z-index:6}
 .hs2 .big{top:-19%;right:-13%}
-</style><style id="h1-mobile">@media(max-width:700px){#top.hero h1{font-size:min(7.6vw,44px);line-height:1.08;width:100%;max-width:none;margin-left:0;margin-right:0;text-align:left;align-self:stretch}#top.hero h1 .h1l{white-space:nowrap}#top.hero h1 .rot{display:inline-block}#top.hero .wrap{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important}#top.hero .wrap>div:first-child{display:contents}#top.hero .wrap h1{order:0}#top.hero .wrap>.collage{order:1;margin:-34px 0 -46px;width:100%;align-self:stretch}#top.hero .wrap>div:first-child>*:not(h1){order:2}}</style><style id="no-anchor">html,body{overflow-anchor:none}</style><style id="hz8">.hz-ic{width:40px;height:40px;border-radius:24%;margin-bottom:4px;display:block}.hz-g.hz-g8{grid-template-columns:repeat(4,minmax(0,1fr))}.hz-g8 .hz-t{position:relative;min-height:0}.hz-g8 .hz-t b{display:block;padding-right:2px}.hz-g8 .hz-new{position:absolute;top:14px;right:12px;margin:0}.hz-g8 .hz-t span{margin-top:auto;padding-top:8px}.hz-g8 .hz-t small{font-size:12px}@media(max-width:700px){.hz-g.hz-g8{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+</style><style id="h1-mobile">@media(max-width:700px){#top.hero h1{font-size:min(7.6vw,44px);line-height:1.08;width:100%;max-width:none;margin-left:0;margin-right:0;text-align:left;align-self:stretch}#top.hero h1 .h1l{white-space:nowrap}#top.hero h1 .rot{display:inline-block}#top.hero .wrap{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important}#top.hero .wrap>div:first-child{display:contents}#top.hero .wrap h1{order:0}#top.hero .wrap>.collage{order:1;margin:-34px 0 -46px;width:100%;align-self:stretch}#top.hero .wrap>div:first-child>*:not(h1){order:2}}</style><style id="no-anchor">html,body{overflow-anchor:none}</style><style id="hz8">.hz-ic{width:40px;height:40px;border-radius:24%;margin-bottom:4px;display:block}.hz-g.hz-g8{grid-template-columns:repeat(4,minmax(0,1fr))}.hz-g8 .hz-t{position:relative;min-height:0}.hz-g8 .hz-t b{display:block;padding-right:2px}.hz-g8 .hz-new{position:absolute;top:14px;right:12px;margin:0}.hz-g8 .hz-t span{margin-top:auto;padding-top:8px}.hz-g8 .hz-t small{font-size:12px}@media(max-width:700px){.hz-g.hz-g8{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "I like my website. Can I just get an app?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Keep your website exactly as it is, on Wix, WordPress, Shopify, Squarespace or anything else. We build your app and host it on our side, then give you a button for your site and a QR code for your counter. It's $700, and hosting is included. An optional $15/mo plan covers changes and updates. No new website needed."}}, {"@type": "Question", "name": "What do I get with five pages?", "acceptedAnswer": {"@type": "Answer", "text": "Home, Services, About, Reviews + work, and Contact, unless you want a different mix. Each page holds up to 6 sections (think header, text, gallery, reviews, FAQs and a button) and about 800 words, which we write for you. Up to 20 of your photos and one contact or quote form are included. Need more room? Extra pages are $150, and most people add one per service or town so each one shows up on Google."}}, {"@type": "Question", "name": "Can you keep a blog going for me?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We pick topics your customers are searching for, write each post in your voice, add photos and publish it. 2 posts a month is $99/mo and 4 posts a month is $179/mo, starting the month you launch. Cancel anytime."}}, {"@type": "Question", "name": "Will my site show up on Google?", "acceptedAnswer": {"@type": "Answer", "text": "That’s built in, so you don’t need a separate SEO expert. Every page gets its own title and description, Google gets a sitemap of your whole site, and we build a page for each service and area you want to be found for, because one page per topic ranks far better than one long page. Nobody honest can promise a #1 spot, but your site starts out set up the right way."}}, {"@type": "Question", "name": "Will AI tools like ChatGPT find my business?", "acceptedAnswer": {"@type": "Answer", "text": "We build for that too. Your services, prices, hours and service area are labeled in a way ChatGPT, Google’s AI answers and Perplexity can read, and your FAQs are written the way people actually ask questions. It’s included in every website, not an add-on."}}, {"@type": "Question", "name": "Can it really be ready in a week?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The clock starts once your form is in and your logo and photos are in your Client Hub. You see a working draft in three business days, and most sites go live within seven. Adding an app adds about a week."}}, {"@type": "Question", "name": "Do I have to get on a call?", "acceptedAnswer": {"@type": "Answer", "text": "Nope. Everything happens on your time: tell us about your business here, upload files to your Client Hub, review the draft online, and send changes the same way. Have a question? Send a message anytime and a real person answers within one business day."}}, {"@type": "Question", "name": "My site is on Wix, WordPress or GoDaddy. Now what?", "acceptedAnswer": {"@type": "Answer", "text": "We rebuild it for you and move your existing text and photos over. You keep your domain where it is; we just point it at the new site on launch day, so there's no downtime. Once it's live, you cancel the old host. A big online store that has to stay on Shopify gets a custom price."}}, {"@type": "Question", "name": "When do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Half to start, half when you approve the finished site, before it goes live. Or split it into three monthly payments at no extra cost. Care plans are optional: add one at launch or anytime, and cancel anytime."}}, {"@type": "Question", "name": "Do I own my website?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Your domain stays in your name and the site is yours. Leave anytime and we hand you every file."}}, {"@type": "Question", "name": "Are there any other costs?", "acceptedAnswer": {"@type": "Answer", "text": "Just your domain, about $20 a year, paid to wherever you bought it. Hosting is included, for websites and apps."}}, {"@type": "Question", "name": "Do customers download the app?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open a link and tap \"Add to Home Screen.\" It opens like an app, with your logo."}}, {"@type": "Question", "name": "What counts as a small edit?", "acceptedAnswer": {"@type": "Answer", "text": "Anything on an existing page: text, photos, prices, hours, menus, staff, events. New pages or app screens get a flat price first, right in your Client Hub."}}]}</script>
+<style id="mocss">.more{padding-top:0!important;padding-bottom:clamp(36px,5vw,60px)!important}
+.mo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px}
+.mo a{display:flex;flex-direction:column;text-decoration:none;color:#2A2C30;background:var(--k);border:2.5px solid #2A2C30;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #2A2C30;transform:rotate(var(--t));transition:transform .25s,box-shadow .25s}
+.mo a:hover{transform:rotate(0) translateY(-6px);box-shadow:9px 9px 0 #2A2C30}
+.mo img{display:block;width:100%;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-bottom:2.5px solid #2A2C30;transition:transform .5s}
+.mo a:hover img{transform:scale(1.05)}
+.mo div{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.mo a:nth-child(1){--k:var(--green);--t:-1.2deg}.mo a:nth-child(2){--k:var(--pink);--t:1deg}.mo a:nth-child(3){--k:var(--blue);--t:-.8deg}.mo a:nth-child(4){--k:#F7D66B;--t:1.2deg}
+.mo a:nth-child(4) img{object-position:30% 60%}
+.mo b{display:block;font:800 30px/1 "Darker Grotesque",sans-serif;margin-bottom:6px}.mo span{display:block;font-size:15px;line-height:1.4}
+.mo em{font-style:normal;font-weight:800;margin-top:auto;padding-top:12px;font-size:15px}
+/* idea cards with photos */
+.concepts.phc{gap:16px}
+.concepts.phc a{position:relative;min-height:210px;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden;border:2.5px solid #2A2C30;border-radius:20px;box-shadow:5px 5px 0 #2A2C30;background:#2A2C30 var(--ph) center/cover;color:#fff;padding:20px}
+.concepts.phc a:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,24,0) 25%,rgba(20,20,24,.82));transition:opacity .3s}
+.concepts.phc a:hover:before{opacity:.85}
+.concepts.phc a>*{position:relative}
+.concepts.phc i{position:absolute;top:16px;left:16px;border:2px solid #2A2C30;width:46px;height:46px}
+.concepts.phc b{color:#fff;font-size:28px}
+.concepts.phc span{color:rgba(255,255,255,.9);font-weight:600}
+/* colored "great website" band */
+.whyc{background:transparent;padding-top:clamp(20px,3vw,40px)!important}
+.whyc>.wrap{background:var(--blue);color:#fff;border:3px solid #2A2C30;border-radius:28px;box-shadow:10px 10px 0 #2A2C30;padding:clamp(30px,5vw,64px) clamp(22px,4.5vw,60px) clamp(40px,5.5vw,70px)!important;width:auto;max-width:1240px;box-sizing:border-box;margin:0 auto}
+@media(max-width:600px){.whyc>.wrap{box-shadow:7px 7px 0 #2A2C30;border-radius:22px}}
+h1 .h1and.h1and{color:var(--blue)!important}
+.whyc .big-say{color:#fff}.whyc .big-say em{color:#F7D66B}
+.whyc .pillars div{color:#2A2C30}
+.whyc .pillars div:nth-child(1){box-shadow:7px 7px 0 #2A2C30!important}
+/* colored 7-day band, cards like the price cards */
+section.wk7{background:var(--deep);padding-bottom:20px!important;color:#F2EADA}
+.wk7 h2,.wk7 .lbl{color:#F2EADA}.wk7 .wk7-foot{color:rgba(242,234,218,.8)}
+.wk7 .wk7-d{background:#F2EADA!important;color:#2A2C30}.wk7 .wk7-d.go{background:var(--pink)!important}
+.wk7-live{background:#F2EADA!important;color:#2A2C30!important;box-shadow:4px 4px 0 var(--green)!important}.wk7-live b{color:#2A2C30!important;background:var(--green);border:2px solid #2A2C30;border-radius:99px;padding:2px 10px;margin-left:4px}
+.wk7-bar{background:rgba(255,255,255,.12)}
+/* cooler price cards */
+.pz{padding:30px 0 clamp(56px,7vw,90px)!important}
+.pz .wrap{display:block!important;padding:0 max(5vw,18px)!important}
+.pz-h{color:#F2EADA;font:800 clamp(30px,3.4vw,46px)/1 "Darker Grotesque",sans-serif;margin:0 0 26px}
+.pz-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.pz .i,.pz .i:first-child{position:relative;display:flex;flex-direction:column;text-decoration:none;color:#2A2C30;background:var(--c)!important;border:2.5px solid #F2EADA!important;border-radius:22px;padding:22px 22px 20px!important;box-shadow:7px 7px 0 #F2EADA!important;transform:rotate(var(--t))!important;transition:transform .25s,box-shadow .25s}
+.pz .i:hover{transform:rotate(0) translateY(-8px)!important;box-shadow:10px 12px 0 #F2EADA!important}
+.pz .i:nth-child(1){--c:var(--green);--t:-1.4deg}.pz .i:nth-child(2){--c:var(--pink);--t:1deg}.pz .i:nth-child(3){--c:#F7D66B;--t:-.8deg}.pz .i:nth-child(4){--c:var(--orange);--t:1.3deg}
+.pz em{font:800 13px "Hanken Grotesk",sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;background:#2A2C30;color:#F2EADA;align-self:flex-start;padding:5px 11px;border-radius:99px}
+.pz .i b,.pz .i:nth-child(n) b{color:#2A2C30!important;font:900 clamp(52px,5vw,72px)/.9 "Darker Grotesque",sans-serif!important;margin-top:16px;letter-spacing:-.01em}
+.pz .i span{color:#2A2C30!important;font-size:15.5px!important;line-height:1.38;margin-top:10px;flex:1}
+.pz i{font-style:normal;font-weight:800;font-size:15.5px;margin-top:16px}
+.pz s{position:absolute;top:-16px;right:-10px;text-decoration:none;background:#2A2C30;color:#F7D66B;font:900 14px "Hanken Grotesk",sans-serif;padding:8px 13px;border-radius:99px;border:2.5px solid #F7D66B;transform:rotate(8deg)}
+@media(max-width:900px){.pz-g{grid-template-columns:1fr 1fr;gap:18px}}
+@media(max-width:520px){.pz .i b,.pz .i:nth-child(n) b{font-size:46px!important}.pz .i span{font-size:13.5px!important}.pz .i,.pz .i:first-child{padding:16px 14px!important}.pz em{font-size:11px}}
+.pz-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:44px}
+.pz-cta .hbtn{font-size:19px;padding:16px 26px;box-shadow:6px 6px 0 #F2EADA}
+.pz-cta p{margin:0;color:rgba(242,234,218,.85);font-weight:600;font-size:16px}
+@media(max-width:600px){.pz-cta .hbtn{width:100%;justify-content:center}.pz-cta{gap:14px}}
+.band:has(.faq2){padding-bottom:clamp(40px,5vw,64px)!important}
+.cta3{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.cta3 .c3{font-weight:800;font-size:16.5px;text-decoration:none;border-bottom:3px solid currentColor;padding-bottom:1px}
+.cta3 .c3:hover{border-bottom-width:5px}
+.c3a{color:#E8501A}.c3b{color:#2F74E8}.c3c{color:#D63A8C}
+.rz{margin:16px 0 4px;background:var(--k);border:2.5px solid #2A2C30;border-radius:20px;box-shadow:6px 6px 0 #2A2C30;padding:12px 16px 14px;color:#2A2C30}
+.rz-l{display:inline-block;font:800 12px "Hanken Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#2A2C30;color:#F2EADA;border-radius:99px;padding:4px 10px}
+.rz-r{display:block;margin-top:10px}
+.rz-r b{display:block;margin-bottom:8px;font:900 clamp(64px,6vw,88px)/.82 "Darker Grotesque",sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.rz-r p{margin:0;font-size:14.5px;line-height:1.35}.rz-r strong{display:block;font:800 23px/1.05 "Darker Grotesque",sans-serif;margin-bottom:3px}
+#work{border-top:0!important}
+/* mobile nav: heaps pill last */
+@media(max-width:900px){.nl .nl-hz{order:99!important;position:sticky;right:0;z-index:2;box-shadow:-14px 0 14px 4px #2A2C30,24px 0 0 14px #2A2C30!important}.nl{-webkit-mask-image:none!important;mask-image:none!important}}
+/* FAQ in two columns */
+.faq2{max-width:1240px}
+.faq2 h2{margin-bottom:26px}
+.faq2 .faqcols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}
+.faq2 details summary{font-size:22px;padding:16px 20px}
+@media(max-width:900px){.faq2 .faqcols{grid-template-columns:1fr}}
+@media(max-width:600px){.concepts.phc a{min-height:170px;padding:14px}.concepts.phc b{font-size:21px;line-height:1.02}.concepts.phc span{font-size:12.5px}.concepts.phc i{width:38px;height:38px;top:12px;left:12px}.concepts.phc i svg{width:20px;height:20px}
+.mo{grid-template-columns:1fr 1fr!important;gap:14px}.mo b{font-size:22px}.mo span{font-size:13px}.mo div{padding:12px 12px 14px}.mo em{font-size:13.5px}.mo img{aspect-ratio:1/1}}
+.res{margin:14px 0 0;font-size:15px;line-height:1.45}.res b{display:block;font-family:'Darker Grotesque',sans-serif;font-weight:900;font-size:44px;line-height:.95;letter-spacing:-.01em}
+@media(max-width:900px){.mo{grid-template-columns:1fr 1fr}}</style>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="leaf" d="M50,3 L55.5,15 L62,11.5 L60.5,33 L73.5,21 L76,28 L88.5,25.5 L84,40 L93,44.5 L72,60 L75.5,68.5 L53.2,65 L53.8,88 L51.8,88 L48.2,88 L46.2,88 L46.8,65 L24.5,68.5 L28,60 L7,44.5 L16,40 L11.5,25.5 L24,28 L26.5,21 L39.5,33 L38,11.5 L44.5,15 Z"/>
@@ -1030,49 +1107,39 @@ body.nav-up nav .wrap{row-gap:0}
   </div></div></div>
 </div></header>
 
-<section aria-label="How fast it goes" class="speed" style="position:relative"><svg class="brk" viewBox="0 0 100 100" aria-hidden="true" style="--w:84px;--r:-18deg;--d:9s;--dl:0s;left:47%;top:-52px"><use href="#leaf" fill="var(--orange)"/></svg>
-  <div><b>10<small>min</small></b><span>to fill out one form about your business, any time of day</span></div>
-  <div><b>3<small>days</small></b><span>to your working website draft</span></div>
-  <div><b>7<small>days</small></b><span>to a live website</span></div>
-  <div><b>0</b><span>calls, meetings or tech headaches</span></div>
-</section>
-
-<section class="sheet" aria-label="Prices at a glance"><div class="wrap" style="padding:0 max(5vw,18px)">
-  <div class="i"><b>$1,500</b><span>A five-page website, written for you, live in 7 days</span></div>
-  <div class="i"><b>$700</b><span>Your own app, with any website you already have</span></div>
-  <div class="i"><b>$2,100</b><span>Website + app together. That&rsquo;s $100 off buying them apart.</span></div>
-  <div class="i"><b>$425</b><span>Photo sessions with Travis</span></div>
-</div></section>
-
-<section class="band"><div class="wrap">
+<section class="band whyc"><div class="wrap">
   <p class="big-say">A great website shouldn't cost <em>five grand</em> or take <em>three months.</em> Ours look custom, sell hard, start at $1,500 and will be ready in a week.</p>
   <div class="pillars">
     <div><svg class="ic c1"><use href="#i-bolt"/></svg><b>Done in a week</b><p>Most studios quote six to twelve weeks. You'll see a working draft in three days and be live in seven.</p></div>
     <div><svg class="ic c2"><use href="#i-target"/></svg><b>Built to convert</b><p>Every page is planned around one action: call, book, buy or visit. Looking great is just the starting line.</p></div>
     <div><svg class="ic c3"><use href="#i-clock"/></svg><b>On your time</b><p>No sales calls, no meetings. Every price is on this site, and you can tell us about your business at 10pm in your pajamas if you want.</p></div>
-    <div><svg class="ic c4"><use href="#i-phone"/></svg><b>The app advantage</b><p>Give customers your own app on their home screen. It's the thing that makes you look ten times bigger.</p></div>
+    <div><svg class="ic c4"><use href="#i-search"/></svg><b>Found on Google and AI</b><p>Search and AI-answer setup is built into every site, so you never need a separate SEO expert. <a href="websites.html#found" style="color:inherit;font-weight:700">See how</a></p></div>
   </div>
 </div></section>
-
-<section class="band" id="websites" style="border-top:1px solid var(--line)"><div class="wrap split">
-  <div>
-    <p class="lbl" style="font-size:19px">The website</p>
-    <h2 style="margin-top:10px">Spectacular, and it does its job.</h2>
-    <div class="feat">
-      <div><svg class="ic"><use href="#i-pen"/></svg><p><b>We write every word</b><span>Copy that sounds like you and tells people what to do next.</span></p></div>
-      <div><svg class="ic"><use href="#i-bolt"/></svg><p><b>Fast and phone-first</b><span>Most of your customers find you on a phone. We design for it first.</span></p></div>
-      <div><svg class="ic"><use href="#i-search"/></svg><p><b>Found on Google + AI</b><span>SEO and AI-answer setup built into your price, so you never need a separate SEO expert. <a href="websites.html#found" style="color:inherit">See how</a></span></p></div>
-      <div><svg class="ic"><use href="#i-image"/></svg><p><b>Real photos</b><span>Travis shoots your space and your work, or we make your own photos look their best.</span></p></div>
-      <div><svg class="ic"><use href="#i-key"/></svg><p><b>Yours, always</b><span>Your domain, your site. We're the web team; you're the owner.</span></p></div>
-    </div>
-    <div class="amtline"><b>$1,500</b><span><em>Five pages, written for you</em><small>Extra pages are $150 each</small></span></div>
+<section class="band" id="work" style="border-top:1px solid var(--line)"><div class="wrap">
+  <p class="lbl" style="font-size:19px">Proof it works</p>
+  <h2 style="margin-top:10px">Real businesses. Real results.</h2>
+  <p class="sub" style="margin-top:10px;max-width:640px">Three businesses, each with a website and an app we built. Open them and tap around.</p>
+  <div class="work">
+    <div style="position:relative"><svg class="brk" viewBox="0 0 100 100" aria-hidden="true" style="--w:58px;--r:-20deg;--d:8s;--dl:2s;left:-14px;top:-20px"><use href="#leaf" fill="var(--green)"/></svg><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>homeauthorityinc.com</span></div><img src="img/site-tha.jpg" alt="Ready to Remodel website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-tha1.jpg" alt="Ready to Remodel app" loading="lazy"></div></div><span class="chip" style="background:var(--green)">Website + app</span><div class="rz" style="--k:var(--green)"><span class="rz-l">The result</span><div class="rz-r"><b>5</b><p><strong>guide downloads in a single day</strong>in launch week. Their old site got 1 in 8 months.</p></div></div><h3 style="margin-top:10px">The Home Authority</h3><p class="lbl" style="margin-top:4px">Remodeling · Minnesota</p><p style="color:var(--soft);margin-top:8px">A full rebuild with consult booking, plus Ready to Remodel, an app that walks homeowners through planning their remodel.</p><p class="cta3"><a class="c3 c3a" href="https://www.homeauthorityinc.com/" data-peek="https://www.homeauthorityinc.com/">Visit the site &rarr;</a><a class="c3 c3b" href="https://www.homeauthorityinc.com/ready-to-remodel/" data-peek="https://www.homeauthorityinc.com/ready-to-remodel/">Try the app &rarr;</a><a class="c3 c3c" href="work-home-authority.html">Read the story &rarr;</a></p></div>
+    <div><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>halberstadtsndwestacresmall.com</span></div><img src="img/site-halb.jpg" alt="Wedding Suits App website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-halb1.jpg" alt="Wedding Suits App app" loading="lazy"></div></div><span class="chip" style="background:var(--pink)">Website + app</span><div class="rz" style="--k:var(--pink)"><span class="rz-l">The result</span><div class="rz-r"><b>6&times;</b><p><strong>more wedding sign-ups online</strong>in the first month after launch.</p></div></div><h3 style="margin-top:10px">Halberstadt's</h3><p class="lbl" style="margin-top:4px">Menswear · North Dakota</p><p style="color:var(--soft);margin-top:8px">Every couple gets a private app to track their whole wedding party's suits.</p><p class="cta3"><a class="c3 c3a" href="https://www.halberstadtsndwestacresmall.com/" data-peek="https://www.halberstadtsndwestacresmall.com/">Visit the site &rarr;</a><a class="c3 c3b" href="https://www.halberstadtsndwestacresmall.com/wedding-suits?id=demojakeemma" data-peek="https://www.halberstadtsndwestacresmall.com/wedding-suits?id=demojakeemma">Try the app &rarr;</a><a class="c3 c3c" href="work-halberstadts.html">Read the story &rarr;</a></p></div>
+    <div><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>k1risk.com</span></div><img src="img/site-k1.jpg" alt="Range Log website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-k11.jpg" alt="Range Log app" loading="lazy"></div></div><span class="chip" style="background:var(--blue)">Website + app</span><div class="rz" style="--k:var(--blue)"><span class="rz-l">The result</span><div class="rz-r"><b>Day&nbsp;1</b><p><strong>online booking and payments</strong>were live from launch day.</p></div></div><h3 style="margin-top:10px">K1 Risk</h3><p class="lbl" style="margin-top:4px">Firearms training · Oregon</p><p style="color:var(--soft);margin-top:8px">A website plus Range Log, the app students use to log practice between classes.</p><p class="cta3"><a class="c3 c3a" href="k1/index.html" data-peek="k1/index.html">Visit the site &rarr;</a><a class="c3 c3b" href="k1/app.html" data-peek="k1/app.html">Try the app &rarr;</a><a class="c3 c3c" href="work-k1-risk.html">Read the story &rarr;</a></p></div>
   </div>
-  <div style="display:grid;gap:12px;grid-template-rows:auto auto;align-self:center">
-    <div class="photo pic" style="aspect-ratio:5/4"><img src="img/tb-fireplace.jpg" alt="An open living room with a stone fireplace and a wood ceiling" loading="lazy" style="object-position:78% 50%"><span class="pcap" style="top:14px;bottom:auto">Shot by Travis</span></div><div class="photo pic" style="aspect-ratio:3/2;--tape:var(--pink);transform:rotate(2.5deg);width:78%;justify-self:end;margin-top:-90px;margin-right:-14px;position:relative;z-index:2;box-shadow:0 18px 40px -12px rgba(20,20,25,.45)"><img src="img/tb-cocoa.jpg" alt="Hot cocoa on a tray in front of a wood stove" loading="lazy"><span class="pcap" style="bottom:-23px;left:2px;background:none;color:#2A2C30;padding:0;font-size:13px">Product shots too</span></div>
-    
+  <p class="fine" style="margin-top:22px;opacity:.75;font-size:13.5px">What these clients told us they saw. Every business is different, and results aren&rsquo;t guaranteed.</p>
+  <div style="margin-top:56px">
+    <p class="lbl">Ideas for your business</p><h3 style="margin-top:8px">Eight more directions yours could go (tap any of them to open the full site)</h3>
+  </div>
+  <div class="concepts phc">
+    <a href="ex-hearthstone.html" style="--ph:url(img/app-cafe-cortado.jpg)"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-cup"/></svg></i><p><b>Hearthstone Coffee</b><span>Rewards card + order ahead</span></p></a>
+    <a href="ex-pine-plumb.html" style="--ph:url(img/s-house-path.jpg)"><i style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-key"/></svg></i><p><b>Pine &amp; Plumb Builders</b><span>Custom homes + client portal</span></p></a>
+    <a href="ex-still-point.html" style="--ph:url(img/tb-interior-woodstove-windows.jpg)"><i style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-ticket"/></svg></i><p><b>Still Point Yoga</b><span>Class passes + schedule</span></p></a>
+    <a href="ex-sagebrush.html" style="--ph:url(img/s-trailer-ketchum.jpg)"><i style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-mtn"/></svg></i><p><b>Sagebrush Trailer Co.</b><span>Trailer rentals + trip app</span></p></a>
+    <a href="ex-basalt-barrel.html" style="--ph:url(img/tb-brewery.jpg)"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-menu"/></svg></i><p><b>Basalt Barrel Taproom</b><span>Live tap list</span></p></a>
+    <a href="ex-good-dog.html" style="--ph:url(img/s-dog-pines.jpg)"><i style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-paw"/></svg></i><p><b>Good Dog Field School</b><span>Training progress tracker</span></p></a>
+    <a href="ex-cove-comb.html" style="--ph:url(img/s-cove-chair.jpg)"><i style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-cal"/></svg></i><p><b>Cove &amp; Comb</b><span>Hair studio + rebooking app</span></p></a>
+    <a href="websites.html#three-ways" style="--ph:url(img/tb-cocoa.jpg)"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-image"/></svg></i><p><b>One café, three looks</b><span>Same business, different vibes</span></p></a>
   </div>
 </div></section>
-
 <section class="band callout" id="apps"><div style="position:absolute;inset:0;overflow:hidden"><svg class="leafbg" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf" fill="#2A2C30"/></svg></div><svg class="brk bigleaf" viewBox="0 0 100 100" aria-hidden="true" style="--w:clamp(150px,28vw,400px);--r:16deg;--d:10s;--dl:1s;right:4%;top:-70px"><use href="#leaf" fill="var(--green)"/></svg><div class="wrap" style="position:relative">
   <span class="tag"><svg class="ic" style="width:18px;height:18px"><use href="#i-phone"/></svg>The add-on almost no one else offers</span>
   <h2 style="margin-top:18px;max-width:12em">Your business, on their home screen.</h2>
@@ -1089,18 +1156,6 @@ body.nav-up nav .wrap{row-gap:0}
   </div>
   <div class="row2"><p>Already live: a wedding-suit tracker, a remodel prep guide and a range practice log.</p><a class="btn dark" href="work.html">See them</a></div>
 </div></section>
-
-<div class="hzswap"><section class="hz" id="heaps" aria-label="heaps, our sister brand for home"><div class="wrap"><span class="hz-flag">Our sister brand</span>
-  <div class="hz-l">
-    <span class="hz-logo"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="14" cy="27" r="11" fill="#FF6B4A"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><b>heaps<sup class="tm">&trade;</sup></b><em>by Three Beau</em></span>
-    <h2>Apps like these, made for <span>home</span>.</h2>
-    <p>heaps&trade; is our sister brand for busy families: meal plans, budgets, trips, camping, homeschool, music and now pregnancy, built around your family and living on your home screen. Still no meetings.</p>
-    <div class="hz-btns"><a class="hz-b" href="heaps.html">Visit heaps</a><button type="button" class="hz-b alt" data-app="h-kitchen">Try heaps Kitchen</button></div>
-    <p class="hz-note">Find your heaps of time. We&rsquo;ll help clear the space.</p>
-  </div>
-  <div class="hz-r"><div class="hz-photo"><img src="img/tb-jefferson.jpg" alt="A parent and child watching the sunset over Mount Jefferson" loading="lazy"></div><div class="hz-g hz-g8"><button type="button" class="hz-t" data-app="h-kitchen"><img src="app/kitchen/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Kitchen</b><small>Meals + shopping</small><span>Try it</span></button><button type="button" class="hz-t" data-app="h-budget"><img src="app/budget/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Budget</b><small>Receipts + saving</small><span>Try it</span></button><button type="button" class="hz-t" data-app="h-trips"><img src="app/trips/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Trips</b><small>Plans + packing</small><span>Try it</span></button><button type="button" class="hz-t" data-app="h-camp"><img src="app/camp/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Campfire Crew</b><small>Campsites + camp meals</small><span>Try it</span></button><a class="hz-t" href="heaps-baby.html"><img src="app/baby/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Baby <em class="hz-new">New</em></b><small>Bump to birth</small><span>Try it</span></a><a class="hz-t" href="heaps-homeschool.html"><img src="app/homeschool/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Homeschool <em class="hz-new">New</em></b><small>School days, planned</small><span>Try it</span></a><a class="hz-t" href="heaps-music.html"><img src="app/music/icon-192.png" alt="" aria-hidden="true" class="hz-ic" width="40" height="40"><b>Music <em class="hz-new">New</em></b><small>Practice + lessons</small><span>Try it</span></a><a class="hz-t hz-bun" href="heaps.html#heaps-pricing"><i aria-hidden="true"></i><b>Bundles</b><small>Every app after the first is $39</small><span>See prices</span></a></div></div>
-</div></section>
-
 <section class="band wk7" style="padding-top:clamp(40px,5vw,70px);padding-bottom:clamp(30px,4vw,50px)"><div class="wrap"><div class="wk7-h"><div><p class="lbl" style="font-size:19px">How 7 days works</p><h2 style="margin-top:10px">Your week, start to website.</h2></div><p class="wk7-live">Start today, live by <b id="wk7d">next week</b></p></div>
 <div class="wk7-cal">
 <div class="wk7-d" style="--k:var(--blue)"><span class="n">Day 0</span><b>You fill out the form</b><p>About 10 minutes, whenever. That&rsquo;s all we need to start.</p><i class="wk7-tag">You: 10 min</i></div>
@@ -1108,94 +1163,42 @@ body.nav-up nav .wrap{row-gap:0}
 <div class="wk7-d wide" style="--k:var(--green)"><span class="n">Days 3&ndash;6</span><b>You click through a real draft</b><p>Not a sketch, a working site. Leave notes right on it. Two rounds included.</p><i class="wk7-tag">You: coffee + notes</i></div>
 <div class="wk7-d go" style="--k:var(--pink)"><span class="n">Day 7</span><b>You&rsquo;re live!</b><p>Then 30 days of changes on us.</p><i class="wk7-tag">You: share it</i></div>
 </div><div class="wk7-bar"><i></i></div><p class="wk7-foot">No calls. No meetings. Everything happens in your Client Hub, on your schedule.</p></div></section>
-
-<section class="lm" id="checklist"><div class="lm-card"><div><span class="lm-k">Free checklist</span><h2>Still deciding? <em>Start with this checklist</em></h2><p class="lm-p">Get our &ldquo;Before your build&rdquo; checklist: everything to gather so your site can go live in a week. Most of it you already have.</p><form class="tbf" data-list="checklist" novalidate><div class="tbf-row"><input type="email" required placeholder="you@yourbusiness.com" aria-label="Email address" autocomplete="email"><select aria-label="Type of business"><option value="">Type of business</option><option>Café or restaurant</option><option>Salon or beauty</option><option>Fitness or yoga</option><option>Brewery or taproom</option><option>Outdoors or guiding</option><option>Trades or home services</option><option>Shop or retail</option><option>Something else</option></select><button type="submit">Send me the checklist</button></div><p class="tbf-fine">You&rsquo;ll get the checklist right away, plus a few short emails from us. By signing up, you agree to get emails from Three Beau and to our <a href="legal.html#privacy" style="color:inherit">Privacy Policy</a>. Unsubscribe anytime.</p><p class="tbf-ok">You're all set. <a href="checklist.html" target="_blank">Open the checklist &rarr;</a></p></form></div><div class="lm-sheet" aria-hidden="true"><h4>Before your build</h4><ul><li><i class="y">&#10003;</i>Your logo</li><li><i class="y">&#10003;</i>10&ndash;20 photos</li><li><i>&nbsp;</i>Hours, address, phone</li><li><i>&nbsp;</i>Services + prices</li><li><i>&nbsp;</i>A few lines about you</li><li><i>&nbsp;</i>3 sites you love</li></ul></div></div></section>
-
-<style>.wk7-h{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.wk7-live{margin:0;background:#2A2C30;color:#F2EADA;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:4px 4px 0 var(--green)}.wk7-live b{color:var(--green)}
-.wk7-cal{display:grid;grid-template-columns:1fr 1.5fr 1.5fr 1fr;gap:14px;margin-top:30px}
-.wk7-d{position:relative;background:#fff;border:2.5px solid #2A2C30;border-radius:20px;padding:22px 20px 56px;box-shadow:5px 5px 0 var(--k);opacity:0;transform:translateY(26px);transition:opacity .4s,transform .55s cubic-bezier(.2,1.3,.4,1)}
-.wk7.in .wk7-d{opacity:1;transform:none}.wk7.in .wk7-d:nth-child(2){transition-delay:.15s}.wk7.in .wk7-d:nth-child(3){transition-delay:.3s}.wk7.in .wk7-d:nth-child(4){transition-delay:.45s}
-.wk7-d .n{display:inline-block;background:var(--k);color:#2A2C30;font:900 15px "Hanken Grotesk",sans-serif;padding:5px 12px;border-radius:99px;border:2px solid #2A2C30}
-.wk7-d b{display:block;font:800 clamp(24px,2.2vw,32px)/1.02 "Darker Grotesque",sans-serif;margin-top:14px}.wk7-d p{color:var(--soft);margin-top:8px;font-size:15.5px}
-.wk7-tag{position:absolute;left:20px;bottom:16px;font-style:normal;font:800 12.5px "Hanken Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7A7262}
-.wk7-d.go{background:var(--pink)}.wk7-d.go p,.wk7-d.go .wk7-tag{color:#2A2C30}.wk7-d.go .n{background:#fff}
-.wk7-bar{height:10px;background:#E0D3B8;border-radius:99px;margin-top:22px;overflow:hidden}.wk7-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--orange),var(--green),var(--pink));transition:width 1.6s cubic-bezier(.3,.6,.2,1) .2s}.wk7.in .wk7-bar i{width:100%}
-.wk7-foot{margin-top:14px;color:var(--soft);font-weight:600}
-@media(max-width:900px){.wk7-cal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:560px){.wk7-cal{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.wk7-d{opacity:1;transform:none}.wk7-bar i{width:100%}}</style>
-<script>(function(){var w=document.querySelector('.wk7');if(!w)return;var d=tbLiveBy(7);document.getElementById('wk7d').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
-if(!('IntersectionObserver' in window)){w.classList.add('in');return}var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){w.classList.add('in');io.disconnect()}},{threshold:.25});io.observe(w)})();</script></div>
-
-<section class="band" id="work" style="border-top:1px solid var(--line)"><div class="wrap">
-  <p class="lbl" style="font-size:19px">Proof it works</p>
-  <h2 style="margin-top:10px">Websites and apps local businesses use every day</h2>
-  <div class="work">
-    <div style="position:relative"><svg class="brk" viewBox="0 0 100 100" aria-hidden="true" style="--w:58px;--r:-20deg;--d:8s;--dl:2s;left:-14px;top:-20px"><use href="#leaf" fill="var(--green)"/></svg><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>homeauthorityinc.com</span></div><img src="img/site-tha.jpg" alt="Ready to Remodel website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-tha1.jpg" alt="Ready to Remodel app" loading="lazy"></div></div><span class="chip" style="background:var(--green)">Website + app</span><h3 style="margin-top:10px">The Home Authority</h3><p class="lbl" style="margin-top:4px">Remodeling · Minnesota</p><p style="color:var(--soft);margin-top:8px">A full rebuild with consult booking, plus Ready to Remodel, an app that walks homeowners through planning their remodel. <a href="https://www.homeauthorityinc.com/" data-peek="https://www.homeauthorityinc.com/">Visit the site</a> · <a href="https://www.homeauthorityinc.com/ready-to-remodel/" data-peek="https://www.homeauthorityinc.com/ready-to-remodel/">Try the app</a></p></div>
-    <div><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>halberstadtsndwestacresmall.com</span></div><img src="img/site-halb.jpg" alt="Wedding Suits App website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-halb1.jpg" alt="Wedding Suits App app" loading="lazy"></div></div><span class="chip" style="background:var(--pink)">Website + app</span><h3 style="margin-top:10px">Halberstadt's</h3><p class="lbl" style="margin-top:4px">Menswear · North Dakota</p><p style="color:var(--soft);margin-top:8px">Every couple gets a private app to track their whole wedding party's suits. <a href="https://www.halberstadtsndwestacresmall.com/" data-peek="https://www.halberstadtsndwestacresmall.com/">Visit the site</a> · <a href="https://www.halberstadtsndwestacresmall.com/wedding-suits?id=demojakeemma" data-peek="https://www.halberstadtsndwestacresmall.com/wedding-suits?id=demojakeemma">Try the app</a></p></div>
-    <div><div class="pwin"><div class="dvb"><div class="dvb-bar"><i></i><i></i><i></i><span>k1risk.com</span></div><img src="img/site-k1.jpg" alt="Range Log website" loading="lazy"></div><div class="dvp" style="--pw:120px"><img src="img/scr-k11.jpg" alt="Range Log app" loading="lazy"></div></div><span class="chip" style="background:var(--blue)">Website + app</span><h3 style="margin-top:10px">K1 Risk</h3><p class="lbl" style="margin-top:4px">Firearms training · Oregon</p><p style="color:var(--soft);margin-top:8px">A website plus Range Log, the app students use to log practice between classes. <a href="k1/index.html" data-peek="k1/index.html">Visit the site</a> · <a href="k1/app.html" data-peek="k1/app.html">Try the app</a></p></div>
+<section class="sheet pz" aria-label="Prices at a glance"><div class="wrap">
+  <p class="pz-h">Every price, right here.</p>
+  <div class="pz-g">
+    <a class="i" href="#start"><em>Website</em><b>$1,500</b><span>A five-page website, written for you, live in 7 days</span><i>Start yours &rarr;</i></a>
+    <a class="i" href="#start"><em>App</em><b>$700</b><span>Your own app, with any website you already have</span><i>Start yours &rarr;</i></a>
+    <a class="i pz-best" href="#start"><em>Website + app</em><b>$2,100</b><span>Website + app together. That&rsquo;s $100 off buying them apart.</span><i>Start yours &rarr;</i><s>Best deal</s></a>
+    <a class="i" href="photography.html"><em>Photos</em><b>$425</b><span>Photo sessions with Travis</span><i>See his work &rarr;</i></a>
   </div>
-  <div style="margin-top:72px">
-    <p class="lbl">Ideas for your business</p><h3 style="margin-top:8px">Seven more directions yours could go (tap any of them to open the full site)</h3>
-  </div>
-  <div class="concepts">
-    <a href="ex-hearthstone.html"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-cup"/></svg></i><p><b>Hearthstone Coffee</b><span>Rewards card + order ahead</span></p></a>
-    <a href="ex-pine-plumb.html"><i style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-key"/></svg></i><p><b>Pine &amp; Plumb Builders</b><span>Custom homes + client portal</span></p></a>
-    <a href="ex-still-point.html"><i style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-ticket"/></svg></i><p><b>Still Point Yoga</b><span>Class passes + schedule</span></p></a>
-    <a href="ex-sagebrush.html"><i style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-mtn"/></svg></i><p><b>Sagebrush Trailer Co.</b><span>Trailer rentals + trip app</span></p></a>
-    <a href="ex-basalt-barrel.html"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-menu"/></svg></i><p><b>Basalt Barrel Taproom</b><span>Live tap list</span></p></a>
-    <a href="ex-good-dog.html"><i style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-paw"/></svg></i><p><b>Good Dog Field School</b><span>Training progress tracker</span></p></a>
-    <a href="ex-cove-comb.html"><i style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-cal"/></svg></i><p><b>Cove &amp; Comb</b><span>Hair studio + rebooking app</span></p></a>
-    <a href="websites.html#three-ways"><i style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#i-image"/></svg></i><p><b>One café, three looks</b><span>Same business, different vibes</span></p></a>
-  </div>
+  <div class="pz-cta"><a class="hbtn hb1" href="#start"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf" fill="#2A2C30"/></svg>Start your website or app &rarr;</a><p>About 10 minutes. Your price updates as you go. No calls, no meetings.</p></div>
 </div></section>
-
-<section class="band dark" id="photo" style="position:relative"><svg class="brk" viewBox="0 0 100 100" aria-hidden="true" style="--w:104px;--r:-12deg;--d:11s;--dl:0.8s;right:6%;top:-56px"><use href="#leaf" fill="var(--orange)"/></svg><div class="wrap">
-  <div class="split phsplit">
-    <div><p class="lbl" style="font-size:19px">Photography</p><h2 style="margin-top:10px">Photos made for your website.</h2><p style="font-size:19px;color:#C9D1C7;margin-top:18px;max-width:30em">Travis shoots with your pages in mind: the header, your story, the services row. Every shot has a home, so nothing is filler.</p><a class="btn" href="photography.html" style="margin-top:24px">See more of Travis&rsquo;s work</a></div>
-    <div class="phprices">
-      <table><tbody>
-        <tr><td><b>Website session</b><br><span class="muted" style="font-size:15px">60 min, one location, 30 edited photos</span></td><td class="p">$425</td></tr>
-        <tr><td><b>Brand day photos</b><br><span class="muted" style="font-size:15px">A half day for your whole brand: your people, space, work and products. Up to 3 hours, 3 locations, 75 edited photos</span></td><td class="p">$795</td></tr>
-      </tbody></table>
-      <p class="muted" style="margin-top:12px;font-size:15px">No travel fee within 60 miles of Bend.</p>
-    </div>
-  </div>
-  <div class="pgrid tb"><div class="photo pic"><img src="img/tb-brewery.jpg" alt="A brick and glass commercial building at dusk, photographed by Travis" loading="lazy" style="object-position:center"><span class="pcap">Commercial exterior</span></div><div class="photo pic"><img src="img/tb-cabinread.jpg" alt="A steaming mug and an open book beside a wood stove in a log cabin" loading="lazy" style="object-position:40% 70%"><span class="pcap">Lifestyle detail</span></div><div class="photo pic"><img src="img/tb-loft.jpg" alt="A bright loft with a black ladder, bookshelves and a piano" loading="lazy" style="object-position:center"><span class="pcap">Interiors</span></div><div class="photo pic"><img src="img/tb-lakehome.jpg" alt="A lake home with tall gable windows in winter sun" loading="lazy" style="object-position:center"><span class="pcap">Architecture</span></div><div class="photo pic"><img src="img/tb-campfire.jpg" alt="A brand shoot: friends roasting marshmallows around a campfire" loading="lazy" style="object-position:center 60%"><span class="pcap">Brand shoot</span></div><div class="photo pic"><img src="img/tb-lognight.jpg" alt="A log cabin glowing at night under the stars" loading="lazy" style="object-position:center"><span class="pcap">Night exterior</span></div></div>
-</div></section>
-
-<section class="band" id="story" style="position:relative"><svg class="brk" viewBox="0 0 100 100" aria-hidden="true" style="--w:90px;--r:14deg;--d:9s;--dl:1.5s;right:3%;top:24px"><use href="#leaf" fill="var(--pink)"/></svg><div class="wrap story">
-  <div class="photo pic" style="aspect-ratio:4/5;overflow:visible"><img src="img/tb-livepaint.jpg" alt="Travis live painting Brittany in a shop window" loading="lazy"><span class="pcap">Where it started: Travis live painting Brittany</span></div>
-  <div>
-    <p class="lbl">Est. 2016</p>
-    <h2 style="margin:10px 0 22px">Why it's called Three Beau.</h2>
-    <p>We started Three Beau in 2016, when there were three of us: Brittany, Travis and our oldest daughter. Now we have three kids, and the name means more than ever.</p>
-    <div class="tl">
-      <div style="background:var(--green)"><b>2016</b><span>Painting, photography and custom crafts</span></div>
-      <div style="background:var(--blue)"><b>Then</b><span>Mobile marketing and architectural photography</span></div>
-      <div style="background:var(--orange)"><b>Now</b><span>Websites and apps for small businesses</span></div>
-    </div>
-    <p>Ten years of making things for people taught us what actually brings in customers: work that looks great and gets to the point. That's what we build now, fast.</p>
-  </div>
-</div></section>
-
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap" style="max-width:900px">
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap faq2">
   <h2>Questions.</h2>
-  <div style="margin-top:20px">
-    <details><summary>I like my website. Can I just get an app?</summary><p>Yes. Keep your website exactly as it is, on Wix, WordPress, Shopify, Squarespace or anything else. We build your app and host it on our side, then give you a button for your site and a QR code for your counter. It's $700, and hosting is included. An optional $15/mo plan covers changes and updates. No new website needed.</p></details>
-    <details><summary>What do I get with five pages?</summary><p>Home, Services, About, Reviews + work, and Contact, unless you want a different mix. Each page holds up to 6 sections (think header, text, gallery, reviews, FAQs and a button) and about 800 words, which we write for you. Up to 20 of your photos and one contact or quote form are included. Need more room? Extra pages are $150, and most people add one per service or town so each one shows up on Google.</p></details>
-    <details><summary>Can you keep a blog going for me?</summary><p>Yes. We pick topics your customers are searching for, write each post in your voice, add photos and publish it. 2 posts a month is $99/mo and 4 posts a month is $179/mo, starting the month you launch. Cancel anytime.</p></details>
-    <details><summary>Will my site show up on Google?</summary><p>That&rsquo;s built in, so you don&rsquo;t need a separate SEO expert. Every page gets its own title and description, Google gets a sitemap of your whole site, and we build a page for each service and area you want to be found for, because one page per topic ranks far better than one long page. Nobody honest can promise a #1 spot, but your site starts out set up the right way.</p></details><details><summary>Will AI tools like ChatGPT find my business?</summary><p>We build for that too. Your services, prices, hours and service area are labeled in a way ChatGPT, Google&rsquo;s AI answers and Perplexity can read, and your FAQs are written the way people actually ask questions. It&rsquo;s included in every website, not an add-on.</p></details>
-    <details><summary>Can it really be ready in a week?</summary><p>Yes. The clock starts once your form is in and your logo and photos are in your Client Hub. You see a working draft in three business days, and most sites go live within seven. Adding an app adds about a week.</p></details>
-    <details><summary>Do I have to get on a call?</summary><p>Nope. Everything happens on your time: tell us about your business here, upload files to your Client Hub, review the draft online, and send changes the same way. Have a question? Send a message anytime and a real person answers within one business day.</p></details>
-    <details><summary>My site is on Wix, WordPress or GoDaddy. Now what?</summary><p>We rebuild it for you and move your existing text and photos over. You keep your domain where it is; we just point it at the new site on launch day, so there's no downtime. Once it's live, you cancel the old host. A big online store that has to stay on Shopify gets a custom price.</p></details>
-    <details><summary>When do I pay?</summary><p>Half to start, half when you approve the finished site, before it goes live. Or split it into three monthly payments at no extra cost. Care plans are optional: add one at launch or anytime, and cancel anytime.</p></details>
-    <details><summary>Do I own my website?</summary><p>Yes. Your domain stays in your name and the site is yours. Leave anytime and we hand you every file.</p></details>
-    <details><summary>Are there any other costs?</summary><p>Just your domain, about $20 a year, paid to wherever you bought it. Hosting is included, for websites and apps.</p></details>
-    <details><summary>Do customers download the app?</summary><p>No. They open a link and tap "Add to Home Screen." It opens like an app, with your logo.</p></details>
-    <details><summary>What counts as a small edit?</summary><p>Anything on an existing page: text, photos, prices, hours, menus, staff, events. New pages or app screens get a flat price first, right in your Client Hub.</p></details>
+  <div>
+    <div class="faqcols"><div><details><summary>I like my website. Can I just get an app?</summary><p>Yes. Keep your website exactly as it is, on Wix, WordPress, Shopify, Squarespace or anything else. We build your app and host it on our side, then give you a button for your site and a QR code for your counter. It's $700, and hosting is included. An optional $15/mo plan covers changes and updates. No new website needed.</p></details>
+<details><summary>What do I get with five pages?</summary><p>Home, Services, About, Reviews + work, and Contact, unless you want a different mix. Each page holds up to 6 sections (think header, text, gallery, reviews, FAQs and a button) and about 800 words, which we write for you. Up to 20 of your photos and one contact or quote form are included. Need more room? Extra pages are $150, and most people add one per service or town so each one shows up on Google.</p></details>
+<details><summary>Can you keep a blog going for me?</summary><p>Yes. We pick topics your customers are searching for, write each post in your voice, add photos and publish it. 2 posts a month is $99/mo and 4 posts a month is $179/mo, starting the month you launch. Cancel anytime.</p></details>
+<details><summary>Will my site show up on Google?</summary><p>That&rsquo;s built in, so you don&rsquo;t need a separate SEO expert. Every page gets its own title and description, Google gets a sitemap of your whole site, and we build a page for each service and area you want to be found for, because one page per topic ranks far better than one long page. Nobody honest can promise a #1 spot, but your site starts out set up the right way.</p></details>
+<details><summary>Will AI tools like ChatGPT find my business?</summary><p>We build for that too. Your services, prices, hours and service area are labeled in a way ChatGPT, Google&rsquo;s AI answers and Perplexity can read, and your FAQs are written the way people actually ask questions. It&rsquo;s included in every website, not an add-on.</p></details>
+<details><summary>Can it really be ready in a week?</summary><p>Yes. The clock starts once your form is in and your logo and photos are in your Client Hub. You see a working draft in three business days, and most sites go live within seven. Adding an app adds about a week.</p></details>
+<details><summary>Do I have to get on a call?</summary><p>Nope. Everything happens on your time: tell us about your business here, upload files to your Client Hub, review the draft online, and send changes the same way. Have a question? Send a message anytime and a real person answers within one business day.</p></details></div><div><details><summary>My site is on Wix, WordPress or GoDaddy. Now what?</summary><p>We rebuild it for you and move your existing text and photos over. You keep your domain where it is; we just point it at the new site on launch day, so there's no downtime. Once it's live, you cancel the old host. A big online store that has to stay on Shopify gets a custom price.</p></details>
+<details><summary>When do I pay?</summary><p>Half to start, half when you approve the finished site, before it goes live. Or split it into three monthly payments at no extra cost. Care plans are optional: add one at launch or anytime, and cancel anytime.</p></details>
+<details><summary>Do I own my website?</summary><p>Yes. Your domain stays in your name and the site is yours. Leave anytime and we hand you every file.</p></details>
+<details><summary>Are there any other costs?</summary><p>Just your domain, about $20 a year, paid to wherever you bought it. Hosting is included, for websites and apps.</p></details>
+<details><summary>Do customers download the app?</summary><p>No. They open a link and tap "Add to Home Screen." It opens like an app, with your logo.</p></details>
+<details><summary>What counts as a small edit?</summary><p>Anything on an existing page: text, photos, prices, hours, menus, staff, events. New pages or app screens get a flat price first, right in your Client Hub.</p></details></div></div>
   </div>
 </div></section>
-
+<section class="band more" aria-label="More from Three Beau"><div class="wrap">
+  <p class="lbl">More from us</p><h2 style="margin-top:8px">The rest of Three Beau.</h2>
+  <div class="mo">
+    <a href="photography.html"><img src="img/tb-lakehome.jpg" alt="Mountain home at sunset, photographed by Travis" loading="lazy" width="600" height="400"><div><b>Photos by Travis</b><span>Website sessions from $425, no travel fee near Bend</span><em>See his work &rarr;</em></div></a>
+    <a href="our-story.html"><img src="img/tb-livepaint.jpg" alt="Brittany and Travis at a live painting event" loading="lazy" width="600" height="400"><div><b>Our story</b><span>Brittany and Travis, making things in Bend since 2016</span><em>Meet us &rarr;</em></div></a>
+    <a href="checklist.html"><img src="img/tb-brittany-laptop-camp-table.jpg" alt="Brittany working on a laptop at a camp table" loading="lazy" width="600" height="400"><div><b>Free checklist</b><span>Everything to gather before you start your site</span><em>Get the list &rarr;</em></div></a>
+    <a href="heaps.html"><img src="img/hero-heaps-walk4.webp" alt="heaps apps for home illustration" loading="lazy" width="600" height="400"><div><b>heaps&trade; apps for home</b><span>Our sister brand: meals, budgets, trips and more</span><em>Meet heaps &rarr;</em></div></a>
+  </div>
+</div></section>
 <section class="band start" id="start"><div class="wrap">
   <div class="wz-head">
     <div><p class="lbl" style="color:var(--blue)">About 10 minutes. No meetings.</p><h2 style="margin-top:10px">Build your site, your app, or both.</h2></div>
@@ -1224,6 +1227,19 @@ if(!('IntersectionObserver' in window)){w.classList.add('in');return}var io=new 
     <p class="nf-err" hidden style="font-size:15px;margin-top:22px">Hmm, that didn&rsquo;t send. Please email us at <a href="mailto:hello@threebeau.com" style="color:inherit">hello@threebeau.com</a> so nothing gets lost.</p>
   </div>
 </div></section>
+<style>.wk7-h{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.wk7-live{margin:0;background:#2A2C30;color:#F2EADA;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:4px 4px 0 var(--green)}.wk7-live b{color:var(--green)}
+.wk7-cal{display:grid;grid-template-columns:1fr 1.5fr 1.5fr 1fr;gap:14px;margin-top:30px}
+.wk7-d{position:relative;background:#fff;border:2.5px solid #2A2C30;border-radius:20px;padding:22px 20px 56px;box-shadow:5px 5px 0 var(--k);opacity:0;transform:translateY(26px);transition:opacity .4s,transform .55s cubic-bezier(.2,1.3,.4,1)}
+.wk7.in .wk7-d{opacity:1;transform:none}.wk7.in .wk7-d:nth-child(2){transition-delay:.15s}.wk7.in .wk7-d:nth-child(3){transition-delay:.3s}.wk7.in .wk7-d:nth-child(4){transition-delay:.45s}
+.wk7-d .n{display:inline-block;background:var(--k);color:#2A2C30;font:900 15px "Hanken Grotesk",sans-serif;padding:5px 12px;border-radius:99px;border:2px solid #2A2C30}
+.wk7-d b{display:block;font:800 clamp(24px,2.2vw,32px)/1.02 "Darker Grotesque",sans-serif;margin-top:14px}.wk7-d p{color:var(--soft);margin-top:8px;font-size:15.5px}
+.wk7-tag{position:absolute;left:20px;bottom:16px;font-style:normal;font:800 12.5px "Hanken Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7A7262}
+.wk7-d.go{background:var(--pink)}.wk7-d.go p,.wk7-d.go .wk7-tag{color:#2A2C30}.wk7-d.go .n{background:#fff}
+.wk7-bar{height:10px;background:#E0D3B8;border-radius:99px;margin-top:22px;overflow:hidden}.wk7-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--orange),var(--green),var(--pink));transition:width 1.6s cubic-bezier(.3,.6,.2,1) .2s}.wk7.in .wk7-bar i{width:100%}
+.wk7-foot{margin-top:14px;color:var(--soft);font-weight:600}
+@media(max-width:900px){.wk7-cal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:560px){.wk7-cal{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wk7-d{opacity:1;transform:none}.wk7-bar i{width:100%}}</style><script>(function(){var w=document.querySelector('.wk7');if(!w)return;var d=tbLiveBy(7);document.getElementById('wk7d').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+if(!('IntersectionObserver' in window)){w.classList.add('in');return}var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){w.classList.add('in');io.disconnect()}},{threshold:.25});io.observe(w)})();</script>
 
 <a class="floatleaf" href="our-story.html" aria-label="Built by real people in Bend, Oregon, with 10+ years of experience. Read our story.">
   <svg class="ring" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="62"/><defs><path id="rp" d="M64,64 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><g><text><textPath href="#rp" textLength="292">BUILT BY REAL PEOPLE · BEND, OREGON · 10+ YEARS ·</textPath></text></g></svg>
