@@ -45,6 +45,7 @@ window.heapsGo = function (apps, own, fallback, btn) {
   var t = btn && btn.textContent; if (btn) { btn.textContent = 'Opening checkout\u2026'; btn.style.pointerEvents = 'none'; }
   try { localStorage.setItem('heaps.apps', (apps || []).join(',')); } catch (e) { }
   var p = own && window.heapsOwnProof || {}, done = false, lu = (window.heapsLU || []).slice();
+  try { localStorage.setItem('heaps.lu', lu.map(function (x) { return x.k + ':' + x.plan; }).join(',')); } catch (e) {}
   // The fixed links can't carry Level Up, so with Level Up the fallback is an email instead of a wrong charge.
   if (lu.length) fallback = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps order: ' + (apps || []).join(', ') + (apps && apps.length ? ' + ' : '') + lu.map(function (x) { return x.k + ' Level Up ' + x.plan + (x.kids > 1 ? ' x' + x.kids : ''); }).join(', '));
   var go = function (u) { if (done) return; done = true; if (btn) { btn.textContent = t; btn.style.pointerEvents = ''; } location.href = u; };

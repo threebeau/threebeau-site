@@ -189,7 +189,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     <textarea hidden name="budget_goals"></textarea>
     <input type="hidden" name="budget_kids">
     <input type="hidden" name="budget_business">
-    <input type="hidden" name="trips_next">
+    <input type="hidden" name="trips_next"><textarea hidden name="homeschool_kids"></textarea><textarea hidden name="homeschool_state"></textarea><textarea hidden name="homeschool_days"></textarea><textarea hidden name="homeschool_start"></textarea><textarea hidden name="homeschool_curriculum"></textarea><textarea hidden name="homeschool_level_up"></textarea><textarea hidden name="homeschool_topics"></textarea><textarea hidden name="homeschool_field_trips"></textarea><textarea hidden name="music_players"></textarea><textarea hidden name="music_days"></textarea><textarea hidden name="music_level_up"></textarea><textarea hidden name="music_songs"></textarea><textarea hidden name="music_goal"></textarea>
     <input type="hidden" name="trips_when">
     <input type="hidden" name="trips_airport">
     <textarea hidden name="trips_forget"></textarea>
@@ -246,7 +246,8 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
   var S={apps:[],fromUrl:false,order:'',family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],pets:[{n:'',t:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
-    due:'',partner:'',theme:'',helpers:[{n:'',x:''}],email:'',notes:''};
+    due:'',partner:'',theme:'',helpers:[{n:'',x:''}],school:[{n:'',g:'',x:''}],hState:'',hDays:[],hStart:'',hBooks:'',hLU:'',hTopics:'',hTrips:'',players:[{n:'',i:'',l:'',t:''}],mDays:[],mMin:'',mLU:'',mSongs:'',mGoal:'',email:'',notes:''};
+  try{var lq=new URLSearchParams(location.search).get('lu')||'';if(/hs/.test(lq))S.hLU='Yes, we got Level Up';if(/mu/.test(lq))S.mLU='Yes, we got Level Up'}catch(e){}
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')Object.keys(S).forEach(function(k){if(k in saved)S[k]=saved[k]})}catch(e){}
   // apps from the URL win over saved ones (?apps=kitchen,budget)
   try{var q=new URLSearchParams(location.search).get('apps');
@@ -367,6 +368,26 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     {id:'y_help',sec:'Baby',k:'baby',h:'Who&rsquo;s helping?',sub:'Grandparents, siblings, the neighbor with the casseroles. They show up on your helper list so you know who to ask.',
       body:function(){return '<div class="qs" style="margin-top:0">'+rows('helpers',[{f:'n',l:'Name',ph:'Grandma Jo'},{f:'x',l:'How they help',ph:'Freezer meals, Tuesday nights',wide:1}])+more('helpers','Add a helper')+'</div>'}},
 
+    {id:'h_kids',sec:'Homeschool',k:'homeschool',h:'Who&rsquo;s doing school?',sub:'Each kid gets their own day, in their own color. Grade and what they love help us pitch every lesson right.',
+      body:function(){return '<div class="qs" style="margin-top:0">'+rows('school',[{f:'n',l:'First name',ph:'Millie'},{f:'g',l:'Grade this year',ph:'6th'},{f:'x',l:'What they love',ph:'Horses, drawing, anything about space',wide:1}])+more('school','Add a kid')+'</div>'}},
+    {id:'h_rules',sec:'Homeschool',k:'homeschool',h:'Your state and your school days.',sub:'We set up your state&rsquo;s record-keeping (hours, subjects, tests) and build the calendar around your days.',
+      body:function(){return fld('f_hstate','State',S.hState,{ph:'Oregon'})+'<p style="margin:6px 0 6px;font-weight:800">School days</p>'+chips('hDays',['Mon','Tue','Wed','Thu','Fri'],'Another day')+fld('f_hstart','First day of school, roughly',S.hStart,{ph:'Sept 8, or already started'})}},
+    {id:'h_books',sec:'Homeschool',k:'homeschool',h:'Anything you already use?',sub:'Math books, a reading program, co-op classes, online courses. We put them right into each kid&rsquo;s day.',
+      body:function(){return fld('f_hbooks','Curriculum and classes',S.hBooks,{ta:1,ph:'Math Mammoth 6 for Millie, All About Reading 1 for Eddie, co-op on Fridays'})}},
+    {id:'h_lu',sec:'Homeschool',k:'homeschool',h:'Did you add Level Up?',sub:'With Level Up we plan your theme units: lessons at each kid&rsquo;s grade, printables, books, projects and field trips.',
+      body:function(){return tiles('hLU',[{v:'Yes, we got Level Up',em:ic('star')},{v:'No, just the app',em:ic('no')}],false)}},
+    {id:'h_lu2',sec:'Homeschool',k:'homeschool',when:function(){return /^Yes/.test(S.hLU)},h:'Let&rsquo;s plan your themes.',sub:'Tell us what your kids are curious about and anything you need to cover. We build the themes around them.',
+      body:function(){return fld('f_htopics','Topics to explore or cover',S.hTopics,{ta:1,ph:'Dinosaurs, the ocean, Oregon history, ancient Egypt, US government for the 8th grader'})+fld('f_htrips','Field trips',S.hTrips,{ph:'Museums or places within 2 hours of Bend',hint:'where you can usually get to'})}},
+
+    {id:'m_kids',sec:'Music',k:'music',h:'Who&rsquo;s playing what?',sub:'One row per kid per instrument. Brand new is perfect.',
+      body:function(){return '<div class="qs" style="margin-top:0">'+rows('players',[{f:'n',l:'First name',ph:'Eddie'},{f:'i',l:'Instrument',ph:'Piano'},{f:'l',l:'Where they are',ph:'Brand new, or Book 2'},{f:'t',l:'Teacher or lessons',ph:'Ms. Kim, Tuesdays',wide:1}])+more('players','Add a player')+'</div>'}},
+    {id:'m_days',sec:'Music',k:'music',h:'When do they practice?',sub:'We build the practice week around this. Rough is fine.',
+      body:function(){return '<p style="margin:0 0 6px;font-weight:800">Practice days</p>'+chips('mDays',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],'Another day')+fld('f_mmin','How long, usually',S.mMin,{ph:'10 minutes for the little one, 30 for the big one'})}},
+    {id:'m_lu',sec:'Music',k:'music',h:'Did you add Level Up?',sub:'With Level Up we write each kid&rsquo;s practice plan week by week: warm-ups, songs, a little theory and charts for the music stand.',
+      body:function(){return tiles('mLU',[{v:'Yes, we got Level Up',em:ic('star')},{v:'No, just the app',em:ic('no')}],false)}},
+    {id:'m_lu2',sec:'Music',k:'music',when:function(){return /^Yes/.test(S.mLU)},h:'What are they working toward?',sub:'Songs they&rsquo;d love to play and any recitals or concerts coming up. We plan the path to get there.',
+      body:function(){return fld('f_msongs','Songs they&rsquo;d love to play',S.mSongs,{ta:1,ph:'Christmas carols, the Moana songs, anything by Taylor Swift'})+fld('f_mgoal','Recitals, concerts or goals',S.mGoal,{ph:'Spring recital in May, a family Christmas concert'})}},
+
     {id:'send',sec:'Almost done',req:true,h:'Where should we send your apps?',sub:'Your private app links go to this email within 3 business days.',
       body:function(){var n=recap();return fld('f_email','Email',S.email,{type:'email',ph:'you@example.com',ac:'email',im:'email'})+
         fld('f_notes','Anything else we should know?',S.notes,{ta:1,ph:'Inside jokes, pet names, the meal everyone fights over',hint:'optional'})+
@@ -382,7 +403,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
   function recap(){var o=[],p=cnt(S.people),g=cnt(S.guests);if(p)o.push(p+(p>1?' people':' person'));if(g)o.push(g+(g>1?' guests':' guest'));var pt=cnt(S.pets);if(pt)o.push(pt+(pt>1?' pets':' pet'));
     if(has('kitchen')&&S.stores.length)o.push(S.stores.length+(S.stores.length>1?' stores':' store'));if(has('kitchen')&&S.sour)o.push('Sourdough: '+S.sour);
     if(has('budget')&&S.catOrder.length)o.push(S.catOrder.length+' budget categories');if(has('budget')&&/^Yes/.test(S.biz))o.push('Business tab');if(has('budget')&&cnt(S.goals))o.push(cnt(S.goals)+' savings goal'+(cnt(S.goals)>1?'s':''));
-    if(has('trips')&&S.tNext)o.push('Next trip: '+S.tNext);if(has('camp')&&S.setup.length)o.push(S.setup.join(', '));if(has('baby')&&S.theme)o.push('Size theme: '+S.theme);
+    if(has('trips')&&S.tNext)o.push('Next trip: '+S.tNext);if(has('camp')&&S.setup.length)o.push(S.setup.join(', '));if(has('baby')&&S.theme)o.push('Size theme: '+S.theme);if(has('homeschool')&&cnt(S.school))o.push(cnt(S.school)+(cnt(S.school)>1?' students':' student'));if(has('homeschool')&&/^Yes/.test(S.hLU))o.push('Homeschool Level Up');if(has('music')&&cnt(S.players))o.push(cnt(S.players)+(cnt(S.players)>1?' players':' player'));if(has('music')&&/^Yes/.test(S.mLU))o.push('Music Level Up');
     return o.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')}
 
   function addBox(){var rest=APPS.filter(function(a){return !has(a.k)});
@@ -421,7 +442,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;case 'b_biz':return S.biz;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
     case 'c_setup':return S.setup.length;case 'c_spots':return S.campFav||S.campDream;
-    case 'y_due':return S.due||S.partner;case 'y_theme':return S.theme;case 'y_help':return cnt(S.helpers);default:return true}}
+    case 'y_due':return S.due||S.partner;case 'y_theme':return S.theme;case 'y_help':return cnt(S.helpers);case 'h_kids':return cnt(S.school);case 'h_rules':return S.hState||S.hDays.length||S.hStart;case 'h_books':return S.hBooks;case 'h_lu':return S.hLU;case 'h_lu2':return S.hTopics||S.hTrips;case 'm_kids':return cnt(S.players);case 'm_days':return S.mDays.length||S.mMin;case 'm_lu':return S.mLU;case 'm_lu2':return S.mSongs||S.mGoal;default:return true}}
   function label(){var L=active(),st=L[at],b=$('wzNext');
     if(at===L.length-1)b.innerHTML='Send it &rarr;';else if(!st.req&&!filled(st))b.innerHTML='Skip &rarr;';else b.innerHTML='Next &rarr;'}
 
@@ -434,7 +455,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
   }
 
   // ---------- input wiring ----------
-  var MAP={f_family:'family',f_me:'me',f_meals:'meals',f_rlinks:'rlinks',f_avoid:'avoid',f_tnext:'tNext',f_twhen:'tWhen',f_tair:'tAir',f_cfav:'campFav',f_cdream:'campDream',f_due:'due',f_partner:'partner',f_email:'email',f_notes:'notes'};
+  var MAP={f_family:'family',f_me:'me',f_meals:'meals',f_rlinks:'rlinks',f_avoid:'avoid',f_tnext:'tNext',f_twhen:'tWhen',f_tair:'tAir',f_cfav:'campFav',f_cdream:'campDream',f_due:'due',f_partner:'partner',f_email:'email',f_notes:'notes',f_hstate:'hState',f_hstart:'hStart',f_hbooks:'hBooks',f_htopics:'hTopics',f_htrips:'hTrips',f_mmin:'mMin',f_msongs:'mSongs',f_mgoal:'mGoal'};
   $('wzStep').addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.ap!=null){var f=(e.target.files||[])[0],r=S.appl[+e.target.dataset.ap];if(f&&r){r.pid=r.pid||('p'+Date.now()+Math.random().toString(36).slice(2,6));AP[r.pid]=f;save();render()}return}if(e.target.id!=='rphotos')return;RP=RP.concat([].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)})).slice(0,40);var n=$('rpN');if(n)n.textContent=RP.length+' photo'+(RP.length>1?'s':'')+' ready to send';label()});
   $('wzStep').addEventListener('input',function(e){var t=e.target;
     if(MAP[t.id]){S[MAP[t.id]]=t.value;t.classList.remove('err-on');var er=$(t.id+'Err');if(er)er.hidden=true}
@@ -454,8 +475,8 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     else if(t.dataset.add){var ak=t.dataset.add,inp=$('add_'+ak),val=(inp.value||'').trim().slice(0,60);if(val&&S[ak].indexOf(val)<0)S[ak].push(val);inp.value='';render();var ni=$('add_'+ak);ni&&ni.focus()}
     else if(t.dataset.cat){var n=t.dataset.cat,oi=S.catOrder.indexOf(n);oi>-1?S.catOrder.splice(oi,1):S.catOrder.push(n);t.setAttribute('aria-pressed',oi<0);$('tg').innerHTML=tgRows()}
     else if(t.hasAttribute('data-addcat')){var ci2=$('add_cat'),cv2=(ci2.value||'').trim().slice(0,40);if(cv2&&S.catOrder.indexOf(cv2)<0)S.catOrder.push(cv2);render();$('add_cat').focus()}
-    else if(t.dataset.more){var mk=t.dataset.more;S[mk].push(mk==='people'?{n:'',b:'',x:''}:mk==='goals'?{n:'',a:''}:mk==='pets'?{n:'',t:'',x:''}:{n:'',x:''});render();var ins=document.querySelectorAll('[data-rk='+mk+'][data-f=n]');ins.length&&ins[ins.length-1].focus()}
-    else if(t.dataset.rm){var rk=t.dataset.rm;S[rk].splice(+t.dataset.i,1);if(!S[rk].length)S[rk].push(rk==='people'?{n:'',b:'',x:''}:rk==='goals'?{n:'',a:''}:rk==='pets'?{n:'',t:'',x:''}:{n:'',x:''});render()}
+    else if(t.dataset.more){var mk=t.dataset.more;S[mk].push(mk==='people'?{n:'',b:'',x:''}:mk==='goals'?{n:'',a:''}:mk==='pets'?{n:'',t:'',x:''}:mk==='school'?{n:'',g:'',x:''}:mk==='players'?{n:'',i:'',l:'',t:''}:{n:'',x:''});render();var ins=document.querySelectorAll('[data-rk='+mk+'][data-f=n]');ins.length&&ins[ins.length-1].focus()}
+    else if(t.dataset.rm){var rk=t.dataset.rm;S[rk].splice(+t.dataset.i,1);if(!S[rk].length)S[rk].push(rk==='people'?{n:'',b:'',x:''}:rk==='goals'?{n:'',a:''}:rk==='pets'?{n:'',t:'',x:''}:rk==='school'?{n:'',g:'',x:''}:rk==='players'?{n:'',i:'',l:'',t:''}:{n:'',x:''});render()}
     else return;
     save();label()});
   $('wzBack').addEventListener('click',function(){go(-1)});
@@ -477,6 +498,9 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     set('trips_next',T?S.tNext:'');set('trips_when',T?S.tWhen:'');set('trips_airport',T?S.tAir:'');set('trips_forget',T?S.forget.join(', '):'');
     set('camp_setup',C?S.setup.join(', '):'');set('camp_favorites',C?S.campFav:'');set('camp_dream',C?S.campDream:'');
     set('baby_due',Y?S.due:'');set('baby_partner',Y?S.partner:'');set('baby_theme',Y?S.theme:'');set('baby_helpers',Y?lines(S.helpers,function(p){return p.n.trim()+(p.x.trim()?' · '+p.x.trim():'')}):'');
+    var H=has('homeschool'),M=has('music');
+    set('homeschool_kids',H?lines(S.school,function(p){return p.n.trim()+(p.g.trim()?' · '+p.g.trim():'')+(p.x.trim()?' · loves '+p.x.trim():'')}):'');set('homeschool_state',H?S.hState:'');set('homeschool_days',H?S.hDays.join(', '):'');set('homeschool_start',H?S.hStart:'');set('homeschool_curriculum',H?S.hBooks:'');set('homeschool_level_up',H?S.hLU:'');set('homeschool_topics',H&&/^Yes/.test(S.hLU)?S.hTopics:'');set('homeschool_field_trips',H&&/^Yes/.test(S.hLU)?S.hTrips:'');
+    set('music_players',M?lines(S.players,function(p){return p.n.trim()+(p.i.trim()?' · '+p.i.trim():'')+(p.l.trim()?' · '+p.l.trim():'')+(p.t.trim()?' · teacher: '+p.t.trim():'')}):'');set('music_days',M?S.mDays.join(', ')+(S.mMin?' · '+S.mMin:''):'');set('music_level_up',M?S.mLU:'');set('music_songs',M&&/^Yes/.test(S.mLU)?S.mSongs:'');set('music_goal',M&&/^Yes/.test(S.mLU)?S.mGoal:'');
     set('notes',S.notes);set('apps_arrive_by',arrive);
     return new URLSearchParams(new FormData(f)).toString()}
   var sending=false;
