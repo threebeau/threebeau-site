@@ -858,6 +858,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const t = U.today(), mon = monOf(t), week = [];
     for (let i = 0; i < 14; i++) { const d = addDays(mon, i), di = U.iso(d); week.push({ date: di, weekday: DAYS[d.getDay()], meals: mealsOn(di).map(x => ({ slot: x.slot, recipe: x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '' })) }); }
     const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
+    { const ids = new Set(); week.forEach(w => mealsOn(w.date).forEach(x => x.recipe && ids.add(x.recipe))); H.list('k.recipes').forEach(r => { if (text.toLowerCase().includes(String(r.name || '').toLowerCase().split(/\s+/)[0] || '\u0000')) ids.add(r.id); }); context.planned_recipes = [...ids].map(rec).filter(Boolean).slice(0, 30).map(r => ({ id: r.id, name: r.name, serves: r.serves || '', ingredients: (r.ingredients || []).map(g => g.t || g) })); }
     const img = askImg; let res; try { res = await HSmart.run('ask_kitchen', img ? { text, context, image: { data: img, media_type: 'image/jpeg' } } : { text, context }, img ? 'Looking at your photo\u2026' : 'On it\u2026'); } catch (e) { return; }
     if (img) { askImg = null; askImgShow(); }
     const r = res.result || {}, undo = [], done = [], notes = [];
@@ -890,6 +891,19 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
           }
           case 'add_store': { const nm = String(a.name || a.store || '').trim(); const ss = stores(); if (!nm || ss.some(x => x.toLowerCase() === nm.toLowerCase())) break; H.setting('k.settings', { stores: ss.concat(nm) }); undo.push(() => H.setting('k.settings', { stores: stores().filter(x => x !== nm) })); done.push(`Added ${nm} to your stores`); break; }
           case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break; made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
+          case 'edit_ingredient': {
+            const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); const q = String(a.find || '').toLowerCase().trim(), nt = String(a.text || '').trim(); if (!rr || !nt) break;
+            const ings = (rr.ingredients || []).map(g => typeof g === 'string' ? { t: g } : Object.assign({}, g)); const was = JSON.parse(JSON.stringify(rr.ingredients || []));
+            let k = q ? ings.findIndex(g => String(g.t || '').toLowerCase().includes(q)) : -1;
+            if (k < 0) { ings.push({ t: nt }); done.push(`${rr.name}: added ${nt}`); } else { const old = ings[k].t; ings[k].t = nt; done.push(`${rr.name}: ${old} \u2192 ${nt}`); }
+            H.put('k.recipes', { id: rr.id, ingredients: ings }); undo.push(() => H.put('k.recipes', { id: rr.id, ingredients: was })); break;
+          }
+          case 'edit_item': case 'remove_item': {
+            const q = String(a.find || '').toLowerCase().trim(); if (!q) break; const it = H.list('k.items').find(i => !i.done && i.text.toLowerCase().includes(q)); if (!it) break; const was = Object.assign({}, it);
+            if (a.type === 'remove_item') { H.del('k.items', it.id); undo.push(() => H.put('k.items', Object.assign(was, { _del: 0 }))); done.push(`Took ${was.text} off ${was.store}`); break; }
+            const nt = String(a.text || '').trim(); if (!nt) break; const st = a.store ? okStore(a.store) : it.store;
+            H.put('k.items', { id: it.id, text: nt, store: st }); undo.push(() => H.put('k.items', { id: was.id, text: was.text, store: was.store })); done.push(`${was.text} \u2192 ${nt}${st !== was.store ? ' at ' + st : ''}`); break;
+          }
           case 'note': { const tx = String(a.text || '').trim(); if (tx) notes.push(tx); break; }
         }
       } catch (e) { console.warn('skip action', a); }
