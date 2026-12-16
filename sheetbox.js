@@ -1,6 +1,6 @@
 /* Printable viewer: opens .t1-sh sheets on the page instead of as bare image files. */
 (function () {
-  var links = [].slice.call(document.querySelectorAll('.t1-sh a'));
+  var links = [].slice.call(document.querySelectorAll('.t1-sh a, .sbx-set a'));
   if (!links.length) return;
   var css = document.createElement('style');
   css.textContent = '.sbx{position:fixed;inset:0;z-index:9999;background:rgba(43,30,48,.86);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}.sbx.on{display:flex}' +
@@ -24,6 +24,7 @@
   }
   function close() { box.classList.remove('on'); document.documentElement.style.overflow = ''; }
   links.forEach(function (a, i) { a.removeAttribute('target'); a.addEventListener('click', function (e) { e.preventDefault(); show(i); }); });
+  [].forEach.call(document.querySelectorAll('[data-sbx-open]'), function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var f = document.querySelector(b.getAttribute('data-sbx-open') + ' a'); show(Math.max(0, links.indexOf(f))); }); });
   box.querySelector('.x').onclick = close;
   box.querySelector('.p').onclick = function () { show(cur - 1); };
   box.querySelector('.n').onclick = function () { show(cur + 1); };
