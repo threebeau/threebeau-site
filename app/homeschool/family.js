@@ -98,10 +98,79 @@
     <div class="card"><h3>School calendar</h3>${meta.weeks.map((w, i) => `<div class="li"><div class="tx"><b>Week ${i + 1}</b> · ${fmt(parse(w), { month: 'short', day: 'numeric' })} · ${E(TH(W(i + 1).info.theme).name || '')}</div></div>`).join('')}${(meta.breaks || []).length ? `<p class="note">Break weeks: ${meta.breaks.map(b => fmt(parse(b), { month: 'short', day: 'numeric' })).join(', ')}</p>` : ''}</div>
     <div class="hub"><button data-href="../music/${location.search}">${icon('music')}<b>Music practice</b><small>Piano, guitar and the practice plan</small></button><button data-href="../trips/${location.search}">${icon('out')}<b>Field trips + travel</b><small>In heaps Trips</small></button></div>`;
   }
-  const V = { today: vToday, week: vWeek, year: vYear, prep: vPrep, more: vMore };
+
+  // ---------- Portfolio: photos of her projects, labs, art and writing, by theme ----------
+  const PKINDS = ['Project', 'Lab report', 'Art', 'Writing', 'Worksheet', 'Math', 'Field trip', 'Final project'];
+  const kindOf = m => /lab|test|experiment/i.test(m) ? 'Lab report' : /paint|draw|portrait|art|mosaic|mask/i.test(m) ? 'Art' : /story|speech|front page|write|poem|letter/i.test(m) ? 'Writing' : /map|chart|worksheet/i.test(m) ? 'Worksheet' : 'Project';
+  const caps = t => { const T = TH(t); const out = (T.sessions || []).map(s => ({ ref: `s:${t}:${s.w}:${s.d}`, label: `Wk${s.w} ${s.d}: ${s.make || s.title}`, title: s.title, kind: kindOf(s.make || '') })); if (T.final) out.push({ ref: 'final:' + t, label: 'Final project: ' + T.final, title: T.final, kind: 'Final project' }); if (T.trip && T.trip[0]) out.push({ ref: 'trip:' + t, label: 'Field trip: ' + T.trip[0], title: T.trip[0], kind: 'Field trip' }); return out; };
+  let pf = null, pfDel = null, pfBusy = '';
+  const thumb = id => `<img data-ph="${E(id)}" alt="" loading="lazy">`;
+  function vPort() {
+    const all = H.list('h.port'), ct = W(cur.n).info.theme;
+    let h = `<div class="day"><div><h2>${E(KID[0].n)}’s portfolio</h2><small>${all.length} ${all.length === 1 ? 'entry' : 'entries'} · ${all.reduce((a, p) => a + (p.photos || []).length, 0)} photos · projects, labs, art and writing</small></div><button class="pfadd" data-pf="new">+ Add</button></div>`;
+    if (pf) {
+      const f = pf;
+      h += `<div class="card pff"><h3>Add to portfolio</h3>
+      <label class="pfpick">${f.photos && f.photos.length ? f.photos.length + ' photo' + (f.photos.length > 1 ? 's' : '') + ' ready' : '📷 Take or choose photos'}<input type="file" accept="image/*" multiple id="pffile" hidden></label>
+      <div class="pfprev">${(f.photos || []).map(u => `<img src="${u}" alt="">`).join('')}</div>
+      <label>Title<input id="pft" value="${E(f.title || '')}" placeholder="Mud brick lab report"></label>
+      <div class="pfrow"><label>Theme<select id="pfth">${H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num).map(T => `<option value="${T.num}" ${+f.theme === T.num ? 'selected' : ''}>${T.num}. ${E(T.name)}</option>`).join('')}</select></label>
+      <label>Kind<select id="pfk">${PKINDS.map(k => `<option ${f.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+      <label>Date<input type="date" id="pfd" value="${E(f.date || iso(now))}"></label></div>
+      <label>Note <small>what she did or learned</small><textarea id="pfn" rows="2">${E(f.note || '')}</textarea></label>
+      ${f.err ? `<p class="pferr">${E(f.err)}</p>` : ''}
+      <div class="pfbtns"><button class="go" data-pf="save" ${pfBusy ? 'disabled' : ''}>${pfBusy || 'Save'}</button><button data-pf="cancel">Cancel</button></div></div>`;
+    }
+    const ths = [...new Set(H.list('h.plan').filter(r => r.id[0] === 't' && r.num).map(r => r.num))].sort((a, b) => a - b).filter(t => t <= ct || all.some(p => +p.theme === t));
+    ths.reverse().forEach(t => {
+      const T = TH(t), items = all.filter(p => +p.theme === t).sort((a, b) => (b.date || '').localeCompare(a.date || '')), cs = caps(t), got = new Set(items.map(p => p.ref).filter(Boolean));
+      h += `<div class="pfth" style="--c:${col(t)}"><h3>Theme ${t}: ${E(T.name || '')}</h3>
+      <details${t === ct ? ' open' : ''}><summary>${cs.filter(c => got.has(c.ref)).length} of ${cs.length} projects captured · tap one to add it</summary><div class="pftodo">${cs.map(c => `<button class="${got.has(c.ref) ? 'got' : ''}" data-pfcap="${E(c.ref)}">${got.has(c.ref) ? '✓ ' : ''}${E(c.label)}</button>`).join('')}</div></details>
+      ${items.length ? `<div class="pgrid">${items.map(p => { const ph = p.photos || []; return `<div class="pcard">${ph.length ? `<div class="ph n${Math.min(ph.length, 4)}">${ph.slice(0, 4).map(id => `<button data-pfv="${E(p.id)}|${E(id)}">${thumb(id)}</button>`).join('')}${ph.length > 4 ? `<span class="more">+${ph.length - 4}</span>` : ''}</div>` : ''}<div class="bd"><b>${E(p.title || 'Untitled')}</b><small>${E(p.kind || '')}${p.date ? ' · ' + fmt(parse(p.date), { month: 'short', day: 'numeric', year: 'numeric' }) : ''}${ph.length ? ' · ' + ph.length + ' photo' + (ph.length > 1 ? 's' : '') : ''}</small>${p.note ? `<p>${E(p.note)}</p>` : ''}${pfDel === p.id ? `<div class="pfbtns"><button class="warn" data-pfdel2="${E(p.id)}">Delete for good</button><button data-pfdel0="1">Keep</button></div>` : `<button class="mini" data-pfdel="${E(p.id)}">Delete</button>`}</div></div>`; }).join('')}</div>` : '<p class="note">No photos yet.</p>'}</div>`;
+    });
+    return h;
+  }
+  async function loadThumbs() { for (const im of document.querySelectorAll('img[data-ph]:not([src])')) { const id = im.dataset.ph; H.getPhoto(id).then(u => { if (u) im.src = u; else im.closest('button') && im.closest('button').classList.add('miss'); }); } }
+  const shrink = file => new Promise((ok, no) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); }; img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url; });
+  const pfRead = () => { if (!pf) return; const g = id => document.getElementById(id); if (g('pft')) Object.assign(pf, { title: g('pft').value, theme: +g('pfth').value, kind: g('pfk').value, date: g('pfd').value, note: g('pfn').value }); };
+  async function pfSave() {
+    pfRead(); const f = pf; f.err = '';
+    if (!(f.photos || []).length && !(f.title || '').trim()) { f.err = 'Add a photo or a title.'; draw(); return; }
+    const ids = [];
+    try { for (let i = 0; i < (f.photos || []).length; i++) { pfBusy = `Saving ${i + 1} of ${f.photos.length}…`; draw(); ids.push(await H.putPhoto(f.photos[i])); } }
+    catch (e) { pfBusy = ''; f.err = 'Could not save the photos. Check your connection and try again.'; draw(); return; }
+    H.put('h.port', { title: (f.title || '').trim() || 'Untitled', theme: +f.theme, kind: f.kind, date: f.date || iso(now), note: (f.note || '').trim(), ref: f.ref || '', photos: ids, who: 'her' });
+    pf = null; pfBusy = ''; draw(); toast('Added to her portfolio');
+  }
+  function pfView(pid, id) {
+    const p = H.get('h.port', pid); if (!p) return; const ph = p.photos || []; let i = Math.max(0, ph.indexOf(id));
+    const o = document.createElement('div'); o.className = 'pfov';
+    const show = () => { o.innerHTML = `<div class="pfovt"><b>${E(p.title)}</b><span>${i + 1} of ${ph.length}</span><button data-x="1" aria-label="Close">✕</button></div><div class="pfovi"><img alt=""></div>${ph.length > 1 ? '<button class="pfnav l" data-s="-1" aria-label="Previous">‹</button><button class="pfnav r" data-s="1" aria-label="Next">›</button>' : ''}`; H.getPhoto(ph[i]).then(u => { const im = o.querySelector('.pfovi img'); if (u && im) im.src = u; }); };
+    o.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target === o) o.remove(); return; } if (b.dataset.x) o.remove(); if (b.dataset.s) { i = (i + +b.dataset.s + ph.length) % ph.length; show(); } });
+    document.body.appendChild(o); show();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-pf],[data-pfcap],[data-pfdel],[data-pfdel0],[data-pfdel2],[data-pfv]'); if (!t) return; e.stopImmediatePropagation(); const ds = t.dataset;
+    if (ds.pf === 'new') { pf = { theme: W(cur.n).info.theme, kind: 'Project', date: iso(now), photos: [] }; draw(); scrollTo({ top: 0 }); return; }
+    if (ds.pf === 'cancel') { pf = null; draw(); return; }
+    if (ds.pf === 'save') { pfSave(); return; }
+    if (ds.pfcap) { const th = +ds.pfcap.split(':')[1], c = caps(th).find(x => x.ref === ds.pfcap); pf = { theme: th, kind: c.kind, title: c.title, ref: c.ref, date: iso(now), photos: [] }; draw(); scrollTo({ top: 0 }); return; }
+    if (ds.pfdel) { pfDel = ds.pfdel; draw(); return; }
+    if (ds.pfdel0) { pfDel = null; draw(); return; }
+    if (ds.pfdel2) { const p = H.get('h.port', ds.pfdel2); pfDel = null; (p && p.photos || []).forEach(id => H.delPhoto(id)); H.del('h.port', ds.pfdel2); draw(); return; }
+    if (ds.pfv) { const [pid, id] = ds.pfv.split('|'); pfView(pid, id); return; }
+  }, true);
+  document.addEventListener('change', async e => {
+    if (e.target.id !== 'pffile') return; pfRead(); const fs_ = [...e.target.files];
+    for (const f of fs_) { try { pf.photos.push(await shrink(f)); } catch (x) { } }
+    draw();
+  });
+  const V = { today: vToday, week: vWeek, port: vPort, year: vYear, prep: vPrep, more: vMore };
+  const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['port', 'star', 'Portfolio'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
   function draw() {
-    document.getElementById('main').innerHTML = V[fs.tab]();
-    document.getElementById('tabs').innerHTML = TABS.map(t => `<button data-ftab="${t[0]}" class="${t[0] === fs.tab ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
+    document.getElementById('main').innerHTML = (V[fs.tab] || vToday)();
+    if (fs.tab === 'port') loadThumbs();
+    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === fs.tab ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
     fsave();
   }
   const step = (n, d, k) => { let i = (n - 1) * 4 + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * 4 - 1, i)); return { n: Math.floor(i / 4) + 1, d: DAYS[i % 4] }; };
@@ -127,7 +196,24 @@
   .row.nock{cursor:default;opacity:.85}.row .tx p{margin:2px 0 0;font-size:14px}.note{font-size:13px;opacity:.7}
   .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}
   .rib{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px}.rw{display:grid;gap:3px}.rc{width:14px;height:14px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--c) 18%,#fff)}.rc.part{background:color-mix(in srgb,var(--c) 55%,#fff)}.rc.full{background:var(--c)}.rc.now{outline:2px solid var(--ink);outline-offset:1px}
-  .hub button[data-href]{cursor:pointer}`;
+  .hub button[data-href]{cursor:pointer}
+  .tabs button{font-size:11px}
+  .pfadd{border:2px solid var(--ink);border-radius:12px;background:#F2C94C;font:700 15px Fredoka;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .pff label{display:block;font:600 13px Fredoka;margin-top:10px}.pff input,.pff select,.pff textarea{display:block;width:100%;margin-top:4px;border:2px solid var(--line);border-radius:10px;padding:9px;font:15px Figtree,sans-serif;box-sizing:border-box}
+  .pfrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.pfpick{display:block!important;text-align:center;border:2px dashed var(--ink)!important;border-radius:14px;padding:16px;font:700 16px Fredoka!important;cursor:pointer;background:#FFF8E5}
+  .pfprev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pfprev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--ink)}
+  .pfbtns{display:flex;gap:8px;margin-top:12px}.pfbtns button{border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 15px Fredoka;padding:9px 16px}.pfbtns .go{background:var(--ink);color:#fff}.pfbtns .warn{border-color:#C0392B;color:#C0392B}.pferr{color:#C0392B;font-weight:600}
+  .pfth{margin:18px 0 8px}.pfth h3{border-left:8px solid var(--c);padding-left:10px;margin:0 0 6px}.pfth summary{font:600 13.5px Figtree;opacity:.75;cursor:pointer;margin-bottom:6px}
+  .pftodo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pftodo button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:600 12.5px Figtree;text-align:left}.pftodo button.got{background:color-mix(in srgb,var(--c) 22%,#fff);border-color:var(--c)}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.pcard{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 color-mix(in srgb,var(--c) 70%,#fff)}
+  .ph{display:grid;gap:2px;background:var(--ink);position:relative}.ph.n1{grid-template-columns:1fr}.ph.n2,.ph.n4{grid-template-columns:1fr 1fr}.ph.n3{grid-template-columns:2fr 1fr}.ph.n3 button:first-child{grid-row:span 2}
+  .ph button{border:0;padding:0;background:#ddd;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in}.ph.n1 button{aspect-ratio:4/3}.ph.n3 button:first-child{aspect-ratio:auto}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button.miss{background:#eee}
+  .ph .more{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:2px 9px;font:700 13px Fredoka}
+  .pcard .bd{padding:10px 12px 12px}.pcard b{font:700 16px Fredoka;display:block}.pcard small{opacity:.65;font-size:12.5px}.pcard p{margin:6px 0 0;font-size:14px}.pcard .mini{margin-top:8px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font:600 12px Figtree;opacity:.7}
+  .pfov{position:fixed;inset:0;z-index:60;background:rgba(15,12,20,.94);display:flex;flex-direction:column}.pfovt{display:flex;align-items:center;gap:10px;color:#fff;padding:12px 14px;font:15px Fredoka}.pfovt span{opacity:.7;flex:1}.pfovt button{background:#fff;border:0;border-radius:99px;width:36px;height:36px;font-size:17px}
+  .pfovi{flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px 20px;min-height:0}.pfovi img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+  .pfnav{position:absolute;top:50%;width:44px;height:60px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:32px}.pfnav.l{left:8px}.pfnav.r{right:8px}
+  @media(max-width:520px){.pfrow{grid-template-columns:1fr 1fr}.pfrow label:first-child{grid-column:span 2}}`;
   document.head.appendChild(st2);
   draw();
 })();

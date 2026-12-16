@@ -127,7 +127,7 @@
     schedule() { if (!this.code) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 700); },
     async pull() {
       if (!this.code) return false;
-      const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data&vault_id=eq.' + this.vid, { headers: this.hdr() });
+      const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data&vault_id=eq.' + this.vid + '&k=not.like.ph.*', { headers: this.hdr() });
       if (r.status === 401) { localStorage.removeItem(LS + 'sess'); await this.session(); await this.join(); return this.pull(); }
       if (!r.ok) throw new Error('pull ' + r.status);
       let changed = false;
@@ -217,6 +217,37 @@
       if (DEMO) return;
       await fetch(URL_ + '/rest/v1/rpc/hb_forget', { method: 'POST', headers: this.hdr(), body: JSON.stringify({ v: this.vid }) });
       localStorage.removeItem(LS + 'data.' + this.vid); this.leave();
+    },
+
+    // ---------- photos ----------
+    // Each photo is its own encrypted row ("ph.<id>"), fetched only when it's shown, and kept on this phone after that.
+    phDB() { return new Promise((res, rej) => { const q = indexedDB.open('heaps-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+    async phLocal(mode, fn) { const db = await this.phDB(); return new Promise((res, rej) => { const tx = db.transaction('p', mode), r = fn(tx.objectStore('p')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+    async putPhoto(dataUrl, id) {
+      id = id || rid();
+      try { await this.phLocal('readwrite', st => st.put(dataUrl, (this.vid || 'local') + '|' + id)); } catch (e) { }
+      if (this.code && !DEMO) {
+        const row = { vault_id: this.vid, k: 'ph.' + id, data: await this.seal({ u: dataUrl }) };
+        const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([row]) });
+        if (!r.ok) throw new Error('photo ' + r.status);
+      }
+      return id;
+    },
+    _ph: {},
+    async getPhoto(id) {
+      if (this._ph[id]) return this._ph[id];
+      const key = (this.vid || 'local') + '|' + id;
+      let u = null; try { u = await this.phLocal('readonly', st => st.get(key)); } catch (e) { }
+      if (!u && this.code && !DEMO) {
+        try { const r = await fetch(URL_ + '/rest/v1/hb_docs?select=data&vault_id=eq.' + this.vid + '&k=eq.ph.' + encodeURIComponent(id), { headers: this.hdr() });
+          if (r.ok) { const j = await r.json(); if (j[0]) { u = (await this.open(j[0].data)).u; try { await this.phLocal('readwrite', st => st.put(u, key)); } catch (e) { } } } } catch (e) { }
+      }
+      if (u) this._ph[id] = u; return u;
+    },
+    async delPhoto(id) {
+      try { await this.phLocal('readwrite', st => st.delete((this.vid || 'local') + '|' + id)); } catch (e) { }
+      delete this._ph[id];
+      if (this.code && !DEMO) { try { await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([{ vault_id: this.vid, k: 'ph.' + id, data: await this.seal({ gone: 1 }) }]) }); } catch (e) { } }
     },
     newCode, normCode, rid,
     exportAll() { return JSON.stringify(this.data, null, 2); }
