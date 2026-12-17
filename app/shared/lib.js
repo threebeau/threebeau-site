@@ -88,6 +88,25 @@ window.HLIB = {
     big: ['Chop soft veggies with a grown-up', 'Run the stand mixer', 'Brown the meat with a grown-up nearby', 'Check the timer and temps'],
     teen: ['Take a full station', 'Make the side dish start to finish', 'Handle the stove with a grown-up around', 'Plate it up']
   },
+  kinds: [
+    ['bake', /scone|muffin|bread|loaf|dough|cookie|cracker|biscuit|cake|brownie|pancake|waffle|bagel|pretzel|roll|bake|tart|pie|granola|bar\b/i, {
+      little: ['Dump in the measured flour and sugar', 'Whisk the dry ingredients', 'Brush the tops with cream or milk', 'Sprinkle the topping', 'Line the pan with parchment'],
+      kid: ['Measure the flour, sugar and baking powder', 'Crack and whisk the eggs', 'Cut in the cold butter with a pastry cutter', 'Pat the dough into shape', 'Read the next step out loud'],
+      big: ['Grate the cold butter into the flour', 'Mix and shape the dough', 'Cut the dough into pieces', 'Set the timer and check for golden edges'],
+      teen: ['Make the dough start to finish', 'Handle the oven with a grown-up around', 'Shape and bake a full batch', 'Clean up the station']
+    }],
+    ['salad', /salad|slaw|bowl|wrap|sandwich|toast|snack|veggies|fruit|parfait|smoothie|yogurt/i, {
+      little: ['Wash the produce', 'Tear the lettuce', 'Pour and stir', 'Arrange it on the plate', 'Set the table'],
+      kid: ['Spin the salad', 'Spread and layer', 'Measure the dressing', 'Peel with a veggie peeler', 'Scoop into bowls'],
+      big: ['Slice soft veggies with a grown-up', 'Whisk the dressing', 'Assemble the whole thing', 'Taste and season'],
+      teen: ['Make it start to finish', 'Prep all the veggies', 'Plate it up', 'Pack the leftovers']
+    }]
+  ],
+  jobsFor(r, band) {
+    const txt = [r.name, (r.ingredients || []).map(g => g.t || g).join(' '), (r.steps || []).join(' ')].join(' ');
+    const k = this.kinds.find(k => k[1].test(String(r.name || '')) ) || this.kinds.find(k => k[1].test(txt));
+    return (k && k[2][band]) || this.generic[band];
+  },
   starterPlan: [
     ['Day 1', 'Mix 50 g whole wheat (or whole grain einkorn) flour with 50 g lukewarm water in a clean jar. Cover loosely and leave it somewhere warm.'],
     ['Day 2', 'You may see a few bubbles, or nothing yet. That\'s normal. Stir it, cover and wait.'],
