@@ -854,7 +854,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   function askImgShow() { document.querySelectorAll('.askimg').forEach(w => { if (!askImg) { w.hidden = true; w.innerHTML = ''; return; } w.hidden = false; w.innerHTML = `<img src="data:image/jpeg;base64,${askImg}" alt="Your photo"><span>Photo added. Now ask about it, like &ldquo;Is this 1/3 or 1 1/3 cup?&rdquo;</span><button class="x" aria-label="Remove photo">\u00D7</button>`; w.querySelector('.x').onclick = () => { askImg = null; askImgShow(); }; }); const at = document.querySelector('#askt'); if (at && askImg) { at.placeholder = 'What do you want to know about it?'; at.focus(); } }
   document.addEventListener('change', async e => { if (!e.target.classList || !e.target.classList.contains('askph')) return; const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { askImg = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn\u2019t open. Try another.'); } askImgShow(); });
   function askFab() {
-    if (document.getElementById('askfab')) return;
+    if (window.__askfab) return; window.__askfab = 1;
     const st = document.createElement('style'); st.textContent = '#askfab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:6px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--a);color:var(--ink);font:600 15px Fredoka,sans-serif;box-shadow:0 4px 0 var(--ink);cursor:pointer}#askfab:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}body:not(:has(.tabs)) #askfab{display:none}@media print{#askfab{display:none}}';
     document.head.appendChild(st);
     const b = document.createElement('button'); b.id = 'askfab'; b.type = 'button'; b.setAttribute('aria-label', 'Ask your app'); b.innerHTML = '\u2728 Ask';
@@ -866,7 +866,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       s.querySelector('#fabgo').onclick = go;
       s.querySelectorAll('[data-fa]').forEach(c => c.onclick = () => { t.value = c.dataset.fa; t.focus(); });
     });
-    document.body.appendChild(b);
+    const keep = () => { if (!document.getElementById('askfab')) document.body.appendChild(b); };
+    keep(); setInterval(keep, 800);
   }
   async function askKitchen(text) {
     if (!text && askImg) text = 'What does this say? Read it for me exactly.';
