@@ -1,6 +1,7 @@
 // heaps Baby: swaps emoji for the custom brand icons wherever they appear on screen.
 (function () {
   var MAP = {
+    '\u{1F34F}': 'apple', '\u{1F368}': 'icecream', '\u2615': 'cup', '\u{1F35A}': 'bowl', '\u{1F35C}': 'pasta', '\u{1F959}': 'burrito', '\u{1FAD3}': 'bread', '\u{1F330}': 'peanut',
     '\u{1FAE7}': 'bubbles', '\u{1F590}': 'hand', '\u{1F9D8}': 'mat', '\u{1F45F}': 'sneaker', '\u{1F4DD}': 'notepad', '\u{1FAD9}': 'jar',
     '\u{1F349}': 'watermelon', '\u{1F35E}': 'bread', '\u{1F351}': 'peach', '\u{1F965}': 'coconut', '\u{1F373}': 'skillet', '\u{1F952}': 'zucchini', '\u{1F346}': 'eggplant', '\u{1F96D}': 'mango', '\u{1F966}': 'cauliflower', '\u{1FAD0}': 'blueberry', '\u{1F34D}': 'pineapple', '\u{1F96C}': 'lettuce', '\u{1F352}': 'cherry', '\u{1F95B}': 'milk', '\u{1F950}': 'croissant', '\u{1F383}': 'pumpkin',
     '\u{1F34E}': 'apple', '\u{1F951}': 'avocado', '\u{1F350}': 'pear', '\u{1F360}': 'sweetpotato', '\u{1F34C}': 'banana', '\u{1F955}': 'carrot', '\u{1F33D}': 'corn', '\u{1F967}': 'pie', '\u{1F357}': 'chicken',
