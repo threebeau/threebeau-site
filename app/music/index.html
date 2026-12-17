@@ -176,7 +176,7 @@ function kidSw(){return `<div class="kids">${KIDS.map(k=>`<button data-kid="${k.
 function ck(id){return `<button class="ck${st.done[id]?' on':''}" data-ck="${id}" aria-label="Done"></button>`}
 
 function vToday(){
- const K=KIDS.find(k=>k.id===st.kid);document.documentElement.style.setProperty('--k',K.c);
+ const K=KIDS.find(k=>k.id===st.kid)||KIDS[0];if(K)st.kid=K.id;document.documentElement.style.setProperty('--k',K.c);
  let h=`<div class="day"><h2>Tuesday, Feb 2</h2><small>Week 7 of 36 · music at 9:30</small></div>`;
  h+=`<div class="hero"><div class="hsc"><img src="img/hero.webp" alt="A cozy music corner with a piano, guitars and a music stand"><span class="pill"><i>${icon('note')}</i>Week 7 · Waltz time</span><span class="cd">Concert in<b>19</b>days</span></div><div class="hpn"><h3>Three-four time, all week</h3><div>Lila learns the waltz left hand · Theo learns his first rock beat</div></div></div>`;
  h+=kidSw();
