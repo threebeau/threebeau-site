@@ -40,7 +40,7 @@
 .hp-kc .hp-draw{flex:1;border:2px dashed #B9B3C6;border-radius:14px;position:relative}.hp-kc .hp-draw small{position:absolute;left:12px;top:8px;font:700 9pt Fredoka,sans-serif;color:#9A94A8}
 .hp-stars{position:absolute;right:18px;top:16px;display:flex;gap:5px}.hp-stars i{font-style:normal;font-size:22pt;color:#E3DCEB;line-height:1}
 .hp-kc .hp-nmk{position:absolute;right:20px;bottom:14px;font:700 9pt Fredoka,sans-serif;color:#9A94A8}
-.hp-img{padding:.3in;display:flex;align-items:center;justify-content:center}.hp-img img{max-width:100%;max-height:100%;object-fit:contain}
+.hp-img{padding:.3in;display:flex;align-items:center;justify-content:center}.hp-imgf{padding:0}.hp-imgf img{width:100%;height:100%;object-fit:contain}.hp-img img{max-width:100%;max-height:100%;object-fit:contain}
 .hp-ans{margin:0 0 7px;break-inside:avoid}.hp-ans small{font:700 7.6pt Fredoka,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ct,var(--c))}.hp-ans b{display:block;font:700 10pt Fredoka,sans-serif}.hp-cols{columns:2;column-gap:.3in;margin-top:8px}
 .hp-br p{margin:0 0 7px}.hp-br ul{margin:3px 0 6px;padding-left:18px}.hp-br li{margin:3px 0}
 html.hp-on{overflow:hidden}
@@ -144,40 +144,54 @@ html.hp-on{overflow:hidden}
     let more = '';
     wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}; (R.guides || []).forEach(g => { more += `<div class="hp-ans"><small>Week ${n} · ${esc(g.day)}${g.tag ? ' · ' + esc(g.tag) : ''}</small><b>${esc(g.title)}</b>${esc(g.a)}</div>`; }); });
     if (ans || more) out.push(pg(T, `<div class="hp-top"><div><div class="hp-eb">Answer key · Theme ${T.num}</div><h1>Daily guide answers</h1><div class="hp-sub">For grown-ups. Answers can be worded differently and still be right.</div></div></div><div class="hp-cols">${ans}${more}</div>`, 'Answer key'));
-    wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}; Object.entries(R.pages || {}).forEach(([k, id]) => { out.push(`<section class="hp-pg hp-img"><img data-hpph="${esc(id)}" alt="${esc(k)} key, week ${n}"></section>`); }); });
+    wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}, w = WS('w' + n); Object.entries(R.pages || {}).forEach(([k, id]) => { out.push(`<section class="hp-pg hp-img"><img data-hpph="${esc(id)}" alt="${esc(k)} key, week ${n}"></section>`); }); ['mathkey', 'elakey', 'spellkey', 'kcard'].forEach(k => (w[k] || []).forEach(id => out.push(imgPg(id, k + ' week ' + n)))); });
     return out;
   }
+  const WS = k => C.H.get('h.ws', k) || {};
+  const imgPg = (id, alt) => `<section class="hp-pg hp-img hp-imgf"><img data-hpph="${esc(id)}" alt="${esc(alt || '')}"></section>`;
+  const wsPages = (T, sub) => weeksOf(T.num).flatMap(n => (WS('w' + n)[sub] || []).map(id => imgPg(id, sub + ' week ' + n)));
+  const addonPages = T => (WS('t' + T.num).sets || []).flatMap(x => x.ids.map(id => imgPg(id, x.t)));
   function packs(T) {
     const ses = T.sessions || [];
+    const hasWS = sub => weeksOf(T.num).some(n => (WS('w' + n)[sub] || []).length);
+    const weekly = () => weeksOf(T.num).flatMap(n => { const w = WS('w' + n); return ['math', 'ela', 'spell'].flatMap(k => (w[k] || []).map(id => imgPg(id, k + ' week ' + n))); });
     const P = {
-      binder: { ic: '📚', t: 'Whole theme binder', d: 'Overview, every daily guide, lab reports, lesson cards and the final project', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), kcardsPages(T), [finalPg(T)]).filter(Boolean) },
+      binder: { ic: '📚', t: 'Whole theme binder', d: 'Overview, daily guides, labs, add-ons, final project, then each week\u2019s math, ELA, spelling and kindergarten pages', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), addonPages(T), [finalPg(T)], weekly(), wsPages(T, 'k'), kcardsPages(T)).filter(Boolean) },
+      math: { ic: '➗', t: 'Math review sheets', d: 'Wednesday and Thursday review, every week', pages: () => wsPages(T, 'math'), hide: !hasWS('math') },
+      ela: { ic: '✏️', t: 'ELA', d: 'Big idea, practice and daily Fix-Its', pages: () => wsPages(T, 'ela'), hide: !hasWS('ela') },
+      spell: { ic: '🔤', t: 'Spelling', d: 'Word list, pretest, game day and test day', pages: () => wsPages(T, 'spell'), hide: !hasWS('spell') },
+      kweek: { ic: '🧸', t: `Kindergarten pages · ${kidN(1)}`, d: 'Read It, Write It, Math Fun and Life Skills', pages: () => wsPages(T, 'k'), hide: !hasWS('k') },
+      addons: { ic: '🗺️', t: 'Maps, labs and add-ons', d: (WS('t' + T.num).sets || []).map(x => x.t).join(' · '), pages: () => addonPages(T), hide: !(WS('t' + T.num).sets || []).length },
       guides: { ic: '🗺️', t: `Daily guides · ${kidN(0)}`, d: `${ses.length} lessons, one page each`, pages: () => ses.map(s => guide(T, s)) },
       labs: { ic: '🔬', t: 'Lab reports', d: `${ses.filter(s => s.lab).length} labs`, pages: () => ses.filter(s => s.lab).map(s => lab(T, s)), hide: !ses.some(s => s.lab) },
       kcards: { ic: '⭐', t: `Lesson cards · ${kidN(1)}`, d: `${ses.filter(s => s.k5).length} cards, two to a page`, pages: () => kcardsPages(T), hide: !ses.some(s => s.k5) },
       final: { ic: '🏆', t: 'Final project', d: T.final || '', pages: () => [finalPg(T)], hide: !T.final },
       brief: { ic: '☕', t: 'Parent brief', d: 'Background, talking points and the shopping list', pages: () => brief(T), hide: !C.H.get('h.br', 't' + T.num) },
-      keys: { ic: '🔑', t: 'Answer keys', d: 'Daily guide answers plus the math, ELA and spelling keys', pages: () => keysPages(T) }
+      keys: { ic: '🔑', t: 'Answer keys', d: 'Daily guide answers, math, ELA and spelling keys, kindergarten lesson cards', pages: () => keysPages(T) }
     };
     return P;
   }
   const count = P => { try { return P.pages().length; } catch (e) { return 0; } };
 
   // ---------- preview + print ----------
-  function open(T, which) {
+  function open(T, which) { const P = packs(T)[which]; if (!P) return; openPages(`Theme ${T.num} · ${P.t}`, P.pages()); }
+  function openPages(title, pages) {
     addCss();
-    const P = packs(T)[which]; if (!P) return;
-    const pages = P.pages();
     let o = document.getElementById('hsprt'); if (!o) { o = document.createElement('div'); o.id = 'hsprt'; document.body.appendChild(o); }
-    o.innerHTML = `<div class="hp-bar"><b>Theme ${T.num} · ${esc(P.t)} · ${pages.length} page${pages.length === 1 ? '' : 's'}</b><button class="go" data-hpgo="1">Print</button><button data-hpx="1">Close</button></div><div class="hp-wrap">${pages.join('')}</div>`;
+    o.innerHTML = `<div class="hp-bar"><b>${esc(title)} · ${pages.length} page${pages.length === 1 ? '' : 's'}</b><button class="go" data-hpgo="1">Print</button><button data-hpx="1">Close</button></div><div class="hp-wrap">${pages.join('')}</div>`;
     o.hidden = false; document.documentElement.classList.add('hp-on'); o.scrollTop = 0;
     const z = Math.min(1, (window.innerWidth - 24) / 816); o.style.setProperty('--z', z); o.querySelectorAll('.hp-pg').forEach(p => p.style.setProperty('--z', z));
-    o.querySelectorAll('[data-hpph]').forEach(img => C.H.getPhoto(img.dataset.hpph).then(u => { if (u) img.src = u; }));
+    const load = img => { if (img.dataset.ld) return img._p; img.dataset.ld = 1; img._p = C.H.getPhoto(img.dataset.hpph).then(u => { if (u) { img.src = u; return new Promise(r => { if (img.complete) r(); else { img.onload = img.onerror = r; } }); } }); return img._p; };
+    window.__hpLoadAll = () => Promise.all([...o.querySelectorAll('[data-hpph]')].map(load));
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { root: o, rootMargin: '1500px' }) : null;
+    o.querySelectorAll('[data-hpph]').forEach(img => io ? io.observe(img) : load(img));
   }
   function close() { const o = document.getElementById('hsprt'); if (o) o.hidden = true; document.documentElement.classList.remove('hp-on'); }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-hpgo],[data-hpx],[data-hpo]'); if (!b) return; e.stopImmediatePropagation();
+    const b = e.target.closest('[data-hpgo],[data-hpx],[data-hpo],[data-hpall]'); if (!b) return; e.stopImmediatePropagation();
     if (b.dataset.hpx) return close();
-    if (b.dataset.hpgo) { const imgs = [...document.querySelectorAll('#hsprt img')]; Promise.all(imgs.map(i => i.complete && i.src ? 1 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))).then(() => window.print()); return; }
+    if (b.dataset.hpgo) { const n = document.querySelectorAll('#hsprt [data-hpph]').length; if (n) b.textContent = 'Getting pages ready…'; (window.__hpLoadAll ? window.__hpLoadAll() : Promise.resolve()).then(() => { b.textContent = 'Print'; window.print(); }); return; }
+    if (b.dataset.hpall != null) { const x = (window.__hpAll || [])[+b.dataset.hpall]; if (x) openPages(x.t, x.ids.map(id => imgPg(id, x.t))); return; }
     if (b.dataset.hpo) { const [t, w] = b.dataset.hpo.split('|'); const T = themes().find(x => String(x.num) === t); if (T) open(T, w); }
   }, true);
 
@@ -187,11 +201,16 @@ html.hp-on{overflow:hidden}
     const curT = C.W(C.cur.n).info.theme;
     let h = `<div class="day"><div><h2>Printables</h2><small>Every page for the year, ready to print</small></div><div class="fnav"><button data-ftab="more">‹ Back</button></div></div>
       <p class="hpl-tip">Open any set to see it first, then tap Print. Print the whole binder a few days before each theme starts.</p>`;
+    const A = WS('all'); if ((A.sets || []).length || (A.ela_every || []).length) {
+      const sets = (A.ela_every || []).length ? [{ t: 'Proofreading marks and editing checklist', ids: A.ela_every }].concat(A.sets || []) : (A.sets || []);
+      h += `<details class="hpl-th" style="--c:#2B2640"><summary><i>★</i><span><b>All year</b><small>Field trips, maps, guides and reference pages</small></span></summary><div class="hpl-b">${sets.map((x, i) => `<button class="hpl-row" data-hpall="${i}"><i>📄</i><span><b>${esc(x.t)}</b></span><em>${x.ids.length} pg ›</em></button>`).join('')}</div></details>`;
+      window.__hpAll = sets;
+    }
     themes().forEach(T => {
       const P = packs(T), wks = weeksOf(T.num), due = T.printDate ? C.parse(T.printDate) : null;
       h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
         <button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>
-        ${['guides', 'labs', 'kcards', 'final', 'brief', 'keys'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
+        ${['guides', 'labs', 'addons', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
       </div></details>`;
     });
     return h;
