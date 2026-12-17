@@ -129,7 +129,7 @@
 
   // ---------------- SPELLING ----------------
   function wordSearch(words, R) {
-    const N = 12, G = Array.from({ length: N }, () => Array(N).fill('')), dirs = [[0, 1], [1, 0], [1, 1]], placed = [];
+    const N = Math.max(12, ...words.map(w => w.replace(/[^A-Za-z]/g, '').length)), G = Array.from({ length: N }, () => Array(N).fill('')), dirs = [[0, 1], [1, 0], [1, 1]], placed = [];
     words.map(w => w.toUpperCase().replace(/[^A-Z]/g, '')).filter(w => w.length <= N).sort((a, b) => b.length - a.length).forEach(w => {
       for (let t = 0; t < 200; t++) { const [dr, dc] = pick(R, dirs), r = ri(R, 0, N - 1 - dr * (w.length - 1)), c = ri(R, 0, N - 1 - dc * (w.length - 1)); let ok = true; for (let i = 0; i < w.length; i++) { const x = G[r + dr * i][c + dc * i]; if (x && x !== w[i]) { ok = false; break; } } if (!ok) continue; for (let i = 0; i < w.length; i++) G[r + dr * i][c + dc * i] = w[i]; placed.push(w); return; }
     });
