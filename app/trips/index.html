@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1797330000">
+<link rel="stylesheet" href="../shared/ui.css?v=1797545000">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -109,7 +109,7 @@
 <script src="../shared/sync.js?v=1797520000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/scene-tropical.png',t:'Tropical beach',wide:true},{f:'color/scene-beach.png',t:'Beach day',wide:true},{f:'color/scene-city.png',t:'The city',wide:true},{f:'color/scene-country.png',t:'Country road',wide:true},{f:'color/scene-desert.png',t:'Desert canyon',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'At the lake',wide:true},{f:'color/scene-mountains.png',t:'Mountain road',wide:true},{f:'color/scene-park.png',t:'Fun park',wide:true},{f:'color/scene-snow.png',t:'Snow lodge',wide:true},{f:'color/people-airport.png',t:'Off to the airport',wide:true},{f:'color/people-roadtrip.png',t:'Road trip',wide:false},{f:'color/icons-1.png',t:'Trip things',wide:false},{f:'color/icons-2.png',t:'Beach things',wide:false},{f:'color/icons-3.png',t:'Fun things',wide:false}];</script>
-<script src="../shared/ui.js?v=1797420000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797500000"></script>
+<script src="../shared/ui.js?v=1797545000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797500000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -494,7 +494,9 @@
     const docRows = ppl.map(p => { const dd = docs.filter(d => d.who === p.key); return { p, dd }; });
     const warn = d => { if (!d.exp) return ''; if (endD && d.exp < endD) return 'bad'; if (t.intl && endD && diff(endD, d.exp) < 183) return 'bad'; if (diff(t0(), d.exp) < 120) return 'soon'; return ''; };
     const bad = docs.filter(d => ppl.some(p => d.who === p.key) && warn(d) === 'bad');
-    h += `<div class="h"><h2>IDs and documents</h2><button class="btn ghost sm" id="dcs">${t.intl ? 'International' : 'In the US'}</button></div><div class="card soft">${bad.length ? `<p class="note" style="color:#B23A17;font-weight:600;margin:0 0 6px">${bad.length} document${bad.length > 1 ? 's' : ''} expire${bad.length > 1 ? '' : 's'} too soon for this trip${t.intl ? ' (many countries want 6 months left)' : ''}.</p>` : ''}${docRows.map(({ p, dd }) => `<div class="row click" data-doc="${esc(p.key)}"><div class="gr">${esc(p.name)}<small>${dd.length ? dd.map(d => esc(d.kind) + (d.exp ? ' \u00B7 ' + (warn(d) === 'bad' ? 'expires ' + fmt(d.exp, { month: 'short', year: 'numeric' }) : 'good until ' + fmt(d.exp, { month: 'short', year: 'numeric' })) : '')).join(' \u2022 ') : (t.intl ? 'Add passport' : 'Add ID or REAL ID')}</small></div>${dd.some(d => warn(d) === 'bad') ? '<span class="tag" style="background:#FBE3DC;color:#B23A17">Check</span>' : dd.length ? '<span class="tag">Set</span>' : '<span class="prog">Add</span>'}</div>`).join('') || '<p class="note">Add who\u2019s going to track IDs and passports.</p>'}<p class="note" style="margin:6px 0 0">Just the type and expiration date. Keep document numbers in a safe place, not here.</p></div>`;
+    const anyDoc = docRows.some(x => x.dd.length);
+    if (!anyDoc && !window.__showDocs) h += `<div class="card soft" style="display:flex;align-items:center;gap:12px;margin-top:18px"><div class="gr" style="flex:1"><b class="f">IDs and passports <small style="font-weight:600;opacity:.6">optional</small></b><small style="display:block;opacity:.75;margin-top:2px">Add each person\u2019s ID or passport expiration date and we\u2019ll warn you if one runs out before a trip.</small></div><button class="btn ghost sm" id="docsopen">Add</button></div>`;
+    else h += `<div class="h"><h2>IDs and documents</h2><button class="btn ghost sm" id="dcs">${t.intl ? 'International' : 'In the US'}</button></div><div class="card soft">${bad.length ? `<p class="note" style="color:#B23A17;font-weight:600;margin:0 0 6px">${bad.length} document${bad.length > 1 ? 's' : ''} expire${bad.length > 1 ? '' : 's'} too soon for this trip${t.intl ? ' (many countries want 6 months left)' : ''}.</p>` : ''}${docRows.map(({ p, dd }) => `<div class="row click" data-doc="${esc(p.key)}"><div class="gr">${esc(p.name)}<small>${dd.length ? dd.map(d => esc(d.kind) + (d.exp ? ' \u00B7 ' + (warn(d) === 'bad' ? 'expires ' + fmt(d.exp, { month: 'short', year: 'numeric' }) : 'good until ' + fmt(d.exp, { month: 'short', year: 'numeric' })) : '')).join(' \u2022 ') : (t.intl ? 'Add passport' : 'Add ID or REAL ID')}</small></div>${dd.some(d => warn(d) === 'bad') ? '<span class="tag" style="background:#FBE3DC;color:#B23A17">Check</span>' : dd.length ? '<span class="tag">Set</span>' : '<span class="prog">Add</span>'}</div>`).join('') || '<p class="note">Add who\u2019s going to track IDs and passports.</p>'}<p class="note" style="margin:6px 0 0">Just the type and expiration date. Keep document numbers in a safe place, not here.</p></div>`;
     // budget + snacks
     const spent = H.list('b.tx').filter(x => x.trip === t.id), tot = spent.reduce((a, x) => a + (+x.amount || 0), 0), bud = +t.budget || 0;
     h += `<div class="h"><h2>Trip budget</h2>${bud ? `<small>${$$(bud)}</small>` : ''}</div><div class="card soft">
@@ -531,6 +533,7 @@
       if (id === 'shm') return shareText(t.name + ' memories', H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date)).map(j => 'Day ' + (diff(t.from, j.date) + 1) + ': ' + j.text).join('\n'));
       if (id === 'goPd') return fillDays(t, false);
       if (id === 'goAsk') return askTrip(t);
+      if (id === 'docsopen') { window.__showDocs = 1; return app.rerender(); }
       if (id === 'dcs') { H.put('t.trips', { id: t.id, intl: !t.intl }); return U.toast(!t.intl ? 'Marked international. Passports need 6 months left.' : 'Marked in the US'); }
       if (id === 'jrs') { const v = m.querySelector('#jri').value.trim(); const jr = H.list('t.journal').find(j => j.trip === t.id && j.date === t0()); if (!v) return; H.put('t.journal', { id: jr && jr.id, trip: t.id, date: t0(), text: v }); return U.toast('Saved to your trip memories'); }
       const tpi = e.target.closest('[data-tpi]'); if (tpi) return planSheet(H.get('t.plan', tpi.dataset.tpi), t);

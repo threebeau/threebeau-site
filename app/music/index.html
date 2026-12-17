@@ -22,7 +22,7 @@ main{padding:14px 16px 110px;max-width:560px;margin:0 auto}
 .kids{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .kids button{border:2.5px solid color-mix(in srgb,var(--ink) 18%,transparent);background:#fff;border-radius:99px;padding:7px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px Fredoka,sans-serif}
 .kids button small{font:600 12px Fredoka;color:var(--mute)}
-.kids button.on{border-color:var(--ink);background:var(--kc);box-shadow:3px 3px 0 var(--ink)}
+.kids button{justify-content:flex-start!important;text-align:left;padding:8px 14px 8px 8px!important}.kids button>span:last-child{line-height:1.15;min-width:0}.kids button>span:last-child br{display:none}.kids button small{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kids button .av{flex:none}.kids button.on{border-color:var(--ink);background:var(--kc);box-shadow:3px 3px 0 var(--ink)}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px Fredoka;background:#fff;border:2px solid var(--ink)}
 .card{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .card h3{margin:0 0 2px;font:700 20px Fredoka,sans-serif}.card .sub{color:var(--mute);font-size:13.5px}
@@ -101,8 +101,8 @@ nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:colu
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Music"><meta name="theme-color" content="#FFF4E2">
 </head><body>
-<header><div class="hd"><svg class="lg" viewBox="0 0 48 40"><circle cx="14" cy="27" r="11" fill="#F2C94C"/><circle cx="34" cy="27" r="11" fill="#7BC6A4"/><circle cx="24" cy="12.5" r="10" fill="#FFF6E5" stroke="#3A2140" stroke-width="2.5"/><path d="M24 7.5v5.5l3.5 2" stroke="#3A2140" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><small>heaps Music</small><b>The Parker House</b></div><span class="streak" id="streak"></span></div>
-<div class="pcap">Tap a plan · Level Up = we build the practice path</div><div class="plan" id="plan"></div></header>
+<header><div class="hd"><img class="lg lgi" src="icon-192.png" alt="" width="40" height="40" style="width:40px;height:40px;border-radius:11px;flex:none"><div><small>heaps Music</small><b>The Parker House</b></div><span class="streak" id="streak"></span></div>
+<div class="pcap">Tap a plan · Level Up = we build the practice path</div><div class="plan" id="plan"></div></header><script>(function(){try{var f=/[?&#]code=/.test(location.search+location.hash)||localStorage.getItem('heaps.v1.sess');if(f){var b=document.querySelector('.hd b');if(b){b.innerHTML='&nbsp;';}}}catch(e){}})();</script>
 <main id="main"></main>
 <nav class="tabs" id="tabs"></nav><div class="toast" id="toast"></div><div class="conf" id="conf"></div>
 <script>

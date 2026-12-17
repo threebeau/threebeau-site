@@ -160,7 +160,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   function lockScreen(app, opts) {
     opts = opts || {};
     if (app.a) { document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b); document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg); }
-    const logo = app.logo || `<div class="lg">${LOGO(app.a, app.b)}<div><b>heaps <i>${esc(app.name)}</i></b></div></div>`;
+    const logo = app.logo || `<div class="lg"><img class="lgi" src="icon-192.png" alt="" width="40" height="40"><div><b>heaps <i>${esc(app.name)}</i></b></div></div>`;
     document.body.innerHTML = `<div class="lock"><div class="top" style="position:static;border:0;padding:0">${logo}</div>
       <h1>Open your family's ${esc(app.name)}</h1><p>Type the family code from your welcome email. Everyone in your house uses the same code.${opts.fresh ? ' Your Home Screen app keeps its own copy, so it needs the code once.' : ''}</p>
       ${codeIn}<button class="btn w a" id="go">Open</button><p class="note" id="er" style="color:#B23A17"></p>
@@ -184,7 +184,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   function codeBanner() { return H.code || H.demo ? '' : `<button class="ncb" id="ncb" type="button"><span aria-hidden="true">\u26A0\uFE0F</span><span><b>Not connected to your family</b><small>Enter your code so everything syncs and stays safe</small></span><span class="ncb-go">Enter code</span></button>`; }
 
   function shell(app) {
-    app.logo = `<div class="lg">${LOGO(app.a, app.b)}<div><span class="fam" id="famname"></span><b>heaps<sup style="font-size:.45em;line-height:0;font-weight:600;margin-left:.04em;vertical-align:1em">&trade;</sup> <i>${esc(app.name)}</i></b></div></div>`;
+    app.logo = `<div class="lg"><img class="lgi" src="icon-192.png" alt="" width="40" height="40"><div><span class="fam" id="famname"></span><b>heaps<sup style="font-size:.45em;line-height:0;font-weight:600;margin-left:.04em;vertical-align:1em">&trade;</sup> <i>${esc(app.name)}</i></b></div></div>`;
     document.documentElement.style.setProperty('--a', app.a); document.documentElement.style.setProperty('--b', app.b);
     document.documentElement.style.setProperty('--ink', app.ink); document.documentElement.style.setProperty('--bg', app.bg);
     document.title = 'heaps ' + app.name;
