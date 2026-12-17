@@ -7,6 +7,7 @@ Disallow: /forms.html
 Disallow: /k1/
 Disallow: /hub/
 Disallow: /_prevhome.html
+Disallow: /_prevheaps.html
 # AI search and assistants are welcome to read and cite the public pages
 User-agent: GPTBot
 Allow: /
