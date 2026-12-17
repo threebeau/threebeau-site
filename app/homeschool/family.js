@@ -184,6 +184,7 @@
     <div class="gtiles">
       <button class="gt big" data-ftab="port" style="--c:#F2C94C">${cover ? `<img data-ph="${E(cover[0])}" alt="">` : ''}<span><b>${E(KID[0].n)}’s portfolio</b><small>${port.length} entries · ${nph} photos</small></span></button>
       ${owns('music', 'm.plan') ? `<button class="gt" data-href="../music/${location.search}" style="--c:#8FB3E8">${icon('music')}<b>Music practice</b><small>Opens heaps Music</small></button>` : ''}
+      <button class="gt wd" data-ftab="prints" style="--c:#8FB3E8">${icon('printer')}<b>Printables</b><small>Every page for the year, by theme</small></button>
       <button class="gt" data-ftab="trips" style="--c:#7BC6A4">${icon('out')}<b>Field trips</b><small>One per theme</small></button>
       <button class="gt" data-ftab="keys" style="--c:#F2C94C">${icon('star')}<b>Parent pages</b><small>Answer keys by subject</small></button>
       <button class="gt" data-ftab="briefs" style="--c:#E8957F">${icon('theme')}<b>Theme briefs</b><small>Background for you</small></button>
@@ -293,12 +294,13 @@
     for (const f of fs_) { try { pf.photos.push(await shrink(f)); } catch (x) { } }
     draw();
   });
-  const V = { today: vToday, week: vWeek, port: vPort, trips: vTrips, keys: vKeys, briefs: vBriefs, work: vWork, year: vYear, prep: vPrep, more: vMore };
+  const vPrints = () => window.HSPrint ? window.HSPrint.view({ H, meta, W, TH, KID, col, dateOf, fmt, parse, cur }) : '<div class="card">Loading printables…</div>';
+  const V = { prints: vPrints, today: vToday, week: vWeek, port: vPort, trips: vTrips, keys: vKeys, briefs: vBriefs, work: vWork, year: vYear, prep: vPrep, more: vMore };
   const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
   function draw() {
     document.getElementById('main').innerHTML = (V[fs.tab] || vToday)();
     if (['port', 'more', 'keys', 'briefs'].includes(fs.tab)) loadThumbs();
-    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === (['port', 'trips', 'keys', 'briefs', 'work'].includes(fs.tab) ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
+    document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === (['port', 'trips', 'keys', 'briefs', 'work', 'prints'].includes(fs.tab) ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
     fsave();
   }
   const step = (n, d, k) => { let i = (n - 1) * 4 + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * 4 - 1, i)); return { n: Math.floor(i / 4) + 1, d: DAYS[i % 4] }; };
@@ -348,7 +350,7 @@
   
   .gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.gt{position:relative;border:2px solid var(--ink);border-radius:18px;background:color-mix(in srgb,var(--c) 30%,#fff);box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;font-family:inherit;overflow:hidden;cursor:pointer}
   .gt svg{width:30px;height:30px;margin-bottom:6px}.gt b{font:700 16px Fredoka}.gt small{font-size:12.5px;opacity:.7}
-  .gt.big{grid-column:span 2;min-height:150px;justify-content:flex-end;background:var(--ink);color:#fff;padding:0}.gt.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gt.big span{position:relative;display:block;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.75))}.gt.big b{font-size:20px;display:block}.gt.big small{opacity:.9;display:block}.gt:last-child:nth-child(even){grid-column:span 2}
+  .gt.wd{grid-column:span 2}.gt.big{grid-column:span 2;min-height:150px;justify-content:flex-end;background:var(--ink);color:#fff;padding:0}.gt.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gt.big span{position:relative;display:block;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.75))}.gt.big b{font-size:20px;display:block}.gt.big small{opacity:.9;display:block}.gt:last-child:nth-child(even){grid-column:span 2}
   .gwk{border-top:8px solid var(--c)}.gwk h3{margin:2px 0 8px}.gst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.gst div{background:color-mix(in srgb,var(--c) 16%,#fff);border-radius:12px;padding:8px 4px}.gst b{display:block;font:700 20px Fredoka}.gst small{font-size:11.5px;opacity:.7}.gsup{font-size:14px;margin:10px 0 0}
   .gd{background:#fff;border:2px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}.gd summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}.gd summary::-webkit-details-marker{display:none}.gd summary svg{width:28px;height:28px;flex:none}.gd summary span{flex:1}.gd summary b{display:block;font:700 16px Fredoka}.gd summary small{font-size:12.5px;opacity:.65}.gd summary:after{content:"+";font:700 22px Fredoka;transition:transform .2s}.gd[open] summary:after{transform:rotate(45deg)}
   .gdb{padding:0 14px 14px;font-size:14.5px}.gdb h4{font:700 15px Fredoka;margin:12px 0 6px}.gdb p{margin:8px 0}.gstd{background:#FAF6EE;border-radius:12px;padding:8px 12px;margin:6px 0}.gstd b{font:700 13.5px Fredoka}.gstd ul{margin:4px 0;padding-left:18px}.gstd li{margin:2px 0}
