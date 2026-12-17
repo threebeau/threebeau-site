@@ -58,7 +58,7 @@ html.hp-on{overflow:hidden}
 .hpl-row>i{flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,#fff);display:grid;place-items:center;font-style:normal;font-size:17px}
 .hpl-row span{flex:1}.hpl-row b{display:block;font:700 14.5px Fredoka,sans-serif}.hpl-row small{display:block;font-size:12.5px;opacity:.65}.hpl-row em{font-style:normal;font:700 12px Fredoka,sans-serif;opacity:.55;white-space:nowrap}
 .hpl-tip{font-size:13px;opacity:.75;margin:2px 2px 12px}`;
-  function addCss() { if (document.getElementById('hsp-css')) return; const s = document.createElement('style'); s.id = 'hsp-css'; s.textContent = css; document.head.appendChild(s); }
+  function addCss() { if (document.getElementById('hsp-css')) return; const s = document.createElement('style'); s.id = 'hsp-css'; s.textContent = css + (window.HSSheets ? window.HSSheets.CSS : ''); document.head.appendChild(s); }
 
   // ---------- data helpers ----------
   const themes = () => C.H.list('h.plan').filter(r => /^t\d+$/.test(r.id)).sort((a, b) => a.num - b.num);
@@ -161,6 +161,8 @@ html.hp-on{overflow:hidden}
       ela: { ic: '✏️', t: 'ELA', d: 'Big idea, practice and daily Fix-Its', pages: () => wsPages(T, 'ela'), hide: !hasWS('ela') },
       spell: { ic: '🔤', t: 'Spelling', d: 'Word list, pretest, game day and test day', pages: () => wsPages(T, 'spell'), hide: !hasWS('spell') },
       kweek: { ic: '🧸', t: `Kindergarten pages · ${kidN(1)}`, d: 'Read It, Write It, Math Fun and Life Skills', pages: () => wsPages(T, 'k'), hide: !hasWS('k') },
+      nmath: { ic: '✨', t: 'Math review · new template', d: 'Generated from the plan: 8 problems, spiral review, answer key', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.mathPages({ pg: (h, x) => pg(T, h, x) }, n, C.meta.id || 'heaps')) : [] },
+      nspell: { ic: '✨', t: 'Spelling · new template', d: 'Generated from each week\u2019s word list, with a word search', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.spellPages({ pg: (h, x) => pg(T, h, x), themeName: T.name }, n, C.W(n).info || {}, C.meta.id || 'heaps')) : [] },
       addons: { ic: '🗺️', t: 'Maps, labs and add-ons', d: (WS('t' + T.num).sets || []).map(x => x.t).join(' · '), pages: () => addonPages(T), hide: !(WS('t' + T.num).sets || []).length },
       guides: { ic: '🗺️', t: `Daily guides · ${kidN(0)}`, d: `${ses.length} lessons, one page each`, pages: () => ses.map(s => guide(T, s)) },
       labs: { ic: '🔬', t: 'Lab reports', d: `${ses.filter(s => s.lab).length} labs`, pages: () => ses.filter(s => s.lab).map(s => lab(T, s)), hide: !ses.some(s => s.lab) },
@@ -210,7 +212,7 @@ html.hp-on{overflow:hidden}
       const P = packs(T), wks = weeksOf(T.num), due = T.printDate ? C.parse(T.printDate) : null;
       h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
         <button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>
-        ${['guides', 'labs', 'addons', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
+        ${['guides', 'labs', 'addons', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys', 'nmath', 'nspell'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
       </div></details>`;
     });
     return h;
