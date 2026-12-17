@@ -1403,9 +1403,21 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="chips">${WAYS.map(w => `<button class="pill" data-way="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       <label class="fld"><input id="wayt" placeholder="Anything else? Like no mushrooms"></label>
       <button class="btn smb w" id="waygo">Make it my way &#10024;</button>${trial()}</div>
+      <div class="card sm" id="rqa"><b class="f">&#10024; Ask about this recipe</b><p class="note" style="margin:4px 0 8px">Stuck mid-cook? Ask anything, like how to cook the rice.</p>
+      <div class="chips" style="margin-bottom:8px">${['How do I know it\u2019s done?', 'Can I make it ahead?', 'What can I swap?'].map(q => `<button class="pill" data-rq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <div class="add" style="margin:0"><input id="rqt" placeholder="Ask a question" autocomplete="off" enterkeyhint="send"><button class="btn smb" id="rqgo">Ask</button></div><div id="rqout"></div></div>
       <button class="btn w a" id="pk" style="margin-bottom:8px">\u{1F5D3} Add to my week</button>
       <div class="grid2"><button class="btn ghost" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
       s.querySelector('#pk').onclick = () => { close(); planPick(r.id); };
+      const rqAsk = async q => { q = String(q || '').trim(); if (!q) return s.querySelector('#rqt').focus(); const out = s.querySelector('#rqout');
+        const text = 'Question about this recipe, answer it directly in plain cooking terms for someone at the stove (short steps, times, temps, how to tell it\u2019s done). Do not plan meals or change lists. Recipe: ' + r.name + (r.serves ? ' (serves ' + r.serves + ')' : '') + '. Ingredients: ' + (r.ingredients || []).map(g => g.t || g).join('; ') + '. Steps: ' + (r.steps || []).join(' ') + ' QUESTION: ' + q;
+        let res; try { res = await HSmart.run('ask_kitchen', { text, context: { today: U.iso(U.today()), recipe: r.name } }, 'Thinking\u2026'); } catch (e) { return; }
+        const x = res.result || {}, notes = (Array.isArray(x.actions) ? x.actions : []).filter(a => a && a.type === 'note' && a.text).map(a => String(a.text));
+        const ans = [x.reply].concat(notes).filter(Boolean).join('\n\n') || 'I couldn\u2019t answer that one. Try asking it a different way.';
+        out.insertAdjacentHTML('afterbegin', `<div class="bt" style="margin-top:10px"><b>${esc(q)}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(ans)}</div></div>`); s.querySelector('#rqt').value = ''; };
+      s.querySelector('#rqgo').onclick = () => rqAsk(s.querySelector('#rqt').value);
+      s.querySelector('#rqt').onkeydown = e => { if (e.key === 'Enter') rqAsk(e.target.value); };
+      s.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => rqAsk(b.dataset.rq));
       s.querySelectorAll('[data-vw]').forEach(b => b.onclick = async () => {
         const id = b.dataset.vw; HJoy.tick(b);
         if (!id || (r.versions || {})[id]) { close(); return recipeSheet(rec(r.id), id); }
