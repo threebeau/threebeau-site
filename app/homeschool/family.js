@@ -29,7 +29,13 @@
   const light = c => { const v = parseInt(c.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) > 160; };
   const key = (n, d, k, who) => n + d + '_' + who + '_' + k;
   const isDone = (n, d, k, who) => { const r = H.get('h.done', key(n, d, k, who)); return !!(r && r.v); };
-  const itemsFor = (n, d, who) => { const day = W(n).days[d] || {}; if (who === 'her') return day.her || []; const kid = day.kid || []; return who === 'two' ? kid.filter(x => x.two) : kid.filter(x => !x.two); };
+  const baseFor = (n, d, who) => { const day = W(n).days[d] || {}; if (who === 'her') return day.her || []; const kid = day.kid || []; return who === 'two' ? kid.filter(x => x.two) : kid.filter(x => !x.two); };
+  // family edits to the week (h.mov 'w<n>': {who: {k: {Mon:1, Tue:0}}}): 0 removes an activity from a day, 1 adds it
+  const OV = (n, who) => ((H.get('h.mov', 'w' + n) || {})[who]) || {};
+  const srcItem = (n, who, k) => { for (const d of DAYS) { const x = baseFor(n, d, who).find(y => y.k === k); if (x) return x; } return null; };
+  const itemsFor = (n, d, who) => { const ov = OV(n, who), out = baseFor(n, d, who).filter(x => !(ov[x.k] && ov[x.k][d] === 0)); Object.keys(ov).forEach(k => { if (ov[k][d] === 1 && !out.some(x => x.k === k)) { const x = srcItem(n, who, k); if (x) { const c = Object.assign({}, x); delete c.t; out.push(c); } } }); return out; };
+  function setDay(n, who, k, d, on) { const R = H.get('h.mov', 'w' + n) || { id: 'w' + n }; const o = JSON.parse(JSON.stringify(R)); o.id = 'w' + n; o[who] = o[who] || {}; o[who][k] = o[who][k] || {}; const inBase = baseFor(n, d, who).some(x => x.k === k); if (on === inBase) delete o[who][k][d]; else o[who][k][d] = on ? 1 : 0; if (!Object.keys(o[who][k]).length) delete o[who][k]; H.put('h.mov', o); }
+  let wEdit = false;
   const ratio = (n, d) => { let a = 0, b = 0; ['her', 'kid', 'two'].forEach(w => itemsFor(n, d, w).forEach(x => { if (x.nock) return; b++; if (isDone(n, d, x.k, w)) a++; })); return b ? a / b : 0; };
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const cur = find(now);
@@ -68,10 +74,13 @@
   }
   function vWeek() {
     const n = fs.n, who = fs.kid, K = KID.find(k => k.id === who);
-    const ks = []; const lab = {}; DAYS.forEach(d => itemsFor(n, d, who).forEach(x => { if (x.nock) return; if (!ks.includes(x.k)) { ks.push(x.k); lab[x.k] = x.l.split(' · ')[0]; } }));
+    const ks = []; const lab = {}; DAYS.forEach(d => (wEdit ? baseFor : itemsFor)(n, d, who).concat(itemsFor(n, d, who)).forEach(x => { if (x.nock) return; if (!ks.includes(x.k)) { ks.push(x.k); lab[x.k] = x.l.split(' · ')[0]; } }));
+    const moved = Object.keys(OV(n, who)).length;
     let h = `<div class="day"><div><h2>Week ${n}</h2><small>${fmt(dateOf(n, 'Mon'), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, 'Thu'), { month: 'short', day: 'numeric' })} · ${E(TH(W(n).info.theme).name || '')}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''}>‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''}>›</button></div></div>`;
     h += `<div class="kids k3">${KID.map(k => `<button data-kid="${k.id}" class="${k.id === who ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span>${E(k.n)}</button>`).join('')}</div>`;
-    h += `<div class="card"><table class="fwk"><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr>${ks.map(k => `<tr><td><b>${E(lab[k])}</b></td>${DAYS.map(d => { const it = itemsFor(n, d, who).find(x => x.k === k); if (!it) return '<td></td>'; const on = isDone(n, d, k, who); return `<td><span class="ck${on ? ' on' : ''}" data-fwk="${d}|${E(k)}" style="--k:${K.c}"></span></td>`; }).join('')}</tr>`).join('')}</table></div>`;
+    h += `<div class="wed${wEdit ? ' on' : ''}"><button data-wedit="1">${wEdit ? 'Done editing' : 'Edit days'}</button>${moved && !wEdit ? `<small>${E(K.n)}’s week has changes</small>` : ''}${wEdit && moved ? `<button class="wrs" data-wreset="1">Undo all changes</button>` : ''}</div>`;
+    if (wEdit) h += `<p class="note" style="margin:0 2px 10px">Tap a day to add or remove that activity for ${E(K.n)}. Moving sewing to Thursday? Tap Tue to take it off, then Thu to add it.</p>`;
+    h += `<div class="card"><table class="fwk${wEdit ? ' ed' : ''}"><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr>${ks.map(k => `<tr><td><b>${E(lab[k])}</b></td>${DAYS.map(d => { const it = itemsFor(n, d, who).find(x => x.k === k); if (wEdit) return `<td><span class="wc${it ? ' in' : ''}" data-wcell="${d}|${E(k)}" style="--k:${K.c}">${it ? '✓' : '+'}</span></td>`; if (!it) return '<td></td>'; const on = isDone(n, d, k, who); return `<td><span class="ck${on ? ' on' : ''}" data-fwk="${d}|${E(k)}" style="--k:${K.c}"></span></td>`; }).join('')}</tr>`).join('')}</table></div>`;
     return h;
   }
   function vYear() {
@@ -295,12 +304,15 @@
   const step = (n, d, k) => { let i = (n - 1) * 4 + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * 4 - 1, i)); return { n: Math.floor(i / 4) + 1, d: DAYS[i % 4] }; };
   // take over clicks before the demo's handler
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
+    const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-wedit],[data-wcell],[data-wreset],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
     e.stopImmediatePropagation();
     const ds = t.dataset;
     if (ds.ftab || ds.tab) { fs.tab = ds.ftab || ds.tab; draw(); scrollTo({ top: 0 }); return; }
     if (ds.kid) { fs.kid = ds.kid; draw(); return; }
     if (ds.fck) { const k = key(fs.n, fs.d, ds.fck, fs.kid), on = isDone(fs.n, fs.d, ds.fck, fs.kid); H.put('h.done', { id: k, v: !on, at: Date.now() }); draw(); if (!on) toast('Nice! One more done.'); return; }
+    if (ds.wedit) { wEdit = !wEdit; draw(); return; }
+    if (ds.wcell) { const [d, kk] = ds.wcell.split('|'), on = itemsFor(fs.n, d, fs.kid).some(x => x.k === kk); setDay(fs.n, fs.kid, kk, d, !on); draw(); return; }
+    if (ds.wreset) { const R = H.get('h.mov', 'w' + fs.n); if (R) { const o = JSON.parse(JSON.stringify(R)); delete o[fs.kid]; H.put('h.mov', o); } draw(); return; }
     if (ds.fwk) { const [d, kk] = ds.fwk.split('|'), on = isDone(fs.n, d, kk, fs.kid); H.put('h.done', { id: key(fs.n, d, kk, fs.kid), v: !on, at: Date.now() }); draw(); return; }
     if (ds.fd) { const v = +ds.fd; if (!v) { fs.n = cur.n; fs.d = cur.d; } else Object.assign(fs, step(fs.n, fs.d, v)); draw(); return; }
     if (ds.fw) { fs.n = Math.max(1, Math.min(meta.weeks.length, fs.n + +ds.fw)); draw(); return; }
@@ -314,7 +326,7 @@
   st2.textContent = `.fnav{display:flex;gap:6px}.fnav button{min-width:40px;height:38px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 15px Fredoka;padding:0 10px}.fnav button:disabled{opacity:.3}
   .kids.k3{grid-template-columns:repeat(3,1fr)}.fth{border-top:8px solid var(--c)}.hero.lt .hpn{color:var(--ink)}.fth h3{margin:2px 0 4px}.fbig{font-style:italic;opacity:.8;margin:0 0 6px}.fth details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.fth summary{font:700 14.5px Fredoka;cursor:pointer}.fth ol{padding-left:20px}
   .row.nock{cursor:default;opacity:.85}.row .tx p{margin:2px 0 0;font-size:14px}.note{font-size:13px;opacity:.7}
-  .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}
+  .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}.wed{display:flex;align-items:center;gap:10px;margin:0 2px 10px;flex-wrap:wrap}.wed button{font:700 14px Fredoka;border:2px solid var(--ink,#1d1b2e);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}.wed.on button[data-wedit]{background:var(--ink,#1d1b2e);color:#fff}.wed .wrs{border-color:#ccc;color:#8a8696}.wed small{color:var(--mute)}.fwk .wc{width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;cursor:pointer;border:2px dashed #c9c4d4;color:#b4aec2;font:700 15px Fredoka}.fwk .wc.in{border:2px solid var(--k);background:var(--k);color:#fff}
   .rib{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px}.rw{display:grid;gap:3px}.rc{width:14px;height:14px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--c) 18%,#fff)}.rc.part{background:color-mix(in srgb,var(--c) 55%,#fff)}.rc.full{background:var(--c)}.rc.now{outline:2px solid var(--ink);outline-offset:1px}
   .hub button[data-href]{cursor:pointer}
 
