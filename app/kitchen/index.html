@@ -897,6 +897,22 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
             const was = { id: ml.id, date: ml.date, slot: ml.slot }; H.put('k.meals', { id: ml.id, date: a.to_date }); undo.push(() => H.put('k.meals', was));
             done.push(`Moved ${(ml.recipe && rec(ml.recipe) ? rec(ml.recipe).name : ml.text || 'a meal')} to ${dn(a.to_date)}`); break;
           }
+          case 'add_prep': {
+            const td = String(a.date || ''), tx = String(a.task || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !tx) break;
+            const item = { time: String(a.time || '').slice(0, 12), task: tx.slice(0, 160) }; const rr = a.recipe_id && rec(a.recipe_id); if (rr) { item.r = rr.id; item.recipe = rr.name; }
+            const tgt = H.list('k.days').find(x => x.date === td && /prep|bak/i.test(x.title || '')) || H.list('k.days').find(x => x.date === td);
+            if (tgt) { const was = (tgt.timeline || []).slice(); H.put('k.days', { id: tgt.id, timeline: was.concat([item]) }); undo.push(() => H.put('k.days', { id: tgt.id, timeline: was })); }
+            else { const nw = H.put('k.days', { date: td, title: 'Prep and baking', timeline: [item], done: [] }); if (nw && nw.id) made('k.days', nw); }
+            done.push(`Added \u201C${item.task}\u201D to ${U.pd(td).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} prep`); break;
+          }
+          case 'remove_prep': {
+            const fd = String(a.date || ''), q = String(a.task || '').toLowerCase().trim(); if (!q) break;
+            const pl = H.list('k.days').find(c => (!fd || c.date === fd) && (c.timeline || []).some(x => String(x.task || '').toLowerCase().includes(q))); if (!pl) break;
+            const j = pl.timeline.findIndex(x => String(x.task || '').toLowerCase().includes(q)), keep = { tl: pl.timeline.slice(), dn: (pl.done || []).slice() };
+            const tl = pl.timeline.slice(), it = tl.splice(j, 1)[0], dn = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k);
+            H.put('k.days', { id: pl.id, timeline: tl, done: dn }); undo.push(() => H.put('k.days', { id: pl.id, timeline: keep.tl, done: keep.dn }));
+            done.push(`Removed \u201C${it.task}\u201D from ${U.pd(pl.date).toLocaleDateString('en-US', { weekday: 'long' })} prep`); break;
+          }
           case 'move_prep': {
             const fd = String(a.from_date || ''), td = String(a.to_date || ''), q = String(a.task || '').toLowerCase().trim();
             if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !q) break;
