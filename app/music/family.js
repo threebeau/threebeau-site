@@ -80,6 +80,23 @@
     }
     return pg.join('');
   }
+  function prCards(n, who) {
+    const wk = `Week ${n} &middot; ${fmt(dateOf(n, 'Mon'), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, 'Thu'), { month: 'short', day: 'numeric' })}`, pg = [];
+    const top = (nmx, col, title) => `<div class="pp-band"><span class="pp-logo"><i style="background:${col}"></i>heaps Music</span><span>${wk}</span></div><div class="pp-top"><h1>${title}</h1><span class="pp-chip" style="background:${col}">${E(nmx)}</span></div>`;
+    const card = (lbl, ttl, L) => `<div class="pp-box" style="margin-bottom:10px"><b>${E(lbl)} &middot; ${E(String(ttl || '').replace('★ ', ''))}</b>${L ? `<p style="margin:4px 0 6px">${E(L[0])}</p><ol style="margin:0 0 6px;padding-left:18px">${L[1].map(x => `<li>${E(x)}</li>`).join('')}</ol><p style="margin:0"><b>Done when:</b> ${E(L[2])}</p>${L[3] ? `<p style="margin:4px 0 0;font-style:italic">${E(L[3])}</p>` : ''}` : ''}</div>`;
+    if (who !== 'his') { const h = HER(n); pg.push(`<section class="pp">${top(her, '#7BC6A4', 'This week&rsquo;s lessons')}${card('Piano', h[1], lesFor(n, 'her', 'piano'))}${card('Guitar', h[4], lesFor(n, 'her', 'guitar'))}</section>`); }
+    if (who !== 'her') { const k = HIS(n); pg.push(`<section class="pp pp-kid">${top(his, '#FFC4B5', 'This week&rsquo;s lessons')}${card('Mon · Piano', k[1], lesFor(n, 'his', 'piano'))}${card('Tue · Drums', k[2], lesFor(n, 'his', 'drums'))}${card('Wed · Guitar', k[3], lesFor(n, 'his', 'guitar'))}${card('Thu · His pick', 'Mini concert', lesFor(n, 'his', 'pick'))}</section>`); }
+    return pg.join('');
+  }
+  function prRange(a, b, kind) {
+    let o = document.getElementById('prt'); if (!o) { o = document.createElement('div'); o.id = 'prt'; document.body.appendChild(o); }
+    let pages = ''; for (let n = a; n <= b; n++) pages += kind === 'cards' ? prCards(n, 'both') : prPages(n, 'both');
+    o.innerHTML = `<div class="pp-bar"><button class="btn" id="ppGo">${icon('print', 'i18')} Print</button><button class="btn alt" id="ppX">Close</button></div><div class="pp-wrap">${pages}</div>`;
+    o.hidden = false; document.documentElement.classList.add('pp-on');
+    o.querySelector('#ppGo').onclick = () => window.print();
+    o.querySelector('#ppX').onclick = () => { o.hidden = true; document.documentElement.classList.remove('pp-on'); };
+  }
+  const libCard = () => `<div class="card"><h3>${icon('print', 'i18')} Printables for the year</h3><p class="sub" style="margin:0 0 8px">Every chart and lesson card, built from your plan.</p>${[['This week&rsquo;s lesson cards', 'What each lesson is, the steps and &ldquo;done when&rdquo;', cur.n + '|' + cur.n + '|cards', '2 pages'], ['Next 4 weeks of practice charts', 'Charts for the music stand, both kids', cur.n + '|' + Math.min(NW, cur.n + 3) + '|charts', (Math.min(NW, cur.n + 3) - cur.n + 1) * 2 + ' pages'], ['The whole year: practice charts', NW + ' weeks, both kids', '1|' + NW + '|charts', NW * 2 + ' pages'], ['The whole year: lesson cards', NW + ' weeks, both kids', '1|' + NW + '|cards', NW * 2 + ' pages']].map(([t, d, v, c]) => `<div class="li2" data-mprange="${v}" style="cursor:pointer"><span class="ri" style="--c:#F2C94C">${icon('print')}</span><div class="tx"><b>${t}</b><small>${d}</small></div><small style="white-space:nowrap;opacity:.6">${c} ›</small></div>`).join('')}</div>`;
   function prOpen(n, who) {
     let o = document.getElementById('prt'); if (!o) { o = document.createElement('div'); o.id = 'prt'; document.body.appendChild(o); }
     o.innerHTML = `<div class="pp-bar"><button class="btn" id="ppGo">${icon('print', 'i18')} Print</button><button class="btn alt" id="ppX">Close</button></div><div class="pp-wrap">${prPages(n, who)}</div>`;
@@ -111,11 +128,12 @@
   };
   window.vGrown = function () {
     let mins = 0, days = 0; for (let n = 1; n <= NW; n++) for (const d of DAYS) { let any = false; ['her', 'his'].forEach(w => blocks(n, d, w).forEach(b => { if (done(n, d, w, b.k)) { mins += +(b.t.match(/(\d+) min/) || [0, 0])[1]; any = true; } })); if (any) days++; }
-    return `<div class="day"><div><h2>Grown-ups</h2><small>Your practice at a glance</small></div></div><div class="card"><div class="stats"><div><b>${mins}</b><small>minutes checked off</small></div><div><b>${days}</b><small>practice days</small></div><div><b>${cur.n}</b><small>week of ${NW}</small></div></div></div><div class="card"><h3>${E(her)}’s schedule</h3><p class="sub" style="margin:0">Mon and Wed: piano 30, guitar 15. Tue and Thu: guitar 30, piano 15.</p></div><div class="card"><h3>${E(his)}’s schedule</h3><p class="sub" style="margin:0">10 minutes: Mon piano, Tue drums, Wed guitar, Thu he picks.</p></div><div class="card"><button class="go" data-mhref="../homeschool/${location.search}" style="width:100%">Open the school day</button></div>` + prCard(cur.n);
+    return `<div class="day"><div><h2>Grown-ups</h2><small>Your practice at a glance</small></div></div><div class="card"><div class="stats"><div><b>${mins}</b><small>minutes checked off</small></div><div><b>${days}</b><small>practice days</small></div><div><b>${cur.n}</b><small>week of ${NW}</small></div></div></div><div class="card"><h3>${E(her)}’s schedule</h3><p class="sub" style="margin:0">Mon and Wed: piano 30, guitar 15. Tue and Thu: guitar 30, piano 15.</p></div><div class="card"><h3>${E(his)}’s schedule</h3><p class="sub" style="margin:0">10 minutes: Mon piano, Tue drums, Wed guitar, Thu he picks.</p></div><div class="card"><button class="go" data-mhref="../homeschool/${location.search}" style="width:100%">Open the school day</button></div>` + libCard() + prCard(cur.n);
   };
   const step = k => { let i = (fs.n - 1) * 4 + DAYS.indexOf(fs.d) + k; i = Math.max(0, Math.min(NW * 4 - 1, i)); fs.n = Math.floor(i / 4) + 1; fs.d = DAYS[i % 4]; };
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-mck],[data-md],[data-mw],[data-mhref],[data-mprint]'); if (!t) return; e.stopImmediatePropagation(); const d = t.dataset;
+    const t = e.target.closest('[data-mck],[data-md],[data-mw],[data-mhref],[data-mprint],[data-mprange]'); if (!t) return; e.stopImmediatePropagation(); const d = t.dataset;
+    if (d.mprange) { const [a, b, k] = d.mprange.split('|'); prRange(+a, +b, k); return; }
     if (d.mck) { const k = id(fs.n, fs.d, st.kid, d.mck), on = done(fs.n, fs.d, st.kid, d.mck); H.put('m.done', { id: k, v: !on, at: Date.now() }); render(); if (!on) { const all = blocks(fs.n, fs.d, st.kid).every(b => done(fs.n, fs.d, st.kid, b.k)); toast(all ? 'Practice done!' : 'Nice. On to the next one.'); if (all) confetti(); } return; }
     if (d.md) { if (+d.md === 0) { fs.n = cur.n; fs.d = cur.d; } else step(+d.md); render(); return; }
     if (d.mw) { fs.n = Math.max(1, Math.min(NW, fs.n + +d.mw)); render(); return; }
