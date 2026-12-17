@@ -154,9 +154,10 @@ html.hp-on{overflow:hidden}
   function packs(T) {
     const ses = T.sessions || [];
     const hasWS = sub => weeksOf(T.num).some(n => (WS('w' + n)[sub] || []).length);
-    const weekly = () => weeksOf(T.num).flatMap(n => { const w = WS('w' + n); return ['math', 'ela', 'spell'].flatMap(k => (w[k] || []).map(id => imgPg(id, k + ' week ' + n))); });
+    const weekly = () => weeksOf(T.num).flatMap(n => { const w = WS('w' + n); return ['concept', 'math', 'mixed', 'ela', 'spell'].flatMap(k => (w[k] || []).map(id => imgPg(id, k + ' week ' + n))); });
     const P = {
-      binder: { ic: '📚', t: 'Whole theme binder', d: 'Overview, daily guides, labs, add-ons, final project, then each week\u2019s math, ELA, spelling and kindergarten pages', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), addonPages(T), [finalPg(T)], weekly(), wsPages(T, 'k'), kcardsPages(T)).filter(Boolean) },
+      binder: { ic: '📚', t: 'Whole theme binder', d: 'Overview, daily guides, labs, add-ons, final project, then each week\u2019s math concept sheet, math review, ELA, spelling and kindergarten pages', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), addonPages(T), [finalPg(T)], weekly(), wsPages(T, 'k'), kcardsPages(T)).filter(Boolean) },
+      concept: { ic: '📐', t: 'Math concept sheets', d: 'Big idea, tools and practice, one concept a week' + (hasWS('mixed') ? ', plus the unit review' : ''), pages: () => weeksOf(T.num).flatMap(n => ['concept', 'mixed'].flatMap(k => (WS('w' + n)[k] || []).map(id => imgPg(id, k + ' week ' + n)))), hide: !hasWS('concept') },
       math: { ic: '➗', t: 'Math review sheets', d: 'Wednesday and Thursday review, every week', pages: () => wsPages(T, 'math'), hide: !hasWS('math') },
       ela: { ic: '✏️', t: 'ELA', d: 'Big idea, practice and daily Fix-Its', pages: () => wsPages(T, 'ela'), hide: !hasWS('ela') },
       spell: { ic: '🔤', t: 'Spelling', d: 'Word list, pretest, game day and test day', pages: () => wsPages(T, 'spell'), hide: !hasWS('spell') },
@@ -212,7 +213,7 @@ html.hp-on{overflow:hidden}
       const P = packs(T), wks = weeksOf(T.num), due = T.printDate ? C.parse(T.printDate) : null;
       h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
         <button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>
-        ${['guides', 'labs', 'addons', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys', 'nmath', 'nspell'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
+        ${['guides', 'labs', 'addons', 'concept', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys', 'nmath', 'nspell'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
       </div></details>`;
     });
     return h;
