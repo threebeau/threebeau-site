@@ -34,7 +34,7 @@
 .hp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
 .hp-ses{border:1.6px solid #2B2640;border-radius:11px;padding:7px 10px;position:relative}.hp-ses small{font:700 7.4pt Fredoka,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ct,var(--c))}.hp-ses b{display:block;font:700 10pt/1.15 Fredoka,sans-serif;margin:1px 22px 2px 0}.hp-ses span{font-size:8.6pt;color:#5d566b;display:block;line-height:1.3}.hp-ses i{position:absolute;right:8px;top:8px;width:15px;height:15px;border:2px solid #2B2640;border-radius:4px}
 .hp-big{background:var(--c);color:var(--ci,#fff);border-radius:16px;padding:14px 18px;margin-top:10px}.hp-big small{font:700 8pt Fredoka,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.hp-big p{font:600 14pt/1.3 Fredoka,sans-serif;margin:4px 0 0}
-.hp-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:9pt}.hp-table th{background:var(--cs);font:700 8.4pt Fredoka,sans-serif;text-align:left;padding:5px 7px;border:1.4px solid #2B2640}.hp-table td{border:1.4px solid #2B2640;height:30px;padding:3px 7px}
+.hp-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:9pt}.hp-table th{background:var(--cs);font:700 8.4pt Fredoka,sans-serif;text-align:left;padding:5px 7px;border:1.4px solid #2B2640}.hp-table td{border:1.4px solid #2B2640;height:30px;padding:3px 7px}.hp-tight td{height:auto;padding:4px 7px}
 .hp-kc{height:4.85in;border:2.4px solid #2B2640;border-radius:20px;padding:16px 20px;position:relative;margin-bottom:.18in;display:flex;flex-direction:column}
 .hp-kc .hp-eb{font-size:9pt}.hp-kc h1{font-size:22pt}.hp-kc p{font:600 14pt/1.35 Fredoka,sans-serif;margin:4px 0 8px}
 .hp-kc .hp-draw{flex:1;border:2px dashed #B9B3C6;border-radius:14px;position:relative}.hp-kc .hp-draw small{position:absolute;left:12px;top:8px;font:700 9pt Fredoka,sans-serif;color:#9A94A8}
@@ -129,10 +129,10 @@ html.hp-on{overflow:hidden}
       ${T.big ? `<div class="hp-big"><small>The big question</small><p>${esc(T.big)}</p></div>` : ''}
       <div class="hp-br" style="margin-top:10px"><h2><i>1</i>The story in a nutshell</h2>${(B.story || []).map(x => `<p>${esc(x)}</p>`).join('')}
       <h2><i>2</i>Five things worth knowing</h2><ul>${(B.know || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <h2><i>3</i>Words they'll meet</h2><p>${(B.words || []).map(w => `<b>${esc(w[0])}</b>: ${esc(w[1])}`).join(' · ')}</p></div>`, 'Parent brief 1');
-    const p2 = pg(T, `<div class="hp-br"><h2 style="margin-top:4px"><i>4</i>Lesson by lesson</h2><table class="hp-table" style="font-size:8.6pt"><tr><th style="width:.9in">When</th><th>Lesson</th><th>Your job</th></tr>${ses.map(s => `<tr><td>Wk ${s.w} ${esc(s.d)}</td><td><b>${esc(s.title)}</b>${s.lab ? ' · lab' : ''}</td><td>${esc(s.supplies ? 'Set out: ' + s.supplies : 'Nothing to prep')}</td></tr>`).join('')}</table>
-      <h2><i>5</i>Talk about it at dinner</h2><ul>${(B.talk || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <h2><i>6</i>Handle with care</h2>${(B.care || []).map(x => `<p>${esc(x)}</p>`).join('')}
+      <h2><i>3</i>Words they'll meet</h2><p>${(B.words || []).map(w => `<b>${esc(w[0])}</b>: ${esc(w[1])}`).join(' · ')}</p>
+      <h2><i>4</i>Talk about it at dinner</h2><ul>${(B.talk || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <h2><i>5</i>Handle with care</h2>${(B.care || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>`, 'Parent brief 1');
+    const p2 = pg(T, `<div class="hp-br"><h2 style="margin-top:4px"><i>6</i>Lesson by lesson</h2><table class="hp-table hp-tight" style="font-size:8.4pt"><tr><th style="width:.9in">When</th><th>Lesson</th><th>Your job</th></tr>${ses.map(s => `<tr><td>Wk ${s.w} ${esc(s.d)}</td><td><b>${esc(s.title)}</b>${s.lab ? ' · lab' : ''}</td><td>${esc(s.supplies ? 'Set out: ' + s.supplies : 'Nothing to prep')}</td></tr>`).join('')}</table>
       <h2><i>7</i>Go further</h2><ul>${(B.more || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${(sup.buy || []).length ? `<div class="hp-box hp-soft"><h3>Shopping list${sup.when ? ' · buy by ' + dshort(C.parse(sup.when)) : ''}</h3>${sup.buy.map(esc).join(' · ')}</div>` : ''}
       ${T.trip && T.trip[0] ? `<div class="hp-box"><h3>Field trip: ${esc(T.trip[0])}</h3>${esc(T.trip.slice(1).filter(Boolean).join(' · '))}</div>` : ''}</div>`, 'Parent brief 2');
