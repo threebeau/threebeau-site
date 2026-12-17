@@ -27,7 +27,7 @@ Based in Bend, Oregon, serving Bend, Redmond, Sisters, Prineville, La Pine, Cent
 ## heaps: apps for home
 
 - [heaps](https://threebeau.com/heaps): simple apps built around one family and saved to their home screen. Planner apps are $54 each, one time ($39 for each added app on the same family code). Families share one private family code across apps.
-- [heaps Kitchen](https://threebeau.com/heaps-kitchen): meal planning, recipes and grocery lists sorted by store. Kitchen Level Up $79 or $149.
+- [heaps Kitchen](https://threebeau.com/heaps-kitchen): meal planning, recipes and grocery lists sorted by store. Kitchen Level Up $79 (12 weeks) or $149 (36 weeks).
 - [heaps Homeschool](https://threebeau.com/heaps-homeschool): plans each kid's day, week and year and keeps a portfolio. Homeschool Level Up builds a full custom school year: $179, $299 or $399.
 - [heaps Music](https://threebeau.com/heaps-music): practice tracking for kids. Music Level Up weekly practice plans: $79, $129 or $179.
 - [heaps Budget](https://threebeau.com/heaps-budget), [heaps Trips](https://threebeau.com/heaps-trips), [heaps Campfire Crew](https://threebeau.com/heaps-camp), [heaps Baby](https://threebeau.com/heaps-baby).
