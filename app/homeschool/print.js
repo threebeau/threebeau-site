@@ -21,7 +21,7 @@
 .hp-pg h3{font:700 10.5pt Fredoka,sans-serif;margin:0 0 4px}
 .hp-sub{color:#5d566b;max-width:4.9in}
 .hp-nm{border:2px solid #2B2640;border-radius:12px;padding:7px 11px;font-size:8.6pt;width:2.15in;flex:none}.hp-nm div{display:flex;gap:6px;margin:4px 0;align-items:flex-end}.hp-nm b{font:700 7.4pt Fredoka,sans-serif;letter-spacing:.12em;width:36px}.hp-nm span{flex:1;border-bottom:1px solid #999;height:13px}
-.hp-box{border:1.8px solid #2B2640;border-radius:12px;padding:9px 12px;margin-top:8px}.hp-soft{background:var(--cs);border:0}
+.hsi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:3px}.hp-box{border:1.8px solid #2B2640;border-radius:12px;padding:9px 12px;margin-top:8px}.hp-soft{background:var(--cs);border:0}
 .hp-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}.hp-chips span{background:var(--cs);border-radius:99px;padding:2px 9px;font:600 8.2pt Fredoka,sans-serif}
 .hp-steps{list-style:none;padding:0;margin:4px 0 0}.hp-steps li{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
 .hp-steps li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--ci,#fff);display:grid;place-items:center;font:700 9.5pt Fredoka,sans-serif}
@@ -55,7 +55,7 @@ html.hp-on{overflow:hidden}
 .hpl-b{padding:0 12px 12px}.hpl-all{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--c);color:#fff;border-radius:14px;padding:12px 14px;font:700 15px Fredoka,sans-serif;cursor:pointer;text-align:left;margin-bottom:8px}
 .hpl-all span{flex:1}.hpl-all small{font:600 12.5px 'Hanken Grotesk',sans-serif;opacity:.9}
 .hpl-row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid #EEE8F2;background:none;padding:10px 2px;text-align:left;cursor:pointer;color:inherit}
-.hpl-row>i{flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,#fff);display:grid;place-items:center;font-style:normal;font-size:17px}
+.hpl-row>i{flex:none;width:38px;height:38px;border-radius:11px;background:color-mix(in srgb,var(--c) 16%,#fff);color:color-mix(in srgb,var(--c) 55%,#2B2640);display:grid;place-items:center;font-style:normal;font-size:17px}.hpl-row>i .hsi,.hpl-th>summary>i .hsi{width:21px;height:21px;margin:0}.hpl-all .hsi{width:20px;height:20px;margin-right:4px;vertical-align:-4px}
 .hpl-row span{flex:1}.hpl-row b{display:block;font:700 14.5px Fredoka,sans-serif}.hpl-row small{display:block;font-size:12.5px;opacity:.65}.hpl-row em{font-style:normal;font:700 12px Fredoka,sans-serif;opacity:.55;white-space:nowrap}
 .hpl-tip{font-size:13px;opacity:.75;margin:2px 2px 12px}`;
   function addCss() { if (document.getElementById('hsp-css')) return; const s = document.createElement('style'); s.id = 'hsp-css'; s.textContent = css + (window.HSSheets ? window.HSSheets.CSS : ''); document.head.appendChild(s); }
@@ -88,8 +88,8 @@ html.hp-on{overflow:hidden}
   function guide(T, s) {
     const dt = sesDate(T.num, s), subj = String(s.subj || '').split(/,\s*/).filter(Boolean);
     return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · Week ${s.w} · ${DN[s.d] || s.d}${dt ? ' · ' + dshort(dt) : ''}</div><h1>${esc(s.title)}</h1>${subj.length ? `<div class="hp-chips">${subj.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>${nameBox()}</div>
-      <div class="hp-two" style="margin-top:8px"><div class="hp-box hp-soft" style="margin:0"><h3>📖 Read</h3>${esc(s.reading || s.read || 'No new reading today.')}</div><div class="hp-box hp-soft" style="margin:0"><h3>🧰 Gather</h3>${esc(s.supplies || 'Just your binder and a pencil.')}</div></div>
-      ${s.make ? `<div class="hp-box" style="margin-top:8px"><h3>🎯 Today you'll make</h3>${esc(s.make)}</div>` : ''}
+      <div class="hp-two" style="margin-top:8px"><div class="hp-box hp-soft" style="margin:0"><h3>${window.HSIco('read')} Read</h3>${esc(s.reading || s.read || 'No new reading today.')}</div><div class="hp-box hp-soft" style="margin:0"><h3>${window.HSIco('toolbox')} Gather</h3>${esc(s.supplies || 'Just your binder and a pencil.')}</div></div>
+      ${s.make ? `<div class="hp-box" style="margin-top:8px"><h3>${window.HSIco('target')} Today you'll make</h3>${esc(s.make)}</div>` : ''}
       ${s.safety ? `<div class="hp-warn"><b>Safety first:</b> ${esc(s.safety)}</div>` : ''}
       <h2><i>✓</i>Your steps</h2>
       <ol class="hp-steps">${(s.steps || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span><i></i></li>`).join('')}</ol>
@@ -100,11 +100,11 @@ html.hp-on{overflow:hidden}
   function lab(T, s) {
     const dt = sesDate(T.num, s);
     return pg(T, `<div class="hp-top"><div><div class="hp-eb">Lab report · Week ${s.w} · ${DN[s.d] || s.d}${dt ? ' · ' + dshort(dt) : ''}</div><h1>${esc(s.title)}</h1><div class="hp-sub">Scientists write down what they expect before they test, then compare.</div></div>${nameBox()}</div>
-      <div class="hp-box"><h3>❓ Question: what are we trying to find out?</h3>${lines(2)}</div>
-      <div class="hp-box"><h3>💡 Prediction: I think… because…</h3>${lines(2)}</div>
-      <div class="hp-two"><div class="hp-box"><h3>🧰 Materials</h3><div style="font-size:9pt;color:#5d566b">${esc(s.supplies || '')}</div>${lines(2)}</div><div class="hp-box"><h3>🔬 What we did</h3>${lines(3)}</div></div>
-      <div class="hp-box"><h3>📊 Results</h3><table class="hp-table"><tr><th>Trial</th><th>What we changed</th><th>What happened</th><th>Notes</th></tr>${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}</table></div>
-      <div class="hp-box"><h3>✅ Conclusion: was my prediction right? What did we learn?</h3>${lines(3)}</div>
+      <div class="hp-box"><h3>${window.HSIco('question')} Question: what are we trying to find out?</h3>${lines(2)}</div>
+      <div class="hp-box"><h3>${window.HSIco('bulb')} Prediction: I think… because…</h3>${lines(2)}</div>
+      <div class="hp-two"><div class="hp-box"><h3>${window.HSIco('toolbox')} Materials</h3><div style="font-size:9pt;color:#5d566b">${esc(s.supplies || '')}</div>${lines(2)}</div><div class="hp-box"><h3>${window.HSIco('flask')} What we did</h3>${lines(3)}</div></div>
+      <div class="hp-box"><h3>${window.HSIco('chart')} Results</h3><table class="hp-table"><tr><th>Trial</th><th>What we changed</th><th>What happened</th><th>Notes</th></tr>${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}</table></div>
+      <div class="hp-box"><h3>${window.HSIco('check')} Conclusion: was my prediction right? What did we learn?</h3>${lines(3)}</div>
       ${s.safety ? `<div class="hp-warn"><b>Safety:</b> ${esc(s.safety)}</div>` : ''}`, `Lab report · ${kidN(0)}`);
   }
   function kcardsPages(T) {
@@ -117,9 +117,9 @@ html.hp-on{overflow:hidden}
   function finalPg(T) {
     if (!T.final) return '';
     return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · Final project</div><h1>${esc(T.final)}</h1><div class="hp-sub">${esc(T.finalText || '')}</div></div>${nameBox()}</div>
-      <div class="hp-two"><div class="hp-box"><h3>🛠️ Get it ready</h3><ol class="hp-steps">${(T.setup || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span><i></i></li>`).join('')}</ol></div>
-      <div class="hp-box"><h3>🎤 Show it off</h3><ol class="hp-steps">${(T.present || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span><i></i></li>`).join('')}</ol></div></div>
-      <div class="hp-box"><h3>📝 My plan</h3>${lines(5)}</div>
+      <div class="hp-two"><div class="hp-box"><h3>${window.HSIco('wrench')} Get it ready</h3><ol class="hp-steps">${(T.setup || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span><i></i></li>`).join('')}</ol></div>
+      <div class="hp-box"><h3>${window.HSIco('mic')} Show it off</h3><ol class="hp-steps">${(T.present || []).map((x, i) => `<li><b>${i + 1}</b><span>${esc(x)}</span><i></i></li>`).join('')}</ol></div></div>
+      <div class="hp-box"><h3>${window.HSIco('notepad')} My plan</h3>${lines(5)}</div>
       <div class="hp-box"><h3>⭐ How did it go?</h3><table class="hp-table"><tr><th>I can…</th><th style="width:1.6in">Not yet · Getting there · Got it</th></tr><tr><td>Explain the big question in my own words</td><td></td></tr><tr><td>Show what I made and how I made it</td><td></td></tr><tr><td>Answer a question from my audience</td><td></td></tr><tr><td>Name one thing I'd do differently</td><td></td></tr></table></div>`, 'Final project');
   }
   function brief(T) {
@@ -156,21 +156,21 @@ html.hp-on{overflow:hidden}
     const hasWS = sub => weeksOf(T.num).some(n => (WS('w' + n)[sub] || []).length);
     const weekly = () => weeksOf(T.num).flatMap(n => { const w = WS('w' + n); return ['concept', 'math', 'mixed', 'ela', 'spell'].flatMap(k => (w[k] || []).map(id => imgPg(id, k + ' week ' + n))); });
     const P = {
-      binder: { ic: '📚', t: 'Whole theme binder', d: 'Overview, daily guides, labs, add-ons, final project, then each week\u2019s math concept sheet, math review, ELA, spelling and kindergarten pages', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), addonPages(T), [finalPg(T)], weekly(), wsPages(T, 'k'), kcardsPages(T)).filter(Boolean) },
-      concept: { ic: '📐', t: 'Math concept sheets', d: 'Big idea, tools and practice, one concept a week' + (hasWS('mixed') ? ', plus the unit review' : ''), pages: () => weeksOf(T.num).flatMap(n => ['concept', 'mixed'].flatMap(k => (WS('w' + n)[k] || []).map(id => imgPg(id, k + ' week ' + n)))), hide: !hasWS('concept') },
-      math: { ic: '➗', t: 'Math review sheets', d: 'Wednesday and Thursday review, every week', pages: () => wsPages(T, 'math'), hide: !hasWS('math') },
-      ela: { ic: '✏️', t: 'ELA', d: 'Big idea, practice and daily Fix-Its', pages: () => wsPages(T, 'ela'), hide: !hasWS('ela') },
-      spell: { ic: '🔤', t: 'Spelling', d: 'Word list, pretest, game day and test day', pages: () => wsPages(T, 'spell'), hide: !hasWS('spell') },
-      kweek: { ic: '🧸', t: `Kindergarten pages · ${kidN(1)}`, d: 'Read It, Write It, Math Fun and Life Skills', pages: () => wsPages(T, 'k'), hide: !hasWS('k') },
-      nmath: { ic: '✨', t: 'Math review · new template', d: 'Generated from the plan: 8 problems, spiral review, answer key', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.mathPages({ pg: (h, x) => pg(T, h, x) }, n, C.meta.id || 'heaps')) : [] },
-      nspell: { ic: '✨', t: 'Spelling · new template', d: 'Generated from each week\u2019s word list, with a word search', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.spellPages({ pg: (h, x) => pg(T, h, x), themeName: T.name }, n, C.W(n).info || {}, C.meta.id || 'heaps')) : [] },
-      addons: { ic: '🗺️', t: 'Maps, labs and add-ons', d: (WS('t' + T.num).sets || []).map(x => x.t).join(' · '), pages: () => addonPages(T), hide: !(WS('t' + T.num).sets || []).length },
-      guides: { ic: '🗺️', t: `Daily guides · ${kidN(0)}`, d: `${ses.length} lessons, one page each`, pages: () => ses.map(s => guide(T, s)) },
-      labs: { ic: '🔬', t: 'Lab reports', d: `${ses.filter(s => s.lab).length} labs`, pages: () => ses.filter(s => s.lab).map(s => lab(T, s)), hide: !ses.some(s => s.lab) },
-      kcards: { ic: '⭐', t: `Lesson cards · ${kidN(1)}`, d: `${ses.filter(s => s.k5).length} cards, two to a page`, pages: () => kcardsPages(T), hide: !ses.some(s => s.k5) },
-      final: { ic: '🏆', t: 'Final project', d: T.final || '', pages: () => [finalPg(T)], hide: !T.final },
-      brief: { ic: '☕', t: 'Parent brief', d: 'Background, talking points and the shopping list', pages: () => brief(T), hide: !C.H.get('h.br', 't' + T.num) },
-      keys: { ic: '🔑', t: 'Answer keys', d: 'Daily guide answers, math, ELA and spelling keys, kindergarten lesson cards', pages: () => keysPages(T) }
+      binder: { ic: window.HSIco('books'), t: 'Whole theme binder', d: 'Overview, daily guides, labs, add-ons, final project, then each week\u2019s math concept sheet, math review, ELA, spelling and kindergarten pages', pages: () => [cover(T)].concat(ses.flatMap(s => [guide(T, s)].concat(s.lab ? [lab(T, s)] : [])), addonPages(T), [finalPg(T)], weekly(), wsPages(T, 'k'), kcardsPages(T)).filter(Boolean) },
+      concept: { ic: window.HSIco('ruler'), t: 'Math concept sheets', d: 'Big idea, tools and practice, one concept a week' + (hasWS('mixed') ? ', plus the unit review' : ''), pages: () => weeksOf(T.num).flatMap(n => ['concept', 'mixed'].flatMap(k => (WS('w' + n)[k] || []).map(id => imgPg(id, k + ' week ' + n)))), hide: !hasWS('concept') },
+      math: { ic: window.HSIco('divide'), t: 'Math review sheets', d: 'Wednesday and Thursday review, every week', pages: () => wsPages(T, 'math'), hide: !hasWS('math') },
+      ela: { ic: window.HSIco('pencil'), t: 'ELA', d: 'Big idea, practice and daily Fix-Its', pages: () => wsPages(T, 'ela'), hide: !hasWS('ela') },
+      spell: { ic: window.HSIco('abc'), t: 'Spelling', d: 'Word list, pretest, game day and test day', pages: () => wsPages(T, 'spell'), hide: !hasWS('spell') },
+      kweek: { ic: window.HSIco('bear'), t: `Kindergarten pages · ${kidN(1)}`, d: 'Read It, Write It, Math Fun and Life Skills', pages: () => wsPages(T, 'k'), hide: !hasWS('k') },
+      nmath: { ic: window.HSIco('sparkle'), t: 'Math review · new template', d: 'Generated from the plan: 8 problems, spiral review, answer key', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.mathPages({ pg: (h, x) => pg(T, h, x) }, n, C.meta.id || 'heaps')) : [] },
+      nspell: { ic: window.HSIco('sparkle'), t: 'Spelling · new template', d: 'Generated from each week\u2019s word list, with a word search', pages: () => window.HSSheets ? weeksOf(T.num).flatMap(n => window.HSSheets.spellPages({ pg: (h, x) => pg(T, h, x), themeName: T.name }, n, C.W(n).info || {}, C.meta.id || 'heaps')) : [] },
+      addons: { ic: window.HSIco('map'), t: 'Maps, labs and add-ons', d: (WS('t' + T.num).sets || []).map(x => x.t).join(' · '), pages: () => addonPages(T), hide: !(WS('t' + T.num).sets || []).length },
+      guides: { ic: window.HSIco('guide'), t: `Daily guides · ${kidN(0)}`, d: `${ses.length} lessons, one page each`, pages: () => ses.map(s => guide(T, s)) },
+      labs: { ic: window.HSIco('flask'), t: 'Lab reports', d: `${ses.filter(s => s.lab).length} labs`, pages: () => ses.filter(s => s.lab).map(s => lab(T, s)), hide: !ses.some(s => s.lab) },
+      kcards: { ic: window.HSIco('star'), t: `Lesson cards · ${kidN(1)}`, d: `${ses.filter(s => s.k5).length} cards, two to a page`, pages: () => kcardsPages(T), hide: !ses.some(s => s.k5) },
+      final: { ic: window.HSIco('trophy'), t: 'Final project', d: T.final || '', pages: () => [finalPg(T)], hide: !T.final },
+      brief: { ic: window.HSIco('cup'), t: 'Parent brief', d: 'Background, talking points and the shopping list', pages: () => brief(T), hide: !C.H.get('h.br', 't' + T.num) },
+      keys: { ic: window.HSIco('key'), t: 'Answer keys', d: 'Daily guide answers, math, ELA and spelling keys, kindergarten lesson cards', pages: () => keysPages(T) }
     };
     return P;
   }
@@ -206,7 +206,7 @@ html.hp-on{overflow:hidden}
       <p class="hpl-tip">Open any set to see it first, then tap Print. Print the whole binder a few days before each theme starts.</p>`;
     const A = WS('all'); if ((A.sets || []).length || (A.ela_every || []).length) {
       const sets = (A.ela_every || []).length ? [{ t: 'Proofreading marks and editing checklist', ids: A.ela_every }].concat(A.sets || []) : (A.sets || []);
-      h += `<details class="hpl-th" style="--c:#2B2640"><summary><i>★</i><span><b>All year</b><small>Field trips, maps, guides and reference pages</small></span></summary><div class="hpl-b">${sets.map((x, i) => `<button class="hpl-row" data-hpall="${i}"><i>📄</i><span><b>${esc(x.t)}</b></span><em>${x.ids.length} pg ›</em></button>`).join('')}</div></details>`;
+      h += `<details class="hpl-th" style="--c:#2B2640"><summary><i>${window.HSIco('star')}</i><span><b>All year</b><small>Field trips, maps, guides and reference pages</small></span></summary><div class="hpl-b">${sets.map((x, i) => `<button class="hpl-row" data-hpall="${i}"><i>${window.HSIco('page')}</i><span><b>${esc(x.t)}</b></span><em>${x.ids.length} pg ›</em></button>`).join('')}</div></details>`;
       window.__hpAll = sets;
     }
     themes().forEach(T => {

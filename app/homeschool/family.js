@@ -254,7 +254,7 @@
     if (pf) {
       const f = pf;
       h += `<div class="card pff"><h3>Add to portfolio</h3>
-      <label class="pfpick">${f.photos && f.photos.length ? f.photos.length + ' photo' + (f.photos.length > 1 ? 's' : '') + ' ready' : '📷 Take or choose photos'}<input type="file" accept="image/*" multiple id="pffile" hidden></label>
+      <label class="pfpick">${f.photos && f.photos.length ? f.photos.length + ' photo' + (f.photos.length > 1 ? 's' : '') + ' ready' : window.HSIco('camera') + ' Take or choose photos'}<input type="file" accept="image/*" multiple id="pffile" hidden></label>
       <div class="pfprev">${(f.photos || []).map(u => `<img src="${u}" alt="">`).join('')}</div>
       <label>Title<input id="pft" value="${E(f.title || '')}" placeholder="Mud brick lab report"></label>
       <div class="pfrow"><label>Theme<select id="pfth">${H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num).map(T => `<option value="${T.num}" ${+f.theme === T.num ? 'selected' : ''}>${T.num}. ${E(T.name)}</option>`).join('')}</select></label>
