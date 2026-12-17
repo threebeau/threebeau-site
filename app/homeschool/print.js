@@ -144,7 +144,7 @@ html.hp-on{overflow:hidden}
     let more = '';
     wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}; (R.guides || []).forEach(g => { more += `<div class="hp-ans"><small>Week ${n} · ${esc(g.day)}${g.tag ? ' · ' + esc(g.tag) : ''}</small><b>${esc(g.title)}</b>${esc(g.a)}</div>`; }); });
     if (ans || more) out.push(pg(T, `<div class="hp-top"><div><div class="hp-eb">Answer key · Theme ${T.num}</div><h1>Daily guide answers</h1><div class="hp-sub">For grown-ups. Answers can be worded differently and still be right.</div></div></div><div class="hp-cols">${ans}${more}</div>`, 'Answer key'));
-    wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}, w = WS('w' + n); Object.entries(R.pages || {}).forEach(([k, id]) => { out.push(`<section class="hp-pg hp-img"><img data-hpph="${esc(id)}" alt="${esc(k)} key, week ${n}"></section>`); }); ['mathkey', 'elakey', 'spellkey', 'kcard'].forEach(k => (w[k] || []).forEach(id => out.push(imgPg(id, k + ' week ' + n)))); });
+    wks.forEach(n => { const R = C.H.get('h.pp', 'w' + n) || {}, w = WS('w' + n); Object.entries(R.pages || {}).forEach(([k, id]) => { out.push(`<section class="hp-pg hp-img"><img data-hpph="${esc(id)}" alt="${esc(k)} key, week ${n}"></section>`); }); ['mathkey', 'elakey', 'spellkey', 'kcard'].filter(k => !(k === 'kcard' && (R.pages || {}).kcard)).forEach(k => (w[k] || []).forEach(id => out.push(imgPg(id, k + ' week ' + n)))); });
     return out;
   }
   const WS = k => C.H.get('h.ws', k) || {};
