@@ -950,4 +950,5 @@ loadBump();
   document.getElementById('hbGear').onclick=()=>HUI.settingsSheet('baby');
   window.HB_BOOT();
 })();
-</script><script src="../shared/back.js?v=1797490000"></script></body></html>
+</script><script src="../shared/back.js?v=1797490000"></script><script>/* open even with no signal */if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).then(()=>navigator.serviceWorker.ready).then(r=>{const u=[location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/^https?:/.test(n)&&!/supabase|anthropic/.test(n)));r.active&&r.active.postMessage({type:'warm',urls:u});}).catch(()=>{});});}</script>
+</body></html>
