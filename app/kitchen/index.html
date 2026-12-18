@@ -53,7 +53,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 .staples .h3{display:flex;justify-content:space-between;align-items:center}.staples .lk{text-decoration:none;font-weight:600;color:var(--a)}
 .tool{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:20px;padding:12px 14px;margin-bottom:10px;color:var(--ink);font:inherit}
 .tool>span:first-child{font-size:24px}.tool b{display:block;font:600 16px Fredoka,sans-serif}.tool small{opacity:.7;font-size:13.5px}
-.ask .add{margin:0}.lbl2{margin:12px 0 6px;font:600 14px Fredoka,sans-serif}.dayp,.stp{flex-wrap:wrap}.dayp .pill,.stp .pill{cursor:pointer}
+.lbl2.aisle{margin:14px 0 2px;font:800 12px 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6}.lbl2.aisle:first-child{margin-top:2px}details.have{margin-top:12px;border-top:2px dashed rgba(0,0,0,.12);padding-top:10px}details.have summary{font:600 15px Fredoka,sans-serif;cursor:pointer}details.have .row{opacity:.7}.havenote{font-size:13px;opacity:.8;margin:-4px 0 8px 40px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.havenote .lk{font-size:13px}.ask .add{margin:0}.lbl2{margin:12px 0 6px;font:600 14px Fredoka,sans-serif}.dayp,.stp{flex-wrap:wrap}.dayp .pill,.stp .pill{cursor:pointer}
 .kday{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:14px 2px;border-bottom:2px dashed color-mix(in srgb,var(--ink) 12%,transparent)}
 .kday:last-of-type{border-bottom:0}
 .kd-d{display:grid;justify-items:center;align-content:start;align-self:start;padding-top:2px}
@@ -973,14 +973,21 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const cnt = s => split(H.list('k.items').filter(i => i.store === s && !i.done)).now.length;
     const reps = H.list('k.repeat').sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
     const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr" data-mv="${i.id}" style="cursor:pointer">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from && !sd(i) ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="qy${(+i.qty || 1) > 1 ? '' : ' one'}" data-qy="${i.id}" aria-label="Quantity ${+i.qty || 1}">&times;${+i.qty || 1}</button>${(() => { const pr = priceOf(i), q = +i.qty || 1; return `<button class="prc${pr == null ? ' none' : ''}" data-pr="${i.id}" aria-label="${pr == null ? 'Add a price' : 'Price ' + money2(pr * q)}">${pr == null ? '+$' : money2(pr * q)}</button>`; })()}<button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
-    const SP = split(todo), TT = sumPrices(SP.now), TC = sumPrices(got), dnm = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const units = p => (punit(p).word || '').replace(/^[\d.]+\s*\w+\s*/, '');
+    const SP0 = split(todo), COV = pantryCover(SP0.now.concat(...SP0.later.map(x => x[1])));
+    const body = its => { const need = its.filter(i => !COV.has(i.id)), have = its.filter(i => COV.has(i.id)); const by = {};
+      need.forEach(i => { const a = aisleOf(i.text); (by[a] = by[a] || []).push(i); });
+      const ks = AISLE_ORDER.filter(a => by[a]);
+      return ks.map(a => (ks.length > 1 ? `<p class="lbl2 aisle">${a}</p>` : '') + by[a].map(row).join('')).join('')
+        + (have.length ? `<details class="have"><summary>Already in your pantry (${have.length})</summary><p class="note" style="margin:4px 0 6px">Your pantry has enough, so you can skip these.</p>${have.map(i => { const c = COV.get(i.id); return row(i) + `<div class="havenote">You have ${c.have} ${esc(units(c.p))} ${esc(c.p.name.replace(/\s*\([^)]*\)/g, '').toLowerCase())} <button class="lk" data-need="${i.id}">Buy it anyway</button></div>`; }).join('')}</details>` : ''); };
+    const SP = { nx: SP0.nx, now: SP0.now.filter(i => !COV.has(i.id)), later: SP0.later, all: SP0.now }, TT = sumPrices(SP.now), TC = sumPrices(got), dnm = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     m.innerHTML = `<div class="pills sp">${ss.map(s => `<button class="pill ${s === curStore ? 'on' : ''}" data-st="${esc(s)}">${esc(s)}${cnt(s) ? ` <b class="ct">${cnt(s)}</b>` : ''}</button>`).join('')}<button class="pill ghostp" id="stn">Edit stores</button></div>
       <div class="add"><input id="it" placeholder="Add to ${esc(curStore)}" autocomplete="off" enterkeyhint="done"><div class="qst" role="group" aria-label="How many"><button type="button" data-aq="-1" aria-label="Fewer">&minus;</button><b id="iq">${window.__kq || 1}</b><button type="button" data-aq="1" aria-label="More">+</button></div><button class="btn" id="ia">Add</button></div>
       ${ss.length > 1 && todo.length >= 2 ? `<button class="lk" id="sortst" style="margin:-4px 0 10px">\u21C4 Sort this list into stores</button>` : ''}
       ${TT.n || TC.n ? `<div class="ktot"><span>${!todo.length ? 'All in the cart' : TT.n ? 'About <b>' + money2(TT.t) + '</b> to go' + (TT.miss ? ` <small>(${TT.miss} without a price)</small>` : '') : todo.length + ' to go <small>(tap +$ to add prices)</small>'}</span>${TC.n ? `<span>In the cart <b>${money2(TC.t)}</b></span>` : ''}</div>` : ''}
-      <div class="card soft">${todo.length ? (SP.nx && SP.later.length ? `<p class="lbl2" style="margin:2px 0 4px">Next shop &middot; ${dnm(SP.nx)}</p>` : '') + SP.now.map(row).join('') : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : (H.list('k.meals').some(x => x.date >= U.iso(U.today())) ? 'Add something above, or tap What do I need to buy? on the Week tab to fill it from your plan.' : 'Add something above, or plan your week and we’ll fill it in for you.')}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
+      <div class="card soft">${todo.length ? (SP.nx && SP.later.length ? `<p class="lbl2" style="margin:2px 0 4px">Next shop &middot; ${dnm(SP.nx)}</p>` : '') + body(SP.all) : `<div class="empty-st"><b>${got.length ? 'All done at ' + esc(curStore) + '!' : 'Your ' + esc(curStore) + ' list is empty'}</b><p>${got.length ? 'Everything’s in the cart.' : (H.list('k.meals').some(x => x.date >= U.iso(U.today())) ? 'Add something above, or tap What do I need to buy? on the Week tab to fill it from your plan.' : 'Add something above, or plan your week and we’ll fill it in for you.')}</p>${got.length ? '' : '<button class="btn smb2" id="pmw2">Plan my week</button>'}</div>`}
         ${got.length ? `<details class="cart"><summary>In the cart (${got.length})</summary>${got.map(row).join('')}<button class="lk" id="cl" style="margin-top:10px">Clear the cart</button></details>` : ''}</div>
-      ${SP.later.map(([dt, its]) => { const T = sumPrices(its); return `<details class="card soft later"><summary><b class="f">Later: ${dnm(dt)} shop</b><small>${its.length} item${its.length === 1 ? '' : 's'}${T.n ? ' &middot; about ' + money2(T.t) : ''}</small></summary>${its.map(row).join('')}</details>`; }).join('')}
+      ${SP.later.map(([dt, its]) => { const T = sumPrices(its); return `<details class="card soft later"><summary><b class="f">Later: ${dnm(dt)} shop</b><small>${its.length} item${its.length === 1 ? '' : 's'}${T.n ? ' &middot; about ' + money2(T.t) : ''}</small></summary>${body(its)}</details>`; }).join('')}
       ${H.list('k.pantry').length ? `<button class="tool" id="scheck"><span aria-hidden="true">\u{1F9FA}</span><span><b>Before you shop: staples check</b><small>Run down the basics in one minute. Need it puts it on the right list.</small></span></button>` : ''}
       <section class="card soft staples"><div class="h3"><b class="f">Weekly staples</b><button class="lk" id="rpn">+ Add one</button></div>
         <p class="note" style="margin:2px 0 6px">Things you buy every week. On their day, they hop onto your list by themselves.</p>
@@ -998,6 +1005,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const qy = e.target.closest('[data-qy]'); if (qy) return qtySheet(H.get('k.items', qy.dataset.qy));
       const pr = e.target.closest('[data-pr]'); if (pr) return priceSheet(H.get('k.items', pr.dataset.pr));
       if (e.target.closest('#scheck')) return staplesCheck();
+      const nd = e.target.closest('[data-need]'); if (nd) { H.put('k.items', { id: nd.dataset.need, need: 1 }); return app.rerender(); }
       const mv = e.target.closest('[data-mv]'); if (mv) return moveItem(H.get('k.items', mv.dataset.mv));
       const ck = e.target.closest('[data-ck]'); if (ck) { const i = H.get('k.items', ck.dataset.ck); if (i.done) { H.put('k.items', { id: i.id, done: false }); return; }
         const last = H.list('k.items').filter(x => x.store === curStore && !x.done).length === 1;
@@ -1261,6 +1269,38 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   const firstSeg = t => String(t).replace(/\([^)]*\)/g, '').split(/[,;]/)[0].trim().toLowerCase();
   const coreOfText = t => { const w = firstSeg(t).replace(/[^a-z\s-]/g, '').split(/\s+/).filter(Boolean); return (w.pop() || '').replace(/(ies)$/, 'y').replace(/(?<!s)s$/, ''); };
   const hasLike = (store, name) => { const c = coreOfText(name), f = firstSeg(name); return H.list('k.items').some(i => !i.done && (!store || i.store === store) && (firstSeg(i.text) === f || (c.length > 2 && coreOfText(i.text) === c && !NOTB.test(firstSeg(i.text).slice(0, -c.length))))); };
+
+  // ---------- LIST: AISLES AND WHAT THE PANTRY ALREADY COVERS ----------
+  const AISLES = [
+    ['Pantry', /\b(peanut|almond|cashew|sunflower) butter|coconut (milk|cream)|\bchips?\b|crackers?|cereal|granola|\bcans?\b|canned|\bjars?\b/],
+    ['Frozen', /\bfrozen\b|ice cream|popsicle/],
+    ['Meat and seafood', /chicken|\bbeef\b|\bpork\b|turkey|bacon|sausage|hot ?dogs?|\bham\b|salmon|\bfish\b|shrimp|steak|meatball|ground (beef|turkey|chicken|pork)|prosciutto|pepperoni/],
+    ['Dairy and eggs', /\bmilk\b|grassmilk|cheese|cheddar|mozzarella|parmesan|ricotta|\bbutter\b|\bcream\b|yogh?urt|\beggs?\b|kefir|half[ -]and[ -]half|ghee/],
+    ['Bakery and bread', /bread|bagels?|tortillas?|\bbuns?\b|crescent|\bpita\b|naan|english muffin|croissant/],
+    ['Produce', /\bapples?\b|banana|berr(y|ies)|lemons?|limes?|orange|avocado|tomato|potato|onion|garlic|carrot|celery|cucumber|lettuce|spinach|\bkale\b|cabbage|coleslaw|broccoli|cauliflower|peppers?\b|mushroom|zucchini|squash|\bherbs?\b|basil|cilantro|parsley|\bdill\b|ginger|asparagus|\bpears?\b|pomegranate|grapes?|melon|\bfruit|veggie|greens|jalape|scallion|\bleeks?\b|\bbeets?\b|radish|\bpeas\b|sprouts|arugula|romaine|\bmint\b|\bcorn\b/],
+    ['Drinks', /juice|soda|sparkling|seltzer|coffee|\btea\b|kombucha|\bwater\b|lemonade/],
+    ['Household', /tampon|\bpads?\b|toilet|paper towel|napkin|soap|shampoo|conditioner|detergent|dish|trash|foil|plastic wrap|parchment|candles?|batter(y|ies)|sponge|toothpaste|lotion|sunscreen|zip ?lock|bags? for/],
+    ['Baby', /\bbaby\b|diaper|wipes|formula|chompling|pouch/],
+    ['Pantry', /rice|pasta|noodle|spaghetti|lasagna|flour|einkorn|sugar|\boats?\b|salsa|sauce|marinara|beans?\b|broth|stock|\boil\b|vinegar|spice|\bsalt\b|honey|syrup|\bjam\b|\bnuts?\b|olives?|yeast|baking|chocolate|vanilla|coconut|seeds|popcorn|lentil|paste|cocoa|raisins?|cranberr|dates|nutritional yeast|tortellini|ketchup|mustard|mayo|pickles?|snack/]
+  ];
+  const AISLE_ORDER = ['Produce', 'Bakery and bread', 'Meat and seafood', 'Dairy and eggs', 'Frozen', 'Pantry', 'Drinks', 'Household', 'Baby', 'Other'];
+  const aisleOf = t => { const x = firstSeg(t); const hit = AISLES.find(a => a[1].test(x)); return hit ? hit[0] : 'Other'; };
+  // which list lines the pantry already covers, nearest shop first. Map of item id -> {p, have}
+  const RESTOCK = /running low|needed sooner|buying it this time|staples check|asked|weekly repeat|until the/i;
+  function pantryCover(its) {
+    const left = {}, cov = new Map(), ps = H.list('k.pantry').filter(p => (+p.qty || 0) > 0);
+    if (!ps.length) return cov;
+    ps.forEach(p => { left[p.id] = +p.qty || 0; });
+    its.forEach(i => {
+      if (i.need || !i.from || RESTOCK.test(i.from) || RESTOCK.test(i.text)) return;
+      const clean = String(i.text).replace(/\([^)]*\)/g, ''), fs = firstSeg(clean);
+      const us = pantryUses({ ingredients: [clean] }, ps).filter(x => new RegExp('\\b' + pcore(x.p).replace(/y$/, '(y|ies)') + 's?\\b').test(fs));
+      if (!us.length) return; const x = us[0], p = x.p, lw = p.low == null ? 0 : +p.low;
+      const need = x.use.amt != null ? x.use.amt * (+i.qty || 1) : null;
+      if (need != null ? left[p.id] >= need : left[p.id] > lw) { cov.set(i.id, { p, have: left[p.id] }); if (need != null) left[p.id] = rq(left[p.id] - need); }
+    });
+    return cov;
+  }
   // does a dinner (or any meal) in the next week use this pantry item?
   function neededSoon(p, days) {
     const t = U.today(); for (let k = 0; k < (days || 7); k++) { const d = U.iso(addDays(t, k));
