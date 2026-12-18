@@ -92,16 +92,24 @@
     const row = (l, i) => `<div class="rl" data-i="${i}"><input value="${U.esc(l.name)}" data-k="name" aria-label="Item"><input value="${l.price.toFixed(2)}" data-k="price" inputmode="decimal" aria-label="Price"><button class="ib" data-del="${i}" aria-label="Remove line">&times;</button></div>`;
     U.sheet(`<h2>&#10024; Your receipt</h2><p class="note" style="margin-bottom:10px">Fix anything we misread, then add it.${U.hasApp('kitchen') ? ' Food goes to your heaps Kitchen pantry and comes off your list.' : ''} Everything lands in your budget.</p>
       <div class="grid2"><label class="fld"><span>Store</span><input name="store" list="kst" value="${U.esc(store)}"><datalist id="kst">${kst.map(x => `<option value="${U.esc(x)}">`).join('')}</datalist></label><label class="fld"><span>Date</span><input type="date" name="date" value="${date}"></label></div>
-      <div class="card soft" id="rls"></div><button class="btn ghost sm" id="addl" style="margin-bottom:12px">+ Add a line</button>
+      <div id="gap"></div><div class="card soft" id="rls"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn ghost sm" id="addl">+ Add a line</button><button class="btn ghost sm" id="more">&#128247; Snap the rest of it</button></div>
       <div class="row" style="border:0;margin-bottom:10px"><div class="gr"><b class="f">Total</b><small id="chk"></small></div><b class="f" id="tot"></b></div>
       <button class="btn w a" id="go">Add this receipt</button>${HSmart.sourcesHTML(res.sources)}<p class="sm-dis">${U.esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
       const box = s.querySelector('#rls');
       const read = () => [...box.querySelectorAll('.rl')].map(el => ({ name: el.querySelector('[data-k=name]').value.trim(), price: num(el.querySelector('[data-k=price]').value), tax: lines[+el.dataset.i] && lines[+el.dataset.i].tax })).filter(l => l.name);
-      const sum = () => { const ls = read(), t = ls.reduce((a, l) => a + l.price, 0), rt = num(r.total); s.querySelector('#tot').textContent = U.money(t); s.querySelector('#chk').textContent = rt ? (Math.abs(rt - t) < 0.02 ? 'Matches the receipt total' : 'Receipt says ' + U.money(rt)) : ''; };
+      const sum = () => { const ls = read(), t = ls.reduce((a, l) => a + l.price, 0), rt = num(r.total); s.querySelector('#tot').textContent = U.money(t); s.querySelector('#chk').textContent = rt ? (Math.abs(rt - t) < 0.02 ? 'Matches the receipt total' : 'Receipt says ' + U.money(rt)) : '';
+        const g = s.querySelector('#gap'); g.innerHTML = rt && t < rt * 0.85 ? `<div class="card" style="background:#FFF3D6;border:2px solid #E8A33D;padding:12px 14px;margin-bottom:10px"><b>We only read ${U.money(t)} of your ${U.money(rt)} receipt.</b><br><small>Long receipts are hard to read in one shot. Tap <b>Snap the rest of it</b> and take a close photo of the part we missed, and we'll add those lines here.</small></div>` : ''; };
       const draw = () => { box.innerHTML = lines.map((l, i) => l && row(l, i)).join('') || '<p class="empty">No lines</p>'; sum(); };
       draw();
       box.addEventListener('input', sum);
       box.addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (!d) return; const cur = read(); lines.length = 0; cur.forEach(l => lines.push(l)); lines.splice(+d.dataset.del, 1); draw(); });
+      s.querySelector('#more').onclick = () => { const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.setAttribute('capture', 'environment');
+        fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return; let d; try { d = await slices(f); } catch (e) { return U.toast("We couldn't open that photo."); }
+          let r2; try { r2 = await HSmart.run('receipt_photo', { image: { data: d[0], media_type: 'image/jpeg' }, images: d.map(x => ({ data: x, media_type: 'image/jpeg' })) }, 'Reading the rest…'); } catch (e) { return; }
+          const cur = read(); lines.length = 0; cur.forEach(l => lines.push(l)); const seen = new Set(cur.map(l => l.name.toLowerCase() + '|' + l.price.toFixed(2)));
+          let n = 0; (Array.isArray((r2.result || {}).lines) ? r2.result.lines : []).forEach(l => { const nm = String(l && l.name || '').trim(), pr = num(l && l.price); if (!nm) return; const k = nm.toLowerCase() + '|' + pr.toFixed(2); if (seen.has(k)) return; seen.add(k); lines.push({ name: nm, price: pr }); n++; });
+          if (!r.total && r2.result && r2.result.total) r.total = r2.result.total; draw(); U.toast(n ? 'Added ' + n + ' more line' + (n === 1 ? '' : 's') : 'No new lines in that photo'); };
+        fi.click(); };
       s.querySelector('#addl').onclick = () => { const cur = read(); lines.length = 0; cur.forEach(l => lines.push(l)); lines.push({ name: '', price: 0 }); draw(); const ins = box.querySelectorAll('[data-k=name]'); ins[ins.length - 1].focus(); };
       s.querySelector('#go').onclick = () => {
         const f = U.form(s), ls = read(); if (!ls.length) return U.toast('Add at least one line.');
