@@ -64,9 +64,22 @@
       img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
     });
   }
+  // Long receipts get cut into overlapping slices so small print stays readable (each slice is read at full size).
+  function slices(file) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { const W = img.naturalWidth, Ht = img.naturalHeight, ratio = Ht / W;
+        const n = ratio > 1.8 ? Math.min(5, Math.ceil(ratio / 1.3)) : 1, ov = n > 1 ? Math.round(Ht * 0.04) : 0, step = Math.ceil(Ht / n), out = [];
+        for (let i = 0; i < n; i++) { const y0 = Math.max(0, i * step - ov), y1 = Math.min(Ht, (i + 1) * step + ov), h = y1 - y0;
+          const k = Math.min(1, 1568 / Math.max(W, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(h * k));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, y0, W, h, 0, 0, c.width, c.height); out.push(c.toDataURL('image/jpeg', 0.85).split(',')[1]); }
+        URL.revokeObjectURL(url); ok(out); };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
+    });
+  }
   async function snapReceipt(file, keep) {
-    let data = keep; if (!data) { try { data = await shrink(file); } catch (e) { return U.toast("We couldn't open that photo. Try another one."); } }
-    let res; try { res = await HSmart.run('receipt_photo', { image: { data, media_type: 'image/jpeg' } }, 'Reading your receipt…'); } catch (e) {
+    let data = keep; if (!data) { try { data = await slices(file); } catch (e) { return U.toast("We couldn't open that photo. Try another one."); } }
+    let res; try { res = await HSmart.run('receipt_photo', { image: { data: data[0], media_type: 'image/jpeg' }, images: data.map(d => ({ data: d, media_type: 'image/jpeg' })) }, data.length > 1 ? 'Reading your long receipt…' : 'Reading your receipt…'); } catch (e) {
       // keep the photo so one tap tries again; nothing they did is lost
       if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast("That receipt didn't go through. We kept your photo.", { act: 'Try again', fn: () => snapReceipt(null, data) }), 80);
       return; }
