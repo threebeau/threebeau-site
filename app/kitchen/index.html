@@ -1134,7 +1134,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       h += `<div class="h"><h2>${pl}</h2><small>${its.length}</small></div><div class="card soft">${its.length ? its.map(p => `<div class="row"><div class="gr">${esc(p.name)}${p.make ? '<span class="mk-tag">&#129379; homemade</span>' : ''}<small>${(() => { const st = okStore(p.store), li = onList(p.name), lw = p.low == null ? 0 : +p.low, low = lw >= 0 && (+p.qty || 0) <= lw; if (p.make) { const r = p.make !== 'later' && H.get('k.recipes', p.make); return p.makeDue ? 'Time to make it' + (r ? ' \u00b7 ' + esc(r.name) : '') : r ? 'Makes it from ' + esc(r.name) : 'Add your recipe in \u22ee'; } return li ? '\u2713 On your ' + esc(li.store) + ' list' : lw < 0 ? 'Won\u2019t restock on its own' : low ? 'Running low \u00b7 ' + esc(st) : esc(st); })()}</small></div><div class="qty"><button data-q="${p.id}|-1">&minus;</button><input data-pq="${p.id}" type="text" inputmode="decimal" value="${+p.qty || 0}" aria-label="How many ${esc(p.name)}" style="width:3.2em;text-align:center;font:inherit;font-weight:800;border:0;background:none;padding:4px 0"><button data-q="${p.id}|1">+</button></div><button class="ib" data-pe="${p.id}" aria-label="Edit">&#8942;</button></div>${p.makeDue ? `<div class="mk-due"><button class="btn sm a" data-made="${p.id}">&#129379; Made it</button><button class="btn sm ghost" data-buy1="${p.id}">Buy it this time</button></div>` : ''}`).join('') : '<p class="empty">Empty</p>'}</div>`;
     });
     m.innerHTML = h;
-    m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) H.put('k.pantry', { name: v, qty: 1, low: 0, place: 'Pantry' }); };
+    m.querySelector('#pa').onclick = () => { const v = m.querySelector('#pn').value.trim(); if (v) pantryAdd(v); };
     m.onfocusin = e => { if (e.target.dataset && e.target.dataset.pq) e.target.select(); };
     m.onchange = e => { const id = e.target.dataset && e.target.dataset.pq; if (!id) return; const p = H.get('k.pantry', id); const v = parseFloat(String(e.target.value).replace(',', '.'));
       if (isNaN(v) || v < 0) { e.target.value = +p.qty || 0; return; } const n = rq(v); H.put('k.pantry', { id, qty: n });
@@ -1376,6 +1376,33 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="stick"><button class="btn w a" id="ok">Done</button></div>`, (s, close) => {
       s.addEventListener('click', e => { const b = e.target.closest('[data-ps]'); if (!b) return; const [id, st] = b.dataset.ps.split('|'); pick[id] = st; b.parentNode.querySelectorAll('[data-ps]').forEach(x => x.classList.toggle('on', x === b)); HJoy.tick(b); });
       s.querySelector('#ok').onclick = () => { let n = 0; its.forEach(x => { if (pick[x.id] !== x.store) { H.put('k.items', { id: x.id, store: pick[x.id] }); rememberStore(x.text, pick[x.id]); n++; } }); close(); app.rerender(); if (n) HJoy.done(n + ' moved', 'Each store’s list is ready.'); };
+    });
+  }
+  // ---------- PANTRY: add one thing, with where it lives and where you buy it ----------
+  function pantryAdd(name) {
+    const ss = stores(), pls = PLACES(), a = aisleOf(name);
+    let place = a === 'Frozen' ? 'Freezer' : /Dairy|Meat|Produce/.test(a) ? 'Fridge' : /\b(cinnamon|nutmeg|cumin|paprika|oregano|ginger|allspice|cloves|chili|pepper flakes|seasoning|thyme|rosemary|turmeric|cardamom|garlic powder|onion powder|spice)\b/i.test(name) ? 'Spices' : 'Pantry';
+    if (!pls.includes(place)) place = pls[0];
+    let store = ss[0], unit = '';
+    const pills = (id, arr, cur, key) => `<div class="chips" id="${id}">${arr.map(x => `<button type="button" class="pill ${x === cur ? 'on' : ''}" data-${key}="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    const UNITS_P = ['', 'lb', 'oz', 'bags', 'boxes', 'jars', 'cans', 'blocks', 'bottles'];
+    U.sheet(`<h2 style="margin-top:0">Add to the pantry</h2>
+      <label class="fld"><span>What is it?</span><input id="an" value="${esc(name)}" autocomplete="off"></label>
+      <div class="grid2"><label class="fld"><span>How many</span><input id="aq" type="text" inputmode="decimal" value="1"></label>
+      <label class="fld"><span>Counted in</span><select id="au">${UNITS_P.map(u => `<option value="${u}">${u || 'items'}</option>`).join('')}</select></label></div>
+      <p class="lbl2">Where does it go?</p>${pills('apl', pls, place, 'pl')}
+      <p class="lbl2" style="margin-top:14px">Where do you buy it?</p>${pills('ast', ss, store, 'st')}
+      <button class="btn w a" id="ok" style="margin-top:18px">Add it</button>`, (sh, close) => {
+      sh.addEventListener('click', e => { const b = e.target.closest('[data-pl],[data-st]'); if (!b) return;
+        if (b.dataset.pl) { place = b.dataset.pl; sh.querySelectorAll('[data-pl]').forEach(x => x.classList.toggle('on', x === b)); }
+        else { store = b.dataset.st; sh.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); } HJoy.tick(b); });
+      const q = sh.querySelector('#aq'); q.addEventListener('focus', () => q.select());
+      sh.querySelector('#ok').onclick = () => { let n = sh.querySelector('#an').value.trim(); if (!n) return U.toast('Give it a name');
+        const u = sh.querySelector('#au').value; if (u && !/\([^)]*\)\s*$/.test(n)) n += ' (' + u + ')';
+        const v = parseFloat(String(q.value).replace(',', '.')); const qty = isNaN(v) || v < 0 ? 1 : Math.round(v * 100) / 100;
+        H.put('k.pantry', { name: n, qty, low: 0, place, store }); rememberStore(n, store); close();
+        const inp = document.querySelector('#pn'); if (inp) inp.value = '';
+        U.toast(n.replace(/\s*\([^)]*\)/g, '') + ' added to ' + place + ', bought at ' + store); app.rerender(); };
     });
   }
   // ---------- PANTRY: snap a shelf, and how much to keep of each ----------
