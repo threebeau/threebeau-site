@@ -1281,16 +1281,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 
   // ---------- LIST: AISLES AND WHAT THE PANTRY ALREADY COVERS ----------
   const AISLES = [
-    ['Pantry', /\b(peanut|almond|cashew|sunflower) butter|coconut (milk|cream)|\bchips?\b|crackers?|cereal|granola|\bcans?\b|canned|\bjars?\b/],
+    ['Pantry', /baking (soda|powder)|\b(peanut|almond|cashew|sunflower) butter|coconut (milk|cream)|\bchips?\b|crackers?|cereal|granola|\bcans?\b|canned|\bjars?\b/],
     ['Frozen', /\bfrozen\b|ice cream|popsicle/],
     ['Meat and seafood', /chicken|\bbeef\b|\bpork\b|turkey|bacon|sausage|hot ?dogs?|\bham\b|salmon|\bfish\b|shrimp|steak|meatball|ground (beef|turkey|chicken|pork)|prosciutto|pepperoni/],
     ['Dairy and eggs', /\bmilk\b|grassmilk|cheese|cheddar|mozzarella|parmesan|ricotta|\bbutter\b|\bcream\b|yogh?urt|\beggs?\b|kefir|half[ -]and[ -]half|ghee/],
     ['Bakery and bread', /bread|bagels?|tortillas?|\bbuns?\b|crescent|\bpita\b|naan|english muffin|croissant/],
-    ['Produce', /\bapples?\b|banana|berr(y|ies)|lemons?|limes?|orange|avocado|tomato|potato|onion|garlic|carrot|celery|cucumber|lettuce|spinach|\bkale\b|cabbage|coleslaw|broccoli|cauliflower|peppers?\b|mushroom|zucchini|squash|\bherbs?\b|basil|cilantro|parsley|\bdill\b|ginger|asparagus|\bpears?\b|pomegranate|grapes?|melon|\bfruit|veggie|greens|jalape|scallion|\bleeks?\b|\bbeets?\b|radish|\bpeas\b|sprouts|arugula|romaine|\bmint\b|\bcorn\b/],
+    ['Produce', /\bapples?\b|banana|berr(y|ies)|lemons?|limes?|orange|avocado|tomato|potato|onion|garlic|carrot|celery|cucumber|lettuce|spinach|\bkale\b|cabbage|coleslaw|broccoli|cauliflower|peppers?\b|mushroom|zucchini|squash|\bherbs?\b|basil|cilantro|parsley|\bdill\b|ginger|asparagus|\bpears?\b|pomegranate|grapes?|melon|\bfruit|veggie|greens|jalape|scallion|\bleeks?\b|\bbeets?\b|radish|\bpeas\b|sprouts|arugula|romaine|\bmint\b|\bcorn\b|spring mix|salad|edamame|\bsnack veggies|zest/],
     ['Drinks', /juice|soda|sparkling|seltzer|coffee|\btea\b|kombucha|\bwater\b|lemonade/],
-    ['Household', /tampon|\bpads?\b|toilet|paper towel|napkin|soap|shampoo|conditioner|detergent|dish|trash|foil|plastic wrap|parchment|candles?|batter(y|ies)|sponge|toothpaste|lotion|sunscreen|zip ?lock|bags? for/],
+    ['Household', /tampon|\bpads?\b|toilet|paper towel|napkin|soap|shampoo|conditioner|detergent|dish|trash|foil|plastic wrap|parchment|candles?|batter(y|ies)|sponge|toothpaste|lotion|sunscreen|zip ?lock|bags? for|mouthwash|floss|deodorant|razor|tissues?|laundry/],
     ['Baby', /\bbaby\b|diaper|wipes|formula|chompling|pouch/],
-    ['Pantry', /rice|pasta|noodle|spaghetti|lasagna|flour|einkorn|sugar|\boats?\b|salsa|sauce|marinara|beans?\b|broth|stock|\boil\b|vinegar|spice|\bsalt\b|honey|syrup|\bjam\b|\bnuts?\b|olives?|yeast|baking|chocolate|vanilla|coconut|seeds|popcorn|lentil|paste|cocoa|raisins?|cranberr|dates|nutritional yeast|tortellini|ketchup|mustard|mayo|pickles?|snack/]
+    ['Pantry', /rice|pasta|noodle|spaghetti|lasagna|flour|einkorn|sugar|\boats?\b|salsa|sauce|marinara|beans?\b|broth|stock|\boil\b|vinegar|spice|\bsalt\b|honey|syrup|\bjam\b|\bnuts?\b|olives?|yeast|baking|chocolate|vanilla|coconut|seeds|popcorn|lentil|paste|cocoa|raisins?|cranberr|dates|nutritional yeast|tortellini|ketchup|mustard|mayo|pickles?|snack|cinnamon|nutmeg|cumin|paprika|oregano|pepper flakes|seasoning|extract|molasses|sprinkles|pretzel/]
   ];
   const AISLE_ORDER = ['Produce', 'Bakery and bread', 'Meat and seafood', 'Dairy and eggs', 'Frozen', 'Pantry', 'Drinks', 'Household', 'Baby', 'Other'];
   const aisleOf = t => { const x = firstSeg(t); const hit = AISLES.find(a => a[1].test(x)); return hit ? hit[0] : 'Other'; };
