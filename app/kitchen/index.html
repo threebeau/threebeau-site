@@ -122,7 +122,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     (d.week || []).forEach((w, i) => { const day = new Date(mon); day.setDate(mon.getDate() + i); Object.entries(w).forEach(([slot, rid]) => H.put('k.meals', { date: U.iso(day), slot, recipe: rid })); });
   }
   const stores = () => H.setting('k.settings').stores || ['Groceries'];
-  const PLACES = () => ['Fridge', 'Freezer', 'Pantry'].concat(U.pets().length || H.list('k.pantry').some(p => p.place === 'Pets') ? ['Pets'] : []);
+  const PLACES = () => ['Fridge', 'Freezer', 'Pantry', 'Spices'].concat(U.pets().length || H.list('k.pantry').some(p => p.place === 'Pets') ? ['Pets'] : []);
   const rec = id => H.get('k.recipes', id);
   const mealsOn = d => H.list('k.meals').filter(m => m.date === d);
   const UNIT = '(cups?|c\\.|tbsps?\\.?|tsps?\\.?|tablespoons?|teaspoons?|ounces?|oz\\.?|pounds?|lbs?\\.?|g|grams?|kg|ml|l|liters?|quarts?|qts?|pints?|cans?|jars?|bottles?|bags?|boxes|box|packages?|pkgs?|sticks?|cloves?|heads?|bunch(es)?|stalks?|sprigs?|slices?|pieces?|pinch(es)?|dash(es)?|handfuls?|whole|large|small|medium|heaping|level)';
