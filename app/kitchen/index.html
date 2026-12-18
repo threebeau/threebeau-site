@@ -99,6 +99,22 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
   setTimeout(() => { try { askFab(); } catch (e) { console.warn('askfab', e); } }, 0);
+  // "add these to my list" links: ?add=<base64 JSON {s: store, f: label, i: [items]}>. Always asks before adding.
+  (function addLink() {
+    let d; try { const q = new URLSearchParams(location.search).get('add'); if (!q) return; d = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return; }
+    const clean = () => { const u = new URL(location.href); u.searchParams.delete('add'); history.replaceState(null, '', u.pathname + u.search + u.hash); };
+    let tries = 0;
+    const go = () => {
+      if (!H.code || (!H.list('k.items').length && tries++ < 40)) return setTimeout(go, 400);
+      const ss = (H.setting('k.settings') || {}).stores || ['Groceries'], st = ss.includes(d.s) ? d.s : ss[0], its = (d.i || []).filter(Boolean).slice(0, 60);
+      if (!its.length) return clean();
+      U.sheet(`<h2 style="margin-top:0">Add ${its.length} things to ${esc(st)}?</h2><p class="note">${esc(d.f || '')}</p><div class="card soft">${its.map(t => `<div class="row"><div class="gr">${esc(t)}</div></div>`).join('')}</div><button class="btn w a" id="ok" style="margin-top:12px">Add them to my list</button><button class="btn w ghost" id="no" style="margin-top:8px">Not now</button>`, (sh, close) => {
+        sh.querySelector('#no').onclick = () => { clean(); close(); };
+        sh.querySelector('#ok').onclick = () => { its.forEach(t => H.put('k.items', { text: t, store: st, from: d.f || 'added' })); clean(); close(); U.toast('Added ' + its.length + ' to ' + st); try { app.rerender(); } catch (e) {} };
+      });
+    };
+    setTimeout(go, 600);
+  })();
   const app = { key: 'kitchen', name: 'Kitchen', a: '#E8553D', b: '#4F8A4B', ink: '#3B2416', bg: '#FFF4E2',
     tabs: [['week', '&#128197;', 'Week'], ['list', '&#128722;', 'Lists'], ['pantry', '&#129387;', 'Pantry'], ['recipes', '&#128214;', 'Recipes'], ['sour', '&#127838;', 'Sourdough']],
     optional: [['sour', 'Sourdough', 'Starter log, feeding reminders and discard recipes']], exWhat: 'meals, recipes and pantry items',
