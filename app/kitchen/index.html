@@ -1305,6 +1305,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       const clean = String(i.text).replace(/\([^)]*\)/g, ''), fs = firstSeg(clean);
       const us = pantryUses({ ingredients: [clean] }, ps).filter(x => new RegExp('\\b' + pcore(x.p).replace(/y$/, '(y|ies)') + 's?\\b').test(fs));
       if (!us.length) return; const x = us[0], p = x.p, lw = p.low == null ? 0 : +p.low;
+      // same thing, not just the same word: snap peas aren't frozen peas, fresh berries aren't frozen ones
+      const pb = pbase(p), core = pcore(p), extra = fs.replace(/[^a-z\s']/g, ' ').split(/\s+/).filter(w => w.length > 2 && !w.startsWith(core) && !/^(organic|extra|large|small|bags?|trader|joe'?s|the|and|for|lb|oz)$/.test(w) && !pb.includes(w));
+      if (extra.length || (/\bfrozen\b/.test(pb) && !/\bfrozen\b/.test(fs))) return;
       const need = x.use.amt != null ? x.use.amt * (+i.qty || 1) : null;
       if (need != null ? left[p.id] >= need : left[p.id] > lw) { cov.set(i.id, { p, have: left[p.id] }); if (need != null) left[p.id] = rq(left[p.id] - need); }
     });
