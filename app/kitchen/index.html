@@ -1235,7 +1235,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const ps = (all || H.list('k.pantry')), out = [], seen = {};
     ps.forEach(p => { const u = useOf(r, p); if (!u) return; const c = pcore(p);
       const txt = JSON.stringify(r.ingredients || []).toLowerCase(); const score = pbase(p).split(/\s+/).filter(w => w.length > 3 && txt.includes(w)).length;
-      if (seen[c] && seen[c].score >= score && !(+seen[c].p.qty <= 0 && +p.qty > 0)) return;
+      if (seen[c] && seen[c].score >= score && !(+seen[c].p.qty <= 0 && +p.qty > 0) && !(seen[c].score === score && seen[c].p.place === 'Freezer' && p.place !== 'Freezer' && +p.qty > 0)) return;
       if (seen[c]) out.splice(out.indexOf(seen[c]), 1);
       seen[c] = { p, use: u, score }; out.push(seen[c]); });
     return out;
