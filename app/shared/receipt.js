@@ -64,9 +64,12 @@
       img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
     });
   }
-  async function snapReceipt(file) {
-    let data; try { data = await shrink(file); } catch (e) { return U.toast("We couldn't open that photo. Try another one."); }
-    let res; try { res = await HSmart.run('receipt_photo', { image: { data, media_type: 'image/jpeg' } }, 'Reading your receipt…'); } catch (e) { return; }
+  async function snapReceipt(file, keep) {
+    let data = keep; if (!data) { try { data = await shrink(file); } catch (e) { return U.toast("We couldn't open that photo. Try another one."); } }
+    let res; try { res = await HSmart.run('receipt_photo', { image: { data, media_type: 'image/jpeg' } }, 'Reading your receipt…'); } catch (e) {
+      // keep the photo so one tap tries again; nothing they did is lost
+      if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast("That receipt didn't go through. We kept your photo.", { act: 'Try again', fn: () => snapReceipt(null, data) }), 80);
+      return; }
     const r = res.result || {}, num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
     const lines = (Array.isArray(r.lines) ? r.lines : []).map(l => ({ name: String(l && (l.name || l.text || l.item) || '').replace(/\s+/g, ' ').trim(), price: num(l && (l.price ?? l.amount)) })).filter(l => l.name);
     const tax = num(r.tax), kst = (H.setting('k.settings').stores || []), date = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : U.iso(U.today());

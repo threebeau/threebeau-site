@@ -51,7 +51,7 @@
   // Long jobs show what's happening, so a 15-second web search never looks stuck.
   const STEPS = {
     nearby: [[0, 'Searching the web for spots near you. This one takes up to 20 seconds.'], [5000, 'Checking hours, links and what each place is like…'], [11000, 'Almost there. Putting your list together…']],
-    receipt_photo: [[0, 'Reading every line on your receipt…'], [6000, 'Sorting items into categories…']],
+    receipt_photo: [[0, 'Reading every line on your receipt…'], [6000, 'Sorting items into categories…'], [18000, 'Long receipt! Still reading every line…'], [40000, 'Almost there. Big shops take up to a minute.']],
     pack_forecast: [[0, 'Building your packing lists…'], [6000, 'Almost done…']],
     plan_week: [[0, 'Planning your week…'], [6000, 'Almost done…']],
     pantry_photo: [[0, 'Looking at your shelves…'], [4000, 'Counting what’s there…'], [9000, 'Sorting fridge, freezer and pantry…']],
