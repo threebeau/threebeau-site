@@ -216,7 +216,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (thawM) items.push({ key: 'thaw' + tm, icon: '❄️', title: 'Move the ' + thawM.item.toLowerCase() + ' to the fridge tonight', body: 'Tomorrow is ' + thawM.recipe.name.toLowerCase() + '.', acts: [{ t: 'Done, it’s moved', fn: () => { HJoy.hide('thaw' + tm); HJoy.done('Tomorrow-you says thanks.'); app.rerender(); } }] });
     const yd = U.iso(addDays(t, -1)), ydin = dinnerOn(yd), yr = ydin && rec(ydin.recipe), made = H.setting('k.made') || {};
     if (yr && hr >= 6 && hr < 15 && !made[yd]) items.push({ key: 'made' + yd, kick: 'Last night', icon: '\u{1F37D}', title: 'Did you make ' + yr.name.toLowerCase() + '?', body: 'Tap yes and we\u2019ll take what you used out of the pantry. If plans changed, nothing comes out.', acts: [
-      { t: 'Yes, we made it', fn: () => { const n = usePantry(yr); H.setting('k.made', { [yd]: 'yes' }); HJoy.done(n ? n + ' thing' + (n === 1 ? '' : 's') + ' updated in the pantry' : 'Got it', 'Your pantry is up to date.'); app.rerender(); } },
+      { t: 'Yes, we made it', fn: () => { H.setting('k.made', { [yd]: 'yes' }); usePantry(yr, n => { HJoy.done(n ? n + ' thing' + (n === 1 ? '' : 's') + ' updated in the pantry' : 'Got it', n ? 'Your pantry is up to date.' : ''); app.rerender(); }); } },
       { t: 'No, move it to tonight', fn: () => { H.setting('k.made', { [yd]: 'moved' }); const old = dinnerOn(td); if (!old) { H.put('k.meals', { date: td, slot: 'd', recipe: yr.id }); HJoy.done('Moved to tonight', yr.name); } else HJoy.done('Tonight already has ' + mealName(old).toLowerCase(), 'Pick a new night for it on the Week tab.'); app.rerender(); } },
       { t: 'No, skip it', fn: () => { H.setting('k.made', { [yd]: 'no' }); HJoy.hide('made' + yd); app.rerender(); } }] });
     H.list('k.pantry').filter(p => p.make && p.makeDue).slice(0, 2).forEach(p => { const r = p.make !== 'later' && H.get('k.recipes', p.make);
@@ -1155,18 +1155,117 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       if (!quiet) U.toast('Time to make ' + nm + (t.added ? '. ' + t.added + ' ingredient' + (t.added > 1 ? 's' : '') + ' on your list' : ''));
       return;
     }
-    if (H.list('k.items').some(i => !i.done && i.text.toLowerCase() === nm)) return;
-    H.put('k.items', { text: p.name, store: okStore(p.store), from: 'running low' });
-    if (!quiet) U.toast(p.name + ' is low, so it\u2019s on your ' + okStore(p.store) + ' list');
+    const st = okStore(p.store), main = stores()[0], nice = p.name.replace(/\s*\([^)]*\)/g, '').trim();
+    if (!hasLike(st, p.name)) H.put('k.items', { text: p.name, store: st, from: 'running low' });
+    // the usual store might be weeks away: if this week's meals need it, put some on the regular grocery list too
+    let soon = null;
+    if (st !== main) { soon = neededSoon(p); if (soon && !hasLike(main, p.name)) H.put('k.items', { text: nice + ' (for ' + soon.r.name.toLowerCase() + ')', store: main, from: 'needed before your next ' + st + ' trip' }); else soon = null; }
+    if (!quiet) U.toast(nice + ' is low, so it\u2019s on your ' + st + ' list' + (soon ? ', and on ' + main + ' for this week' : ''));
   }
   function madeIt(p) { H.put('k.pantry', { id: p.id, qty: Math.max((+p.low || 0) + 1, +p.full || 1), makeDue: '' }); HJoy.done('Homemade ' + p.name.toLowerCase() + '!', 'Back to full in your pantry.'); app.rerender(); }
   function buyThisTime(p) { H.put('k.pantry', { id: p.id, makeDue: '' }); H.put('k.items', { text: p.name, store: okStore(p.store), from: 'buying it this time' }); U.toast(p.name + ' is on your ' + okStore(p.store) + ' list this time'); app.rerender(); }
-  function usePantry(r) {
-    const ings = ingsOf(r); let n = 0;
-    H.list('k.pantry').filter(p => (+p.qty || 0) > 0).forEach(p => { const k = p.name.toLowerCase(); if (!ings.some(i => i.includes(k) || k.includes(i))) return;
-      const q = (+p.qty || 0) - 1; H.put('k.pantry', { id: p.id, qty: q }); n++;
-      if (q <= (p.low == null ? 0 : +p.low)) goneLow(Object.assign({}, p, { qty: q }), true); });
-    return n;
+  // ---------- PANTRY AMOUNTS ----------
+  // Reads amounts out of recipe text ("1½ cups mozzarella") and converts them into the pantry item's own unit.
+  const FRAC = { '¼': .25, '½': .5, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125 };
+  const numOf = s => { s = String(s).trim(); let m = s.match(/^(\d+)?\s*([¼½¾⅓⅔⅛])$/); if (m) return (+(m[1] || 0)) + FRAC[m[2]];
+    m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2]; const v = parseFloat(s); return isNaN(v) ? null : v; };
+  const AMT = '(\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\s*[¼½¾⅓⅔⅛]|\\d+(?:\\.\\d+)?)(?:\\s*(?:-|to)\\s*[\\d¼½¾⅓⅔⅛./]+)?';
+  const UNITS = { g: ['g', 1], gram: ['g', 1], kg: ['g', 1000], oz: ['g', 28.35], ounce: ['g', 28.35], lb: ['g', 453.6], pound: ['g', 453.6],
+    ml: ['ml', 1], l: ['ml', 1000], liter: ['ml', 1000], tsp: ['ml', 4.93], teaspoon: ['ml', 4.93], tbsp: ['ml', 14.8], tablespoon: ['ml', 14.8], cup: ['ml', 236.6], c: ['ml', 236.6], qt: ['ml', 946], quart: ['ml', 946], pint: ['ml', 473], gal: ['ml', 3785], gallon: ['ml', 3785] };
+  const CONTW = new Set(['block', 'box', 'jar', 'jug', 'can', 'bag', 'pack', 'package', 'tub', 'stick', 'handful', 'bottle', 'container', 'carton']);
+  const unitKey = u => { u = String(u || '').toLowerCase().replace(/\.$/, ''); if (u === 'lbs') return 'lb';
+    for (const c of [u, u.replace(/es$/, ''), u.replace(/s$/, '')]) if (UNITS[c] || CONTW.has(c)) return c; return ''; };
+  // grams per ml, by what the thing is
+  const DENS = [[/powdered|confectioner/, .5], [/coconut sugar/, .68], [/sugar/, .85], [/flour|einkorn/, .53], [/oat/, .38], [/parmesan|grated/, .42], [/shredded|mozzarella|cheddar|cheese/, .48], [/butter|ghee/, .96], [/honey/, 1.42], [/maple|syrup/, 1.32], [/marinara|sauce|salsa/, 1.05], [/berr|peas|corn|broccoli|frozen/, .6], [/oil/, .92], [/rice/, .8], [/popcorn/, .75], [/pasta|spaghetti|noodle/, .45], [/vanilla|vinegar|milk|water|extract/, 1]];
+  const densOf = n => { n = n.toLowerCase(); const d = DENS.find(x => x[0].test(n)); return d ? d[1] : null; };
+  // the pantry item's unit: plain (lb, qt) or a container with a known size
+  const CONT = [[/butter/, 'block', 227], [/pasta|spaghetti|noodle/, 'box', 454], [/ground (beef|turkey|chicken|pork)/, 'pack', 454]];
+  function punit(p) {
+    const n = p.name.toLowerCase(), ps = [...n.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim());
+    const last = ps.length ? ps[ps.length - 1] : '';
+    const sz = ps.map(x => x.match(/^([\d.]+)\s*(oz|lb|g|kg|ml|l|qt)\b\s*(\w+)?/)).find(Boolean);
+    const lk = unitKey(last.split(/\s+/).pop());
+    if (UNITS[lk] && !/^\d/.test(last)) return { kind: UNITS[lk][0], per: UNITS[lk][1], word: last };
+    if (sz) { const u = UNITS[unitKey(sz[2])]; return { kind: u[0], per: +sz[1] * u[1], cont: unitKey(sz[3] || lk), word: last }; }
+    const c = CONT.find(x => x[0].test(n)); if (c) return { kind: 'g', per: c[2], cont: c[1], word: last || c[1] };
+    return { kind: '', per: 0, cont: lk, word: last };
+  }
+  const pbase = p => p.name.replace(/\([^)]*\)/g, '').split(',')[0].trim().toLowerCase().replace(/\s+(blocks?|bags?|jars?|boxes|box|tubs?|packs?|bottles?)$/, '');
+  const pcore = p => { const w = pbase(p).replace(/[^a-z\s-]/g, '').split(/\s+/).filter(Boolean); return (w.pop() || '').replace(/(ies)$/, 'y').replace(/(?<!s)s$/, ''); };
+  const GEN = /^(paste|extract|sugar|oil|vinegar|flour|sauce|cheese|spray|seasoning|powder|beef|chicken|turkey|pork)$/, QSKIP = /^(extra|virgin|organic|shredded|frozen|blocks?|whole|grain|rolled|short|bag|small|large|the|and)$/;
+  const NOTB = /(peanut|almond|apple|maple|cashew|sun|cocoa|nut|seed)\s+$/;
+  // find what a recipe uses of one pantry item, in that item's own unit. Returns {amt, guess:false} or {amt:null} if it can't tell
+  function useOf(r, p) {
+    const core = pcore(p); if (core.length < 3) return null;
+    const quals = pbase(p).replace(/[^a-z\s-]/g, '').split(/\s+/).filter(w => w.length > 2 && !QSKIP.test(w) && !w.startsWith(core));
+    const re = new RegExp('\\b' + core.replace(/y$/, '(y|ies)').replace(/([^)])$/, '$1') + 's?\\b', 'i');
+    const lines = (r && r.ingredients || []).map(x => typeof x === 'string' ? x : (x && (x.t || x.text || x.name)) || '').filter(l => !/^\s*[—–-]{1,2}\s/.test(l));
+    const u = punit(p); let tot = 0, hit = false, unknown = false;
+    lines.forEach(line => {
+      if (line.length > 140 && /[.!?]\s+[A-Z]/.test(line)) return;
+      if (GEN.test(core) && quals.length && !quals.every(w => line.toLowerCase().includes(w))) return;
+      const segs = line.split(/[,;]\s*/);
+      segs.forEach((sg, si) => {
+        const m = sg.match(re); if (!m) return;
+        const before = sg.slice(0, m.index).toLowerCase();
+        if (core === 'butter' && (NOTB.test(before) || /^(milk|cream|nut|scotch)/i.test(sg.slice(m.index + m[0].length)))) return;
+        hit = true;
+        let am = [...before.matchAll(new RegExp(AMT + '\\s*([a-z]+\\.?)?', 'gi'))].pop();
+        if (!am && si === 0 && segs[1]) am = segs[1].match(new RegExp('^' + AMT + '\\s*([a-z]+\\.?)?', 'i'));
+        if (am && am.index != null && before.length - (am.index + am[0].length) > 30 && am.input === before) am = null;
+        if (!am) { unknown = true; return; }
+        const q = numOf(am[1]); if (q == null) { unknown = true; return; }
+        const uk = unitKey(am[2]); const U2 = UNITS[uk];
+        if (!uk && am[2] && !pbase(p).includes(am[2].replace(/\.$/, '').toLowerCase()) && !/^(of|and|or|to|cup|large|small|medium|heaping|level|packed|softened|melted|cold|salted|unsalted|organic|fresh|frozen|shredded|grated|whole|dried)$/i.test(am[2].replace(/\.$/, ''))) { unknown = true; return; }
+        if (U2 && u.kind) { let v = q * U2[1];
+          if (U2[0] !== u.kind) { const d = densOf(p.name); if (!d) { unknown = true; return; } v = U2[0] === 'ml' ? v * d : v / d; }
+          tot += v / u.per; }
+        else if (!U2 && u.cont && (uk === u.cont || uk === 'stick' && u.cont === 'block' || !uk)) tot += uk === 'stick' && u.cont === 'block' ? q / 2 : q;
+        else if (!U2 && !u.kind && !u.cont && !uk) tot += q;
+        else if (uk === 'stick' && u.kind === 'g') tot += q * 113 / u.per;
+        else unknown = true;
+      });
+    });
+    if (!hit) return null;
+    if (!tot && !u.kind && !u.cont) return null;
+    return { amt: tot ? Math.max(0.01, Math.round(tot * 100) / 100) : null, unknown: unknown && !tot };
+  }
+  // pantry items a recipe touches, picking the best match when two items share a word (all-purpose vs whole grain einkorn)
+  function pantryUses(r, all) {
+    const ps = (all || H.list('k.pantry')), out = [], seen = {};
+    ps.forEach(p => { const u = useOf(r, p); if (!u) return; const c = pcore(p);
+      const txt = JSON.stringify(r.ingredients || []).toLowerCase(); const score = pbase(p).split(/\s+/).filter(w => w.length > 3 && txt.includes(w)).length;
+      if (seen[c] && seen[c].score >= score && !(+seen[c].p.qty <= 0 && +p.qty > 0)) return;
+      if (seen[c]) out.splice(out.indexOf(seen[c]), 1);
+      seen[c] = { p, use: u, score }; out.push(seen[c]); });
+    return out;
+  }
+  function usePantry(r, after) {
+    const us = pantryUses(r, H.list('k.pantry').filter(p => (+p.qty || 0) > 0));
+    if (!us.length) { if (after) after(0); return 0; }
+    const lbl = p => { const u = punit(p); return esc(u.word || ''); };
+    U.sheet(`<h2 style="margin-top:0">What came out of the pantry</h2><p class="note">From ${esc(r.name)}. Fix any amount that's off, then tap Update.</p>
+      <div class="card soft">${us.map(x => `<div class="row"><div class="gr">${esc(x.p.name.replace(/\s*\([^)]*\)/g, ''))}<small>You have ${+x.p.qty || 0} ${lbl(x.p)}</small></div><div class="qty"><input data-use="${x.p.id}" type="text" inputmode="decimal" value="${x.use.amt == null ? '' : x.use.amt}" placeholder="?" aria-label="How much ${esc(x.p.name)} you used" style="width:3.6em;text-align:center;font:inherit;font-weight:800;border:2px solid #2A2C30;border-radius:10px;background:#fff;padding:6px 0"><small style="margin-left:6px">${lbl(x.p)}</small></div></div>`).join('')}</div>
+      <button class="btn w a" id="ok" style="margin-top:12px">Update the pantry</button><button class="btn w ghost" id="no" style="margin-top:8px">Leave it as is</button>`, (s, close) => {
+      s.addEventListener('focusin', e => { if (e.target.dataset.use) e.target.select(); });
+      s.querySelector('#no').onclick = () => { close(); if (after) after(0); };
+      s.querySelector('#ok').onclick = () => { let n = 0;
+        s.querySelectorAll('[data-use]').forEach(inp => { const v = parseFloat(String(inp.value).replace(',', '.')); if (!(v > 0)) return; const p = H.get('k.pantry', inp.dataset.use); if (!p) return;
+          const q = Math.max(0, rq((+p.qty || 0) - v)); H.put('k.pantry', { id: p.id, qty: q }); n++;
+          if (q <= (p.low == null ? 0 : +p.low)) goneLow(Object.assign({}, p, { qty: q }), true); });
+        close(); if (after) after(n); };
+    });
+    return us.length;
+  }
+  // is something like this already on that store's list? ("Butter" and "Butter, 2 lb (cake)" count as the same)
+  const firstSeg = t => String(t).replace(/\([^)]*\)/g, '').split(/[,;]/)[0].trim().toLowerCase();
+  const coreOfText = t => { const w = firstSeg(t).replace(/[^a-z\s-]/g, '').split(/\s+/).filter(Boolean); return (w.pop() || '').replace(/(ies)$/, 'y').replace(/(?<!s)s$/, ''); };
+  const hasLike = (store, name) => { const c = coreOfText(name), f = firstSeg(name); return H.list('k.items').some(i => !i.done && (!store || i.store === store) && (firstSeg(i.text) === f || (c.length > 2 && coreOfText(i.text) === c && !NOTB.test(firstSeg(i.text).slice(0, -c.length))))); };
+  // does a dinner (or any meal) in the next week use this pantry item?
+  function neededSoon(p, days) {
+    const t = U.today(); for (let k = 0; k < (days || 7); k++) { const d = U.iso(addDays(t, k));
+      const hit = mealsOn(d).map(m => rec(m.recipe)).filter(Boolean).find(r => useOf(r, p)); if (hit) return { date: d, r: hit }; }
+    return null;
   }
   const pStep = p => (/\((lb|lbs|kg|cups?|gal|qt|l)\)|\b(lb|kg)\b/i.test(p.name || '') || (+p.qty || 0) % 1) ? 0.25 : 1;
   const rq = n => Math.round(n * 100) / 100;
@@ -1189,8 +1288,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   const storeFor = text => (H.setting('k.smap') || {})[String(text).toLowerCase().trim()];
   function moveItem(i) {
     if (!i) return; const ss = stores();
-    U.sheet(`<h2 style="margin-top:0">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}</h2><p class="lbl2">Buy it at</p><div class="jpick">${ss.map(st => `<button class="${st === i.store ? 'on' : ''}" data-to="${esc(st)}">${esc(st)}${st === i.store ? '<small>On this list now</small>' : ''}</button>`).join('')}</div>
+    const soonBtn = i.store && i.store !== ss[0] && !hasLike(ss[0], i.text) ? `<button class="btn w a" id="soon" style="margin-bottom:12px">Need it sooner? Get some at ${esc(ss[0])} this week</button><p class="note" style="margin:-4px 0 12px">It stays on your ${esc(i.store)} list too, for the next big trip.</p>` : '';
+    U.sheet(`<h2 style="margin-top:0">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}</h2>${soonBtn}<p class="lbl2">Buy it at</p><div class="jpick">${ss.map(st => `<button class="${st === i.store ? 'on' : ''}" data-to="${esc(st)}">${esc(st)}${st === i.store ? '<small>On this list now</small>' : ''}</button>`).join('')}</div>
       <p class="note" style="margin-top:10px">We’ll remember, so next time it goes on that list by itself.</p>`, (s, close) => {
+      const sb = s.querySelector('#soon'); if (sb) sb.onclick = () => { const nt = i.text.replace(/\s*\([^)]*\)/g, '').trim(); const id = H.put('k.items', { text: nt + ' (until the ' + i.store + ' trip)', store: ss[0], from: 'needed sooner' }); close(); app.rerender(); U.toast('Added to ' + ss[0] + ' for this week', { act: 'Undo', fn: () => { const it = H.list('k.items').find(x => !x.done && x.from === 'needed sooner' && x.text.startsWith(nt)); if (it) H.del('k.items', it.id); } }); };
       s.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to; H.put('k.items', { id: i.id, store: to }); rememberStore(i.text, to); close(); app.rerender(); if (to !== i.store) U.toast('Moved to ' + to, { act: 'Undo', fn: () => H.put('k.items', { id: i.id, store: i.store }) }); });
     });
   }
