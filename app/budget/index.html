@@ -157,7 +157,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   // ---------- ASK YOUR BUDGET (smart, doesn't count toward 100) ----------
   async function askBudget(text) {
     if (!text) return;
-    let res; try { res = await HSmart.run('budget_ask', { text, today: U.iso(U.today()), cats: cats().map(c => c.name), bills: bills().map(b => b.name), goals: H.list('b.goals').map(g => g.name), debts: H.list('b.debts').map(d => d.name), steps: upSteps().slice(0, 30).map(s => ({ what: stepWhat(s), amount: +s.amt || 0, date: s.date })) }, 'Got it\u2026'); } catch (e) { return; }
+    let res; try { res = await HSmart.run('budget_ask', { text, today: U.iso(U.today()), cats: cats().map(c => c.name), bills: bills().map(b => b.name), goals: H.list('b.goals').map(g => g.name), debts: H.list('b.debts').map(d => d.name), steps: upSteps().slice(0, 30).map(s => ({ what: stepWhat(s), amount: +s.amt || 0, date: s.date })) }, 'Got it\u2026'); } catch (e) { if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast('That didn\u2019t go through. Tap to try the same question again.', { act: 'Try again', fn: () => askBudget(text) }), 60); return; }
     const r = res.result || {}, done = [];
     (Array.isArray(r.actions) ? r.actions : []).forEach(a => { if (!a) return;
       if (a.type === 'spend' && +a.amount) { const c = cats().find(x => x.name === a.cat) || cats()[0]; const id = H.put('b.tx', { amount: Math.round(+a.amount * 100) / 100, cat: c ? c.name : 'Other', note: String(a.note || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : U.iso(U.today()) }).id; done.push(['b.tx', id]); }
