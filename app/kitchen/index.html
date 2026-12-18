@@ -966,11 +966,11 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
   function list(m) {
     const ss = stores(); if (!curStore || !ss.includes(curStore)) curStore = ss[0];
-    const mine = H.list('k.items').filter(i => i.store === curStore), todo = mine.filter(i => !i.done), got = mine.filter(i => i.done);
+    const mine = H.list('k.items').filter(i => (ss.includes(i.store) ? i.store : ss[0]) === curStore), todo = mine.filter(i => !i.done), got = mine.filter(i => i.done);
     const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
     const sd = i => { const mm = /\b([A-Za-z]{3})[a-z]* (\d{1,2})\b[^]*shop/.exec(i.from || ''); if (!mm) return null; const mo = MON.indexOf(mm[1].toLowerCase()); if (mo < 0) return null; const t0 = U.today(); let y = t0.getFullYear(); if (mo < t0.getMonth() - 2) y++; else if (mo > t0.getMonth() + 9) y--; return U.iso(new Date(y, mo, +mm[2])); };
     const split = its => { const ds = [...new Set(its.map(sd).filter(Boolean))].sort(), nx = ds[0]; return { nx, now: its.filter(i => { const d = sd(i); return !d || d === nx; }), later: ds.slice(1).map(d => [d, its.filter(i => sd(i) === d)]) }; };
-    const cnt = s => split(H.list('k.items').filter(i => i.store === s && !i.done)).now.length;
+    const cnt = s => split(H.list('k.items').filter(i => (ss.includes(i.store) ? i.store : ss[0]) === s && !i.done)).now.length;
     const reps = H.list('k.repeat').sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
     const row = i => `<div class="row li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-ck="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check off'} ${esc(i.text)}"></button><div class="gr" data-mv="${i.id}" style="cursor:pointer">${esc(i.text.charAt(0).toUpperCase() + i.text.slice(1))}${i.from && !sd(i) ? `<small>for ${esc(i.from)}</small>` : ''}</div><button class="qy${(+i.qty || 1) > 1 ? '' : ' one'}" data-qy="${i.id}" aria-label="Quantity ${+i.qty || 1}">&times;${+i.qty || 1}</button>${(() => { const pr = priceOf(i), q = +i.qty || 1; return `<button class="prc${pr == null ? ' none' : ''}" data-pr="${i.id}" aria-label="${pr == null ? 'Add a price' : 'Price ' + money2(pr * q)}">${pr == null ? '+$' : money2(pr * q)}</button>`; })()}<button class="ix" data-x="${i.id}" aria-label="Remove ${esc(i.text)}">&times;</button></div>`;
     const units = p => (punit(p).word || '').replace(/^[\d.]+\s*\w+\s*/, '');
@@ -1018,7 +1018,16 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       if (e.target.closest('#rc')) return HReceipt.open();
       if (e.target.id === 'pmw2') return planMyWeek();
       if (e.target.id === 'rpn') return stapleSheet();
-      if (e.target.id === 'stn') U.sheet(`<h2>Your stores</h2><p class="note" style="margin-bottom:10px">One per line, in the order you shop them.</p><label class="fld"><textarea rows="6" id="ss">${esc(ss.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { const v = s.querySelector('#ss').value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) return U.toast('Keep at least one store'); H.setting('k.settings', { stores: v }); close(); }; });
+      if (e.target.id === 'stn') U.sheet(`<h2>Your stores</h2><p class="note" style="margin-bottom:10px">One per line, in the order you shop them.</p><label class="fld"><textarea rows="6" id="ss">${esc(ss.join('\n'))}</textarea></label><button class="btn w a" id="sv">Save</button>`, (s, close) => { s.querySelector('#sv').onclick = () => { const v = s.querySelector('#ss').value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) return U.toast('Keep at least one store');
+          // a renamed or removed store takes its list, pantry items and repeats with it, so nothing disappears
+          const moves = {}; ss.forEach((o, k) => { if (v.includes(o)) return; const added = v.filter(x => !ss.includes(x)), gone = ss.filter(y => !v.includes(y)); moves[o] = v[k] && added.includes(v[k]) ? v[k] : gone.length === 1 && added.length === 1 ? added[0] : v[0]; });
+          Object.keys(moves).forEach(o => { const nw = moves[o];
+            H.list('k.items').forEach(i => { if (i.store === o) H.put('k.items', { id: i.id, store: nw }); });
+            H.list('k.pantry').forEach(x => { if (x.store === o) H.put('k.pantry', { id: x.id, store: nw }); });
+            H.list('k.repeat').forEach(x => { if (x.store === o) H.put('k.repeat', { id: x.id, store: nw }); });
+            const sm = H.setting('k.smap') || {}, up = {}; Object.keys(sm).forEach(k => { if (sm[k] === o) up[k] = nw; }); if (Object.keys(up).length) H.setting('k.smap', up); });
+          H.setting('k.settings', { stores: v }); if (moves[curStore]) curStore = moves[curStore]; close();
+          const mv = Object.keys(moves); if (mv.length) U.toast(mv.map(o => o + ' \u2192 ' + moves[o]).join(', ') + '. Your list came along.'); }; });
     };
   }
   // ---------- PRICES (remembered per item, totals per store, trip logged to Budget) ----------
