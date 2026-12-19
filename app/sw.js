@@ -69,3 +69,14 @@ async function asset(req) {
   const r = await net;
   return r || new Response('', { status: 504 });
 }
+
+// Lock-screen timers (heaps-push): show the notification, and open the app when it's tapped.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'heaps', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Timer', { body: d.body || 'Time\u2019s up', tag: d.tag || 'heaps-timer', renotify: true, requireInteraction: true, icon: '/app/kitchen/icon-192.png', badge: '/app/kitchen/icon-192.png', data: { url: d.url || '/app/kitchen/' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/app/kitchen/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.includes(url)); return c ? c.focus() : self.clients.openWindow(url); }));
+});

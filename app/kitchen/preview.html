@@ -1784,8 +1784,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     function quick(prefill) {
       U.sheet(`<h2>Start a timer</h2><div class="htp">${PRESETS.map(([l, m], i) => `<button class="pill" data-p="${i}">${l} \u00B7 ${m >= 60 ? m / 60 + ' hr' : m + ' min'}</button>`).join('')}</div>
         <p class="lbl2" style="margin-top:14px">Or your own</p><div class="grid2"><input id="tl" placeholder="What for?" value="${esc(prefill && prefill.label || '')}" maxlength="40"><input id="tm" inputmode="numeric" placeholder="Minutes" value="${prefill && prefill.mins || ''}"></div><button class="btn w a" id="go" style="margin-top:10px">Start</button>
-        <p class="note" style="margin-top:10px">${window.HPush && HPush.on() ? 'Timers pop up on your lock screen too.' : 'Keep Kitchen open and it chimes when time\u2019s up.'}</p>`, (sh, close) => {
+        ${window.HPush && HPush.on() ? '<p class="note" style="margin-top:10px">\u2713 Timers pop up on your lock screen too.</p>' : '<button class="btn w ghost" id="pon" style="margin-top:12px">\u{1F514} Also pop up on my lock screen</button><p class="note" style="margin-top:6px">Otherwise Kitchen chimes while it\u2019s open.</p>'}`, (sh, close) => {
         sh.querySelector('.htp').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const p2 = PRESETS[b.dataset.p]; add(p2[0], p2[1], p2[2]); close(); };
+        const pon = sh.querySelector('#pon'); if (pon) pon.onclick = async () => { if (await HPush.enable()) { pon.outerHTML = '<p class="note" style="margin-top:10px">\u2713 Timers pop up on your lock screen too.</p>'; } };
         sh.querySelector('#go').onclick = () => { const m = parseFloat(sh.querySelector('#tm').value); if (!m) return U.toast('How many minutes?'); add(sh.querySelector('#tl').value.trim() || 'Timer', m); close(); };
       });
     }
@@ -1793,6 +1794,25 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const dur = txt => { const m = String(txt).match(/(\d+(?:\.\d+)?)(?:\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?))?\s*(hours?|hrs?|minutes?|mins?)\b/i); if (!m) return null; const n = +m[1]; return /^h/i.test(m[3]) ? Math.round(n * 60) : Math.round(n); };
     setInterval(draw, 1000); document.addEventListener('visibilitychange', draw); setTimeout(draw, 300);
     return { add, done, quick, dur, list: ld };
+  })();
+
+  // ---------- LOCK-SCREEN TIMERS (heaps-push) ----------
+  window.HPush = (() => {
+    const FN = 'https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-push', KEY = 'sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1', LS = 'heaps.push.on';
+    const call = b => fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(b) }).then(r => r.json());
+    const dev = (() => { try { let d = localStorage.getItem('heaps.dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('heaps.dev', d); } return d; } catch (_) { return 'x'; } })();
+    const can = () => 'serviceWorker' in navigator && 'PushManager' in window && window.Notification;
+    const on = () => { try { return can() && Notification.permission === 'granted' && localStorage.getItem(LS) === '1'; } catch (_) { return false; } };
+    const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+    async function sub() { const reg = await navigator.serviceWorker.ready; let s2 = await reg.pushManager.getSubscription(); if (!s2) { const k = await call({ op: 'key' }); if (!k.ok) throw new Error('key'); s2 = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) }); } return s2.toJSON(); }
+    async function enable() {
+      if (!can()) { U.toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Open Kitchen from your home screen icon first, then turn this on.' : 'This browser can\u2019t show lock-screen timers.'); return false; }
+      const p2 = await Notification.requestPermission(); if (p2 !== 'granted') { U.toast('No problem. Timers still chime while Kitchen is open.'); return false; }
+      try { await sub(); localStorage.setItem(LS, '1'); U.toast('Done! Timers will pop up on your lock screen.'); HT.list().forEach(schedule); return true; } catch (_) { U.toast('Lock-screen timers aren\u2019t switched on yet. They still chime while Kitchen is open.'); return false; }
+    }
+    async function schedule(t) { if (!on()) return; try { await call({ op: 'schedule', id: dev + '-' + t.id, sub: await sub(), at: t.at, title: '\u23F0 ' + t.label, body: t.next || 'Time\u2019s up', url: '/app/kitchen/' }); } catch (_) { } }
+    function cancel(id) { if (!on()) return; call({ op: 'cancel', id: dev + '-' + id }).catch(() => { }); }
+    return { on, enable, schedule, cancel, can };
   })();
   // ---------- SOURDOUGH COACH ----------
   const SD_RATIO = { '1:1:1': [1, 1, 1, 5], '1:2:2': [1, 2, 2, 7], '1:5:5': [1, 5, 5, 11] }; // parts and rough hours to peak at a comfy 72°F
