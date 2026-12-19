@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baby gift list · heaps</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="../shared/ui.css?v=1797545000">
+<style>
+body{margin:0;background:#FFF6EC;color:#34405A;font:16px/1.5 Nunito,system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:26px 18px 60px}
+h1{font:700 30px/1.15 Fredoka,sans-serif;margin:6px 0 6px}
+.k{font:600 12px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#C4664E}
+.lead{color:#6B7280;margin:0 0 18px}
+h2{font:600 19px Fredoka,sans-serif;margin:22px 4px 8px}
+.card{background:#fff;border-radius:20px;padding:6px 16px;box-shadow:0 2px 0 #EFE6D8}
+.it{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px dashed #ECE4D8}.it:last-child{border-bottom:0}
+.it div{flex:1;min-width:0}.it b{display:block;font-weight:700}.it small{color:#7A6A5C;font-size:13.5px}
+.it.got b{opacity:.55;text-decoration:line-through}.it.got small{color:#3E7A52;font-weight:700}
+button{border:0;border-radius:99px;padding:10px 15px;font:600 14.5px Fredoka,sans-serif;cursor:pointer}
+.get{background:#34405A;color:#FFF6EC}.undo{background:#FFF6EC;color:#C4664E;text-decoration:underline;padding:8px 6px}
+.sheet{position:fixed;inset:0;background:rgba(30,30,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet form{background:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px;box-sizing:border-box}
+.sheet input{width:100%;box-sizing:border-box;border:1.5px solid #E8DFD0;border-radius:12px;padding:12px;font:inherit;margin:10px 0 12px;background:#FFF9F1}
+.row{display:flex;gap:10px}.row button{flex:1}.ghost{background:#F3ECE1;color:#34405A}
+.msg{background:#fff;border-radius:20px;padding:26px 20px;text-align:center}
+.fine{font-size:13px;color:#8A7F72;text-align:center;margin-top:26px}
+</style></head>
+<body><main class="w" id="app"><p class="lead">Loading the gift list…</p></main>
+<script>
+(function(){
+const FN='https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-gifts',K='sb_publishable_UWgMDorSEWKQxNP8QiKMAA_34SJjZB1';
+const tok=(location.hash.match(/t=([a-f0-9]{24})/)||[])[1]||'';const A=document.getElementById('app');
+const CATS=[['sleep','Sleep'],['feed','Feeding'],['diaper','Diapering'],['clothes','Clothes'],['bath','Bath and care'],['out','Out and about'],['play','Play'],['other','Other']];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS='heaps.gift.'+tok;let mine={};try{mine=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const saveMine=()=>{try{localStorage.setItem(LS,JSON.stringify(mine))}catch(e){}};
+let D=null;
+function call(b){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify(Object.assign({tok},b))}).then(r=>r.json().then(j=>({ok:r.ok&&j.ok!==false,j})))}
+function msg(t,s,btn){A.innerHTML='<div class="msg"><h1 style="font-size:24px">'+t+'</h1><p class="lead" style="margin:6px 0 14px">'+s+'</p>'+(btn?'<button class="get" id="again">Try again</button>':'')+'</div>';const b=document.getElementById('again');if(b)b.onclick=load}
+function render(){const items=D.items||[];const open=items.filter(i=>!i.by&&!i.have).length;
+ let h='<p class="k">heaps Baby</p><h1>'+esc(D.title||'Our baby gift list')+'</h1><p class="lead">Tap anything you’d like to get. It’s marked right away, so nobody doubles up. '+(open?open+' still open.':'Everything’s been claimed. Thank you!')+'</p>';
+ CATS.forEach(([c,l])=>{const g=items.filter(i=>(i.c||'other')==c);if(!g.length)return;h+='<h2>'+l+'</h2><div class="card">'+g.map(i=>{const m=mine[i.id];const got=i.by||i.have;
+  return '<div class="it'+(got?' got':'')+'"><div><b>'+esc(i.n)+'</b><small>'+(i.p?'About $'+esc(i.p):'')+(i.by?(i.p?' · ':'')+(m?'You’re getting this 🎁':esc(i.by)+' is getting this'):i.have?(i.p?' · ':'')+'They have this one':'')+'</small></div>'+(m&&i.by?'<button class="undo" data-u="'+esc(i.id)+'">Undo</button>':got?'':'<button class="get" data-g="'+esc(i.id)+'">I’ll get this</button>')+'</div>'}).join('')+'</div>'});
+ h+='<p class="fine">Made with heaps Baby. You only see the gift ideas the family chose to share.</p>';A.innerHTML=h;
+ A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>ask(b.dataset.g));A.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>undo(b.dataset.u))}
+function ask(id){const it=D.items.find(i=>i.id==id);const el=document.createElement('div');el.className='sheet';let nm='';try{nm=localStorage.getItem('heaps.gift.name')||''}catch(e){}
+ el.innerHTML='<form><h2 style="margin:0 0 2px">'+esc(it.n)+'</h2><p class="lead" style="margin:0">Add your name so the family knows who it’s from.</p><input name="n" maxlength="30" required placeholder="Your name (like Grandma Jo)" value="'+esc(nm)+'"><div class="row"><button type="button" class="ghost">Cancel</button><button class="get">I’ll get this</button></div></form>';
+ document.body.appendChild(el);const f=el.querySelector('form'),inp=f.querySelector('input');setTimeout(()=>inp.focus(),50);el.onclick=e=>{if(e.target==el)el.remove()};f.querySelector('.ghost').onclick=()=>el.remove();
+ f.onsubmit=e=>{e.preventDefault();const name=inp.value.trim();if(!name)return;const btn=f.querySelector('.get');btn.disabled=true;btn.textContent='Saving…';
+  call({gift:'claim',id,name}).then(({ok,j})=>{if(ok){mine[id]=j.ck;saveMine();try{localStorage.setItem('heaps.gift.name',name)}catch(e){}it.by=name;el.remove();render()}else if(j.error=='taken'){it.by=j.by;el.remove();render();alertMsg((j.by||'Someone')+' just claimed that one.')}else{btn.disabled=false;btn.textContent='Try again'}}).catch(()=>{btn.disabled=false;btn.textContent='Try again'})}}
+function alertMsg(t){const d=document.createElement('p');d.className='lead';d.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;background:#34405A;color:#fff;padding:12px 16px;border-radius:14px;text-align:center;margin:0';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function undo(id){call({gift:'undo',id,ck:mine[id]}).then(({ok})=>{if(ok){delete mine[id];saveMine();D.items.find(i=>i.id==id).by='';render()}})}
+function load(){if(!tok)return msg('This link isn’t complete','Ask the family to send the gift list link again.');
+ if(!navigator.onLine)return msg('No signal right now','The gift list needs a connection. Try again when you have signal.',1);
+ A.innerHTML='<p class="lead">Loading the gift list…</p>';
+ call({gift:'get'}).then(({ok,j})=>{if(!ok)return msg(j.error=='gone'?'This list was taken down':'Couldn’t load the list',j.error=='gone'?'Ask the family for a new link.':'Give it a minute and try again.',j.error!='gone');D=j;render()}).catch(()=>msg('Couldn’t load the list','Check your signal and try again.',1))}
+load();window.addEventListener('focus',()=>{if(D)call({gift:'get'}).then(({ok,j})=>{if(ok){D=j;render()}}).catch(()=>{})});
+})();
+</script></body></html>
