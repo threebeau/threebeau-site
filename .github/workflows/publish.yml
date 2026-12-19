@@ -22,4 +22,5 @@ jobs:
           [ -z "$TOK" ] && TOK="$(printf '%s' "$RAW_TOKEN" | grep -oE '[A-Za-z0-9_-]{30,}' | head -1)"
           echo "key length used: ${#TOK}"
           export CLOUDFLARE_API_TOKEN="$TOK"
+          rm -f CLAUDE.md  # internal build notes, not part of the site
           npx --yes wrangler@4 pages deploy . --project-name threebeau --branch main --commit-dirty=true
