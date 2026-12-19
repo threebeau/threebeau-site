@@ -357,12 +357,15 @@ const HB_NAUSEA=[
 ['🫧','A warm shower','A warm (not hot) shower or bath to relax. Keep it short if you feel lightheaded.','r'],
 ['💛','Hand things off','Let someone else take the cooking, dishes or trash for a while. Ask for help.','r'],
 ['🍋','A smell you like','Keep a lemon, a peppermint or a favorite lotion nearby to sniff when a bad smell hits.','s'],
-['🌲','Keep it cool','A cooler room or a small fan. Feeling hot and stuffy often makes nausea worse.','s'],
-['🧶','Loose waistbands','Soft, loose clothes with nothing pressing on your belly.','s'],
-['🥤','Gentle toothbrushing','If brushing makes you gag, try a milder toothpaste, a smaller brush, or wait a bit after eating.','s'],
+['🌲','Keep it cool','A cooler room or a small fan. Feeling hot and stuffy often makes nausea worse.','r'],
+['🧶','Loose waistbands','Soft, loose clothes with nothing pressing on your belly.','r'],
+['🥤','Gentle toothbrushing','If brushing makes you gag, try a milder toothpaste, a smaller brush, or wait a bit after eating.','f'],
 ['🫙','Unscented everything','Switch to unscented soap, lotion or laundry soap for now if smells bother you.','s'],
-['🛒','Shop smart','Order groceries for pickup or send someone else, so you skip the meat counter and strong smells.','s']];
-const NZ_CATS=[['f','Food','What to eat and sip, and when'],['m','Move','Gentle movement and fresh air'],['r','Relax','Rest, calm and a little help'],['s','Smells','Smells, clothes and your space']];
+['🛒','Shop smart','Order groceries for pickup or send someone else, so you skip the meat counter and strong smells.','s'],
+['🧺','Keep smells from building up','Ask someone else to clean out the fridge and take the trash out often for now.','s'],
+['💛','Skip the perfume','Ask your partner and family to go easy on cologne, perfume and strong-scented products for a while.','s'],
+['🥣','Cook ahead, or cook outside','Cook in batches on a good day, use the slow cooker in the garage, or grill outside so the house stays smell-free.','s']];
+const NZ_CATS=[['f','Food','What to eat and sip, and when'],['m','Move','Gentle movement and fresh air'],['r','Relax','Rest, calm and comfort'],['s','Smells','Dodging smells that set you off']];
 const HB_NAMES=[
 ['Eleanor','g','Classic Vintage'],['Charlotte','g','Classic'],['Clara','g','Classic Vintage'],['Josephine','g','Vintage'],['Hazel','g','Vintage Nature'],['Juniper','g','Nature Outdoorsy'],['Willow','g','Nature'],['Ivy','g','Nature'],['Sierra','g','Outdoorsy'],['Luna','g','Modern'],['Nova','g','Modern'],['Margot','g','Vintage'],['Mabel','g','Vintage'],['Iris','g','Nature Vintage'],['Maeve','g','Modern'],['Ada','g','Vintage'],['Sloane','g','Modern'],['Rose','g','Classic Nature'],['Poppy','g','Nature'],['Daisy','g','Nature Vintage'],
 ['Henry','b','Classic'],['James','b','Classic'],['Theodore','b','Vintage'],['August','b','Vintage'],['Arthur','b','Vintage Classic'],['Oliver','b','Classic'],['Jasper','b','Vintage Nature'],['Forrest','b','Nature Outdoorsy'],['Ridge','b','Outdoorsy'],['Bodhi','b','Modern'],['Milo','b','Modern'],['Atlas','b','Modern'],['Silas','b','Vintage'],['Hudson','b','Outdoorsy'],['Everett','b','Classic'],['Calvin','b','Classic'],['Leo','b','Modern Classic'],['Walter','b','Vintage'],['Bear','b','Outdoorsy Nature'],['Archer','b','Modern Outdoorsy'],
@@ -761,7 +764,7 @@ function render(){setTimeout(()=>{const o=R.querySelector('.hb-stages .on');if(o
  ${grpOf(S.tab)[3].length>1?`<nav class="hb-tabs hb-sub">${grpOf(S.tab)[3].map(k=>TABS.find(t=>t[0]==k)).map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[0]=='newborn'&&!(S.born&&S.born.d)?'After birth':t[1]}</button>`).join('')}</nav>`:''}
  <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,calm,newborn}[S.tab]||today)(P)}${S.tab=='today'?'<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p>':''}</div><nav class="hb-bot">${GROUPS.map(g=>`<button data-grp="${g[0]}" class="${grpOf(S.tab)[0]==g[0]?'on':''}"><i>${g[2]}</i><span>${g[1]}</span></button>`).join('')}</nav></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
  const nb=R.querySelector('.hb-body');if(window.HUI&&HUI.codeBanner){const cb=HUI.codeBanner();if(cb){nb.insertAdjacentHTML('afterbegin','<div style="padding:12px 14px 0">'+cb+'</div>');nb.querySelector('#ncb').onclick=HUI.codeSheet}}if(window.HWonder&&nb&&S.tab=='today'){const wd=document.createElement('div');wd.style.padding='12px 14px 24px';nb.append(wd);HWonder.card({key:'baby'},wd)}if(R._keep)nb.scrollTop=st;R._keep=false;
- const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
+ if(R._hold){R._hold=false;const nb2=R.querySelector('.hb-body');if(nb2)nb2.scrollTop=st;scrollTo(0,R._holdY||0)}const on=R.querySelector('.hb-tabs .on');if(on&&R._tabScroll){on.scrollIntoView({block:'nearest',inline:'center'});R._tabScroll=false}
  document.querySelectorAll('[data-hbgo]').forEach(b=>b.classList.toggle('on',b.dataset.hbgo==S.tab));save()}
 function today(P){let bkd=false;try{let l=+localStorage.getItem('heaps.bk.baby')||0;if(!l){l=Date.now()-16*864e5;localStorage.setItem('heaps.bk.baby',l)}bkd=Heaps.code&&Date.now()-l>30*864e5}catch(e){}const bkn=bkd&&!S.ex?`<div class="exbar"><div><b>Time for a monthly backup</b><span>Save a copy of everything, plus your bump photos, to Files or iCloud. Takes a few seconds.</span></div><div class="exb"><button class="btn sm a" data-act="bkgo">Back up now</button><button class="btn sm ghost" data-act="bkno">Not now</button></div></div>`:'';const exb=(S.ex&&!S.exHide)?`<div class="exbar"><div><b>You’re looking at examples</b><span>Sample appointments, questions, notes and names so you can see how it works. Clear them when you’re ready.</span></div><div class="exb"><button class="btn sm a" data-act="exclr">${S.exAsk?'Tap again to clear':'Clear examples'}</button><button class="btn sm ghost" data-act="exkeep">Keep for now</button></div></div>`:'';const stc=HUI.tourCard('baby');const w=S.peek??P.w,s=size(w),set=HB_SETS[S.set];const T=tri(Math.max(0,P.w));
  const nxt=S.appts.filter(a=>a.d>=iso(D0())).sort((a,b)=>a.d<b.d?-1:1)[0];const ev=milestones().filter(m=>m.d>=D0()).sort((a,b)=>a.d-b.d)[0];
@@ -968,7 +971,7 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'plan':{const d=b.dataset.d;S.plan[d]=S.plan[d]==v?undefined:v;if(!S.plan[d])delete S.plan[d];break}
  case'cycle':{const d=b.dataset.d,ids=HB_RECIPES.map(r=>r.id),i=ids.indexOf(S.plan[d]);if(i==ids.length-1)delete S.plan[d];else S.plan[d]=ids[i+1];break}
  case'auto':{const st=stage();const pick={t1:['soup','bites','burritos','soup','meatballs'],t2:['salmon','chili','meatballs','soup','burritos'],t3:['soup','salmon','meatballs','burritos','chili'],frz:['chili','meatballs','burritos','soup','bites'],post:['soup','chili','burritos','meatballs','salmon']}[st];S.plan={};[0,1,2,3,4].forEach((d,i)=>S.plan[d]=pick[i]);confetti(e.clientX,e.clientY);break}
-case'seg':S[b.dataset.k]=v;if(b.dataset.k=='joyT')S.joyPick=null;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
+case'seg':S[b.dataset.k]=v;R._hold=true;R._holdY=scrollY;if(b.dataset.k=='joyT')S.joyPick=null;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
  case'kickgo':S.kick={s:Date.now(),n:0};break;
  case'kick':{const x=e.clientX,y=e.clientY;S.kick.n++;setTimeout(()=>confetti(x,y),20);break}
  case'kickundo':S.kick.n=Math.max(0,S.kick.n-1);break;
