@@ -280,7 +280,7 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-hd{padding-right:64px!important}
 .hb-calmh{background:linear-gradient(135deg,#FFF6EC,#F3D6C8)}
 .hb-ct{font:700 16px Fredoka,sans-serif;display:block;margin-bottom:8px}
-.hb-moods{display:flex;gap:6px}.hb-moods button{flex:1;border:0;background:#FFF6EC;border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}.hb-moods button i{font-style:normal;font-size:24px}.hb-moods button small{font-size:10.5px;opacity:.7}.hb-moods button.on{background:#9DBF9E;color:#fff}
+.hb-moods{display:flex;gap:6px}.hb-moods button{flex:1;border:2px solid transparent;background:#FFF6EC;border-radius:14px;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}.hb-moods button i{display:block;width:18px;height:18px;border-radius:50%;background:var(--mc)}.hb-moods button small{font-size:13px;font-weight:700;opacity:.85}.hb-moods button.on{background:var(--mc);border-color:rgba(0,0,0,.12)}.hb-moods button.on i{background:#fff}.hb-moods button.on small{opacity:1}.hb-mdot{display:block;flex:0 0 12px;width:12px;height:12px;min-height:12px;max-height:12px;border-radius:50%;margin:4px 0}
 .hb-mwk{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed #ECE4D8}.hb-mwk span{display:flex;flex-direction:column;align-items:center;font-size:11px;opacity:.75}.hb-mwk i{font-style:normal;font-size:17px;height:22px}
 .hb-brp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #ECE4D8}.hb-brp:last-child{border:0}.hb-brp b{display:block;font:700 15px Fredoka,sans-serif}.hb-brp small{font-size:12.5px;opacity:.7;line-height:1.3;display:block}.hb-brp span{display:flex;gap:4px;flex:none}
 .hb-scr .hb-brp span button,.hb-scr .hb-joyp button,.hb-scr .hb-wj button{border:0;background:#FFF6EC;border-radius:99px;padding:6px 9px;font:600 12.5px Fredoka,sans-serif;color:#34405A}
@@ -718,12 +718,12 @@ function brTick(){const el=R.querySelector('.hb-brc');if(!HBBR||!el){if(HBBR&&!e
  let x=t%cyc,i=0;while(x>=pat[i][1]){x-=pat[i][1];i++}const prev=pat[(i+pat.length-1)%pat.length][2],to=pat[i][2],k=x/pat[i][1],sc=.55+.45*(prev+(to-prev)*(.5-.5*Math.cos(Math.PI*k)));
  el.style.transform=`scale(${sc})`;R.querySelector('.hb-brt').textContent=pat[i][0];R.querySelector('.hb-brn').textContent=Math.ceil(pat[i][1]-x);R.querySelector('.hb-brl').textContent=Math.ceil((HBBR.dur-t)/60)+' min left'}
 setInterval(brTick,80);
-function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['😊','Good'],['🙂','Okay'],['😐','Meh'],['😣','Stressed']];
+function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['#7FB08A','Good'],['#B9D3A0','Okay'],['#F0C98A','Meh'],['#E8957F','Stressed']];
  const days=[...Array(7)].map((_,i)=>iso(add(D0(),i-6)));const jl=HB_JOYS.concat(S.joyX);const jd=S.joys[td]||[];
  const pick=S.joyPick!=null?jl[S.joyPick%jl.length]:null;
  let h=`<div class="hb-card hb-calmh"><p class="hb-k">🫧 Stress busters</p><h3 style="margin:2px 0 4px">Take a minute for you</h3><p class="hb-hint" style="margin:0">Growing a person is a lot. These take one to five minutes.</p></div>`;
- h+=`<div class="hb-card"><b class="hb-ct">How are you feeling today?</b><div class="hb-moods">${faces.map((f,i)=>`<button data-act="mood" data-v="${i}" class="${mv===i?'on':''}"><i>${f[0]}</i><small>${f[1]}</small></button>`).join('')}</div>
-  <div class="hb-mwk">${days.map(d=>`<span><i>${S.mood[d]!=null&&faces[S.mood[d]]?faces[S.mood[d]][0]:'·'}</i><small>${pd(d).toLocaleDateString('en-US',{weekday:'narrow'})}</small></span>`).join('')}</div>
+ h+=`<div class="hb-card"><b class="hb-ct">How are you feeling today?</b><div class="hb-moods">${faces.map((f,i)=>`<button data-act="mood" data-v="${i}" class="${mv===i?'on':''}" style="--mc:${f[0]}"><i></i><small>${f[1]}</small></button>`).join('')}</div>
+  <div class="hb-mwk">${days.map(d=>`<span><i class="hb-mdot" style="background:${S.mood[d]!=null&&faces[S.mood[d]]?faces[S.mood[d]][0]:'#ECE4D8'}"></i><small>${pd(d).toLocaleDateString('en-US',{weekday:'narrow'})}</small></span>`).join('')}</div>
   ${mv==3?`<p class="hb-hint" style="margin:8px 0 0">That’s a hard day. Try a breath below, ask for help with one thing, and if days like this keep stacking up, tell your doctor or midwife.</p>`:''}</div>`;
  h+=`<h4 class="hb-h4">🫧 Breathe</h4><div class="hb-card hb-brw">${HBBR?`<div class="hb-brbox"><div class="hb-brc"></div><div class="hb-brlab"><b class="hb-brt">Breathe in</b><span class="hb-brn"></span></div></div><p class="hb-brl hb-hint" style="text-align:center;margin:6px 0"></p><button class="hb-btn2" data-act="brstop">Stop</button>`
   :`${HB_BREATHS.map(b=>`<div class="hb-brp"><div><b>${b[1]}</b><small>${b[2]}</small></div><span>${[1,3,5].map(m=>`<button data-act="br" data-v="${b[0]}|${m}">${m} min</button>`).join('')}</span></div>`).join('')}`}</div>`;
