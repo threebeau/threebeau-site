@@ -98,7 +98,12 @@ window.HLIB = {
     ['big|teen', /ice cream/i, 'Make the custard base at the stove with a grown-up', 'name'],
     ['little', /thumbprint/i, 'Press a thumbprint into each cookie', 'name'],
     ['kid', /thumbprint/i, 'Spoon the jam into the thumbprints', 'name'],
-    ['little|kid', /\b(snickerdoodles?|crinkles?|cookies|bites)\b/i, 'Roll the dough into balls', 'name'],
+    ['little|kid', /^(?!.*(granola|cutout|decorating|gingerbread people)).*\b(snickerdoodles?|crinkles?|cookies|bites)\b/i, 'Roll the dough into balls', 'name'],
+    ['little', /pizza/i, 'Sprinkle the cheese on the pizzas', 'name'],
+    ['big', /pizza/i, 'Stretch the dough into crusts', 'name'],
+    ['little', /quesadilla/i, 'Sprinkle the cheese on the tortillas', 'name'],
+    ['big', /quesadilla/i, 'Crisp the quesadillas in the skillet with a grown-up', 'name'],
+    ['big', /fried eggs/i, 'Fry the eggs with a grown-up nearby', 'name'],
     ['kid', /\b(nachos|pizza|tacos?)\b/i, 'Spread out the toppings', 'name'],
     // ---- little (3-5) ----
     ['little', /\b(lettuce|spinach|kale|romaine|spring mix|greens)\b/i, 'Tear the {x}'],
