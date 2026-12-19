@@ -289,6 +289,8 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-scr .hb-btn2{border:0;background:#34405A;color:#FFF6EC;border-radius:99px;padding:11px 16px;font:700 15px Fredoka,sans-serif;display:block;margin:0 auto}
 .hb-scr .hb-rsh{width:100%;display:flex;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;color:inherit}.hb-rsh i{font-style:normal;font-size:24px}.hb-rsh span{flex:1}.hb-rsh b{display:block;font:700 16px Fredoka,sans-serif}.hb-rsh small{font-size:12.5px;opacity:.7}.hb-rsh em{font:700 22px Fredoka,sans-serif;font-style:normal;opacity:.5}
 .hb-rsol{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.45}.hb-rsol li{margin:5px 0}
+.hb-dl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.hb-dc{border:2px solid transparent;background:#FFF6EC;border-radius:99px;padding:8px 14px;font:inherit;font-size:15px;color:#34405A;text-align:left}.hb-dc.wk{border-color:#E8957F;background:#fff;font-weight:700;box-shadow:0 0 0 3px rgba(232,149,127,.18)}.hb-wj span.wk{font-weight:700}.hb-wj span.wk::after{content:' · this week';color:#C4664E;font-weight:600;font-size:12.5px}
+.hb-jp{display:flex;gap:14px;align-items:flex-start;background:#FFF6EC;border-radius:18px;padding:14px;margin-top:4px}.hb-jp>i{font-style:normal;font-size:40px;line-height:1;flex:none}.hb-jp>i img{width:52px;height:52px}.hb-jp b{display:block;font:600 18px Fredoka,sans-serif;color:#34405A}.hb-jp p{margin:4px 0 10px;color:#6B7280;font-size:15px}.hb-jp span{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hb-jlink{border:0;background:none;font:600 14px Fredoka,sans-serif;color:#C4664E;text-decoration:underline;padding:6px 2px}
 .hb-wj{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed #ECE4D8;font-size:14px}.hb-wj span{flex:1}
 .hb-joyp{display:flex;flex-direction:column;gap:8px;background:#FFF6EC;border-radius:14px;padding:12px}.hb-joyp b{font:700 17px Fredoka,sans-serif}.hb-joyp span{display:flex;gap:6px}.hb-scr .hb-joyp button{background:#fff}
 .hb-joyd{margin:2px 0;font-size:14px;color:#5E8A5F}
@@ -300,7 +302,7 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-bot{display:flex;flex:none;background:#fff;border-top:1px solid #ECE4D8;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(52,64,90,.06)}
 .hb-scr .hb-bot button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font:600 12px Fredoka,sans-serif;color:#34405A;opacity:.6;cursor:pointer}
 .hb-scr .hb-bot button i{font-style:normal;font-size:22px;line-height:1}.hb-scr .hb-bot button.on{opacity:1;color:#E8957F}
-.hb-sub{padding-top:2px!important}.hb-scr .hb-sub button{padding:7px 11px!important;font-size:13.5px!important}
+.hb-sub{padding-top:2px!important}.hb-tabs.hb-sub{opacity:1!important}.hb-scr .hb-sub button{padding:7px 11px!important;font-size:13.5px!important}
 .hb-start{margin:0 0 12px}.hb-start .sc-r i{background:#E8957F}.hb-start .sc-r.done i{background:#9DBF9E}
 #hbApp .exbar{margin:0 0 12px}
 </style><script src="icons.js?v=1797544000"></script><script src="../shared/hicons.js?v=1797400100"></script>
@@ -518,7 +520,7 @@ function fresh(){const t=D0();return{ex:true,dueSet:false,due:iso(add(t,140)),se
  votes:{me:{Juniper:'y',Hazel:'y',Henry:'m',Atlas:'n'},pt:{Juniper:'y',Henry:'y',Hazel:'m'}},voter:'me',ng:'all',ns:'all',last:'',myNames:[],nameTab:'deck',
  stage:null,plan:{0:'soup',2:'salmon',4:'chili'},serv:{},recipe:null,cal:null,calSel:null,listTab:'need',showSafety:false,showShop:false}}
 function mig(s){if(!s.saved||typeof s.saved!='object')s.saved={};if(!s.kDays||typeof s.kDays!='object')s.kDays={};['kicks','ctr','nlog','bagX','firstX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['bag','firsts'].forEach(k=>{if(!s[k]||typeof s[k]!='object')s[k]={}});if(!s.mt||!Array.isArray(s.mt.list))s.mt={start:'',days:14,note:'',list:[]};if(!s.mood||typeof s.mood!='object')s.mood={};['worry','joyX'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.joys||typeof s.joys!='object')s.joys={};return s}
-const UIK=['nzTab','exAsk','grpLast','calmOpen','joyPick','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
+const UIK=['nzTab','joyT','exAsk','grpLast','calmOpen','joyPick','kShop','tmTab','nbTab','mtFill','bornEdit','clrAsk','tab','peek','stage','recipe','cal','calSel','listTab','showSafety','showShop','nameTab','voter','ng','ns','last'];
 const LUI='heaps.baby.ui';
 function loadShared(){let s=null;try{const v=Heaps.setting('y.state').s;if(v)s=JSON.parse(v)}catch(e){}return s}
 let S=loadShared();
@@ -657,10 +659,43 @@ const HB_RESETS=[['ground','🖐','5-4-3-2-1','Pull your brain back to right now
  ['shoulders','✨','Shoulder melt','For tight shoulders and a clenched jaw.',['Unclench your jaw and drop your tongue from the roof of your mouth','Shrug your shoulders up to your ears, hold 3 seconds, drop them','Do that 3 times','Roll your shoulders back slowly 5 times','Tip your ear toward each shoulder, gently, 3 breaths each side']],
  ['stretch','🧘','Gentle stretch break','Five minutes, sitting or on hands and knees.',['Seated side stretch: one arm up and over, 3 breaths each side','Cat and cow on hands and knees, 6 slow rounds','Ankle circles, 10 each way','Sit tall and roll your neck side to side','Skip anything that pinches or hurts. Ask your doctor or midwife what movement is right for you.']],
  ['walk','👟','Fresh air minute','Change the scene, change the feeling.',['Step outside or open a window','Look at the farthest thing you can see for 10 breaths','Feel the air on your face','If you can, walk to the end of the block and back']],
- ['dump','📝','Brain dump','Get it out of your head so you can stop holding it.',['Write every single thing on your mind, big and small','Circle what has to happen this week','Hand one thing off (see Ask for help below)','Let the rest wait. It will still be there tomorrow.']]];
-const HB_JOYS=['A warm (not hot) bath or shower','Your favorite snack, slowly','Ten minutes outside','Call or text a friend','A nap with no guilt','Put your feet up with a show','Read something that isn’t about babies','Paint your toenails (or have someone do it)','Listen to one song that makes you happy','Say no to one thing today'];
-const HB_ASKS=['Can you handle dinner tonight?','Can you rub my feet (or my back) tonight?','Can you do the grocery run this week?','Can you come to my next appointment with me?','Can you put the crib or car seat together this weekend?','Can you give me an hour to myself this weekend?','Can you just sit with me for a bit tonight?','Can you take over the chores I can’t bend down for?'];
-const HB_ASKS_NB=['Can you handle dinner tonight?','Can you take the next night wake-up so I can sleep?','Can you hold the baby while I shower?','Can you do the grocery run this week?','Can you give me an hour to myself this weekend?','Can you just sit with me for a bit tonight?','Can you bring us a meal this week?'];
+ ['dump','📝','Brain dump','Get it out of your head so you can stop holding it.',['Write every single thing on your mind, big and small','Tap anything that has to happen this week to circle it','Hand one thing off (see Ask for help below)','Let the rest wait. It will still be there tomorrow.']]];
+const HB_JOYX=[
+['A warm (not hot) bath or shower','Lights low, music on, nowhere to be.','🫧','s'],
+['Your favorite snack, slowly','No phone. Just you and the snack.','🍫','q'],
+['Ten minutes outside','Sun on your face, even if it’s chilly.','☀','q'],
+['Call or text a friend','Pick the one who always makes you laugh.','💬','q'],
+['A nap with no guilt','Set a timer for 30 minutes and lie down.','🛌','s'],
+['Put your feet up with a show','One episode of something comforting.','🛋','s'],
+['Read something that isn’t about babies','A novel, a magazine, anything fun.','📄','s'],
+['Paint your toenails (or have someone do it)','Reaching them is half the adventure now.','✨','s'],
+['Listen to one song that makes you happy','Sing along. Dance a little if you want.','🎸','q'],
+['Say no to one thing today','Protect your energy. That counts as joy.','❤','q'],
+['Get a fancy drink','A decaf latte, a mocktail or a hot chocolate somewhere cozy.','🥤','o'],
+['Wander a bookstore or library','No list. Just browse.','📌','o'],
+['Walk somewhere pretty','A trail, a park or a street with nice windows.','👟','o'],
+['Order your favorite takeout','Tonight, nobody cooks.','🌮','q'],
+['Bake something small','A few cookies, just for you.','🍪','s'],
+['Say baby names out loud','Try your favorites with your last name.','✏','q'],
+['Write a note to your baby','A few lines about today. They’ll love it someday.','📝','q'],
+['Take a bump photo','Silly ones count. Maybe especially.','📸','q'],
+['Make a playlist','For the car, the nursery or the big day.','🎸','s'],
+['Fresh flowers for the table','A grocery store bunch totally counts.','🌼','o'],
+['A slow breakfast','Sit down for it. Use a real plate.','🥐','s'],
+['Stretch on the floor','Five easy minutes. Go gently.','🧘','q'],
+['Watch the sunset','Step outside or find a good window.','🌲','q'],
+['A cozy blanket and a warm drink','Decaf tea, warm milk or cocoa.','🥛','s'],
+['Lunch out with a friend','Somewhere you’ve been wanting to try.','🥗','o'],
+['Fold tiny baby clothes','It’s weirdly the best.','👶','s'],
+['Book a prenatal massage','Or put it on your wish list.','🖐','o'],
+['Try one new snack at the store','Something you’ve never had before.','🛒','o'],
+['Look through old photos','You as a kid, or your favorite trips.','📷','q'],
+['Do a puzzle or a craft','Something for your hands, not your brain.','🧶','s'],
+['Go to bed early','Pajamas at 8 is allowed.','🌙','s']];
+const HB_JOYS=HB_JOYX.map(x=>x[0]);
+function joyPool(){const f=S.joyT||'a',done=S.joys[iso(D0())]||[];let p=HB_JOYX.filter(x=>f=='a'||x[3]==f).map(x=>x[0]);if(f=='a'||f=='q')p=p.concat(S.joyX);const left=p.filter(t=>!done.includes(t));return left.length?left:p}
+const HB_ASKS=['Can you grab me a treat on your way home?','Can you bring me a glass of water and a snack?','Can you pick up takeout tonight?','Can you run me a bath?','Can you rub my feet (or my back) tonight?','Can you handle dinner tonight?','Can you do the grocery run this week?','Can you come to my next appointment with me?','Can we build the crib together this weekend?','Can you plan a little date night for us?','Can you give me an hour to myself this weekend?','Can you just sit with me for a bit tonight?','Can you take over the chores I can’t bend down for?'];
+const HB_ASKS_NB=['Can you bring me a coffee or a snack?','Can you pick up takeout tonight?','Can you refill my water bottle?','Can you handle dinner tonight?','Can you take the next night wake-up so I can sleep?','Can you hold the baby while I shower?','Can you do the grocery run this week?','Can you give me an hour to myself this weekend?','Can you just sit with me for a bit tonight?','Can you bring us a meal this week?'];
 let HBBR=null;
 function brTick(){const el=R.querySelector('.hb-brc');if(!HBBR||!el){if(HBBR&&!el)HBBR=null;return}const pat=HB_BREATHS.find(x=>x[0]==HBBR.k)[3],cyc=pat.reduce((a,x)=>a+x[1],0),t=(Date.now()-HBBR.t0)/1000;
  if(t>=HBBR.dur){HBBR=null;R._keep=true;render();const r=R.querySelector('.hb-brw');if(r){const b=r.getBoundingClientRect();confetti(b.left+b.width/2,b.top+40)}return}
@@ -676,12 +711,14 @@ function calm(){const td=iso(D0()),mv=S.mood[td],faces=[['😊','Good'],['🙂',
   ${mv==3?`<p class="hb-hint" style="margin:8px 0 0">That’s a hard day. Try a breath below, ask for help with one thing, and if days like this keep stacking up, tell your doctor or midwife.</p>`:''}</div>`;
  h+=`<h4 class="hb-h4">🫧 Breathe</h4><div class="hb-card hb-brw">${HBBR?`<div class="hb-brbox"><div class="hb-brc"></div><div class="hb-brlab"><b class="hb-brt">Breathe in</b><span class="hb-brn"></span></div></div><p class="hb-brl hb-hint" style="text-align:center;margin:6px 0"></p><button class="hb-btn2" data-act="brstop">Stop</button>`
   :`${HB_BREATHS.map(b=>`<div class="hb-brp"><div><b>${b[1]}</b><small>${b[2]}</small></div><span>${[1,3,5].map(m=>`<button data-act="br" data-v="${b[0]}|${m}">${m} min</button>`).join('')}</span></div>`).join('')}`}</div>`;
- h+=`<h4 class="hb-h4">Quick resets</h4>${HB_RESETS.map(r=>`<div class="hb-card hb-rs"><button class="hb-rsh" data-act="calmopen" data-v="${r[0]}"><i>${r[1]}</i><span><b>${r[2]}</b><small>${r[3]}</small></span><em>${S.calmOpen==r[0]?'−':'+'}</em></button>${S.calmOpen==r[0]?`<ol class="hb-rsol">${r[4].map(x=>`<li>${x}</li>`).join('')}</ol>${r[0]=='dump'?`<form class="hb-add" data-form="worry"><input name="v" placeholder="What’s on your mind?" maxlength="120"><button>Add</button></form>`:''}`:''}</div>`).join('')}`;
+ h+=`<h4 class="hb-h4">Quick resets</h4>${HB_RESETS.map(r=>`<div class="hb-card hb-rs"><button class="hb-rsh" data-act="calmopen" data-v="${r[0]}"><i>${r[1]}</i><span><b>${r[2]}</b><small>${r[3]}</small></span><em>${S.calmOpen==r[0]?'−':'+'}</em></button>${S.calmOpen==r[0]?`<ol class="hb-rsol">${r[4].map(x=>`<li>${x}</li>`).join('')}</ol>${r[0]=='dump'?`${S.worry.length?`<div class="hb-dl">${S.worry.slice().sort((x,y)=>(y.wk?1:0)-(x.wk?1:0)).map(w=>`<button class="hb-dc${w.wk?' wk':''}" data-act="wwk" data-v="${w.id}" aria-pressed="${w.wk?'true':'false'}">${esc(w.t)}</button>`).join('')}</div><p class="hb-hint" style="margin:4px 2px 8px">${S.worry.some(w=>w.wk)?'Circled = this week. Everything else can wait.':'Tap to circle what has to happen this week.'}</p>`:''}<form class="hb-add" data-form="worry"><input name="v" placeholder="What’s on your mind?" maxlength="120"><button>Add</button></form>`:''}`:''}</div>`).join('')}`;
  h+=`<h4 class="hb-h4">🫙 Worry jar</h4><div class="hb-card"><p class="hb-hint" style="margin:0 0 6px">Write it down and set it down. Anything for your doctor or midwife can go straight to your Visits questions.</p>
-  ${S.worry.length?S.worry.map(w=>`<div class="hb-wj"><span>${esc(w.t)}</span><button data-act="w2q" data-v="${w.id}" title="Ask at my next visit">🩺 Ask</button><button data-act="wdel" data-v="${w.id}" aria-label="Let it go">✕</button></div>`).join(''):'<p class="hb-hint" style="margin:0">Empty. Nice.</p>'}
+  ${S.worry.length?S.worry.map(w=>`<div class="hb-wj"><span${w.wk?' class="wk"':''}>${esc(w.t)}</span><button data-act="w2q" data-v="${w.id}" title="Ask at my next visit">🩺 Ask</button><button data-act="wdel" data-v="${w.id}" aria-label="Let it go">✕</button></div>`).join(''):'<p class="hb-hint" style="margin:0">Empty. Nice.</p>'}
   <form class="hb-add" data-form="worry"><input name="v" placeholder="Something on your mind…" maxlength="120"><button>Add</button></form></div>`;
- h+=`<h4 class="hb-h4">A little joy today</h4><div class="hb-card">${pick?`<div class="hb-joyp"><b>${esc(pick)}</b><span><button data-act="joydo" data-v="${esc(pick)}">I’ll do it</button><button data-act="joynew">Another</button></span></div>`:`<button class="hb-btn2" data-act="joynew" style="width:100%">Pick one for me</button>`}
-  ${jd.length?`<p class="hb-hint" style="margin:10px 0 2px">Done today:</p>${jd.map(j=>`<p class="hb-joyd">✓ ${esc(j)}</p>`).join('')}`:''}
+ h+=`<h4 class="hb-h4">A little joy today</h4><div class="hb-card hb-joy"><p class="hb-hint" style="margin:0 0 8px">Something small, just for you. How much time do you have?</p>${seg('joyT',[['a','Any'],['q','5 min'],['s','30 min'],['o','Get out']])}${(()=>{const pool=joyPool();const show=pick?[pick]:pool.slice(0,0);const meta=t=>HB_JOYX.find(x=>x[0]==t)||[t,'One of yours.','⭐','q'];
+  return pick?`<div class="hb-jp"><i>${meta(pick)[2]}</i><div><b>${esc(pick)}</b><p>${esc(meta(pick)[1])}</p><span><button class="hb-btn2" data-act="joydo" data-v="${esc(pick)}">I’ll do it</button><button class="hb-jlink" data-act="joynew">Another idea</button></span></div></div>`:`<button class="hb-btn2" data-act="joynew" style="width:100%;margin-top:4px">Pick one for me</button>`})()}
+  ${jd.length?`<p class="hb-hint" style="margin:12px 0 2px">Done today:</p>${jd.map(j=>`<p class="hb-joyd">✓ ${esc(j)}</p>`).join('')}`:''}
+  ${(()=>{const wk=days.reduce((a,d)=>a+((S.joys[d]||[]).length),0);return wk?`<p class="hb-hint" style="margin:8px 0 0">${wk} little ${wk==1?'joy':'joys'} this week. Keep it up.</p>`:''})()}
   <form class="hb-add" data-form="joy"><input name="v" placeholder="Add your own little joy…" maxlength="60"><button>Add</button></form></div>`;
  h+=`<h4 class="hb-h4">Ask for help</h4><div class="hb-card"><p class="hb-hint" style="margin:0 0 6px">Tap one to send it to your partner or a friend.</p>${(S.born&&S.born.d?HB_ASKS_NB:HB_ASKS).map(a=>`<button class="hb-ask" data-act="ask" data-v="${esc(a)}">${esc(a)}<em>Send</em></button>`).join('')}</div>`;
  h+=`<div class="hb-card hb-help"><b class="hb-ct">When it’s more than stress</b><p>Feeling sad, anxious, numb or not like yourself most days for two weeks or more, can’t sleep even when you have the chance, or having scary thoughts? That happens to a lot of parents during pregnancy and after, and it is treatable. Tell your doctor or midwife. Partners can reach out too. In an emergency, call 911.</p>
@@ -706,7 +743,7 @@ window.HAPP_EXTRA={key:'baby',html:()=>`<div class="card soft"><b class="f">Due 
 const GROUPS=[['today','Today','🌼',['today']],['bump','Bump','📸',['bump']],['plan','Plan','📅',['cal','visits','lists']],['me','Me','🫧',['nz','calm','meals','timers']],['baby','Baby','👣',['names','newborn']]];
 const grpOf=t=>(GROUPS.find(g=>g[3].includes(t))||GROUPS[0]);
 const TABS=[['today','Today','🌼'],['bump','Bump','📸'],['cal','Calendar','📅'],['nz','Nausea','🍋'],['visits','Visits','🩺'],['timers','Timers','⏱'],['lists','Lists','🛒'],['names','Names','💛'],['meals','Meals','🥣'],['calm','Calm','🫧'],['newborn','Newborn','👣']];
-function render(){const P=preg();const sc=R.querySelector('.hb-body');const st=sc?sc.scrollTop:0;
+function render(){setTimeout(()=>{const o=R.querySelector('.hb-stages .on');if(o&&o.parentElement){const pe=o.parentElement;pe.scrollLeft=o.offsetLeft-(pe.clientWidth-o.clientWidth)/2}},0);const P=preg();const sc=R.querySelector('.hb-body');const st=sc?sc.scrollTop:0;
  R.innerHTML=`<div class="hb-phone"><div class="hb-scr"><div class="hb-isl"></div><header class="hb-hd"><div><small style="text-transform:none;letter-spacing:0">heaps Baby</small><b>${P.w<0?'Not started':`Week ${P.w}`}<span>${P.w>=0?` + ${P.d} day${P.d==1?'':'s'}`:''}</span></b></div><div class="hb-ring" style="--p:${Math.max(0,Math.min(100,P.gd/280*100))}"><span>${Math.max(0,P.left)}<small>days to go</small></span></div></header>
  ${grpOf(S.tab)[3].length>1?`<nav class="hb-tabs hb-sub">${grpOf(S.tab)[3].map(k=>TABS.find(t=>t[0]==k)).map(t=>`<button data-tab="${t[0]}" class="${S.tab==t[0]?'on':''}"><i>${t[2]}</i>${t[0]=='newborn'&&!(S.born&&S.born.d)?'After birth':t[1]}</button>`).join('')}</nav>`:''}
  <div class="hb-body">${({today,bump,cal,nz,visits,timers,lists,names,meals,calm,newborn}[S.tab]||today)(P)}${S.tab=='today'?'<p class="hb-legal">This app is for planning, memories and fun. It isn’t medical advice and can’t check on you or your baby. For anything about your health or your baby, ask your doctor or midwife. In an emergency, call 911.</p>':''}</div><nav class="hb-bot">${GROUPS.map(g=>`<button data-grp="${g[0]}" class="${grpOf(S.tab)[0]==g[0]?'on':''}"><i>${g[2]}</i><span>${g[1]}</span></button>`).join('')}</nav></div></div><input type="file" id="hbFile" accept="image/*" capture="environment" hidden>`;
@@ -822,7 +859,7 @@ function meals(){const st=stage(),saved=HB_RECIPES.filter(r=>S.saved[r.id]),stg=
   ${S.kSend==r.id?sendPanel([r.id]):`<div class="hb-row2"><button class="hb-btn" data-act="kopen" data-v="${r.id}">🛒 Send to heaps Kitchen</button><button class="hb-btn alt" data-act="save" data-v="${r.id}">${S.saved[r.id]?'♥ Saved':'♡ Save idea'}</button></div>`}
   ${S.shopL?shopPanel():`<button class="hb-btn alt hb-wbtn" data-act="shopo" data-v="${r.id}">📝 Make a shopping list</button>`}
   <p class="hb-fine">Everyday home-cooking ideas, not a diet or nutrition advice. Ask your doctor or midwife what’s right for you.</p>`}
- return `<div class="hb-card hb-mintro"><b>Meal ideas for ${stg[1].toLowerCase()}</b><p>${HB_RECIPES.length} easy recipes sorted by meal. The ones that suit ${stg[1].toLowerCase()} come first. Save the ones you like, then send them to heaps Kitchen to plan your week and build the grocery list.</p></div>${stagesH}
+ return `<div class="hb-card hb-mintro"><b>Meal ideas for ${stg[1].toLowerCase()}</b><p>${HB_RECIPES.length} easy recipes, sorted by meal. The best ones for ${stg[1].toLowerCase()} are at the top. Tap a stage below to see a different one. Save the ones you like, then send them to heaps Kitchen to plan your week and build the grocery list.</p>${(()=>{const w=preg().w,now=S.born&&S.born.d?'post':w<14?'t1':w<28?'t2':'t3';return S.stage&&S.stage!=now&&S.stage!='frz'?`<button class="hb-jlink" data-act="stage" data-v="${now}" style="padding-left:0">Show ${HB_STAGES.find(x=>x[0]==now)[1]} (where you are now)</button>`:''})()}</div>${stagesH}
  ${saved.length?`<h4 class="hb-h4">♥ Saved ideas <small style="font:500 13px 'Hanken Grotesk';opacity:.6">${saved.length}</small></h4><div class="hb-saved">${saved.map(r=>`<button data-act="recipe" data-v="${r.id}"><i>${r.e}</i><span>${esc(r.sh)}</span></button>`).join('')}</div>
   ${S.kSend=='all'?sendPanel(saved.map(r=>r.id)):`<button class="hb-btn hb-wbtn" data-act="kopen" data-v="all">🛒 Send ${saved.length==1?'it':'all '+saved.length} to heaps Kitchen</button>`}
   ${S.shopL?shopPanel():`<button class="hb-btn alt hb-wbtn" data-act="shopo" data-v="all">📝 Make a shopping list from ${saved.length==1?'it':'all '+saved.length}</button>`}`:''}
@@ -852,8 +889,8 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'brstop':HBBR=null;break;
  case'calmopen':S.calmOpen=S.calmOpen==v?null:v;break;
  case'w2q':{const w=S.worry.find(x=>x.id==v);if(w){S.qs.push({id:uid(),q:w.t,done:false});S.worry=S.worry.filter(x=>x.id!=v);const r=b.getBoundingClientRect();setTimeout(()=>confetti(r.left,r.top),20);hbToast('Added to your Visits questions')}break}
- case'wdel':S.worry=S.worry.filter(x=>x.id!=v);break;
- case'joynew':{const n=HB_JOYS.length+S.joyX.length;let x=Math.floor(Math.random()*n);if(n>1&&x===S.joyPick)x=(x+1)%n;S.joyPick=x;break}
+ case'wwk':{const w=S.worry.find(x=>x.id==v);if(w){w.wk=!w.wk;if(w.wk)confetti(e.clientX,e.clientY)}break}case'wdel':S.worry=S.worry.filter(x=>x.id!=v);break;
+ case'joynew':{const jl=HB_JOYS.concat(S.joyX),pool=joyPool(),cur=S.joyPick!=null?jl[S.joyPick%jl.length]:null;let opts=pool.filter(t=>t!=cur);if(!opts.length)opts=pool;const t=opts[Math.floor(Math.random()*opts.length)];S.joyPick=jl.indexOf(t);break}
  case'joydo':{const td=iso(D0());S.joys[td]=(S.joys[td]||[]).concat(v);S.joyPick=null;const r=b.getBoundingClientRect();setTimeout(()=>confetti(r.left+20,r.top),20);break}
  case'ask':{if(navigator.share)navigator.share({text:v}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>hbToast('Copied. Paste it into a text.'));return}
  case'boop':{b.classList.remove('bop');void b.offsetWidth;b.classList.add('bop');confetti(e.clientX,e.clientY);return}
@@ -895,7 +932,7 @@ R.addEventListener('click',e=>{const b=e.target.closest('button,[data-act=q],[da
  case'plan':{const d=b.dataset.d;S.plan[d]=S.plan[d]==v?undefined:v;if(!S.plan[d])delete S.plan[d];break}
  case'cycle':{const d=b.dataset.d,ids=HB_RECIPES.map(r=>r.id),i=ids.indexOf(S.plan[d]);if(i==ids.length-1)delete S.plan[d];else S.plan[d]=ids[i+1];break}
  case'auto':{const st=stage();const pick={t1:['soup','bites','burritos','soup','meatballs'],t2:['salmon','chili','meatballs','soup','burritos'],t3:['soup','salmon','meatballs','burritos','chili'],frz:['chili','meatballs','burritos','soup','bites'],post:['soup','chili','burritos','meatballs','salmon']}[st];S.plan={};[0,1,2,3,4].forEach((d,i)=>S.plan[d]=pick[i]);confetti(e.clientX,e.clientY);break}
-case'seg':S[b.dataset.k]=v;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
+case'seg':S[b.dataset.k]=v;if(b.dataset.k=='joyT')S.joyPick=null;S.mtFill=null;S.bornEdit=false;R._keep=false;break;
  case'kickgo':S.kick={s:Date.now(),n:0};break;
  case'kick':{const x=e.clientX,y=e.clientY;S.kick.n++;setTimeout(()=>confetti(x,y),20);break}
  case'kickundo':S.kick.n=Math.max(0,S.kick.n-1);break;
