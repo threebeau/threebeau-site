@@ -642,9 +642,12 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
       list.filter(d => d.bal <= 0.005).forEach(d => { if (!done[d.id]) { done[d.id] = months; order.push(d.name); extra += d.min; } }); list = list.filter(d => d.bal > 0.005); }
     return { months, interest, order, done, stuck: months >= 600 };
   }
+  // Cards paid in full every month aren't debt. They show on their own, outside the payoff plan.
+  const isPif = d => d.pif !== undefined ? !!d.pif : (/visa|mastercard|amex|american express|discover|card|savor|costco|elan|capital one|chase|citi/i.test(d.name || '') && !/loan/i.test(d.name || ''));
   function debtBlock() {
-    const ds = H.list('b.debts'), S = H.setting('b.settings'), extra = +S.debtExtra || 0, meth = S.debtMethod || 'snow';
-    if (!ds.length) return `<div class="h"><h2>Paying off</h2><button class="btn sm ghost" id="nd">+ Add a debt</button></div><p class="note">Credit cards, car or student loans. Add them and see the fastest way to be debt-free.</p>`;
+    const all = H.list('b.debts'), cards = all.filter(isPif), ds = all.filter(d => !isPif(d)), S = H.setting('b.settings'), extra = +S.debtExtra || 0, meth = S.debtMethod || 'snow';
+    const cardsH = cards.length ? `<div class="card soft" style="margin-top:12px"><b class="f">Credit cards, paid in full each month</b><small style="display:block;opacity:.7;margin:2px 0 6px">Not debt. These balances get paid off every month, so they\u2019re not in the payoff plan.</small>${cards.map(d => `<div class="row" data-ed="${d.id}" style="cursor:pointer"><div class="gr">${esc(d.name)}<small>This month\u2019s balance</small></div><b>${$$(d.bal)}</b></div>`).join('')}</div>` : '';
+    if (!ds.length) return `<div class="h"><h2>Paying off</h2><button class="btn sm ghost" id="nd">+ Add</button></div>${cards.length ? '' : '<p class="note">Car or student loans, or a card you carry a balance on. Add them and see the fastest way to be debt-free.</p>'}${cardsH}`;
     const p = payoff(ds, extra, meth === 'rate' ? 'rate' : 'snow'), tot = ds.reduce((a, d) => a + (+d.bal || 0), 0), when = new Date(); when.setMonth(when.getMonth() + p.months);
     return `<div class="h"><h2>Paying off</h2><button class="btn sm ghost" id="nd">+ Add</button></div>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="f" style="font-size:19px">${$$(tot)} left</b><b>${p.stuck ? 'Raise the payments' : 'Debt-free by ' + when.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</b></div>
@@ -652,16 +655,17 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
       <label class="fld"><span>Extra you can add each month</span><input id="dx" inputmode="decimal" value="${extra || ''}" placeholder="$0"></label>
       <small style="opacity:.7">${p.stuck ? 'The minimums don\u2019t cover the interest on at least one debt.' : 'About ' + $$(p.interest) + ' in interest along the way.'} ${meth === 'rate' ? 'Highest rate first saves the most interest.' : 'Smallest first gives quick wins to keep you going.'}</small></div>
       <div class="card soft">${ds.map(d => `<div class="row" data-ed="${d.id}" style="cursor:pointer"><div class="gr">${esc(d.name)}<small>${+d.rate || 0}% \u00B7 ${$$(d.min)}/mo min${p.done[d.id] ? ' \u00B7 paid off in ' + p.done[d.id] + ' mo' : ''}</small></div><b>${$$(d.bal)}</b></div>`).join('')}</div>
-      <p class="note">A math tool to help you plan, not financial advice.</p>`;
+      ${cardsH}<p class="note">A math tool to help you plan, not financial advice.</p>`;
   }
   function debtSheet(d) {
     U.sheet(`<h2>${d.id ? esc(d.name) : 'Add a debt'}</h2><label class="fld"><span>Name</span><input name="name" value="${esc(d.name || '')}" placeholder="Visa"></label>
       <div class="grid2"><label class="fld"><span>Balance</span><input name="bal" inputmode="decimal" value="${esc(d.bal || '')}"></label><label class="fld"><span>Interest rate %</span><input name="rate" inputmode="decimal" value="${esc(d.rate || '')}" placeholder="22.9"></label></div>
       <label class="fld"><span>Minimum payment</span><input name="min" inputmode="decimal" value="${esc(d.min || '')}"></label>
+      <label class="fld ck"><input type="checkbox" name="pif" ${(d.name || d.id) && isPif(d) ? 'checked' : ''}><span>We pay this off in full every month</span></label>
       ${d.id ? `<div class="card soft" style="margin:4px 0 12px"><b class="f">Made a payment?</b><div class="add" style="margin-top:8px"><input id="dp" inputmode="decimal" placeholder="${d.min ? '$' + d.min : '$'}"><button class="btn sm a" id="dpg">Log it</button></div><small style="opacity:.7;display:block;margin-top:6px">Lowers the balance and shows up in Where it went.</small></div>` : ''}
       <button class="btn w a" id="sv">Save</button>${d.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
       const dpg = s.querySelector('#dpg'); if (dpg) dpg.onclick = () => { const v = parseFloat(s.querySelector('#dp').value.replace(/[^0-9.]/g, '')) || +d.min || 0; if (!v) return; H.put('b.debts', { id: d.id, bal: Math.max(0, (+d.bal || 0) - v), log: (d.log || []).concat([{ d: U.iso(U.today()), amt: v }]).slice(-200) }); close(); U.toast('Payment logged: ' + $$(v)); };
-      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return; H.put('b.debts', { id: d.id, name: f.name.trim(), bal: parseFloat(f.bal) || 0, rate: parseFloat(f.rate) || 0, min: parseFloat(f.min) || 0 }); close(); };
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.name) return; H.put('b.debts', { id: d.id, name: f.name.trim(), bal: parseFloat(f.bal) || 0, rate: parseFloat(f.rate) || 0, min: parseFloat(f.min) || 0, pif: !!f.pif }); close(); };
       const rm = s.querySelector('#rm'); if (rm) rm.onclick = () => { H.del('b.debts', d.id); close(); };
     });
   }
