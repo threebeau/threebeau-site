@@ -88,24 +88,85 @@ window.HLIB = {
     big: ['Chop soft veggies with a grown-up', 'Run the stand mixer', 'Brown the meat with a grown-up nearby', 'Check the timer and temps'],
     teen: ['Take a full station', 'Make the side dish start to finish', 'Handle the stove with a grown-up around', 'Plate it up']
   },
-  kinds: [
-    ['bake', /scone|muffin|bread|loaf|dough|cookie|cracker|biscuit|cake|brownie|pancake|waffle|bagel|pretzel|roll|bake|tart|pie|granola|bar\b/i, {
-      little: ['Dump in the measured flour and sugar', 'Whisk the dry ingredients', 'Brush the tops with cream or milk', 'Sprinkle the topping', 'Line the pan with parchment'],
-      kid: ['Measure the flour, sugar and baking powder', 'Crack and whisk the eggs', 'Cut in the cold butter with a pastry cutter', 'Pat the dough into shape', 'Read the next step out loud'],
-      big: ['Grate the cold butter into the flour', 'Mix and shape the dough', 'Cut the dough into pieces', 'Set the timer and check for golden edges'],
-      teen: ['Make the dough start to finish', 'Handle the oven with a grown-up around', 'Shape and bake a full batch', 'Clean up the station']
-    }],
-    ['salad', /salad|slaw|bowl|wrap|sandwich|toast|snack|veggies|fruit|parfait|smoothie|yogurt/i, {
-      little: ['Wash the produce', 'Tear the lettuce', 'Pour and stir', 'Arrange it on the plate', 'Set the table'],
-      kid: ['Spin the salad', 'Spread and layer', 'Measure the dressing', 'Peel with a veggie peeler', 'Scoop into bowls'],
-      big: ['Slice soft veggies with a grown-up', 'Whisk the dressing', 'Assemble the whole thing', 'Taste and season'],
-      teen: ['Make it start to finish', 'Prep all the veggies', 'Plate it up', 'Pack the leftovers']
-    }]
+  // Kid jobs come from what's actually in the recipe: every job names something the recipe uses,
+  // so pizza never gets "grate the butter" and soup never gets "shape the dough".
+  // Each job: [bands it fits, needs (tested on ingredients + steps), text]. {x} fills in with the matched word.
+  kidJobs: [
+    // ---- by what the recipe is (checked on the name) ----
+    ['little', /ice cream/i, 'Add the mix-ins', 'name'],
+    ['kid', /ice cream/i, 'Pour the base into the ice cream maker', 'name'],
+    ['big|teen', /ice cream/i, 'Make the custard base at the stove with a grown-up', 'name'],
+    ['little', /thumbprint/i, 'Press a thumbprint into each cookie', 'name'],
+    ['kid', /thumbprint/i, 'Spoon the jam into the thumbprints', 'name'],
+    ['little|kid', /\b(snickerdoodles?|crinkles?|cookies|bites)\b/i, 'Roll the dough into balls', 'name'],
+    ['kid', /\b(nachos|pizza|tacos?)\b/i, 'Spread out the toppings', 'name'],
+    // ---- little (3-5) ----
+    ['little', /\b(lettuce|spinach|kale|romaine|spring mix|greens)\b/i, 'Tear the {x}'],
+    ['little', /\b(berries|blueberries|(?<!freeze-dried )strawberries|apples(?! cider)|apple(?! cider)|grapes|cucumbers?|carrots?|(?<!crushed |canned |diced |sun-dried )tomatoes|potatoes|bell peppers?|peppers|broccoli|asparagus|brussels sprouts|mushrooms|cauliflower|celery|bananas?)\b/i, 'Wash the {x}'],
+    ['little', /\b((?<!cream )cheese(?! dip)|mozzarella|cheddar|parmesan)\b/i, 'Sprinkle on the {x}'],
+    ['little|kid', /\b(toppings?|olives|sprinkles|chocolate chips|pumpkin seeds|cranberries|blueberries)\b/i, 'Add the {x} on top'],
+    ['little', /\b(batter|dressing|ranch|glaze|dip|yogurt|oats|granola)\b/i, 'Give the {x} a big stir'],
+    ['little', /\b(milk|broth|water|(?<!sour |ice |heavy )cream(?! cheese| of))\b/i, 'Pour in the measured {x}'],
+    ['little', /\bparchment\b/i, 'Line the pan with parchment'],
+    ['little|kid', /\bcookie cutters?|\bcut (trees|stars|shapes)|cutouts?\b/i, 'Press the cookie cutters'],
+    ['little|kid', /\broll (\S+ )?(in|through) (coconut )?sugar|roll(ed)? in (the )?(cinnamon )?sugar\b/i, 'Roll the dough balls in sugar'],
+    ['little|kid', /\b(bananas?)\b/i, 'Mash the {x} with a fork'],
+    ['little|kid|big|teen', /\btable\b|dinner|lunch|night|bowls?|tacos?|pizza|soup|pasta/i, 'Set the table'],
+    // ---- kid (6-9) ----
+    ['kid', /\beggs?\b/i, 'Crack the eggs into a bowl'],
+    ['kid|big', /\b(flour|einkorn|oats|coconut sugar|sugar|rice(?! vinegar| crisp| cereal))\b/i, 'Measure the {x}'],
+    ['kid', /\b(carrots?|potatoes|cucumbers?|apples?)\b/i, 'Peel the {x} with a veggie peeler'],
+    ['kid', /\b(avocados?)\b/i, 'Mash the {x}'],
+    ['kid', /\b(marinara|pizza sauce|sauce)\b.*\b(dough|crusts?|tortillas?|noodles|pizza)\b|\bspread\b.*\b(sauce|marinara)\b/i, 'Spread the sauce'],
+    ['kid', /\b(cream cheese|peanut butter|jam|hummus|mayo)\b/i, 'Spread the {x}'],
+    ['kid', /\b(tortillas?)\b/i, 'Fill and fold the {x}'],
+    ['kid|big', /\bmeatballs?\b/i, 'Roll the meatballs'],
+    ['kid', /\b(dressing|vinaigrette|ranch|glaze|honey mustard|dip)\b/i, 'Whisk the {x}'],
+    ['kid', /\b(pizza|crusts?)\b/i, 'Arrange the toppings on the pizza'],
+    ['kid|little', /\b((?<!egg )salad|slaw)\b/i, 'Toss the {x}'],
+    ['kid', /\b(muffin (tin|cups)|cupcake)\b/i, 'Spoon it into the {x}'],
+    ['kid', /\bwhisk\b/i, 'Do the whisking'],
+    // ---- big (10-13) ----
+    ['big', /\bgrate(d)? (the )?(cold )?butter|cut in the (cold )?butter|cold butter, cubed|cold butter\b/i, 'Cut the cold butter into the flour'],
+    ['big', /\b(block cheese|cheddar block|parmesan|cheese, grated|grated cheese|grate the cheese)\b/i, 'Grate the cheese'],
+    ['big', /\b(carrots?)\b.*\b(grated|shredded)\b|\bgrated carrot|shredded carrot/i, 'Grate the carrots'],
+    ['big', /\b(mushrooms|bell peppers?|peppers|cucumbers?|zucchini|(?<!crushed |canned |diced |sun-dried )tomatoes|celery|apples(?! cider)|strawberries)\b/i, 'Slice the {x} with a grown-up'],
+    ['big', /\b(dough)\b/i, 'Knead and shape the dough'],
+    ['big', /\b(pretzels?|bagels?|rolls|buns)\b/i, 'Shape the {x}'],
+    ['big', /\b(ground beef|ground turkey|ground chicken|beef(?! hot dogs?| broth| stock)|chicken(?! broth| stock)|turkey|bacon|sausage)\b/i, 'Brown the {x} with a grown-up nearby'],
+    ['big', /\b(soup|chili|simmer)\b/i, 'Stir the pot at the stove with a grown-up'],
+    ['big', /\b(pasta|noodles|elbows|shells|spaghetti|lasagna)\b/i, 'Cook the {x} and set a timer'],
+    ['big', /\b(rice)\b/i, 'Cook the rice and set a timer'],
+    ['big', /\b(pancakes?|waffles?)\b/i, 'Flip the {x} with a grown-up nearby'],
+    ['big', /\b(eggs?)\b.*\b(fry|fried|scramble|scrambled|hash)\b|\bfried eggs\b/i, 'Cook the eggs with a grown-up nearby'],
+    ['big', /\b(oven|bake|roast)\b/i, 'Set the timer and check when it\'s done'],
+    ['big|teen', /\b(dressing|vinaigrette|(?<!soy |hot |fish |apple)sauce|dip|glaze)\b/i, 'Make the {x} from the recipe'],
+    // ---- teen (14-17) ----
+    ['teen', /./, 'Make the main dish start to finish with a grown-up around'],
+    ['teen', /\b(salad|slaw|side|veggies|asparagus|brussels sprouts|broccoli|fries)\b/i, 'Make the {x} start to finish'],
+    ['teen', /\b(dough|batter)\b/i, 'Make the {x} on their own'],
+    ['teen', /\b(oven|stove|skillet|pan)\b/i, 'Run the {x} with a grown-up around'],
+    ['teen|big', /./, 'Read the recipe and get every ingredient out first']
   ],
   jobsFor(r, band) {
-    const txt = [r.name, (r.ingredients || []).map(g => g.t || g).join(' '), (r.steps || []).join(' ')].join(' ');
-    const k = this.kinds.find(k => k[1].test(String(r.name || '')) ) || this.kinds.find(k => k[1].test(txt));
-    return (k && k[2][band]) || this.generic[band];
+    const txt = [r.name, (r.ingredients || []).map(g => (g && (g.t || g.text)) || g).join(' \n '), (r.steps || []).join(' ')].join(' \n ');
+    const out = [];
+    const isIce = /ice cream/i.test(r.name || '');
+    this.kidJobs.forEach(([bs, re, t, on]) => {
+      if (!bs.split('|').includes(band)) return;
+      if (isIce && on !== 'name' && !/^Set the table/.test(t)) return;
+      const m = (on === 'name' ? String(r.name || '') : txt).match(re); if (!m) return;
+      let w = (m[1] || m[0] || '').trim().toLowerCase();
+      if (/\{x\}/.test(t) && (!w || w.length < 3)) return;
+      const job = t.replace('{x}', w);
+      const nm = String(r.name || '').toLowerCase(), generic = !/\{x\}/.test(t) && re.source === '.' || /^Set the table|^Read the recipe/.test(t);
+      const score = on === 'name' ? 4 : generic ? 0 : (w && nm.includes(w.replace(/s$/, '')) ? 3 : re.test(r.name || '') ? 2 : 1);
+      if (!out.some(o => o[0] === job)) out.push([job, score, out.length]);
+    });
+    out.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+    for (let i = 0; i < out.length; i++) out[i] = out[i][0];
+    // nothing safe found: jobs that fit any meal
+    return out.length ? out : (band === 'teen' ? ['Make the main dish start to finish with a grown-up around'] : band === 'big' ? ['Read the recipe and get every ingredient out first', 'Set the table'] : ['Help gather the ingredients', 'Set the table']);
   },
   starterPlan: [
     ['Day 1', 'Mix 50 g whole wheat (or whole grain einkorn) flour with 50 g lukewarm water in a clean jar. Cover loosely and leave it somewhere warm.'],
