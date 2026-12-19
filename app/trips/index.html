@@ -105,7 +105,7 @@
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
 .cfl{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);word-break:break-word}.cf .gr a.cfl{font-weight:600}
 </style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
-</head><body>
+<style id="rsv">.rsv{padding-top:12px;padding-bottom:12px}.rsv>summary{list-style:none;cursor:pointer;margin:0}.rsv>summary::-webkit-details-marker{display:none}.rsv-ch{font-size:26px;opacity:.45;transition:transform .2s;padding:0 4px}.rsv[open] .rsv-ch{transform:rotate(90deg)}.rsv-b{margin-top:10px}</style></head><body>
 <script src="../shared/sync.js?v=1797520000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/scene-tropical.png',t:'Tropical beach',wide:true},{f:'color/scene-beach.png',t:'Beach day',wide:true},{f:'color/scene-city.png',t:'The city',wide:true},{f:'color/scene-country.png',t:'Country road',wide:true},{f:'color/scene-desert.png',t:'Desert canyon',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'At the lake',wide:true},{f:'color/scene-mountains.png',t:'Mountain road',wide:true},{f:'color/scene-park.png',t:'Fun park',wide:true},{f:'color/scene-snow.png',t:'Snow lodge',wide:true},{f:'color/people-airport.png',t:'Off to the airport',wide:true},{f:'color/people-roadtrip.png',t:'Road trip',wide:false},{f:'color/icons-1.png',t:'Trip things',wide:false},{f:'color/icons-2.png',t:'Beach things',wide:false},{f:'color/icons-3.png',t:'Fun things',wide:false}];</script>
@@ -114,7 +114,7 @@
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
   const app = { key: 'trips', name: 'Trips', a: '#F28C38', b: '#2F6FB0', ink: '#1E2A44', bg: '#FBF0DD',
-    tabs: [['trip', '&#9992;&#65039;', 'Trips'], ['plan', '&#128197;', 'Plan'], ['pack', '&#129523;', 'Pack'], ['lists', '&#9989;', 'Lists'], ['book', '&#128247;', 'Photos'], ['map', '&#128205;', 'Map']], exWhat: 'trips, plans and confirmations' };
+    tabs: [['trip', '&#9992;&#65039;', 'Trips'], ['plan', '&#128197;', 'Plan'], ['pack', '&#129523;', 'Pack'], ['lists', '&#9989;', 'Lists'], ['book', '&#128247;', 'Photos'], ['map', '&#128205;', 'Map']], exWhat: 'trips, plans and reservations' };
 
   // ---------- built-in lists ----------
   const BEFORE = [['Book the pet sitter or boarding', 14], ['Hold the mail', 7], ['Refill prescriptions', 7], ['Download offline maps and a road-trip playlist', 2],
@@ -481,14 +481,14 @@
         <div class="jr"><b class="f" style="font-size:15px">Best part of today?</b><div class="add" style="margin-top:6px"><input id="jri" value="${esc(jr ? jr.text : '')}" placeholder="Saw a sea turtle at the beach"><button class="btn sm a" id="jrs">${jr ? 'Update' : 'Save'}</button></div></div></div>`;
     }
     // confirmations
-    h += `<div class="h"><h2>Confirmations</h2><div style="display:flex;gap:6px"><button class="btn sm smb" id="snc">&#128247; Snap &#10024;</button><button class="btn sm a" id="ac">+ Add</button></div></div>`;
+    h += `<div class="h"><h2>Reservations</h2><div style="display:flex;gap:6px"><button class="btn sm smb" id="snc">&#128247; Snap &#10024;</button><button class="btn sm a" id="ac">+ Add</button></div></div>`;
     h += confs.length ? confs.map(c => { const k = CK[c.kind] || CK.other, q = c.addr || c.title;
-      return `<div class="card cf"><div class="trow" style="margin-bottom:8px"><div class="em">${k[0]}</div><div class="gr" style="flex:1;min-width:0"><b class="f">${esc(c.title || k[1])}</b><small style="display:block;opacity:.6">${k[1]}</small></div><button class="ib" data-ec="${c.id}" aria-label="Edit">&#9998;</button></div>
-      ${c.code ? `<div class="ln"><div class="gr"><small>Confirmation</small><span class="code">${esc(c.code)}</span></div><button class="cpy go" data-cp="${esc(c.code)}" data-w="Confirmation">Copy</button></div>` : ''}
+      return `<details class="card cf rsv"><summary class="trow"><div class="em">${k[0]}</div><div class="gr" style="flex:1;min-width:0"><b class="f">${esc(c.title || k[1])}</b><small style="display:block;opacity:.6">${k[1]}${c.code ? ' \u00B7 ' + esc(c.code) : ''}</small></div><span class="rsv-ch" aria-hidden="true">&#8250;</span></summary><div class="rsv-b">
+      ${c.code ? `<div class="ln"><div class="gr"><small>Confirmation #</small><span class="code">${esc(c.code)}</span></div><button class="cpy go" data-cp="${esc(c.code)}" data-w="Confirmation number">Copy</button></div>` : ''}
       ${c.addr ? (isUrl(c.addr) ? `<div class="ln"><div class="gr"><small>Website</small><a class="cfl" href="${esc(webU(c.addr))}" target="_blank" rel="noopener">${esc(String(c.addr).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a></div><button class="cpy" data-cp="${esc(c.addr)}" data-w="Link">Copy</button><a class="cpy" href="${esc(webU(c.addr))}" target="_blank" rel="noopener">Open</a></div>${placeQ(c.title) ? `<div class="ln"><div class="gr"><small>Directions</small><a class="cfl" href="${mapsA(placeQ(c.title))}" target="_blank" rel="noopener">${esc(placeQ(c.title))}</a></div><a class="cpy" href="${mapsA(placeQ(c.title))}" target="_blank" rel="noopener">Map</a></div>` : ''}` : `<div class="ln"><div class="gr"><small>Address</small><a class="cfl" href="${mapsA(q)}" target="_blank" rel="noopener">${esc(c.addr)}</a></div><button class="cpy" data-cp="${esc(c.addr)}" data-w="Address">Copy</button><a class="cpy" href="${mapsA(q)}" target="_blank" rel="noopener">Map</a></div>`) : ''}
       ${c.phone ? `<div class="ln"><div class="gr"><small>Phone</small><a class="cfl" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></div><button class="cpy" data-cp="${esc(c.phone)}" data-w="Phone">Copy</button><a class="cpy" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">Call</a></div>` : ''}
-      ${c.note ? `<p class="note" style="margin-top:4px">${linkify(c.note)}</p>` : ''}</div>`; }).join('')
-      : `<div class="card soft"><p class="empty" style="padding:14px 6px">Add flight, rental car and lodging confirmation numbers here. One tap copies them. No more digging through email at the rental car counter.</p></div>`;
+      ${c.note ? `<p class="note" style="margin-top:4px">${linkify(c.note)}</p>` : ''}<button class="btn sm ghost" data-ec="${c.id}" style="margin-top:8px">&#9998; Edit</button></div></details>`; }).join('')
+      : `<div class="card soft"><p class="empty" style="padding:14px 6px">Add your flight, rental car and lodging reservations here. Tap one to open it, and one tap copies the confirmation number. No more digging through email at the rental car counter.</p></div>`;
     // documents
     const docs = H.list('t.docs'), ppl = g, endD = t.to || t.from;
     const docRows = ppl.map(p => { const dd = docs.filter(d => d.who === p.key); return { p, dd }; });
@@ -508,7 +508,7 @@
     // smart features
     h += `<div class="card sm"><div class="smh"><b class="f">&#10024; Trip helpers</b><span class="smt">Smart features</span></div>
       
-      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a confirmation &#10024;</button><button class="btn smb sm" id="tdy">Travel-day plan &#10024;</button><button class="btn smb sm" id="goPd">Plan our days &#10024;</button><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button><button class="btn smb sm" id="goAsk">Ask about the trip &#10024;</button></div>
+      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a reservation &#10024;</button><button class="btn smb sm" id="tdy">Travel-day plan &#10024;</button><button class="btn smb sm" id="goPd">Plan our days &#10024;</button><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button><button class="btn smb sm" id="goAsk">Ask about the trip &#10024;</button></div>
       <p class="note">Smart features are automated (AI) and optional. Trips works great without them.</p>${smartFoot()}</div>`;
     const jl = H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date));
     if (jl.length) h += `<div class="h"><h2>Trip memories</h2><button class="btn ghost sm" id="shm">Share</button></div><div class="card soft">${jl.map(j => `<div class="row"><div class="gr"><small>Day ${diff(t.from, j.date) + 1} \u00B7 ${fmt(j.date)}</small>${esc(j.text)}</div></div>`).join('')}</div>`;
@@ -585,7 +585,7 @@
     });
   }
   function confSheet(c) {
-    U.sheet(`<h2>${c.id ? 'Edit confirmation' : 'Add a confirmation'}</h2>
+    U.sheet(`<h2>${c.id ? 'Edit reservation' : 'Add a reservation'}</h2>
       <label class="fld"><span>Kind</span><select name="kind">${Object.entries(CK).map(([k, v]) => `<option value="${k}" ${k === c.kind ? 'selected' : ''}>${v[1]}</option>`).join('')}</select></label>
       <label class="fld"><span>Name</span><input name="title" value="${esc(c.title)}" placeholder="Alaska Airlines, Hertz at the airport..."></label>
       <label class="fld"><span>Confirmation number</span><input name="code" value="${esc(c.code)}" autocapitalize="characters" style="font-family:ui-monospace,Menlo,monospace"></label>
@@ -661,16 +661,16 @@
   }
   function peopleBands(t) { return going(t).map(p => ({ name: p.name, age: p.age == null ? null : p.age, band: band(p.age), guest: !!p.guest })); }
   async function snapConf(t) {
-    const res = await HSmart.snap('conf_photo', { year: U.pd(t.from || t0()).getFullYear() }, 'Reading your confirmation…'); if (!res) return;
+    const res = await HSmart.snap('conf_photo', { year: U.pd(t.from || t0()).getFullYear() }, 'Reading your reservation…'); if (!res) return;
     const its = (Array.isArray((res.result || {}).items) ? res.result.items : []).filter(x => x && (x.title || x.code));
-    if (!its.length) return U.toast('We couldn’t read a confirmation in that photo. Try a clearer screenshot.');
+    if (!its.length) return U.toast('We couldn’t read a reservation in that photo. Try a clearer screenshot.');
     const KM = { flight: 'flight', lodging: 'stay', car: 'car', activity: 'fun', campsite: 'stay', other: 'other' };
-    U.sheet(`<h2>Found ${its.length === 1 ? 'this' : 'these'}</h2><p class="note" style="margin-bottom:10px">Check the codes against your email before you rely on them.</p>${its.map((x, i) => `<label class="card soft" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" data-i="${i}" checked style="margin-top:4px"><span style="flex:1"><b class="f">${esc(x.title || 'Confirmation')}</b>${x.code ? `<span class="code" style="display:block;font-size:18px">${esc(x.code)}</span>` : ''}<small style="display:block;opacity:.7">${[x.date ? fmt(x.date) + (x.time ? ' ' + tm(x.time) : '') : '', x.address, x.phone, x.site ? 'Site ' + x.site : '', x.notes].filter(Boolean).map(esc).join(' · ')}</small></span></label>`).join('')}
+    U.sheet(`<h2>Found ${its.length === 1 ? 'this' : 'these'}</h2><p class="note" style="margin-bottom:10px">Check the codes against your email before you rely on them.</p>${its.map((x, i) => `<label class="card soft" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" data-i="${i}" checked style="margin-top:4px"><span style="flex:1"><b class="f">${esc(x.title || 'Reservation')}</b>${x.code ? `<span class="code" style="display:block;font-size:18px">${esc(x.code)}</span>` : ''}<small style="display:block;opacity:.7">${[x.date ? fmt(x.date) + (x.time ? ' ' + tm(x.time) : '') : '', x.address, x.phone, x.site ? 'Site ' + x.site : '', x.notes].filter(Boolean).map(esc).join(' · ')}</small></span></label>`).join('')}
       <label class="fld ck"><input type="checkbox" id="toplan" checked><span>Add dates and times to the plan too</span></label><button class="btn w a" id="sv">Save</button><p class="sm-dis">${esc(HSmart.DISCLAIM)}</p>`, (s, close) => {
       s.querySelector('#sv').onclick = () => { let n = 0; const tp = s.querySelector('#toplan').checked;
         s.querySelectorAll('[data-i]').forEach(cb => { if (!cb.checked) return; const x = its[+cb.dataset.i]; n++;
           H.put('t.conf', { trip: t.id, kind: KM[x.kind] || 'other', title: x.title || '', code: x.code || '', addr: x.address || '', phone: x.phone || '', note: [x.site ? 'Site ' + x.site : '', x.notes].filter(Boolean).join(' · ') });
-          if (tp && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) H.put('t.plan', { trip: t.id, date: x.date, time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', text: x.kind === 'lodging' ? 'Check in: ' + (x.title || '') : x.title || 'Confirmation', note: x.code ? 'Confirmation ' + x.code : '', kind: KM[x.kind] || 'other' });
+          if (tp && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) H.put('t.plan', { trip: t.id, date: x.date, time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', text: x.kind === 'lodging' ? 'Check in: ' + (x.title || '') : x.title || 'Reservation', note: x.code ? 'Confirmation # ' + x.code : '', kind: KM[x.kind] || 'other' });
           if (tp && x.kind === 'lodging' && /^\d{4}-\d{2}-\d{2}$/.test(x.end_date || '')) H.put('t.plan', { trip: t.id, date: x.end_date, time: '', text: 'Check out: ' + (x.title || ''), note: '', kind: 'stay' });
         }); close(); U.toast(n + ' saved'); };
     });

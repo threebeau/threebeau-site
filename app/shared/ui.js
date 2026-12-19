@@ -71,7 +71,7 @@
   const CATALOG = [
     { k: 'kitchen', n: 'Kitchen', a: '#E8553D', b: '#4F8A4B', d: 'Weekly meal plan, family recipes and shopping lists split by store.' },
     { k: 'budget', n: 'Budget', a: '#2E8C7A', b: '#E8B64C', d: 'Snap a receipt and the month updates itself.' },
-    { k: 'trips', n: 'Trips', a: '#F28C38', b: '#2F6FB0', d: 'Itineraries, confirmations and packing lists everyone can see.' },
+    { k: 'trips', n: 'Trips', a: '#F28C38', b: '#2F6FB0', d: 'Itineraries, reservations and packing lists everyone can see.' },
     { k: 'camp', n: 'Campfire Crew', a: '#E2622B', b: '#234A36', d: 'Crew-size camp meals, gear lists and booking reminders.' },
     { k: 'baby', n: 'Baby', a: '#E8957F', b: '#9DBF9E', d: 'Bump to birth, planned together by both of you.' },
   ];
