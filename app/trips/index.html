@@ -508,7 +508,7 @@
     // smart features
     h += `<div class="card sm"><div class="smh"><b class="f">&#10024; Trip helpers</b><span class="smt">Smart features</span></div>
       
-      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a reservation &#10024;</button><button class="btn smb sm" id="tdy">Travel-day plan &#10024;</button><button class="btn smb sm" id="goPd">Plan our days &#10024;</button><button class="btn smb sm" id="goPk">Pack for the forecast &#10024;</button><button class="btn smb sm" id="goMp">Find things near you &#10024;</button><button class="btn smb sm" id="goAsk">Ask about the trip &#10024;</button></div>
+      <div class="grid2" style="margin-top:10px"><button class="btn smb sm" id="snc2">Snap a reservation</button><button class="btn smb sm" id="tdy">Travel-day plan</button><button class="btn smb sm" id="goPd">Plan our days</button><button class="btn smb sm" id="goPk">Pack for the forecast</button><button class="btn smb sm" id="goMp">Find things near you</button><button class="btn smb sm" id="goAsk">Ask about the trip</button></div>
       <p class="note">Smart features are automated (AI) and optional. Trips works great without them.</p>${smartFoot()}</div>`;
     const jl = H.list('t.journal').filter(j => j.trip === t.id).sort((a, b) => a.date.localeCompare(b.date));
     if (jl.length) h += `<div class="h"><h2>Trip memories</h2><button class="btn ghost sm" id="shm">Share</button></div><div class="card soft">${jl.map(j => `<div class="row"><div class="gr"><small>Day ${diff(t.from, j.date) + 1} \u00B7 ${fmt(j.date)}</small>${esc(j.text)}</div></div>`).join('')}</div>`;
