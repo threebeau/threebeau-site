@@ -91,7 +91,9 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
 #prtK .pk-foot{margin-top:18pt;color:#999;font-size:9pt;text-align:center}
 @page{margin:0.6in}}
 .jnow{background:#22402B}.jnow:after{background:#8DBE7A;opacity:.9}
-#spdyn{margin-bottom:22px}#spdyn .jpick{margin-top:6px}.ask .askcam{padding-left:12px;padding-right:12px;cursor:pointer;background:var(--card,#fff);color:inherit;border:2px solid currentColor}.askimg{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;line-height:1.35}.askimg img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0}.askimg .x{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}</style><style id="sdcoach">.sdrise{margin-top:12px;border-left:6px solid var(--a)}.sdq{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:12px}.sdq>span:first-child{font-size:26px}.sdq b{display:block;font:700 16px Fredoka,sans-serif}.sdq small{display:block;opacity:.7;font-size:13.5px;margin-top:2px}.sdfx{border-bottom:1.5px solid color-mix(in srgb,var(--ink) 8%,transparent);padding:10px 0}.sdfx:last-child{border-bottom:0}.sdfx summary{font-weight:700;cursor:pointer}.sdfx p{margin:6px 0 0;font-size:14.5px}</style><meta name="robots" content="noindex"></head><body>
+#spdyn{margin-bottom:22px}#spdyn .jpick{margin-top:6px}.ask .askcam{padding-left:12px;padding-right:12px;cursor:pointer;background:var(--card,#fff);color:inherit;border:2px solid currentColor}.askimg{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;line-height:1.35}.askimg img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0}.askimg .x{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}</style><style id="sdcoach">.sdrise{margin-top:12px;border-left:6px solid var(--a)}.sdq{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-top:12px}.sdq>span:first-child{font-size:26px}.sdq b{display:block;font:700 16px Fredoka,sans-serif}.sdq small{display:block;opacity:.7;font-size:13.5px;margin-top:2px}.sdfx{border-bottom:1.5px solid color-mix(in srgb,var(--ink) 8%,transparent);padding:10px 0}.sdfx:last-child{border-bottom:0}.sdfx summary{font-weight:700;cursor:pointer}.sdfx p{margin:6px 0 0;font-size:14.5px}</style><meta name="robots" content="noindex"><style id="htcss">#htbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}.ht{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border:0;border-radius:18px;padding:9px 14px;font:inherit;box-shadow:0 6px 18px rgba(0,0,0,.18);text-align:left;cursor:pointer}.ht b{font:700 17px Fredoka,sans-serif;min-width:58px}.ht small{opacity:.85;font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht.due{background:#E0532F;animation:htp 1s ease-in-out infinite}@keyframes htp{50%{transform:scale(1.02)}}
+#htban{position:fixed;inset:0;z-index:90;background:rgba(30,20,20,.5);display:flex;align-items:center;justify-content:center;padding:24px}#htban>div{background:#fff;border-radius:26px;padding:26px 22px;text-align:center;max-width:360px;width:100%}#htban span{font-size:54px;display:block}#htban b{display:block;font:700 26px Fredoka,sans-serif;margin:6px 0 4px}#htban small{display:block;font-size:15.5px;opacity:.8}#htban .hb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
 <script src="../shared/sync.js?v=1797520000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/ui.js?v=1797545000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797632000"></script><script src="../shared/receipt.js?v=1797626000"></script>
@@ -1653,7 +1655,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     if (view === undefined) view = def && vers[def] && H.get('k.tools', def) ? def : '';
     const v = view && vers[view], vt = view && H.get('k.tools', view);
     const stepsHTML = v ? `<div class="card soft">${strs(v.steps).map((x, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(x)}</div></div>`).join('')}</div>${(v.settings || []).length ? `<p class="lbl2">Settings on your ${esc(vt.nickname || vt.type)}</p><div class="card soft">${v.settings.map(x => `<div class="row"><div class="gr"><b>${esc(String(x.name || ''))}</b><small>${esc(String(x.what || ''))}</small></div></div>`).join('')}</div>` : ''}${strs(v.tips).length ? `<div class="card soft" style="margin-top:8px">${strs(v.tips).map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>` : ''}<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apdef" ${def === view ? 'checked' : ''}> Always open recipes on my ${esc(vt.nickname || vt.type)} when there's a version</label>`
-      : `<div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="empty">No steps yet</p>'}</div>`;
+      : `<div class="card soft">${(r.steps || []).map((s, i) => { const dm = HT.dur(s); return `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(s)}</div>${dm ? `<button class="pill htc" data-htm="${dm}" data-htl="${esc(r.name + ': step ' + (i + 1))}">\u23F1\uFE0F ${dm >= 60 ? (dm / 60 % 1 ? (dm / 60).toFixed(1) : dm / 60) + ' hr' : dm + ' min'}</button>` : ''}</div>`; }).join('') || '<p class="empty">No steps yet</p>'}</div>`;
     const apChips = tools.length ? `<div class="chips" style="margin:-4px 0 10px"><button class="pill ${view ? '' : 'on'}" data-vw="">Original</button>${tools.map(t => `<button class="pill ${view === t.id ? 'on' : ''}" data-vw="${t.id}">${vers[t.id] ? '' : '\u2728 '}On my ${esc(t.nickname || t.type)}</button>`).join('')}</div>` : '';
     U.sheet(`<h2>${esc(r.name)}</h2>${r.serves ? `<p class="note">Serves ${esc(r.serves)}${r.time ? ' · ' + esc(r.time) : ''}</p>` : ''}
       <div class="h"><h2 style="font-size:20px">Ingredients</h2><small>Out of something? Tap it</small></div>
@@ -1753,6 +1755,45 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
   }
   // ---------- SOURDOUGH ----------
 
+
+  // ---------- KITCHEN TIMERS: several at once, pinned on every screen, chime + banner when done ----------
+  const HT = (() => {
+    const K = 'heaps.k.timers', ld = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (_) { return []; } }, sv = l => { try { localStorage.setItem(K, JSON.stringify(l)); } catch (_) { } };
+    let ac = null; const chime = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.35, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .3); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .32); }); } catch (_) { } try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (_) { } };
+    const fmt = ms => { const s2 = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s2 / 3600), m = Math.floor(s2 % 3600 / 60), x = s2 % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+    let bar, ring = null;
+    function draw() {
+      if (!bar) { bar = document.createElement('div'); bar.id = 'htbar'; document.body.appendChild(bar); bar.onclick = e => { const b = e.target.closest('[data-ht]'); if (b) sheet(b.dataset.ht); }; }
+      const l = ld(), now = Date.now();
+      document.body.style.paddingBottom = l.length ? (l.length * 52 + 24) + 'px' : '';
+      bar.innerHTML = l.map(t => `<button class="ht ${t.at <= now ? 'due' : ''}" data-ht="${t.id}"><span>${t.at <= now ? '\u23F0' : '\u23F1\uFE0F'}</span><b>${t.at <= now ? 'Now' : fmt(t.at - now)}</b><small>${esc(t.label)}</small></button>`).join('');
+      const due = l.find(t => t.at <= now && !t.rang); if (due) { sv(l.map(t => t.id === due.id ? Object.assign(t, { rang: 1 }) : t)); chime(); banner(due); }
+      if (ring && l.some(t => t.at <= now)) { if (Date.now() - ring > 20000) { ring = Date.now(); chime(); } }
+    }
+    function banner(t) {
+      ring = Date.now(); const old = document.getElementById('htban'); if (old) old.remove();
+      const d = document.createElement('div'); d.id = 'htban'; d.innerHTML = `<div><span>\u23F0</span><b>${esc(t.label)}</b><small>${esc(t.next || 'Time\u2019s up')}</small><div class="hb"><button class="btn a" data-d>Done</button><button class="btn ghost" data-s>+5 min</button></div></div>`;
+      document.body.appendChild(d); d.querySelector('[data-d]').onclick = () => { done(t.id); d.remove(); ring = null; }; d.querySelector('[data-s]').onclick = () => { snooze(t.id, 5); d.remove(); ring = null; };
+      if (document.hidden && 'serviceWorker' in navigator && window.Notification && Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification(t.label, { body: t.next || 'Time\u2019s up', tag: 'ht-' + t.id, renotify: true, requireInteraction: true })).catch(() => { });
+    }
+    function add(label, mins, next) { const t = { id: 't' + Date.now().toString(36), label, at: Date.now() + mins * 6e4, next: next || '' }; sv(ld().concat(t).sort((a, b) => a.at - b.at)); draw(); U.toast(label + ': ' + (mins >= 60 ? Math.floor(mins / 60) + ' hr ' + (mins % 60 ? mins % 60 + ' min' : '') : mins + ' min')); if (window.HPush) HPush.schedule(t); return t; }
+    function done(id) { sv(ld().filter(t => t.id !== id)); draw(); if (window.HPush) HPush.cancel(id); }
+    function snooze(id, m) { const l = ld().map(t => t.id === id ? Object.assign(t, { at: Date.now() + m * 6e4, rang: 0 }) : t); sv(l); draw(); const t = l.find(x => x.id === id); if (window.HPush && t) HPush.schedule(t); }
+    function sheet(id) { const t = ld().find(x => x.id === id); if (!t) return; U.sheet(`<h2>${esc(t.label)}</h2><p class="note">${t.at <= Date.now() ? 'Time\u2019s up.' : 'Goes off at ' + new Date(t.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.'}</p><div class="grid2" style="margin-top:12px"><button class="btn ghost" id="p5">+5 min</button><button class="btn ghost" id="p10">+10 min</button></div><button class="btn w a" id="dn" style="margin-top:10px">${t.at <= Date.now() ? 'Done' : 'Cancel this timer'}</button>`, (sh, close) => { sh.querySelector('#p5').onclick = () => { const l = ld().map(x => x.id === id ? Object.assign(x, { at: Math.max(x.at, Date.now()) + 5 * 6e4, rang: 0 }) : x); sv(l); draw(); close(); }; sh.querySelector('#p10').onclick = () => { const l = ld().map(x => x.id === id ? Object.assign(x, { at: Math.max(x.at, Date.now()) + 10 * 6e4, rang: 0 }) : x); sv(l); draw(); close(); }; sh.querySelector('#dn').onclick = () => { done(id); close(); }; }); }
+    const PRESETS = [['Check the rise', 60, 'Bubbly, domed and about doubled?'], ['Stretch and fold', 30, 'Grab the dough and give it a set of folds.'], ['Preheat the oven', 30, 'Oven and Dutch oven should be hot now.'], ['Bread in the oven', 20, 'Lid off now. Tent with foil if it\u2019s browning fast.'], ['Tent it with foil', 15, 'Loosely tent the top so it doesn\u2019t get too dark.'], ['Out to cool', 60, 'Cool before slicing so the inside sets.']];
+    function quick(prefill) {
+      U.sheet(`<h2>Start a timer</h2><div class="htp">${PRESETS.map(([l, m], i) => `<button class="pill" data-p="${i}">${l} \u00B7 ${m >= 60 ? m / 60 + ' hr' : m + ' min'}</button>`).join('')}</div>
+        <p class="lbl2" style="margin-top:14px">Or your own</p><div class="grid2"><input id="tl" placeholder="What for?" value="${esc(prefill && prefill.label || '')}" maxlength="40"><input id="tm" inputmode="numeric" placeholder="Minutes" value="${prefill && prefill.mins || ''}"></div><button class="btn w a" id="go" style="margin-top:10px">Start</button>
+        <p class="note" style="margin-top:10px">${window.HPush && HPush.on() ? 'Timers pop up on your lock screen too.' : 'Keep Kitchen open and it chimes when time\u2019s up.'}</p>`, (sh, close) => {
+        sh.querySelector('.htp').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const p2 = PRESETS[b.dataset.p]; add(p2[0], p2[1], p2[2]); close(); };
+        sh.querySelector('#go').onclick = () => { const m = parseFloat(sh.querySelector('#tm').value); if (!m) return U.toast('How many minutes?'); add(sh.querySelector('#tl').value.trim() || 'Timer', m); close(); };
+      });
+    }
+    // "rise 4 to 5 hours", "bake 20 minutes", "rest 1 hour"
+    const dur = txt => { const m = String(txt).match(/(\d+(?:\.\d+)?)(?:\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?))?\s*(hours?|hrs?|minutes?|mins?)\b/i); if (!m) return null; const n = +m[1]; return /^h/i.test(m[3]) ? Math.round(n * 60) : Math.round(n); };
+    setInterval(draw, 1000); document.addEventListener('visibilitychange', draw); setTimeout(draw, 300);
+    return { add, done, quick, dur, list: ld };
+  })();
   // ---------- SOURDOUGH COACH ----------
   const SD_RATIO = { '1:1:1': [1, 1, 1, 5], '1:2:2': [1, 2, 2, 7], '1:5:5': [1, 5, 5, 11] }; // parts and rough hours to peak at a comfy 72°F
   const SD_WARM = { warm: 0.75, room: 1, cool: 1.35 };
@@ -1826,7 +1867,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     let h = '';
     if (f && pk) { const start = new Date(f.at).getTime(), p = Math.max(0, Math.min(1, (now - start) / (pk - start))), past = now > pk.getTime() + 2 * 3600e3;
       h += `<div class="card sdrise"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="f">${p >= 1 ? (past ? 'Past its peak' : 'At its peak') : 'Rising'}</b><small>Fed ${new Date(f.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} \u00B7 ${f.ratio}</small></div>
-        <div class="bar" style="margin:10px 0 6px"><i style="width:${p * 100}%"></i></div><p class="note" style="margin:0">${p >= 1 ? (past ? 'It\u2019s starting to fall. Use it soon or feed it again.' : 'Bubbly and doubled. Mix your doughs now.') : 'Should peak around <b>' + pk.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</b>. Bubbly, domed and about doubled.'}</p></div>`; }
+        <div class="bar" style="margin:10px 0 6px"><i style="width:${p * 100}%"></i></div>${p < 1 ? `<button class="btn sm ghost" id="sdpk" style="float:right;margin-left:8px">\u23F0 Remind me</button>` : ''}<p class="note" style="margin:0">${p >= 1 ? (past ? 'It\u2019s starting to fall. Use it soon or feed it again.' : 'Bubbly and doubled. Mix your doughs now.') : 'Should peak around <b>' + pk.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</b>. Bubbly, domed and about doubled.'}</p></div>`; }
     if (needs.length) {
       const byDay = {}; needs.forEach(n => { (byDay[n.date] = byDay[n.date] || []).push(n); });
       const first = Object.keys(byDay).sort()[0], list = byDay[first], dayTot = list.reduce((a, x) => a + x.g, 0), want = dayTot + keep + 30;
@@ -1840,9 +1881,10 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
         <p class="note" style="margin:0">Feeding the night before? Use 1:2:2 instead: ${b.s} g starter + ${b.fl} g flour + ${b.w} g water, about ${b.hrs} hours.</p>
         <p class="note" style="margin:8px 0 0">Anything left after you mix is discard. Spin below for something to make with it.</p></div>`;
     }
-    h += `<button class="card soft sdq" id="sdchk"><span aria-hidden="true">\u{1F50E}</span><span><b>Does this look right?</b><small>Snap your starter or dough, or pick what\u2019s going on: too thick, not rising, liquid on top\u2026</small></span></button>`;
+    h += `<button class="btn w ghost" id="sdtm" style="margin-top:12px">\u23F1\uFE0F Start a timer</button><button class="card soft sdq" id="sdchk"><span aria-hidden="true">\u{1F50E}</span><span><b>Does this look right?</b><small>Snap your starter or dough, or pick what\u2019s going on: too thick, not rising, liquid on top\u2026</small></span></button>`;
     return h;
   }
+  document.addEventListener('click', e => { const c = e.target.closest('[data-htm]'); if (c) { e.stopPropagation(); HT.add(c.dataset.htl, +c.dataset.htm); } }, true);
   function sour(m) {
     const S = H.setting('k.sour'), logs = H.list('k.sourlog').sort((a, b) => b.at.localeCompare(a.at));
     const disc = L.discard[(new Date().getDate()) % L.discard.length];
@@ -1879,6 +1921,8 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       if (id === 'getr') return discardRecipe(spinPick);
       if (id === 'fed') return sdFeedSheet();
       if (e.target.closest('#sdchk')) return sdCheck();
+      if (e.target.closest('#sdtm')) return HT.quick();
+      if (e.target.closest('#sdpk')) { const pk = sdPeak((H.setting('k.sour') || {}).feed); if (pk) HT.add('Check the rise', Math.max(1, Math.round((pk - Date.now()) / 6e4)), 'Bubbly, domed and about doubled? Time to mix.'); return; }
       if (id === 'bk') U.sheet(`<h2>When do you want fresh bread?</h2><label class="fld"><span>Bake day and time</span><input type="datetime-local" id="bt"></label><button class="btn w a" id="sv">Make my schedule</button>`, (s, close) => {
         const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0); s.querySelector('#bt').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
         s.querySelector('#sv').onclick = () => { H.setting('k.sour', { bake: new Date(s.querySelector('#bt').value).toISOString() }); H.put('k.sourlog', { at: new Date().toISOString(), what: 'Planned a bake' }); close(); };
