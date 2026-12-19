@@ -1645,7 +1645,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     const kids = U.people().filter(p => { const a = U.age(p); return a != null && a >= 3 && a <= 17; });
     if (!kids.length) return '<p class="note">Add your kids and their birthdays under Settings &rarr; Your family to see a job for each of them here.</p>';
     const seenB = {};
-    return kids.map((k, i) => { const b = L.band(U.age(k)); const n = seenB[b] = (seenB[b] || 0) + 1; const pool = (r.jobs && r.jobs[b] && r.jobs[b].length ? r.jobs[b] : (L.jobsFor ? L.jobsFor(r, b) : L.generic[b])); return `<div class="row"><span class="tag">${esc(k.name)}, ${U.age(k)}</span><div class="gr">${esc(pool[(n - 1) % pool.length])}</div></div>`; }).join('') + '<p class="note">Always with a grown-up nearby.</p>';
+    return kids.map((k, i) => { const b = L.band(U.age(k)); const n = seenB[b] = (seenB[b] || 0) + 1; const pool = (r.jobsMine && r.jobs && r.jobs[b] && r.jobs[b].length ? r.jobs[b] : (L.jobsFor ? L.jobsFor(r, b) : L.generic[b])); return `<div class="row"><span class="tag">${esc(k.name)}, ${U.age(k)}</span><div class="gr">${esc(pool[(n - 1) % pool.length])}</div></div>`; }).join('') + '<p class="note">Always with a grown-up nearby.</p>';
   }
   function recipeSheet(r, view) {
     if (!r) return;

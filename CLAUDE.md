@@ -24,3 +24,9 @@ Before any app launches, check all of these:
 - **Show a mismatch, don't hide it.** When a scanned receipt's lines don't add up to its total, warn and offer "Snap the rest of it".
 - **Renaming never orphans data.** Renaming or removing a category, store or list must carry its items along.
 - **Every name a person types can be edited later**, to fix typos.
+
+## Kid jobs in heaps Kitchen
+
+- Kid jobs are built from each recipe's own ingredients and steps (`kidJobs` and `jobsFor` in `app/shared/lib.js`). Every job must name only things that recipe actually uses. Pizza night never gets a butter job.
+- New recipes, rewritten recipes ("Make it my way"), recipes added by Ask and Level Up plans all go through the same builder. Don't hard-code a list of jobs into recipe data. A recipe's own `jobs` are only used when a person wrote them (`jobsMine`).
+- `.github/sitecheck/kid_jobs_test.js` runs before every publish and fails the build if any job names something missing from its recipe. When you add a kind of recipe or a new job rule, add a sample recipe to that test.
