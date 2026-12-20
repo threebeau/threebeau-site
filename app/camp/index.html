@@ -111,7 +111,8 @@ a.btn{text-decoration:none;display:inline-block}
 .scn-new{right:auto!important;left:10px}
 .hg3>:last-child{grid-column:1/-1}
 </style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
-</head><body>
+<style id="rmx">.remind{display:block;padding:12px 14px}.remind>summary{list-style:none;display:flex;gap:12px;align-items:center;cursor:pointer}.remind>summary::-webkit-details-marker{display:none}.remind .cd{width:62px;padding:6px 4px;border-radius:14px}.remind .cd b{font-size:22px}.rch{font-size:28px;opacity:.4;transition:transform .2s;flex:none}.remind[open] .rch{transform:rotate(90deg)}.rbody{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.rbody .ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seasonc{background:#DCE7D3;border:2px solid #B9CDAD;border-radius:26px;padding:16px 14px;margin:22px 0}.seasonc .h{margin-top:0}.seasonc .season div{background:rgba(255,255,255,.6);border-color:transparent}.seasonc .season div.on{background:#2E4537;border-color:#2E4537;color:#F4EDDC}.seasonc .season div.on b{color:#F4EDDC;opacity:.8}.seasonc .season div.on span[style]{color:#FFB37A!important}</style></head><body>
 <script src="../shared/sync.js?v=1797520000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/people-campsite.png',t:'At the campsite',wide:true},{f:'color/people-smores.png',t:'S’mores night',wide:false},{f:'color/people-backyard.png',t:'Backyard campout',wide:false},{f:'color/scene-alpine.png',t:'Alpine meadow',wide:true},{f:'color/scene-coast.png',t:'Camping by the ocean',wide:true},{f:'color/scene-desert.png',t:'Desert camp',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'Lakeside camp',wide:true},{f:'color/scene-river.png',t:'River camp',wide:true},{f:'color/scene-stars.png',t:'Under the stars',wide:true},{f:'color/scene-trailer.png',t:'Camper by the lake',wide:true},{f:'color/icons-1.png',t:'Camp gear',wide:false},{f:'color/icons-2.png',t:'Forest friends',wide:false},{f:'color/icons-3.png',t:'More camp things',wide:false}];</script>
@@ -386,14 +387,14 @@ a.btn{text-decoration:none;display:inline-block}
     // season
     const yr = next ? +next.start.slice(0, 4) : U.today().getFullYear();
     const inYr = ts.filter(t => +t.start.slice(0, 4) === yr || +(t.end || t.start).slice(0, 4) === yr);
-    h += `<div class="h"><h2>Your ${yr} season</h2><small>${plural(inYr.length, 'trip')}</small></div><div class="season">`;
+    h += `<section class="seasonc"><div class="h"><h2>Your ${yr} season</h2><small>${plural(inYr.length, 'trip')}</small></div><div class="season">`;
     for (let i = 0; i < 12; i++) {
       const ms = yr + '-' + String(i + 1).padStart(2, '0');
       const here = inYr.filter(t => t.start.slice(0, 7) <= ms && (t.end || t.start).slice(0, 7) >= ms);
       const rm = rs.filter(r => (r.opens || '').slice(0, 7) === ms);
       h += `<div class="${here.length ? 'on' : ''} ${todayI().slice(0, 7) === ms ? 'now' : ''}"><b>${new Date(yr, i, 1).toLocaleDateString('en-US', { month: 'short' })}</b>${here.map(t => `<span>${setupOf(t.setup)[2]} ${esc(t.camp || tname(t))}</span>`).join('')}${rm.map(r => `<span style="color:var(--a)">&#128276; Book ${esc((r.park || '').split(' ')[0])}</span>`).join('')}</div>`;
     }
-    h += `</div>`;
+    h += `</div></section>`;
 
     h += `<div class="h"><h2>Trips</h2><button class="btn a sm" id="nt2">+ Trip</button></div>`;
     h += up.length ? up.map(tripCard).join('') : `<div class="card soft"><p class="empty" style="padding:12px">No trips coming up. Tap <b>+ Trip</b> to add one.</p></div>`;
@@ -424,11 +425,11 @@ a.btn{text-decoration:none;display:inline-block}
   function whenText(r) { const d = new Date(r.opens); if (isNaN(d)) return ''; const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).replace(' ', '').toLowerCase(); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + t; }
   function remindCard(r) {
     const ms = new Date(r.opens) - new Date(), [a, b] = cdText(ms), open = ms <= 0, soon = !open && ms < 864e5;
-    return `<div class="card remind ${open ? 'open' : ''}" data-cd="${esc(r.opens)}"><div class="cd"><b>${a}</b><small>${b}</small></div><div class="gr" style="flex:1;min-width:0">
-      <b class="f" style="font-size:18px">${esc(r.park)}</b> ${r.example ? '<span class="eg">Example</span>' : ''}
-      <p style="margin:4px 0 0;font-weight:600">${open ? 'Booking is open. Go grab your site!' : 'Bookings open ' + whenText(r) + '. ' + (soon ? 'That\'s tomorrow or sooner. Be ready.' : 'Be ready.')}</p>
-      ${r.plan ? `<small style="display:block;opacity:.7">${esc(r.plan)}</small>` : ''}${r.note ? `<small style="display:block;opacity:.7">${esc(r.note)}</small>` : ''}
-      <div class="ln">${r.link ? `<a class="btn sm a" href="${esc(r.link)}" target="_blank" rel="noopener">Booking site</a>` : ''}<button class="btn sm ghost" data-ics="${r.id}">Add to calendar</button>${open ? `<button class="btn sm" data-booked="${r.id}">We booked it</button>` : ''}<button class="btn sm ghost" data-rm="${r.id}">Edit</button></div></div></div>`;
+    return `<details class="card remind ${open ? 'open' : ''}" data-cd="${esc(r.opens)}"><summary><div class="cd"><b>${a}</b><small>${b}</small></div><div class="gr" style="flex:1;min-width:0">
+      <b class="f" style="font-size:17px;display:block">${esc((r.park || '').split(',')[0])}</b> ${r.example ? '<span class="eg">Example</span>' : ''}
+      <small style="display:block;font-weight:600;opacity:.75">${open ? 'Open now. Go grab your site!' : 'Opens ' + whenText(r) + (soon ? ' \u00B7 tomorrow or sooner' : '')}</small></div><span class="rch" aria-hidden="true">&#8250;</span></summary>
+      <div class="rbody"><p style="margin:0 0 4px;font-weight:600">${esc(r.park)}</p>${r.plan ? `<small style="display:block;opacity:.75">${esc(r.plan)}</small>` : ''}${r.note ? `<small style="display:block;opacity:.75">${esc(r.note)}</small>` : ''}
+      <div class="ln">${r.link ? `<a class="btn sm a" href="${esc(r.link)}" target="_blank" rel="noopener">Booking site</a>` : ''}<button class="btn sm ghost" data-ics="${r.id}">Add to calendar</button>${open ? `<button class="btn sm" data-booked="${r.id}">We booked it</button>` : ''}<button class="btn sm ghost" data-rm="${r.id}">Edit</button></div></div></details>`;
   }
   function tripCard(t) {
     const st = status(t), d = diff(todayI(), t.start), spent = spentOn(t);
