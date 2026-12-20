@@ -1675,6 +1675,7 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
       <div class="grid2"><button class="btn ghost" id="tl">What do I need to buy?</button><button class="btn ghost" id="ed">Edit</button></div>`, (s, close) => {
       s.querySelector('#pk').onclick = () => { close(); planPick(r.id); };
       const rqAsk = async q => { q = String(q || '').trim(); if (!q) return s.querySelector('#rqt').focus(); const out = s.querySelector('#rqout');
+        if (/^(please\s+)?(can|could|would|will)\s+you\b|^(please\s+)?(make|turn|change|swap|replace|add|remove|use|double|halve|give|switch)\b|\bversion\b|\binstead of\b|\bwithout\b/i.test(q)) { s.querySelector('#rqt').value = ''; return yourWay(r, q); }
         const text = 'Question about this recipe, answer it directly in plain cooking terms for someone at the stove (short steps, times, temps, how to tell it\u2019s done). Do not plan meals or change lists. Recipe: ' + r.name + (r.serves ? ' (serves ' + r.serves + ')' : '') + '. Ingredients: ' + (r.ingredients || []).map(g => g.t || g).join('; ') + '. Steps: ' + (r.steps || []).join(' ') + ' QUESTION: ' + q;
         let res; try { res = await HSmart.run('ask_kitchen', { text, context: { today: U.iso(U.today()), recipe: r.name } }, 'Thinking\u2026'); } catch (e) { return; }
         const x = res.result || {}, notes = (Array.isArray(x.actions) ? x.actions : []).filter(a => a && a.type === 'note' && a.text).map(a => String(a.text));
@@ -1709,14 +1710,21 @@ details.cart{margin-top:8px}details.cart summary{cursor:pointer;font:600 14px Fr
     let res; try { res = await HSmart.run('recipe_transform', { recipe, ask, pantry, allergies }, 'Making it your way…'); } catch (e) { return; }
     const x = res.result || {}, name = String(x.name || '').trim() || r.name + ' (your way)', ings = strs(x.ingredients), steps = strs(x.steps), changes = strs(x.changes), need = strs(x.still_need), serves = String(x.serves || r.serves || '');
     if (!ings.length && !steps.length) return U.toast("That didn't work this time. Try again in a minute.");
+    const t0 = U.iso(U.today()), t7 = U.iso(new Date(U.today().getTime() + 7 * 864e5));
+    const wkMeals = H.list('k.meals').filter(m => m.recipe === r.id && m.date >= t0 && m.date <= t7);
+    const wkDays = H.list('k.days').filter(d => d.date >= t0 && d.date <= t7 && (d.timeline || []).some(t => t.r === r.id));
+    const wk = wkMeals.map(m => m.id).concat(wkDays.flatMap(d => d.timeline.filter(t => t.r === r.id).map(() => d.id)));
+    let savedId = '';
+    const saveNew = () => { if (savedId) return savedId; const nr = H.put('k.recipes', { name, serves, tags: (r.tags || []).filter(t => t !== 'your way').concat('your way'), ingredients: ings.map(t => ({ t })), steps, from: r.id }); savedId = nr && nr.id || ''; return savedId; };
     const sec = (t, body) => `<div class="h"><h2 style="font-size:20px">${t}</h2></div><div class="card soft">${body}</div>`;
     U.sheet(`<h2>${esc(name)}</h2><p class="note">${serves ? 'Serves ' + esc(serves) + ' · ' : ''}Asked for: ${esc(ask)}</p>
       ${changes.length ? sec('What changed', changes.map(c => `<div class="row"><span class="tag">changed</span><div class="gr">${esc(c)}</div></div>`).join('')) : ''}
       ${sec('Ingredients', ings.map(g => `<div class="row"><div class="gr">${esc(g)}</div></div>`).join('') || '<p class="empty">None listed</p>')}
       ${sec('Steps', steps.map((t, i) => `<div class="row"><b class="f" style="width:22px">${i + 1}</b><div class="gr">${esc(t)}</div></div>`).join('') || '<p class="empty">None listed</p>')}
       ${need.length ? sec('You still need', need.map(n => `<div class="row"><div class="gr">${esc(n)}</div></div>`).join('')) : ''}
-      <button class="btn w a" id="sv" style="margin-top:4px">Save as a new recipe</button>${need.length ? `<button class="btn w ghost" id="nd" style="margin-top:8px">Add what I still need to my list</button>` : ''}${smartFoot(res)}`, (s, close) => {
-      s.querySelector('#sv').onclick = e => { const nr = H.put('k.recipes', { name, serves, tags: (r.tags || []).filter(t => t !== 'your way').concat('your way'), ingredients: ings.map(t => ({ t })), steps, from: r.id }); e.target.disabled = true; e.target.textContent = 'Saved to your recipes'; U.toast('Saved. Find it under Recipes.'); };
+      ${wk.length ? `<button class="btn w a" id="uw" style="margin-top:4px">Use this version this week</button><p class="note" style="margin:6px 2px 8px">Swaps it in for ${wk.length === 1 ? 'the 1 time' : 'the ' + wk.length + ' times'} it\u2019s on your plan in the next 7 days. Your original recipe stays as it is.</p>` : ''}<button class="btn w ${wk.length ? 'ghost' : 'a'}" id="sv" style="margin-top:4px">Save as a new recipe</button>${need.length ? `<button class="btn w ghost" id="nd" style="margin-top:8px">Add what I still need to my list</button>` : ''}${smartFoot(res)}`, (s, close) => {
+      const uw = s.querySelector('#uw'); if (uw) uw.onclick = () => { const id = saveNew(); if (!id) return U.toast("That didn't save. Try again."); wkMeals.forEach(m => H.put('k.meals', { id: m.id, recipe: id })); wkDays.forEach(d => H.put('k.days', { id: d.id, timeline: d.timeline.map(t => t.r === r.id ? Object.assign({}, t, { r: id }) : t) })); uw.disabled = true; uw.textContent = 'On your plan this week'; const sv = s.querySelector('#sv'); if (sv) { sv.disabled = true; sv.textContent = 'Also saved to your recipes'; } U.toast('Done! This week uses the new version.'); };
+      s.querySelector('#sv').onclick = e => { saveNew(); e.target.disabled = true; e.target.textContent = 'Saved to your recipes'; U.toast('Saved. Find it under Recipes.'); };
       const nd = s.querySelector('#nd'); if (nd) nd.onclick = () => { const open = H.list('k.items').filter(i => !i.done).map(i => i.text.toLowerCase()); let n = 0; need.forEach(t => { const nm = ingName(t) || t; if (open.includes(nm.toLowerCase())) return; H.put('k.items', { text: nm, store: stores()[0], from: name }); n++; }); nd.disabled = true; nd.textContent = n ? n + ' added to your list' : 'Already on your list'; U.toast(n ? n + ' added to your ' + stores()[0] + ' list' : 'Already on your list'); };
     });
   }
