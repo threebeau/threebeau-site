@@ -197,7 +197,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); if (cur === app.tabs[0][0]) { const tc = tourCard(app.key); if (tc) $('#m').insertAdjacentHTML('afterbegin', tc); } $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); const tc = cur === app.tabs[0][0] ? tourCard(app.key) : ''; if (!tc) { if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); } else $('#m').insertAdjacentHTML('afterbegin', tc); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
@@ -279,7 +279,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
     const ov = document.createElement('div'); ov.className = 'tour-ov'; ov.innerHTML = '<div class="tour-hole"></div><div class="tour-tip" role="dialog"><small class="tour-n"></small><b class="tour-t"></b><p class="tour-b"></p><div class="tour-btns"><button class="btn sm ghost" data-tb="skip">Skip</button><span style="flex:1"></span><button class="btn sm ghost" data-tb="back">Back</button><button class="btn sm a" data-tb="next">Next</button></div></div>';
     document.body.appendChild(ov);
     const hole = ov.querySelector('.tour-hole'), tip = ov.querySelector('.tour-tip');
-    const end = done => { ov.remove(); H.setting('tour.' + T.key, done ? { done: true } : { no: true }); if (done) toast('That’s the tour. Tap the gear anytime to take it again.'); if (window.HAPP && HAPP.rerender) HAPP.rerender(); };
+    const end = done => { ov.remove(); H.setting('tour.' + T.key, done ? { done: true } : { no: true }); try { window.HAPP && HAPP.rerender && HAPP.rerender(); } catch (x) { } if (done) toast('That’s the tour. Tap the gear anytime to take it again.'); if (window.HAPP && HAPP.rerender) HAPP.rerender(); };
     function show() {
       const st = T.steps[i]; if (st[0]) T.go(st[0]);
       tip.style.visibility = 'hidden'; hole.style.opacity = 0;
@@ -303,7 +303,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-tour-go]')) { e.stopPropagation(); tour(); }
-    else if (e.target.closest('[data-tour-x]')) { e.stopPropagation(); const T = window.HAPP_TOUR; if (T) H.setting('tour.' + T.key, { no: true }); const c = e.target.closest('.tourc'); if (c) c.remove(); toast('You can take the tour anytime from the gear'); }
+    else if (e.target.closest('[data-tour-x]')) { e.stopPropagation(); const T = window.HAPP_TOUR; if (T) H.setting('tour.' + T.key, { no: true }); const c = e.target.closest('.tourc'); if (c) c.remove(); toast('You can take the tour anytime from the gear'); try { window.HAPP && HAPP.rerender && HAPP.rerender(); } catch (x) { } }
   }, true);
 
   // ---------- OPTIONAL TABS (Settings > Your tabs) ----------
