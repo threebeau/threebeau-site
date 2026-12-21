@@ -9,7 +9,7 @@
  {"trip":"t-maui","day":0,"time":"06:15","kind":"drive","text":"Leave for the airport","note":"Park in the long-term lot"},
  {"trip":"t-maui","day":0,"time":"08:05","kind":"flight","text":"Fly Redmond to Maui (via Seattle)","note":"Seats 14A, 14B, 14C"},
  {"trip":"t-maui","day":0,"time":"14:40","kind":"car","text":"Pick up the rental car","note":"Shuttle from baggage claim"},
- {"trip":"t-maui","day":0,"time":"16:00","kind":"stay","text":"Check in at the condo","note":"Lockbox code is in Confirmations"},
+ {"trip":"t-maui","day":0,"time":"16:00","kind":"stay","text":"Check in at the condo","note":"Lockbox code is in Reservations"},
  {"trip":"t-maui","day":0,"time":"18:00","kind":"food","text":"Groceries at Foodland","note":"Breakfast stuff, snacks, sunscreen"},
  {"trip":"t-maui","day":1,"time":"09:00","kind":"fun","text":"Beach morning at Kam III","note":"Tide pools on the south end"},
  {"trip":"t-maui","day":1,"time":"15:00","kind":"food","text":"Shave ice","note":""},
