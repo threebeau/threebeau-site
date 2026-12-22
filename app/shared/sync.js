@@ -25,8 +25,8 @@
       return f(u, o);
     };
     const toastDemo = () => { let t = document.getElementById('demoToast'); if (!t) { t = document.createElement('div'); t.id = 'demoToast'; t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:#3A2140;color:#FFF6E5;font:600 15px/1.3 Fredoka,sans-serif;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;max-width:86%;transition:opacity .3s'; document.body.appendChild(t); } t.innerHTML = 'Demo only &#10024;<br><span style="font-weight:500;opacity:.85">Get the app to use every tab.</span>'; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 2200); };
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tabs button, nav.hb-bot button'); if (!b) return; const all = [...b.parentNode.querySelectorAll('button')]; if (all.indexOf(b) > 0) { e.preventDefault(); e.stopImmediatePropagation(); toastDemo(); } }, true);
-    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (/^\.\.\/(kitchen|budget|trips|camp|baby)\//.test(h) && !/demo=1/.test(h)) a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'demo=1&nowelcome=1'); }, true);
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tabs button, nav.hb-bot button'); if (!b) return; if (window.HDEMO_OPEN) return; const all = [...b.parentNode.querySelectorAll('button')]; if (all.indexOf(b) > 0) { e.preventDefault(); e.stopImmediatePropagation(); toastDemo(); } }, true);
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || ''; if (/^\.\.\/(kitchen|budget|trips|camp|baby|homeschool|music)\//.test(h) && !/demo=1/.test(h)) a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'demo=1&nowelcome=1'); }, true);
   }
   const enc = new TextEncoder(), dec = new TextDecoder();
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -79,8 +79,26 @@
     keep(j) { this.tok = j.access_token; localStorage.setItem(LS + 'sess', JSON.stringify({ at: j.access_token, rt: j.refresh_token, exp: j.expires_at || (now() / 1000 + 3000) })); },
 
     // ---------- local data ----------
+    // Names of lists with changes that haven't reached the server yet. Saved, so closing the app offline never strands them.
+    saveDirty() { if (DEMO || !this.vid) return; try { localStorage.setItem(LS + 'dirty.' + this.vid, JSON.stringify([...this.dirty, ...this.sending])); } catch (e) { } },
+    loadDirty() { if (DEMO || !this.vid) return; try { (JSON.parse(localStorage.getItem(LS + 'dirty.' + this.vid)) || []).forEach(n => this.dirty.add(n)); } catch (e) { } },
+    sending: new Set(),
     loadLocal() { if (DEMO) { this.data = {}; return; } try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
-    saveLocal() { if (DEMO) return; try { localStorage.setItem(LS + 'data.' + (this.vid || 'local'), JSON.stringify(this.data)); } catch (e) { } },
+    // Full phone? Keep the live copy in the bigger on-phone database instead, and say so. Nothing is dropped quietly.
+    full: false,
+    saveLocal() {
+      if (DEMO) return; const k = LS + 'data.' + (this.vid || 'local'), j = JSON.stringify(this.data);
+      try { localStorage.setItem(k, j); if (this.full) { this.full = false; localStorage.removeItem(k + '.big'); this.snapOp('readwrite', st => st.delete('live|' + k)).catch(() => { }); } this.saveDirty(); return; } catch (e) { }
+      const first = !this.full; this.full = true;
+      this.snapOp('readwrite', st => st.put({ t: now(), j }, 'live|' + k)).then(() => {
+        try { localStorage.removeItem(k); localStorage.setItem(k + '.big', '1'); } catch (e) { } this.saveDirty(); if (first) this.emit('big');
+      }, () => { this.setStatus('full'); this.emit('full'); });
+    },
+    async loadBig() {
+      if (DEMO) return; const k = LS + 'data.' + (this.vid || 'local');
+      try { const r = await this.snapOp('readonly', st => st.get('live|' + k)); if (!r || !r.j) return; const d = JSON.parse(r.j); this.full = true;
+        for (const n in d) this.merge(n, d[n]); } catch (e) { }
+    },
     col(name) { return this.data[name] || (this.data[name] = {}); },
     list(name) { return Object.values(this.col(name)).filter(r => !r._del).sort((a, b) => (a.sort ?? a._c ?? 0) - (b.sort ?? b._c ?? 0)); },
     get(name, id) { const r = this.col(name)[id]; return r && !r._del ? r : null; },
@@ -115,7 +133,7 @@
       this.saveLocal(); this.emit('remote'); this.schedule(); return n;
     },
     setting(name, patch) { return patch ? this.put(name, Object.assign({ id: 'main' }, patch)) : (this.get(name, 'main') || {}); },
-    touch(name) { this.dirty.add(name); this.saveLocal(); this.emit('local'); this.schedule(); },
+    touch(name) { if (this.code) this.dirty.add(name); this.saveLocal(); this.emit('local'); this.schedule(); },
 
     // ---------- sync ----------
     merge(name, remote) {
@@ -130,22 +148,28 @@
       const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data&vault_id=eq.' + this.vid + '&k=not.like.ph.*', { headers: this.hdr() });
       if (r.status === 401) { localStorage.removeItem(LS + 'sess'); await this.session(); await this.join(); return this.pull(); }
       if (!r.ok) throw new Error('pull ' + r.status);
-      let changed = false;
-      for (const row of await r.json()) {
+      let changed = false; const seen = {}, rows = await r.json();
+      // An empty answer for a family that used to have data means someone chose Delete all. Never send the old copy back up.
+      let wiped = false; try { if (rows.length) localStorage.setItem(LS + 'had.' + this.vid, '1'); else wiped = !!localStorage.getItem(LS + 'had.' + this.vid); } catch (e) { }
+      for (const row of rows) {
         // Big collections are stored in pieces: "k.recipes", "k.recipes~1", "k.recipes~2"...
         const m = /^(.*)~(\d+)$/.exec(row.k), base = m ? m[1] : row.k;
         if (m) this.chunkMax[base] = Math.max(this.chunkMax[base] || 0, +m[2]);
-        try { if (this.merge(base, await this.open(row.data))) changed = true; } catch (e) { console.warn('skip', row.k); }
+        try { const o = await this.open(row.data); Object.assign(seen[base] = seen[base] || {}, o); if (this.merge(base, o)) changed = true; } catch (e) { console.warn('skip', row.k); }
       }
+      // Anything this phone has that the server doesn't (or has an older copy of) goes back in the queue.
+      if (!wiped) for (const name in this.data) { const srv = seen[name] || {}, c = this.data[name]; for (const id in c) { if (c[id] && (c[id]._t || 0) > ((srv[id] || {})._t || 0)) { this.dirty.add(name); break; } } }
       if (changed) { this.saveLocal(); this.emit('remote'); }
+      if (this.dirty.size && !this.pushing) this.schedule();
       return changed;
     },
     async push() {
-      if (!this.code || !this.dirty.size) return;
-      const names = [...this.dirty]; this.dirty.clear();
+      if (!this.code || this.pushing || !this.dirty.size) return;
+      let names = []; this.pushing = true;
       try {
         this.setStatus('saving');
         await this.pull();
+        names = [...this.dirty]; this.dirty.clear(); names.forEach(n => this.sending.add(n));
         // Each collection is saved on its own, so one that fails can't stop the rest from syncing.
         const failed = [];
         for (const k of names) {
@@ -159,9 +183,10 @@
             this.chunkMax[k] = Math.max(parts.length - 1, prev);
           } catch (e) { failed.push(k); }
         }
-        if (failed.length) throw new Error('push');
-        this.setStatus('synced');
-      } catch (e) { names.forEach(n => this.dirty.add(n)); this.setStatus('offline'); setTimeout(() => this.push(), 8000); }
+        names = failed; if (failed.length) throw new Error('push');
+        this.sending.clear(); this.pushing = false; this.saveDirty();
+        this.setStatus('synced'); if (this.dirty.size) this.schedule();
+      } catch (e) { names.forEach(n => this.dirty.add(n)); this.sending.clear(); this.pushing = false; this.saveDirty(); this.setStatus('offline'); clearTimeout(this.retry); this.retry = setTimeout(() => this.push(), 8000); }
     },
     // Split a collection into pieces that each stay well under the 2 MB-per-row server limit (after encryption).
     chunkMax: {},
@@ -187,24 +212,27 @@
       if (fromLink.length >= 12) localStorage.setItem(LS + 'code', fromLink);
       const code = localStorage.getItem(LS + 'code');
       if (code) this.linkCode(code);
-      if (!code) { this.fresh = !localStorage.getItem(LS + 'data.local') || !!localStorage.getItem(LS + 'askcode'); if (this.fresh) localStorage.setItem(LS + 'askcode', '1'); this.loadLocal(); this.ready = true; this.setStatus('local'); this.emit('ready'); setTimeout(() => this.snapDaily(), 4000); return false; }
-      this.code = code; await this.derive(code); this.loadLocal();
+      if (!code) { this.fresh = !localStorage.getItem(LS + 'data.local') || !!localStorage.getItem(LS + 'askcode'); if (this.fresh) localStorage.setItem(LS + 'askcode', '1'); this.loadLocal(); await this.loadBig(); this.ready = true; this.setStatus('local'); this.emit('ready'); setTimeout(() => this.snapDaily(), 4000); return false; }
+      this.code = code; await this.derive(code); this.loadLocal(); await this.loadBig(); this.loadDirty(); this.loadPhq();
       if (localStorage.getItem(LS + 'carry')) { // a brand-new family code: bring along what this phone already had
         localStorage.removeItem(LS + 'carry');
         if (!Object.keys(this.data).length) { let L = {}; try { L = JSON.parse(localStorage.getItem(LS + 'data.local')) || {}; } catch (e) { } this.data = L; Object.keys(L).forEach(k => this.dirty.add(k)); this.saveLocal(); }
       }
       this.ready = true; this.emit('ready');
       try {
-        this.setStatus('saving'); await this.session(); await this.join(); await this.pull(); if (this.dirty.size) await this.push();
+        this.setStatus('saving'); await this.session(); await this.join(); await this.pull(); if (this.dirty.size) await this.push(); this.phFlush();
         if (opts.seed) await opts.seed(this);
-        this.setStatus('synced'); this.online = true;
-      } catch (e) { this.setStatus(e.message === 'wrongcode' ? 'wrongcode' : 'offline'); }
+        if (this.dirty.size) await this.push(); if (this.status !== 'offline') this.setStatus('synced'); this.online = true;
+      } catch (e) { this.setStatus(e.message === 'wrongcode' ? 'wrongcode' : 'offline'); if (e.message !== 'wrongcode') this.rejoin(); }
       this.emit('remote'); this.prune(); setTimeout(() => this.snapDaily(), 4000);
       setInterval(() => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); }, 20000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.pull().catch(() => { }); else this.push(); });
-      window.addEventListener('online', () => { this.pull().then(() => this.push()).catch(() => { }); });
+      window.addEventListener('online', () => { this.pull().then(() => this.push()).then(() => this.phFlush()).catch(() => { }); });
+      setInterval(() => { if (this.phq.length) this.phFlush(); }, 30000);
       return true;
     },
+    // Opened with no signal: keep trying to sign in quietly, then send whatever changed meanwhile.
+    rejoin() { clearTimeout(this.rj); this.rj = setTimeout(async () => { try { await this.session(); await this.join(); await this.pull(); if (this.dirty.size) await this.push(); else this.setStatus('synced'); this.online = true; this.phFlush(); } catch (e) { if (e.message === 'wrongcode') this.setStatus('wrongcode'); else this.rejoin(); } }, 10000); },
     // Put the code in the address (and take it out) without reloading.
     linkCode(code) { try { const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1)); hs.delete('code'); if (code) qs.set('code', this.pretty(code)); else qs.delete('code'); const q = qs.toString(), h = hs.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + (h ? '#' + h : '')); } catch (e) { } },
     async useCode(code) { if (DEMO) return; localStorage.setItem(LS + 'code', normCode(code)); localStorage.removeItem(LS + 'skipcode'); localStorage.removeItem(LS + 'askcode'); this.linkCode(normCode(code)); location.reload(); },
@@ -224,14 +252,28 @@
     phDB() { return new Promise((res, rej) => { const q = indexedDB.open('heaps-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
     async phLocal(mode, fn) { const db = await this.phDB(); return new Promise((res, rej) => { const tx = db.transaction('p', mode), r = fn(tx.objectStore('p')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
     async putPhoto(dataUrl, id) {
-      id = id || rid();
-      try { await this.phLocal('readwrite', st => st.put(dataUrl, (this.vid || 'local') + '|' + id)); } catch (e) { }
+      id = id || rid(); let kept = false;
+      try { await this.phLocal('readwrite', st => st.put(dataUrl, (this.vid || 'local') + '|' + id)); kept = true; } catch (e) { }
+      this._ph[id] = dataUrl;
       if (this.code && !DEMO) {
-        const row = { vault_id: this.vid, k: 'ph.' + id, data: await this.seal({ u: dataUrl }) };
-        const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([row]) });
-        if (!r.ok) throw new Error('photo ' + r.status);
+        try { await this.phSend(id, dataUrl); }
+        catch (e) { if (!kept) throw e; if (!this.phq.includes(id)) this.phq.push(id); this.savePhq(); } // safe on this phone; goes up when there's signal
       }
       return id;
+    },
+    // Photos waiting for signal. The list is saved, so they still go up after the app is closed and reopened.
+    phq: [],
+    loadPhq() { try { this.phq = JSON.parse(localStorage.getItem(LS + 'phq.' + this.vid)) || []; } catch (e) { this.phq = []; } },
+    savePhq() { try { localStorage.setItem(LS + 'phq.' + this.vid, JSON.stringify(this.phq)); } catch (e) { } },
+    async phSend(id, u) {
+      const row = { vault_id: this.vid, k: 'ph.' + id, data: await this.seal({ u }) };
+      const r = await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([row]) });
+      if (!r.ok) throw new Error('photo ' + r.status);
+    },
+    async phFlush() {
+      if (this.phBusy || !this.code || DEMO || !this.tok) return; this.phBusy = true;
+      try { for (const id of [...this.phq]) { const u = await this.phLocal('readonly', st => st.get(this.vid + '|' + id)); if (u) await this.phSend(id, u); this.phq = this.phq.filter(x => x !== id); this.savePhq(); } } catch (e) { }
+      this.phBusy = false;
     },
     _ph: {},
     async getPhoto(id) {
@@ -246,7 +288,7 @@
     },
     async delPhoto(id) {
       try { await this.phLocal('readwrite', st => st.delete((this.vid || 'local') + '|' + id)); } catch (e) { }
-      delete this._ph[id];
+      delete this._ph[id]; if (this.phq.includes(id)) { this.phq = this.phq.filter(x => x !== id); this.savePhq(); }
       if (this.code && !DEMO) { try { await fetch(URL_ + '/rest/v1/hb_docs', { method: 'POST', headers: Object.assign(this.hdr(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([{ vault_id: this.vid, k: 'ph.' + id, data: await this.seal({ gone: 1 }) }]) }); } catch (e) { } }
     },
     newCode, normCode, rid,
