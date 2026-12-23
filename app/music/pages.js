@@ -202,6 +202,6 @@ h3.s{margin-top:24px}.tb{margin-top:18px}.fig+.tb,.cbs+.tb{margin-top:16px}.tb s
   // a tune or beat a child makes on the page is kept with the family's records
   x.mine = (rec, k) => { const r = H.get('m.own', rec.id + '_' + k); return r && r.rows; };
   x.keep = (rec, k, rows) => { if (!H.demo) H.put('m.own', { id: rec.id + '_' + k, who: rec.who, rows }); };
-  if (H.list('m.book').length) setTimeout(() => load().catch(() => { }), 2500);
+  if (H.list('m.book').length) setTimeout(() => { load().catch(() => { }); ['piano', 'drums'].forEach(k => { new Image().src = `img/kid-${k}.webp`; }); }, 2500); // saved for no signal
   return { all, find, open, print, printSheet, printWeeks, pick, remove, close, add, check };
 };
