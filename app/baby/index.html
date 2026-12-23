@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baby"><meta name="theme-color" content="#FFF6EC">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><title>heaps Baby</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1797545000">
+<link rel="stylesheet" href="../shared/ui.css?v=1797923000">
 <style>.hb{--pl:#34405A;--cr:#FFF6EC;--bt:#FFD66B;--tm:#E8957F;--sg:#9DBF9E;--bl:#FFC4B5;--li:#F3D6C8}
 #hbApp{display:flex;justify-content:center}
 .hb-phone{width:400px;max-width:100%;height:820px;background:#34405A;border-radius:54px;padding:12px;box-shadow:0 30px 60px -20px rgba(52,64,90,.45),0 0 0 2px #5a3b62 inset;position:relative}
@@ -307,10 +307,10 @@ html,body{background:#FFF6EC}body{padding:0!important;margin:0}
 .hb-sub{padding-top:2px!important}.hb-tabs.hb-sub{opacity:1!important}.hb-scr .hb-sub button{padding:7px 11px!important;font-size:13.5px!important}
 .hb-start{margin:0 0 12px}.hb-start .sc-r i{background:#E8957F}.hb-start .sc-r.done i{background:#9DBF9E}
 #hbApp .exbar{margin:0 0 12px}
-</style><script src="icons.js?v=1797544000"></script><script src="../shared/hicons.js?v=1797400100"></script>
+</style><script src="icons.js?v=1797544000"></script><script src="../shared/hicons.js?v=1797923000"></script>
 </head><body class="hb">
 <div id="hbApp"></div><button class="hb-gear" aria-label="Settings" id="hbGear">&#9881;</button>
-<script src="../shared/sync.js?v=1797923000"></script><script src="../shared/ui.js?v=1797545000"></script><script src="../shared/wonder.js?v=1797410000"></script>
+<script src="../shared/sync.js?v=1797923000"></script><script src="../shared/ui.js?v=1797923000"></script><script src="../shared/wonder.js?v=1797932000"></script>
 <script>const HB_SIZE=[ // week, cm, g
 [4,.1,0],[5,.2,0],[6,.6,0],[7,1.3,0],[8,1.6,1],[9,2.3,2],[10,3.1,4],[11,4.1,7],[12,5.4,14],[13,7.4,23],[14,8.7,43],[15,10.1,70],[16,11.6,100],[17,13,140],[18,14.2,190],[19,15.3,240],[20,25.6,300],[21,26.7,360],[22,27.8,430],[23,28.9,501],[24,30,600],[25,34.6,660],[26,35.6,760],[27,36.6,875],[28,37.6,1005],[29,38.6,1153],[30,39.9,1319],[31,41.1,1502],[32,42.4,1702],[33,43.7,1918],[34,45,2146],[35,46.2,2383],[36,47.4,2622],[37,48.6,2859],[38,49.8,3083],[39,50.7,3288],[40,51.2,3462]];
 const HB_SETS={
@@ -581,7 +581,7 @@ function bump(P){const t=iso(D0()),keys=Object.keys(BURL).sort(),has=!!BURL[t],s
  <h4 class="hb-h4">Your bump, week by week</h4>
  ${keys.length?Object.keys(byW).sort((a,b)=>b-a).map(w=>`<p class="hb-k" style="margin-top:12px">Week ${w}</p><div class="hb-thumbs">${byW[w].slice().reverse().map(k=>`<div><img src="${BURL[k]}" alt=""><small>${nice(pd(k))}</small><button class="hb-x" data-act="delbump" data-v="${k}" aria-label="Delete photo">✕</button></div>`).join('')}</div>`).join(''):'<p class="hb-hint">Your photos will line up here, a little bigger every week.</p>'}
  <form class="hb-card hb-add hb-past" data-form="past"><span>Already have bump photos?</span><input type="date" name="d" max="${t}" value="${iso(add(D0(),-7))}" aria-label="Photo date"><label class="hb-btnf">Add from library<input type="file" accept="image/*" data-act="pastfile" hidden></label></form>
- <p class="hb-fine">Photos are just for memories and stay private on this phone. Nothing is posted anywhere. Bump size says nothing about your baby’s health.</p>`}
+ <p class="hb-fine">Photos are just for memories. They stay on this phone unless you turn on family photo backup in Settings. Nothing is ever posted. Bump size says nothing about your baby’s health.</p>`}
 function overlay(html){const sc=R.querySelector('.hb-scr');const o=document.createElement('div');o.className='hb-ov';o.innerHTML=html;sc.appendChild(o);return o}
 function closeOv(o,stream){if(stream)stream.getTracks().forEach(t=>t.stop());o.remove();R._keep=true;render()}
 async function openCam(){const last=Object.keys(BURL).sort().filter(k=>k!=iso(D0())).pop();let facing='environment',stream=null;
@@ -754,7 +754,7 @@ window.HAPP_TOUR={key:'baby',go:g=>{const b=R.querySelector('[data-grp="'+g+'"]'
  ['me',null,'Me','For you: how you\u2019re feeling, calm breathing, meal ideas, and kick and contraction timers.'],
  ['baby',null,'Baby','Swipe through names together, then the newborn tracker and baby book after birth.'],
  [null,'#hbGear','Settings','Your due date, backups and this tour all live behind the gear.']]};
-window.HAPP_PHOTOS = { key: 'baby', db: 'heaps-baby', store: 'bump' };
+window.HAPP_PHOTOS = { key: 'baby', db: 'heaps-baby', store: 'bump', reload: () => loadBump() };
 window.HAPP_EXTRA={key:'baby',html:()=>`<div class="card soft"><b class="f">Due date</b><p class="note" style="margin:4px 0 8px">Everything in the app follows it: the weekly size, the calendar and the countdown. Change it anytime.</p><input type="date" id="hbDue" value="${S.due}" style="width:100%;box-sizing:border-box">${S.ex?'<button class="btn w ghost" id="hbEx" style="margin-top:10px">Clear the examples</button>':''}</div>`,
  wire:(s,close)=>{const d=s.querySelector('#hbDue');d.onchange=()=>{if(d.value){S.due=d.value;S.dueSet=true;S.peek=null;S.cal=null;save();render();HUI.toast('Due date saved')}};const x=s.querySelector('#hbEx');if(x)x.onclick=()=>{if(!x.dataset.arm){x.dataset.arm=1;x.textContent='Tap again to clear the examples';return}close();clearEx();HUI.toast('Examples cleared. It’s all yours now.')}}};
 const GROUPS=[['today','Today','🌼',['today']],['bump','Bump','📸',['bump']],['plan','Plan','📅',['cal','visits','lists']],['me','Me','🫧',['nz','calm','meals','timers']],['baby','Baby','👣',['names','newborn']]];

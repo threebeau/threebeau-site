@@ -79,6 +79,61 @@ window.HLIB = {
     [/vanilla/i, 'Maple syrup, same amount, or skip it.'],
     [/yogurt/i, 'Sour cream, same amount.']
   ],
+  // ---- easy-to-follow recipes: each step split into short lines, with the amounts that step needs ----
+  lines(step) { return String(step || '').replace(/([a-z0-9)°F][.!?])\s+(?=[A-Z(])/g, '$1\n').split('\n').map(x => x.trim()).filter(Boolean); },
+  ingParts(raw) {
+    let t = String(raw && (raw.t || raw.text) || raw || '').trim(); const grp = (t.match(/^([A-Z][A-Za-z ]{2,24}):\s+(?=\S)/) || [])[1] || ''; if (grp) t = t.replace(/^[^:]+:\s+/, '');
+    const m = t.match(/^((?:about |a |an |half an? )?(?:pinch|dash|handful|splash)(?: of)?|(?:\d+[\d\s\/.\u00BC-\u00BE\u2150-\u215E\u2013-]*|[\u00BC-\u00BE\u2150-\u215E]|a |an |half an? )\s*(?:\([^)]*\)\s*)?(?:(?:cups?|tbsps?|tablespoons?|tsps?|teaspoons?|lbs?|pounds?|oz|ounces?|g|grams?|kg|ml|l|cloves?|cans?|jars?|bags?|boxe?s?|packs?|packages?|packets?|slices?|sticks?|stalks?|heads?|bunch(?:es)?|handfuls?|sprigs?|inch(?:es)?)\b\.?\s*)?(?:\([^)]*\)\s*)?)/i);
+    const amt = m ? m[1].trim() : '', rest = (m ? t.slice(m[0].length) : t).replace(/^of /i, '').trim();
+    return { grp, amt, rest, raw: t };
+  },
+  ingKeys(raw) {
+    const p = this.ingParts(raw); let b = p.rest.replace(/\([^)]*\)/g, ' ').replace(/,\s*(?:or|plus)\b.*$/i, '');
+    if (/^bone-in/i.test(b)) b = b.replace(/^bone-in,\s*/i, '');
+    b = b.split(',')[0].replace(/\b(to serve|to taste|optional|plus more.*|for (the|dusting|serving).*)$/i, '');
+    const GEN = /^(powder|paste|sauce|seeds?|soda|cream|water|blend|seasoning|cheese|juice|extract|vinegar|sugar|broth|stock|butter|milk|flakes|starch|pepper|chips|discard|starter|oil|flour|mix|beans?)$/, out = [], add = (k, w) => { if (k && k.length > 2 && !out.some(o => o[0] === k)) out.push([k, w]); };
+    const st = w => w.replace(/ies$/, 'y').replace(/(tomato|potato)es$/, '$1').replace(/([^s])s$/, '$1');
+    b.split(/\s+(?:or|and|plus)\s+/i).forEach((alt, i, all) => {
+      const w = alt.toLowerCase().replace(/[^a-z\u00C0-\u00FF\- ]/g, ' ').split(/\s+/).filter(x => x && !/^(of|the|small|medium|large|big|fresh|dried|ground|frozen|sliced|shredded|grated|chopped|diced|minced|cooked|warm|lukewarm|cold|melted|softened|fine|plain|extra|low-moisture|thick|ripe|raw|whole|sweet|smoked|regular|active|instant|old-fashioned|rolled|baby|boneless|skinless|skin-on|deli|canned|unsalted|salted)$/.test(x) || /^sweet$/.test(x) && /potato/.test(alt)); if (!w.length) return;
+      const last = st(w[w.length - 1]), two = w.length > 1 ? w.slice(-2, -1)[0] + ' ' + last : '';
+      if (i < all.length - 1 && w.length === 1 && /^(flour|corn)$/.test(last) && /tortilla/i.test(b)) return;
+      if (two) add(two, 2); if (!two || !GEN.test(last)) add(last, 1); else if (/^(flour|oil|broth|stock|water|milk|sugar|cheese|butter|discard|starter|bean|vinegar|pepper|sauce)$/.test(last) && !/cream|peanut|almond|coconut (oil|milk)|baking|soy|hot sauce|fish/.test(two)) add(last, 1);
+      if (w.length > 1 && !/^(tomato|chili|baking|sour|cream|red|black|white|brown|olive|garlic|onion|lemon|lime|bread|all-purpose|peanut|rice|apple|soy|flaky|chicken|corn|flour|pizza|tortilla|vanilla|maple|veggie|vegetable|beef)$/.test(w[0])) add(st(w[0]), 1);
+    });
+    const r = p.rest.toLowerCase();
+    if (/chicken (thigh|breast|leg|drum)/.test(r)) add('chicken', 1);
+    if (/^ground|beef|sausage|pork/.test(r) && !/broth|stock|cumin|cinnamon|ginger/.test(r)) { add('meat', 1); if (/beef/.test(r)) add('beef', 1); }
+    if (/spaghetti|penne|noodle|macaroni|rigatoni|linguine|fettuccine|elbows|shells/.test(r)) add('pasta', 1);
+    if (/rosemary|thyme|oregano|parsley|basil|cilantro/.test(r)) add('herb', 1);
+    if (/cheddar|mozzarella|provolone|jack|gouda|swiss|feta/.test(r)) add('cheese', 1);
+    if (/maple syrup/.test(r)) add('syrup', 1);
+    return out;
+  },
+  // For each step: what goes in now, with amounts. Only the first time an ingredient is used, so nobody adds it twice.
+  stepUses(r) {
+    const ings = (r.ingredients || []).map(g => ({ g, p: this.ingParts(g), k: this.ingKeys(g), used: false })), steps = r.steps || [];
+    const cnt = {}; ings.forEach(x => x.k.forEach(k => { cnt[k[0]] = (cnt[k[0]] || 0) + 1; }));
+    const NOT = '(?<!pasta |pan |cooking |boiling |peanut |almond |cookie |rice |ice |flaky )', OWN = /(?:handful|pinch|splash|drizzle|dash|sprinkle|spoonful|bit|pot|bowl|cup|little|more)(?: of)?\s+(?:the |a )?$/i;
+    const uses = steps.map(s => {
+      const txt = String(s).toLowerCase(), got = [];
+      ings.forEach(x => {
+        const div = /\bdivided\b/i.test(x.p.raw);
+        if (x.used && !(div && !x.rest)) return;
+        const hit = x.k.map(([k, w]) => { if (w === 1 && cnt[k] > 1 && ings.find(y => y.k.some(z => z[0] === k)) !== x && !/^(herb|cheese|meat|paprika)$/.test(k)) return null; const re = new RegExp((/^(salt|water|butter|cream|oil|flour|pepper)$/.test(k) ? (k === 'pepper' ? '(?<!bell |red |chili )' : NOT) : k === 'cheese' ? '(?<!cream )' : '') + '\\b' + k.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/y$/, '(?:y|ies)') + '(?:e?s)?\\b(?! (?:pan|water|juices|flakes|towel|reaches|is (?:tender|done)|powder|paste)\\b)'); const m = txt.match(re); return m && { at: m.index, k }; }).filter(Boolean).sort((a, b) => a.at - b.at)[0];
+        if (!hit) return; const before = txt.slice(0, hit.at), nm = x.p.rest.replace(/\([^)]*\)/g, '').split(',')[0].trim();
+        if (x.used && div) { x.rest = true; if (/rest of|remaining|other/.test(before.slice(-30))) got.push(['the rest of the', nm]); return; }
+        const own = before.match(/(\d[\d\s\/.\u00BC-\u00BE]*(?:cups?|tbsp|tsp|oz|lbs?|g))\s+(?:of )?(?:the )?(?:[a-z-]+ )?$/i);
+        if (own) { x.used = true; if (div) got.push([String(s).slice(before.length - own[0].length).match(/^\s*(\d[\d\s\/.\u00BC-\u00BE]*[A-Za-z]+)/)[1].trim(), nm]); return; }
+        if (OWN.test(before) && /^(salt|water|oil|butter|flour|milk)$/.test(hit.k) && x.p.amt && !/pinch/i.test(x.p.amt)) return;
+        x.used = true;
+        const body = x.p.rest.replace(/^bone-in,\s*(skin-on\s*)?/i, 'bone-in '), opt = /optional/i.test(x.p.raw) ? ' (optional)' : '', prep = body.replace(/\([^)]*\)/g, '').split(',').slice(1).join(',').trim();
+        got.push([(div ? 'part of the ' : '') + x.p.amt, body.replace(/\([^)]*\)/g, '').split(',')[0].replace(/\s+/g, ' ').trim() + (prep && prep.length < 34 && !/^(or|plus|to |for |divided|with)/i.test(prep) ? ', ' + prep : '') + opt]);
+      });
+      return got;
+    });
+    uses.left = ings.filter(x => !x.used).map(x => x.p.raw);
+    return uses;
+  },
   swap(ing) { const t = String(ing).replace(/^[A-Za-z ]+:\s*/, ''); const s = this.swaps.find(x => x[0].test(t)); return s ? s[1] : null; },
   bands: [[3, 5, 'little', 'Little helper'], [6, 9, 'kid', 'Kid chef'], [10, 13, 'big', 'Big kid'], [14, 17, 'teen', 'Teen']],
   band(age) { const b = this.bands.find(b => age >= b[0] && age <= b[1]); return b ? b[2] : null; },
@@ -160,6 +215,7 @@ window.HLIB = {
     this.kidJobs.forEach(([bs, re, t, on]) => {
       if (!bs.split('|').includes(band)) return;
       if (isIce && on !== 'name' && !/^Set the table/.test(t)) return;
+      if (/^Brown the/.test(t) && !/\b(brown|sear|saut|skillet|taco|bolognese|meat sauce|chili)/i.test(txt)) return; // roasted or cold meat never gets a "brown it" job
       const m = (on === 'name' ? String(r.name || '') : txt).match(re); if (!m) return;
       let w = (m[1] || m[0] || '').trim().toLowerCase();
       if (/\{x\}/.test(t) && (!w || w.length < 3)) return;

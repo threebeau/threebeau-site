@@ -156,3 +156,5 @@ html,body{overflow-x:clip}
 [data-sync=local] .dot{background:#E8957F}
 
 .lgi{width:40px;height:40px;border-radius:11px;flex:none;display:block;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+
+.extag{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:8px 12px;margin:0 0 10px;background:color-mix(in srgb,var(--b) 18%,#fff);font-size:13.5px}.extag b{font:700 11px Fredoka,sans-serif;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:99px;padding:1px 7px;margin-right:4px}

@@ -74,6 +74,8 @@
     { k: 'trips', n: 'Trips', a: '#F28C38', b: '#2F6FB0', d: 'Itineraries, reservations and packing lists everyone can see.' },
     { k: 'camp', n: 'Campfire Crew', a: '#E2622B', b: '#234A36', d: 'Crew-size camp meals, gear lists and booking reminders.' },
     { k: 'baby', n: 'Baby', a: '#E8957F', b: '#9DBF9E', d: 'Bump to birth, planned together by both of you.' },
+    { k: 'homeschool', n: 'Homeschool', a: '#8FB3E8', b: '#EE7458', d: 'Each kid\u2019s own school day, records and portfolio.' },
+    { k: 'music', n: 'Music', a: '#F2C94C', b: '#7BC6A4', d: 'Practice plans, a song ladder, lesson notes and recitals.' },
   ];
   const ADDON = { 1: 'https://square.link/u/JI4rkMHg', 2: 'https://square.link/u/7Zvh1SJB', 3: 'https://square.link/u/Jp2yrpQE' };
   const owned = () => { const l = (H.setting('fam.apps').list || []).slice(); return l; };
@@ -110,7 +112,7 @@
     const link = location.origin + location.pathname + '?code=' + H.pretty();
     sheet(`<h2>Settings</h2>
       ${H.code ? `<div class="card soft"><b class="f">Family code</b><p style="font:700 22px Fredoka;letter-spacing:.06em;margin:6px 0">${H.pretty()}</p>
-      <p class="note">Anyone with this code can open your family's apps. Share it only with your household. We can't see your data.</p>
+      <p class="note">Anyone with this code can open your family's apps. Share it only with your household. Everything is locked with this code on your phone before it\u2019s saved online. We make the code and email it to you, so we could only open your apps by using it. If we ever need to for a fix, we ask first.</p>
       <button class="btn sm" id="cp" style="margin-top:10px">Copy invite link</button></div>` : H.demo ? '' : codeCard()}
       ${window.HAPP_EXTRA && HAPP_EXTRA.key === app ? HAPP_EXTRA.html() : ''}${window.HWonder ? HWonder.settingsHTML() : ''}
       ${H.code ? appsCard(app) : ''}
@@ -122,10 +124,10 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       <button class="btn w ghost" id="past" style="margin-bottom:8px">Go back to a past day</button>
       <button class="btn w ghost" id="dl" style="margin-bottom:8px">Save a backup file</button>
       <label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Restore from a backup file<input type="file" id="rf" accept=".json,application/json" hidden></label>
-      ${window.HAPP_PHOTOS && HAPP_PHOTOS.key === app ? '<button class="btn w ghost" id="pbk" style="margin-bottom:8px">Back up my photos</button><label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Put backed-up photos back<input type="file" id="prf" accept="image/*" multiple hidden></label>' : ''}
+      ${photoCard(app)}${window.HAPP_PHOTOS && HAPP_PHOTOS.key === app ? '<button class="btn w ghost" id="pbk" style="margin-bottom:8px">Back up my photos</button><label class="btn w ghost" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">Put backed-up photos back<input type="file" id="prf" accept="image/*" multiple hidden></label>' : ''}
       ${H.code ? '<button class="btn w ghost" id="eml">Email me my link</button>' : ''}</div>
       <button class="btn w ghost" id="tw" style="margin-bottom:8px">Help &amp; feedback</button>
-      <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'Not connected to your family', wrongcode: 'Family code not recognized' }[H.status] || H.status}</b></p>
+      <p class="note">Sync: <b>${{ synced: 'Up to date', saving: 'Saving...', offline: 'Offline, will sync when you are back', local: 'Not connected to your family', wrongcode: 'Family code not recognized', full: 'This phone is out of storage' }[H.status] || H.status}</b></p>
       <details style="margin-top:14px"><summary class="note">Leave or delete</summary>
       <button class="btn w ghost sm" id="lv" style="margin-top:8px">Leave on this phone</button>
       <button class="btn w ghost sm" id="del" style="margin-top:8px;color:#B23A17;border-color:#B23A17">Delete all family data</button></details>`, (s, close) => {
@@ -142,6 +144,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       s.querySelector('#rdel').onclick = () => { close(); trashSheet(app); };
       s.querySelector('#past').onclick = () => { close(); pastSheet(); };
       s.querySelector('#rf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0; close(); restoreConfirm(d, 'the backup from ' + (f.name.match(/\d{4}-\d\d-\d\d/) || ['that file'])[0]); } catch (x) { toast('That file isn\u2019t a heaps backup'); } };
+      photoWire(s, app);
       const pbk = s.querySelector('#pbk'); if (pbk) pbk.onclick = () => photoBackup();
       const prf = s.querySelector('#prf'); if (prf) prf.onchange = e => photoRestore([...e.target.files]);
       const eml = s.querySelector('#eml'); if (eml) eml.onclick = () => { const link = location.origin + location.pathname + '?code=' + H.pretty(); location.href = 'mailto:?subject=' + encodeURIComponent('My heaps app link (keep this!)') + '&body=' + encodeURIComponent('This is the private link to our heaps apps. Open it on any phone to get everything back.\n\n' + link + '\n\nKeep this email. Anyone with the link can open our apps, so only share it with people in our house.'); };
@@ -200,7 +203,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       $('#m').innerHTML = ''; app.render(cur, $('#m')); const tc = cur === app.tabs[0][0] ? tourCard(app.key) : ''; if (!tc) { if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); } else $('#m').insertAdjacentHTML('afterbegin', tc); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
-    $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.' }[H.status] || 'Saved');
+    $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.', full: 'This phone is out of storage. Free up some space so changes can save.' }[H.status] || 'Saved');
     let focus = null;
     let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
@@ -210,8 +213,8 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
 
 
   // ---------- KEEP IT SAFE ----------
-  const CNAME = { 'k.recipes': 'Recipe', 'k.items': 'List item', 'k.pantry': 'Pantry item', 'k.meals': 'Meal', 'k.days': 'Day plan', 'k.sourlog': 'Sourdough log', 'b.tx': 'Spending', 'b.bills': 'Bill', 'b.goals': 'Goal', 'b.cats': 'Category', 'b.debts': 'Debt', 'b.pol': 'Policy', 'b.steps': 'Money step', 'b.paychecks': 'Paycheck', 't.trips': 'Trip', 't.plan': 'Plan', 't.conf': 'Confirmation', 't.pack': 'Packing item', 't.check': 'List item', 't.places': 'Place', 't.book': 'Scrapbook page', 'c.trips': 'Camping trip', 'c.spots': 'Campsite', 'c.meals': 'Camp meal', 'c.gear': 'Gear', 'c.book': 'Scrapbook page', 'fam.people': 'Person' };
-  const PREFIX = { kitchen: 'k.', budget: 'b.', trips: 't.', camp: 'c.', baby: 'y.' };
+  const CNAME = { 'k.recipes': 'Recipe', 'k.items': 'List item', 'k.pantry': 'Pantry item', 'k.meals': 'Meal', 'k.days': 'Day plan', 'k.sourlog': 'Sourdough log', 'b.tx': 'Spending', 'b.bills': 'Bill', 'b.goals': 'Goal', 'b.cats': 'Category', 'b.debts': 'Debt', 'b.pol': 'Policy', 'b.steps': 'Money step', 'b.paychecks': 'Paycheck', 't.trips': 'Trip', 't.plan': 'Plan', 't.conf': 'Confirmation', 't.pack': 'Packing item', 't.check': 'List item', 't.places': 'Place', 't.book': 'Scrapbook page', 'c.trips': 'Camping trip', 'c.spots': 'Campsite', 'c.meals': 'Camp meal', 'c.gear': 'Gear', 'c.book': 'Scrapbook page', 'fam.people': 'Person', 'm.songs': 'Song', 'm.notes': 'Lesson note', 'm.events': 'Recital or event', 'm.players': 'Player', 'h.subj': 'Subject', 'h.port': 'Portfolio piece', 'h.wonder': 'Question', 'h.life': 'Life learning', 'h.kids': 'Student', 'h.off': 'Day off' };
+  const PREFIX = { kitchen: 'k.', budget: 'b.', trips: 't.', camp: 'c.', baby: 'y.', homeschool: 'h.', music: 'm.' };
   const recLabel = r => String(r.name || r.text || r.title || r.task || r.q || r.what || r.note || r.cap || r.camp || r.place || 'Untitled').slice(0, 60);
   function trashSheet(app) {
     const pf = PREFIX[app] || '', items = H.trash().filter(x => x.name.startsWith(pf) || x.name.startsWith('fam.'));
@@ -257,6 +260,49 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
     if (!n) return toast('Those aren’t photos from a heaps backup. Pick the files from Save to Files.');
     toast(n + ' photo' + (n > 1 ? 's' : '') + ' back in place'); setTimeout(() => location.reload(), 1200);
   }
+  // ---------- FAMILY PHOTO BACKUP (off until someone turns it on) ----------
+  // Bump and scrapbook photos live on the phone that took them. When this is on, each one is locked with the family code,
+  // saved online, and shows up on every phone in the house. The apps keep reading their own on-phone store, so nothing else changes.
+  const phOn = app => !!(H.setting('photo.share') || {})[app];
+  function photoCard(app) {
+    if (!window.HAPP_PHOTOS || HAPP_PHOTOS.key !== app || H.demo) return '';
+    return H.code ? `<label class="optrow" style="margin:0 0 10px"><span><b>Save photos for the whole house</b><small>Locks each photo with your family code, saves it online and shows it on every phone that uses your code. Off means photos stay only on the phone that took them.</small></span><input type="checkbox" id="phs" ${phOn(app) ? 'checked' : ''}></label>` : '';
+  }
+  function photoWire(s, app) { const c = s.querySelector('#phs'); if (c) c.onchange = () => { H.setting('photo.share', { [app]: c.checked }); toast(c.checked ? 'Photos are saving for everyone' : 'New photos stay on this phone'); if (c.checked) photoSync(); }; }
+  const blobUrl = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+  async function slim(b) { // one photo has to fit in one saved row
+    if (b.size < 900000) return blobUrl(b);
+    const u = URL.createObjectURL(b); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }); const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); } finally { URL.revokeObjectURL(u); }
+  }
+  let phBusy = false;
+  async function photoSync() {
+    const P = window.HAPP_PHOTOS; if (!P || phBusy || !H.code || H.demo || !phOn(P.key)) return; phBusy = true;
+    const KN = 'heaps.v1.phknown.' + H.vid + '.' + P.key, col = 'photo.idx.' + P.key; let got = 0;
+    try {
+      const db = await idb(P.db, P.store), op = (m, f) => new Promise((res, rej) => { const tx = db.transaction(P.store, m), r = f(tx.objectStore(P.store)); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); });
+      const keys = (await op('readonly', st => st.getAllKeys())).map(String), have = new Set(keys);
+      let known = new Set(); try { known = new Set(JSON.parse(localStorage.getItem(KN)) || []); } catch (e) { }
+      const keep = () => { try { localStorage.setItem(KN, JSON.stringify([...known])); } catch (e) { } };
+      const pid = k => P.key + '-' + encodeURIComponent(k).replace(/%/g, '!');
+      for (const k of keys) { // new here: send it up
+        const r = H.get(col, k), raw = H.col(col)[k];
+        if (raw && raw._del) { if (known.has(k)) { await op('readwrite', st => st.delete(k)); known.delete(k); keep(); got++; continue; } }
+        const b = await op('readonly', st => st.get(k)); if (!(b instanceof Blob)) continue;
+        if (r && r.size === b.size && known.has(k)) continue;
+        if (r && !known.has(k) && r.size === b.size) { known.add(k); keep(); continue; }
+        if (r && known.has(k) && r.from !== me()) { const u = await H.getPhoto(pid(k) + '~' + r.size); if (u) { const nb = await (await fetch(u)).blob(); await op('readwrite', st => st.put(nb, k)); H.put(col, { id: k, size: nb.size, src: r.src || r.size, from: me() }); got++; continue; } }
+        await H.putPhoto(await slim(b), pid(k) + '~' + b.size); H.put(col, { id: k, size: b.size, src: b.size, from: me() }); known.add(k); keep();
+      }
+      for (const r of H.list(col)) { if (have.has(r.id)) continue;
+        if (known.has(r.id)) { H.del(col, r.id); H.delPhoto(pid(r.id) + '~' + (r.src || r.size)); known.delete(r.id); keep(); continue; } // removed on this phone
+        const u = await H.getPhoto(pid(r.id) + '~' + (r.src || r.size)); if (!u) continue; const b = await (await fetch(u)).blob(); await op('readwrite', st => st.put(b, r.id)); known.add(r.id); keep(); got++; if (b.size !== r.size) H.put(col, { id: r.id, size: b.size, src: r.src || r.size, from: me() }); }
+    } catch (e) { console.warn('photos', e); }
+    phBusy = false; if (got) { try { P.reload ? P.reload() : (window.HAPP && HAPP.rerender && HAPP.rerender()); } catch (e) { } }
+  }
+  function me() { try { let m = localStorage.getItem('heaps.v1.me'); if (!m) { m = H.rid(); localStorage.setItem('heaps.v1.me', m); } return m; } catch (e) { return 'me'; } }
+  setTimeout(photoSync, 6000); setInterval(() => { if (document.visibilityState === 'visible') photoSync(); }, 45000);
+  H.on(why => { if (why === 'big') toast('This phone\u2019s quick storage is full, so we moved your data to a bigger spot. Nothing was lost.', { act: 'OK', ms: 9000 }); if (why === 'full') sheet('<h2>This phone is out of storage</h2><p>Your last change couldn\u2019t be saved on this phone. Free up some space (old videos are the quickest win), then make the change again.</p><button class="btn w a" data-close>Got it</button>'); });
+
   function backupNudge(app) {
     const m = $('#m'); if (!m || !H.code) return;
     let last = 0; try { last = +localStorage.getItem('heaps.bk.' + app) || 0; if (!last) { last = Date.now() - 16 * 864e5; localStorage.setItem('heaps.bk.' + app, last); } } catch (e) { return; }
@@ -323,7 +369,8 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   function exampleInfo(key) { const e = H.setting('ex.' + key) || {}; return e.on ? e : null; }
   function clearExamples(key) { const e = H.setting('ex.' + key) || {}; Object.entries(e.recs || {}).forEach(([c, ids]) => ids.forEach(id => H.del(c, id))); H.setting('ex.' + key, { on: false, recs: {} }); toast('Examples cleared. It’s all yours now.'); }
   function exampleBar(app) {
-    const e = exampleInfo(app.key), m = $('#m'); if (!e || e.hidden || !m) return;
+    const e = exampleInfo(app.key), m = $('#m'); if (!e || !m) return;
+    if (e.hidden) { if (app.key === 'camp') return; const t = document.createElement('button'); t.type = 'button'; t.className = 'extag'; t.innerHTML = '<b>Example</b> These are sample ' + esc(app.exWhat || 'plans') + '. <u>Clear them</u>'; m.prepend(t); t.onclick = () => { if (!t.dataset.arm) { t.dataset.arm = 1; t.querySelector('u').textContent = 'Tap again to clear'; return; } clearExamples(app.key); }; return; }
     const d = document.createElement('div'); d.className = 'exbar';
     d.innerHTML = `<div><b>You&rsquo;re looking at examples</b><span>Sample ${esc(app.exWhat || 'plans')} so you can see how everything works. Clear them when you&rsquo;re ready to start yours.</span></div><div class="exb"><button class="btn sm a" id="exClr">Clear examples</button><button class="btn sm ghost" id="exKeep">Keep for now</button></div>`;
     m.prepend(d);
@@ -464,5 +511,5 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   }
   function hasApp(k) { try { if (!H.code) return true; return owned().includes(k); } catch (e) { return false; } }
   async function shareText(title, text) { try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your notes or a text'); } catch (e) { toast('Could not copy on this phone'); } }
-  window.HUI = { addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO, needCode, codeSheet, codeBanner };
+  window.HUI = { photoSync, addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO, needCode, codeSheet, codeBanner };
 })();

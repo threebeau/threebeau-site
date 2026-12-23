@@ -30,3 +30,28 @@ Before any app launches, check all of these:
 - Kid jobs are built from each recipe's own ingredients and steps (`kidJobs` and `jobsFor` in `app/shared/lib.js`). Every job must name only things that recipe actually uses. Pizza night never gets a butter job.
 - New recipes, rewritten recipes ("Make it my way"), recipes added by Ask and Level Up plans all go through the same builder. Don't hard-code a list of jobs into recipe data. A recipe's own `jobs` are only used when a person wrote them (`jobsMine`).
 - `.github/sitecheck/kid_jobs_test.js` runs before every publish and fails the build if any job names something missing from its recipe. When you add a kind of recipe or a new job rule, add a sample recipe to that test.
+
+## heaps Music and heaps Homeschool: plans are data, not code
+
+Both apps are shared by every family. Never write a kid's name, an instrument, a school day or a number of kids into the code. A custom order is content saved under the family's code:
+
+- **Music:** `m.players` (one per player: name, color, `days`, `inst: [{k, n, min, days}]`, teacher, lesson day/time, what to bring), `m.songs` (`st` 0 learning, 1 polishing, 2 mastered), `m.events` for recitals. Level Up goes in `m.plan` `main`: `{v: 2, weeks: ['YYYY-MM-DD' Mondays], wk: {'1': {title, concert, p: {<player id>: {<inst k>: {t, s, what, steps: [], got, tip}}}}}}`.
+- **Homeschool:** `h.kids` (name, `grade`, color), `h.setup` (`days`, `start`, `weeks`, `state`, `needDays`, `needHours`), `h.subj` for a family's own books (`from`, `to`, `per`, `unit`, `days`, `time`, `min`). Level Up goes in `h.plan`: `meta` `{weeks, days, state, kids: [{id, pid, name, c, grade}]}`, `w<n>` `{info: {theme, tw}, days: {Mon: {k: {<kid id>: [{k, t, l, d}]}}}}`, `t<n>` themes.
+- The first plans (`kids: {her, his}` / `{her, kid, two}`) still open. Don't remove that support while a family uses it.
+- Everything on the intake form has to have a place in the app.
+
+## Saving
+
+- `H.put` is the only way to save. Unsent changes are kept in `heaps.v1.dirty.<vault>` and anything newer on the phone than on the server is sent again, so closing the app offline never strands a change.
+- Photos go through `H.putPhoto`, which queues them when there's no signal.
+- Bump `?v=` on every page that loads a shared file when that file changes. Phones serve the saved copy first.
+
+## Level Up music comes with the sheet music
+
+- Every piece in a Level Up plan needs real sheet music in `m.sheets`: `{id, who, inst, name, by, abc, tip}`. A lesson lists them in `sheets: ['id']`; a song points at one with `sheet`.
+- `abc` is ABC notation. Write originals or arrange public-domain tunes only. Never write out a song that's under copyright; the family buys that page and snaps a photo.
+- Check every piece: each bar adds up to the meter in both hands, and the melody matches the real tune.
+- Finished pages can also be attached as images in `photos` (saved with `H.putPhoto`).
+
+- **Full weekly pages** (day list, how-tos, tab, worksheets, print) go in `m.book`, one record per player per week (`app/music/pages.js`). They load from a plan file in Grown-ups, "Add a plan file", which only adds. Never commit a family's plan file, and never use "Restore from a backup file" to add content: it clears whatever isn't in the file.
+- **Level Up goes on top of the app price**, for Kitchen, Homeschool and Music alike. The order form (`objs` script in `heaps.html`) and the `checkout` part of the `heaps-mail` Supabase function must charge the same total. Never publish one without the other.

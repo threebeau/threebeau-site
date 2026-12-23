@@ -50,6 +50,6 @@ window.heapsGo = function (apps, own, fallback, btn) {
   if (lu.length) fallback = 'mailto:hello@threebeau.com?subject=' + encodeURIComponent('heaps order: ' + (apps || []).join(', ') + (apps && apps.length ? ' + ' : '') + lu.map(function (x) { return x.k + ' Level Up ' + x.plan + (x.kids > 1 ? ' x' + x.kids : ''); }).join(', '));
   var go = function (u) { if (done) return; done = true; if (btn) { btn.textContent = t; btn.style.pointerEvents = ''; } location.href = u; };
   setTimeout(function () { go(fallback); }, 9000);
-  fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: apps, own: !!own, v: p.v, key: p.key, lu: lu } }) })
+  fetch('https://uzqcjoblmkstgtkicatk.supabase.co/functions/v1/heaps-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkout: { apps: apps, own: !!own, v: p.v, key: p.key, lu: lu, lv: 2 } }) })
     .then(function (r) { return r.json(); }).then(function (j) { go(j && j.ok && j.url ? j.url : fallback); }).catch(function () { go(fallback); });
 };

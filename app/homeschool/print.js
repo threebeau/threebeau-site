@@ -2,7 +2,7 @@
    window.HSPrint.view(ctx) -> library HTML; pages open in a print preview. */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const DN = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
+  const DN = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
   let C = null; // context from family.js
   const css = `
 #hsprt[hidden]{display:none}#hsprt{position:fixed;inset:0;z-index:90;background:#E9E4DA;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -78,7 +78,7 @@ html.hp-on{overflow:hidden}
 
   function cover(T) {
     const ses = T.sessions || [], wks = weeksOf(T.num), books = ((T.holds || {}).books || []);
-    return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</div><h1>${esc(T.name)}</h1><div class="hp-sub">Everything you'll explore, make and show off in this theme.</div></div>${nameBox()}</div>
+    return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</div><h1>${esc(T.name)}</h1><div class="hp-sub">Everything you'll explore, make and show off in this theme.</div></div>${nameBox()}</div>
       ${T.big ? `<div class="hp-big"><small>The big question</small><p>${esc(T.big)}</p></div>` : ''}
       <h2><i>★</i>Your mission, lesson by lesson</h2>
       <div class="hp-grid">${ses.map(s => `<div class="hp-ses"><i></i><small>Week ${s.w} · ${esc(s.d)}${s.lab ? ' · Lab' : ''}</small><b>${esc(s.title)}</b><span>${esc(s.make || '')}</span></div>`).join('')}</div>
@@ -125,7 +125,7 @@ html.hp-on{overflow:hidden}
   function brief(T) {
     const B = C.H.get('h.br', 't' + T.num), wks = weeksOf(T.num), ses = T.sessions || [], sup = T.sup || {};
     if (!B) return [];
-    const p1 = pg(T, `<div class="hp-top"><div><div class="hp-eb">Parent brief · Theme ${T.num} · a 20-minute read</div><h1>${esc(T.name)}</h1><div class="hp-sub">Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</div></div></div>
+    const p1 = pg(T, `<div class="hp-top"><div><div class="hp-eb">Parent brief · Theme ${T.num} · a 20-minute read</div><h1>${esc(T.name)}</h1><div class="hp-sub">Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</div></div></div>
       ${T.big ? `<div class="hp-big"><small>The big question</small><p>${esc(T.big)}</p></div>` : ''}
       <div class="hp-br" style="margin-top:10px"><h2><i>1</i>The story in a nutshell</h2>${(B.story || []).map(x => `<p>${esc(x)}</p>`).join('')}
       <h2><i>2</i>Five things worth knowing</h2><ul>${(B.know || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -211,7 +211,7 @@ html.hp-on{overflow:hidden}
     }
     themes().forEach(T => {
       const P = packs(T), wks = weeksOf(T.num), due = T.printDate ? C.parse(T.printDate) : null;
-      h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
+      h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
         <button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>
         ${['guides', 'labs', 'addons', 'concept', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys', 'nmath', 'nspell'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
       </div></details>`;

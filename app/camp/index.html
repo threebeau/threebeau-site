@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campfire Crew"><meta name="theme-color" content="#F3E9D2">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><title>heaps Campfire Crew</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1797545000">
+<link rel="stylesheet" href="../shared/ui.css?v=1797923000">
 <style>
 .hero.camp{background:var(--b);position:relative;overflow:hidden}
 .hero.camp:after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:120px;background:var(--a);opacity:.9;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -110,13 +110,13 @@ a.btn{text-decoration:none;display:inline-block}
 .atv-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,38,29,.08);border-radius:99px;padding:4px;margin-bottom:14px}.atv-sw button{border:0;background:none;border-radius:99px;padding:9px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.atv-sw button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(22,38,29,.2)}
 .scn-new{right:auto!important;left:10px}
 .hg3>:last-child{grid-column:1/-1}
-</style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
+</style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <style id="rmx">.remind{display:block;padding:12px 14px}.remind>summary{list-style:none;display:flex;gap:12px;align-items:center;cursor:pointer}.remind>summary::-webkit-details-marker{display:none}.remind .cd{width:62px;padding:6px 4px;border-radius:14px}.remind .cd b{font-size:22px}.rch{font-size:28px;opacity:.4;transition:transform .2s;flex:none}.remind[open] .rch{transform:rotate(90deg)}.rbody{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.rbody .ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .seasonc{background:#DCE7D3;border:2px solid #B9CDAD;border-radius:26px;padding:16px 14px;margin:22px 0}.seasonc .h{margin-top:0}.seasonc .season div{background:rgba(255,255,255,.6);border-color:transparent}.seasonc .season div.on{background:#2E4537;border-color:#2E4537;color:#F4EDDC}.seasonc .season div.on b{color:#F4EDDC;opacity:.8}.seasonc .season div.on span[style]{color:#FFB37A!important}</style></head><body>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/people-campsite.png',t:'At the campsite',wide:true},{f:'color/people-smores.png',t:'S’mores night',wide:false},{f:'color/people-backyard.png',t:'Backyard campout',wide:false},{f:'color/scene-alpine.png',t:'Alpine meadow',wide:true},{f:'color/scene-coast.png',t:'Camping by the ocean',wide:true},{f:'color/scene-desert.png',t:'Desert camp',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'Lakeside camp',wide:true},{f:'color/scene-river.png',t:'River camp',wide:true},{f:'color/scene-stars.png',t:'Under the stars',wide:true},{f:'color/scene-trailer.png',t:'Camper by the lake',wide:true},{f:'color/icons-1.png',t:'Camp gear',wide:false},{f:'color/icons-2.png',t:'Forest friends',wide:false},{f:'color/icons-3.png',t:'More camp things',wide:false}];</script>
-<script src="../shared/ui.js?v=1797545000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797620000"></script>
+<script src="../shared/ui.js?v=1797923000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -371,7 +371,7 @@ a.btn{text-decoration:none;display:inline-block}
   function tripsTab(m) {
     const ts = trips(), up = ts.filter(t => status(t) !== 'past'), past = ts.filter(t => status(t) === 'past').reverse();
     const next = up[0]; let h = '';
-    if (S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip so you can see how it all works. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
+    if (!H.demo && S().example && ts.some(t => t.example)) h += `<div class="bt" style="margin-bottom:12px;display:flex;gap:10px;align-items:center"><div style="flex:1">This is an <b>example</b> trip so you can see how it all works. Change it, delete it, or add your own.</div><button class="ib" id="hideEg" aria-label="Hide">&times;</button></div>`;
     if (next) {
       const st = status(next), d = diff(todayI(), next.start);
       h += `<div class="card hero camp scn" data-open="${next.id}" style="cursor:pointer"><img class="scn-img" id="hart" alt=""><button class="scn-chg" id="hchg">&#128247; Change</button><button class="scn-chg scn-new" id="nt">+ New trip</button><div class="scn-txt"><small style="font-weight:600">${st === 'now' ? 'You\'re camping!' : 'Next trip'}</small>
@@ -1205,10 +1205,10 @@ a.btn{text-decoration:none;display:inline-block}
     h += groups.map(([d, list]) => `<div class="h"><h2 style="font-size:19px">${esc(dayLabel(t, d))}</h2></div><div class="bk-grid">${list.map(b => `<button class="bk-tile" data-open="${b.id}">${pageH(b, urls[b.id])}</button>`).join('')}</div>`).join('');
     if (!items.length) h += `<div class="bk-demo">${['i:tent', 'i:smore', 'i:heart'].map((k, i) => `<div class="bk-pg" style="background:${FRAMES[i][0]}"><div class="bk-ph"><div class="bk-miss">Your photo</div><div class="bk-st" style="left:${20 + i * 20}%;top:30%;width:28%">${stH(k)}</div></div><p class="bk-cap">${['Night 1. Tent is up!', 'Best s\'mores ever', 'Hike to the falls'][i]}</p></div>`).join('')}</div>`;
     const HS = window.HUIHome || {};
-    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone unless you turn on family photo backup in Settings. Captions, stickers and order sync to everyone in the family.</p>`;
     if (0) h += HS.phone && !HS.installed
       ? `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`
-      : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+      : `<p class="note">Photos stay on this phone unless you turn on family photo backup in Settings. Captions, stickers and order sync to everyone in the family.</p>`;
     m.innerHTML = h;
     m.querySelector('#bkf').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; U.toast('Adding ' + fs.length + (fs.length === 1 ? ' photo…' : ' photos…')); const ds = tripDays(t), today = U.iso(U.today());
       let n = 0; for (const f of fs) { try { const blob = await shrinkPh(f), d0 = U.iso(new Date(f.lastModified || Date.now())), day = ds.includes(d0) ? d0 : ds.includes(today) ? today : (d0 || today); const rec = H.put('c.book', { trip: t.id, day, cap: '', st: [], fr: FRAMES[n % 4][0], order: Date.now() + n }); PMEM[rec.id] = blob; PURL[rec.id] = undefined; try { await PB.put(rec.id, blob); } catch (x) { } n++; } catch (x) { } }

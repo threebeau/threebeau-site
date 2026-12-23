@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><meta name="theme-color" content="#FBF0DD">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><title>heaps Trips</title>
-<link rel="stylesheet" href="../shared/ui.css?v=1797545000">
+<link rel="stylesheet" href="../shared/ui.css?v=1797923000">
 <style>
 .hero{color:var(--ink)}
 .hero .big{font:700 44px/1 Fredoka,sans-serif;margin:12px 0 2px}
@@ -27,7 +27,7 @@
 .idea .em{margin-top:2px}
 .mapw{background:#E9F1F8;border-radius:18px;overflow:hidden;margin-bottom:10px;border:2.5px solid var(--ink)}
 .mapw>svg,.mapfb svg{display:block;width:100%;height:auto}
-.mapw.real{position:relative}.mapw.real #lmap{height:320px;width:100%;z-index:0}.mapw.real .mapfb{display:none}.mapw.fallback #lmap,.mapw.fallback .hmap-tiles{filter:saturate(.75) sepia(.12) brightness(1.03)}
+.mapw.real{position:relative}.mapw.real #lmap{height:320px;width:100%;z-index:0}.mapw.real .mapfb{display:none}.mapw.fallback #lmap{display:none}.mapw.fallback{background:#fff}.nearl{padding:16px}.nearl>b{display:block;font-size:20px}.nearl>small{display:block;opacity:.7;font-size:14.5px;margin-bottom:6px}.nearl a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;color:inherit;text-decoration:none;border-top:1.5px solid rgba(30,42,68,.1)}.nearl .nn{font-weight:600;font-size:16.5px;line-height:1.3;display:flex;gap:9px;align-items:baseline}.nearl .nn i{flex:none;width:11px;height:11px;border-radius:50%}.nearl .nt{font:600 16px Fredoka,sans-serif;white-space:nowrap}.nearl .nb{grid-column:1/-1;height:6px;border-radius:9px;background:#EDF1F6;overflow:hidden}.nearl .nb i{display:block;height:100%;border-radius:9px}.mapw.fallback+.mlegend{margin-top:2px}
 .maploading{display:none}.mapw.fallback .mapfb{display:block}
 .maploading{position:absolute;left:10px;top:10px;z-index:500;background:#fff;border-radius:99px;padding:5px 12px;font:600 12.5px Fredoka,sans-serif;box-shadow:0 2px 8px rgba(30,42,68,.15)}.maploading:empty{display:none}
 .hpin{background:none;border:0}.hpin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(30,42,68,.35);color:#fff;font:700 13px Fredoka,sans-serif}
@@ -95,7 +95,7 @@
 .bk-pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}.bk-pal button{border:0;background:#fff;border-radius:12px;aspect-ratio:1;padding:5px;font-size:22px;display:flex;align-items:center;justify-content:center}.bk-pal img{width:100%;height:100%;object-fit:contain}
 .bk-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-demo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;opacity:.85;margin:4px 0 10px}.bk-demo .bk-cap{font-size:11px}
 .bkp-cover{text-align:center}.bkp-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.bkp-col img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.bkp-cover h1{font:700 34px Fredoka,sans-serif;margin:0}.bkp-cover p{margin:6px 0}.bkp-who{opacity:.7}.bkp-page h2{font:700 20px Fredoka,sans-serif;border-bottom:3px solid #F28C38;padding-bottom:6px;margin:0 0 12px}.bkp-two{display:grid;gap:14px}.bkp-two .bk-pg{box-shadow:none;border:1px solid #E5DCCB}.bkp-two .bk-ph{aspect-ratio:4/3}.bkp-end{text-align:center;padding-top:40%}.bkp-end p{font:700 26px Fredoka,sans-serif}
-.hero.has-art{padding-top:0;overflow:hidden}.hero-art{position:relative;margin:0 -18px 14px;aspect-ratio:16/7;background:#E9DCC4}.hero-art img{width:100%;height:100%;object-fit:cover;display:block}.hero-art img:not([src]){visibility:hidden}.hero-chg{position:absolute;right:10px;bottom:10px;border:0;background:rgba(255,255,255,.92);color:#1E2A44;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.hero.has-art{padding-top:0;overflow:hidden}.hero-art{position:relative;margin:0 -18px 14px;aspect-ratio:16/9;background:#E9DCC4}.hero-art img{width:100%;height:100%;object-fit:cover;display:block}.hero-art img:not([src]){visibility:hidden}.hero-chg{position:absolute;right:10px;bottom:10px;border:0;background:rgba(255,255,255,.92);color:#1E2A44;border-radius:99px;padding:6px 11px;font:700 12.5px Fredoka,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scgrid button{border:2.5px solid transparent;background:#fff;border-radius:14px;padding:4px;text-align:left;font:600 13px Fredoka,sans-serif;color:inherit}.scgrid button.on{border-color:var(--a)}.scgrid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.scgrid span{padding:0 4px}
 #prtArea{display:none}
 @media print{body.printing>*:not(#prtArea){display:none!important}body.printing #prtArea{display:block}#prtArea .pp{page-break-after:always;break-after:page;border-radius:0;padding:0.4in;box-shadow:none}#prtArea .pp:last-child{page-break-after:auto}#prtArea .pp-bingo div{font-size:14px}#prtArea .pp-h h1{font-size:30px}#prtArea .pp-hunt div{font-size:16px}#prtArea .pp-lines p{font-size:16px;padding-top:22px}#prtArea .pp-draw{height:260px}#prtArea .pp-draw.big{height:380px}body.printing{background:#fff}}
@@ -104,12 +104,12 @@
 .sntips{background:var(--bg,#FBF0DD);border-radius:14px;padding:4px 12px}.sntips p{margin:8px 0;font-size:14px;line-height:1.4}
 .mbt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.06);border-radius:99px;padding:4px}.mbt button{border:0;background:none;border-radius:99px;padding:10px 6px;font:700 15px Fredoka,sans-serif;color:var(--ink);cursor:pointer}.mbt button.on{background:var(--ink);color:#fff}
 .cfl{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);word-break:break-word}.cf .gr a.cfl{font-weight:600}
-</style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797400100"></script>
+</style><script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <style id="rsv">.rsv{padding-top:12px;padding-bottom:12px}.rsv>summary{list-style:none;cursor:pointer;margin:0}.rsv>summary::-webkit-details-marker{display:none}.rsv-ch{font-size:26px;opacity:.45;transition:transform .2s;padding:0 4px}.rsv[open] .rsv-ch{transform:rotate(90deg)}.rsv-b{margin-top:10px}</style></head><body>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/scene-tropical.png',t:'Tropical beach',wide:true},{f:'color/scene-beach.png',t:'Beach day',wide:true},{f:'color/scene-city.png',t:'The city',wide:true},{f:'color/scene-country.png',t:'Country road',wide:true},{f:'color/scene-desert.png',t:'Desert canyon',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'At the lake',wide:true},{f:'color/scene-mountains.png',t:'Mountain road',wide:true},{f:'color/scene-park.png',t:'Fun park',wide:true},{f:'color/scene-snow.png',t:'Snow lodge',wide:true},{f:'color/people-airport.png',t:'Off to the airport',wide:true},{f:'color/people-roadtrip.png',t:'Road trip',wide:false},{f:'color/icons-1.png',t:'Trip things',wide:false},{f:'color/icons-2.png',t:'Beach things',wide:false},{f:'color/icons-3.png',t:'Fun things',wide:false}];</script>
-<script src="../shared/ui.js?v=1797545000"></script><script src="../shared/wonder.js?v=1797410000"></script><script src="../shared/smart.js?v=1797620000"></script>
+<script src="../shared/ui.js?v=1797923000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -161,32 +161,36 @@
   };
   let snackCat = 0;
   function snackMode(t) { return t.snackMode || (H.list('t.conf').some(c => c.trip === t.id && c.kind === 'flight') ? 'plane' : 'car'); }
+  // Snacks start unpicked on every trip. Picks live on the trip; the list itself is shared by all trips.
+  function snackPicks(t) { const l = S().snacks || SNACKS, tr = H.list('t.trips').find(x => x.id === t.id) || t, off = S().snackOff || []; return Array.isArray(tr.snackOn) ? l.filter(x => tr.snackOn.includes(x)) : off.length ? l.filter(x => !off.includes(x)) : []; }
+  const snackTap = (t, x) => { const on = snackPicks(t); H.put('t.trips', { id: t.id, snackOn: on.includes(x) ? on.filter(y => y !== x) : on.concat(x) }); };
+  function snackAdd(t, x) { const l = S().snacks || SNACKS, on = snackPicks(t), had = l.find(y => y.toLowerCase() === x.toLowerCase()), n = had || x; if (!had) H.setting('t.settings', { snacks: l.concat(x) }); if (!on.includes(n)) H.put('t.trips', { id: t.id, snackOn: on.concat(n) }); }
   function snackHTML(t) {
-    const snacks = S().snacks || SNACKS, off = S().snackOff || [], mode = snackMode(t), ideas = mode === 'plane' ? SNACK_PLANE : SNACK_IDEAS;
+    const snacks = S().snacks || SNACKS, on = snackPicks(t), mode = snackMode(t), ideas = mode === 'plane' ? SNACK_PLANE : SNACK_IDEAS;
     if (snackCat >= ideas.length) snackCat = 0;
     return `<div class="card"><div class="dayh"><b class="f">Snacks for the way</b><button class="btn ghost sm" id="sne">Edit list</button></div>
       <div class="mbt" style="margin:8px 0 12px"><button data-smode="car" class="${mode === 'car' ? 'on' : ''}">&#128663; Car</button><button data-smode="plane" class="${mode === 'plane' ? 'on' : ''}">&#9992;&#65039; Plane</button></div>
       <p class="note" style="margin:0 0 8px">${U.hasApp('kitchen') ? 'Tap to pick, then send them to your heaps Kitchen grocery list.' : 'Tap to pick, then share the list or copy it for the store.'}</p>
-      <div class="sx">${snacks.map((x, i) => `<span class="pill ${off.includes(x) ? '' : 'on'}" data-sn="${i}" role="button">${off.includes(x) ? '' : '&#10003; '}${esc(x)}</span>`).join('')}</div>
+      <div class="sx">${snacks.map((x, i) => `<span class="pill ${on.includes(x) ? 'on' : ''}" data-sn="${i}" role="button" aria-pressed="${on.includes(x)}">${on.includes(x) ? '&#10003; ' : ''}${esc(x)}</span>`).join('')}</div>
       <div class="add" style="margin:10px 0 12px"><input id="sni" placeholder="Add a snack"><button class="btn" id="sna">Add</button></div>
       <p class="lbl2" style="margin:6px 0 6px">${mode === 'plane' ? 'Ideas for the plane' : 'Ideas for the car'}</p><div class="chips" style="margin-bottom:8px">${ideas.map((c, i) => `<button class="pill ${i === snackCat ? 'on' : ''}" data-scat="${i}">${c[0]}</button>`).join('')}</div>
-      <div class="sx" style="margin-bottom:12px">${ideas[snackCat][1].map(x => snacks.includes(x) ? `<span class="pill on" style="opacity:.45">&#10003; ${esc(x)}</span>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+      <div class="sx" style="margin-bottom:12px">${ideas[snackCat][1].map(x => on.includes(x) ? `<button class="pill on" data-sadd="${esc(x)}" aria-pressed="true">&#10003; ${esc(x)}</button>` : `<button class="pill" data-sadd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
       <div class="sntips">${SNACK_TIPS[mode]().map(x => `<p>&#128161; ${esc(x)}</p>`).join('')}</div>
-      <button class="btn w a" id="snk" style="margin-top:10px">${U.hasApp('kitchen') ? 'Send ' + snacks.filter(x => !off.includes(x)).length + ' to heaps Kitchen' : 'Share my snack list (' + snacks.filter(x => !off.includes(x)).length + ')'}</button>${U.hasApp('kitchen') ? '' : '<button class="btn w ghost" id="snkUp" style="margin-top:8px">Send to heaps Kitchen</button><p class="note" style="margin:6px 0 0;text-align:center">Add heaps Kitchen and snacks go straight onto your grocery list.</p>'}</div>`;
+      <button class="btn w a" id="snk" style="margin-top:10px"${on.length ? '' : ' disabled'}>${!on.length ? 'Pick a few snacks first' : U.hasApp('kitchen') ? 'Send ' + on.length + ' to heaps Kitchen' : 'Share my snack list (' + on.length + ')'}</button>${U.hasApp('kitchen') ? '' : '<button class="btn w ghost" id="snkUp" style="margin-top:8px">Send to heaps Kitchen</button><p class="note" style="margin:6px 0 0;text-align:center">Add heaps Kitchen and snacks go straight onto your grocery list.</p>'}</div>`;
   }
   function snackWire(m, t) {
-    const snacks = S().snacks || SNACKS, off = S().snackOff || [];
+    const snacks = S().snacks || SNACKS;
     const sni = m.querySelector('#sni'); if (sni) sni.onkeydown = e => { if (e.key === 'Enter') m.querySelector('#sna').click(); };
     return e => {
       const id = e.target.id;
-      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return true; }
+      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { snackAdd(t, v); refocus('#sni'); } return true; }
       if (id === 'snk') { sendSnacks(t); return true; }
       if (id === 'snkUp') { U.addApp('trips', 'kitchen'); return true; }
       if (id === 'sne') { U.sheet(`<h2>Travel snacks</h2><p class="note" style="margin-bottom:10px">One per line. These come back for every trip.</p><label class="fld"><textarea rows="8" id="sl">${esc(snacks.join('\n'))}</textarea></label><button class="btn w a" id="ok">Save</button>`, (s2, close) => { s2.querySelector('#ok').onclick = () => { H.setting('t.settings', { snacks: s2.querySelector('#sl').value.split('\n').map(x => x.trim()).filter(Boolean) }); close(); }; }); return true; }
       const md = e.target.closest('[data-smode]'); if (md) { H.put('t.trips', { id: t.id, snackMode: md.dataset.smode }); snackCat = 0; return true; }
       const sc = e.target.closest('[data-scat]'); if (sc) { snackCat = +sc.dataset.scat; keepY ? keepY(app.rerender) : app.rerender(); return true; }
-      const sa = e.target.closest('[data-sadd]'); if (sa) { H.setting('t.settings', { snacks: snacks.concat(sa.dataset.sadd) }); return true; }
-      const sn = e.target.closest('[data-sn]'); if (sn) { const x = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(x) ? off.filter(y => y !== x) : off.concat(x) }); return true; }
+      const sa = e.target.closest('[data-sadd]'); if (sa) { snackPicks(t).includes(sa.dataset.sadd) ? snackTap(t, sa.dataset.sadd) : snackAdd(t, sa.dataset.sadd); return true; }
+      const sn = e.target.closest('[data-sn]'); if (sn) { snackTap(t, snacks[+sn.dataset.sn]); return true; }
       return false;
     };
   }
@@ -504,7 +508,7 @@
       ${bud ? `<div class="bar" style="margin:10px 0 4px"><i style="width:${Math.min(100, tot / bud * 100)}%;background:${tot > bud ? '#E0532F' : 'var(--a)'}"></i></div>` : ''}
       ${spent.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4).map(x => `<div class="row"><div class="gr">${esc(String(x.note || 'Trip spending').replace(t.name + ': ', ''))}<small>${fmt(x.date, { month: 'short', day: 'numeric' })}</small></div><b>${$$(x.amount)}</b></div>`).join('')}
       <button class="btn w a" id="ls" style="margin-top:10px">Log trip spending</button><p class="note">Goes straight into heaps Budget under Travel, if you have it.</p></div>`;
-    const snacks = S().snacks || SNACKS, off = S().snackOff || [];
+    const snacks = S().snacks || SNACKS;
     // smart features
     h += `<div class="card sm"><div class="smh"><b class="f">&#10024; Trip helpers</b><span class="smt">Smart features</span></div>
       
@@ -524,7 +528,7 @@
       if (id === 'ac') return confSheet({ trip: t.id, kind: 'flight' });
       if (id === 'ls') return spendSheet(t);
       if (id === 'sb') return tripSheet(t);
-      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { H.setting('t.settings', { snacks: snacks.concat(v) }); refocus('#sni'); } return; }
+      if (id === 'sna') { const v = m.querySelector('#sni').value.trim(); if (v) { snackAdd(t, v); refocus('#sni'); } return; }
       if (id === 'snk') return sendSnacks(t);
       if (id === 'snkUp') return U.addApp('trips', 'kitchen');
       if (id === 'goPk') return app.go('pack');
@@ -543,13 +547,13 @@
       const cp = e.target.closest('[data-cp]'); if (cp) return copy(cp.dataset.cp, cp.dataset.w);
       const ec = e.target.closest('[data-ec]'); if (ec) return confSheet(H.get('t.conf', ec.dataset.ec));
       const sc = e.target.closest('[data-scat]'); if (sc) { snackCat = +sc.dataset.scat; keepY ? keepY(app.rerender) : app.rerender(); return; }
-      const sa = e.target.closest('[data-sadd]'); if (sa) { H.setting('t.settings', { snacks: snacks.concat(sa.dataset.sadd) }); return; }
-      const sn = e.target.closest('[data-sn]'); if (sn) { const s = snacks[+sn.dataset.sn]; H.setting('t.settings', { snackOff: off.includes(s) ? off.filter(x => x !== s) : off.concat(s) }); return; }
+      const sa = e.target.closest('[data-sadd]'); if (sa) { snackPicks(t).includes(sa.dataset.sadd) ? snackTap(t, sa.dataset.sadd) : snackAdd(t, sa.dataset.sadd); return; }
+      const sn = e.target.closest('[data-sn]'); if (sn) { snackTap(t, snacks[+sn.dataset.sn]); return; }
       const tr = e.target.closest('[data-tr]'); if (tr) { H.setting('t.settings', { active: tr.dataset.tr }); window.scrollTo(0, 0); U.toast('Showing ' + H.get('t.trips', tr.dataset.tr).name); }
     };
   }
   function sendSnacks(t) {
-    const S0 = S(), list = (S0.snacks || SNACKS).filter(s => !(S0.snackOff || []).includes(s));
+    const list = snackPicks(t);
     if (!list.length) return U.toast('Pick a snack first');
     if (!U.hasApp('kitchen')) return U.shareText('Snacks for ' + (t.name || 'the trip'), 'Snacks for ' + (t.name || 'the trip') + ':\n' + list.map(x => '- ' + x).join('\n'));
     const store = (H.setting('k.settings').stores || ['Groceries'])[0], open = H.list('k.items').filter(i => !i.done).map(i => String(i.text).toLowerCase());
@@ -842,10 +846,10 @@
     h += groups.map(([d, list]) => `<div class="h"><h2 style="font-size:19px">${esc(dayLabel(t, d))}</h2></div><div class="bk-grid">${list.map(b => `<button class="bk-tile" data-open="${b.id}">${pageH(b, urls[b.id])}</button>`).join('')}</div>`).join('');
     if (!items.length) h += `<div class="bk-demo">${['i:beach', 'i:sun', 'i:heart'].map((k, i) => `<div class="bk-pg" style="background:${FRAMES[i][0]}"><div class="bk-ph"><div class="bk-miss"></div><div class="bk-st" style="left:${20 + i * 20}%;top:30%;width:28%">${stH(k)}</div></div><p class="bk-cap">${['Day 1. We made it!', 'First swim', 'Best shave ice ever'][i]}</p></div>`).join('')}</div>`;
     const HS = window.HUIHome || {};
-    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+    h += HS.phone && !HS.installed ? '' : `<p class="note">Photos stay on this phone unless you turn on family photo backup in Settings. Captions, stickers and order sync to everyone in the family.</p>`;
     if (0) h += HS.phone && !HS.installed
       ? `<div class="card bk-safe"><b>&#128274; Keep your photos safe</b><p>Scrapbook photos are saved on this phone. Add heaps to your Home Screen so your phone keeps them. In a regular browser tab they can be cleared if you don't open it for a while.</p><button class="btn sm a" id="bkhs">Show me how</button></div>`
-      : `<p class="note">Photos stay on this phone. Captions, stickers and order sync to everyone in the family.</p>`;
+      : `<p class="note">Photos stay on this phone unless you turn on family photo backup in Settings. Captions, stickers and order sync to everyone in the family.</p>`;
     m.innerHTML = h;
     m.querySelector('#bkf').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; U.toast('Adding ' + fs.length + (fs.length === 1 ? ' photo…' : ' photos…')); const ds = tripDays(t), today = U.iso(U.today());
       let n = 0; for (const f of fs) { try { const blob = await shrinkPh(f), d0 = U.iso(new Date(f.lastModified || Date.now())), day = ds.includes(d0) ? d0 : ds.includes(today) ? today : (d0 || today); const rec = H.put('t.book', { trip: t.id, day, cap: '', st: [], fr: FRAMES[n % 4][0], order: Date.now() + n }); PMEM[rec.id] = blob; PURL[rec.id] = undefined; try { await PB.put(rec.id, blob); } catch (x) { } n++; } catch (x) { } }
@@ -1142,7 +1146,7 @@
   }
   const pinIcon = (L, n, col) => L.divIcon({ className: 'hpin', html: `<span style="background:${col}"><b>${n}</b></span>`, iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32] });
   async function realMap(t, home, list, num) {
-    const box = document.getElementById('lmap'), ld = document.getElementById('mapld'), fail = () => { const w = box && box.closest('.mapw'); if (w) w.classList.add('fallback'); const n = document.getElementById('mapnote'); if (n) n.textContent = 'Not to scale. Closer to the house means closer by car.'; };
+    const box = document.getElementById('lmap'), ld = document.getElementById('mapld'), fail = () => { const w = box && box.closest('.mapw'); if (w) w.classList.add('fallback'); const n = document.getElementById('mapnote'); if (n) n.textContent = navigator.onLine === false ? 'The street map comes back when you have signal.' : 'The street map isn\u2019t loading right now. Tap a place for directions.'; };
     let L; try { L = await loadLeaflet(); } catch (e) { return fail(); }
     if (!document.body.contains(box)) return;
     const hq = [t.stayAddr || t.stay, t.place].filter(Boolean).join(', ');
@@ -1178,14 +1182,10 @@
     const mins = s => { const x = String(s || ''); const h = /(\d+)\s*h/i.exec(x), mm = /(\d+)\s*m/i.exec(x) || (!h && /(\d+)/.exec(x)); return (h ? +h[1] * 60 : 0) + (mm ? +mm[1] : 0) || 10; };
     const order = Object.keys(PT), grouped = order.map(k => [k, ps.filter(p => (PT[p.type] ? p.type : 'other') === k)]).filter(g => g[1].length);
     const numbered = grouped.flatMap(g => g[1]), num = id => numbered.findIndex(p => p.id === id) + 1;
-    const W = 340, Hh = 220, cx = W / 2, cy = Hh / 2, maxM = Math.max(30, ...numbered.map(p => mins(p.far)));
-    const pins = numbered.map((p, i) => { const a = i * 2.39996 - 1.2, r = 30 + Math.sqrt(mins(p.far) / maxM) * 70; return [cx + Math.cos(a) * r * 1.45, cy + Math.sin(a) * r * .95, i + 1]; });
-    const svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Saved places around where you're staying">
-      <circle cx="${cx}" cy="${cy}" r="60" fill="none" stroke="#C9DBEC" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="150" ry="100" fill="none" stroke="#C9DBEC" stroke-width="2"/>
-      <path d="M0 ${cy + 40} C 90 ${cy + 10}, 200 ${cy + 80}, ${W} ${cy + 30}" stroke="#fff" stroke-width="7" fill="none"/><path d="M${cx - 60} 0 C ${cx - 30} 80, ${cx + 40} 140, ${cx + 20} ${Hh}" stroke="#fff" stroke-width="5" fill="none"/>
-      ${pins.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2F6FB0" stroke-opacity=".25" stroke-width="2"/>`).join('')}
-      ${pins.map(([x, y, n]) => `<g><circle cx="${x}" cy="${y}" r="12" fill="#2F6FB0" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#fff">${n}</text></g>`).join('')}
-      <g><circle cx="${cx}" cy="${cy}" r="18" fill="#F28C38" stroke="#1E2A44" stroke-width="2.5"/><path d="M${cx - 8} ${cy + 1} L${cx} ${cy - 7} L${cx + 8} ${cy + 1} M${cx - 5} ${cy - 1} V${cy + 7} H${cx + 5} V${cy - 1}" fill="none" stroke="#1E2A44" stroke-width="2.2" stroke-linejoin="round"/></g></svg>`;
+    // no signal (or the map can't load): a plain list, nearest first, instead of a pretend map
+    const farT = p => { const x = String(p.far || '').trim(); return x ? (/\d$/.test(x) && !/h/i.test(x) ? x + ' min' : x) : ''; };
+    const near = numbered.slice().sort((a, b) => (a.far ? mins(a.far) : 1e6) - (b.far ? mins(b.far) : 1e6)), far1 = Math.max(1, ...numbered.filter(p => p.far).map(p => mins(p.far)));
+    const svg = `<div class="nearl"><b class="f">How far is everything?</b><small>From where you\u2019re staying, closest first</small>${near.map(p => { const k = PT[p.type] ? p.type : 'other'; return `<a href="${mapsA([p.name, p.addr].filter(Boolean).join(', '))}" target="_blank" rel="noopener"><span class="nn"><i style="background:${PCOL[k] || PCOL.other}"></i>${esc(p.name)}</span><span class="nt">${esc(farT(p)) || 'Directions'}</span>${p.far ? `<span class="nb"><i style="width:${Math.max(4, Math.round(mins(p.far) / far1 * 100))}%;background:${PCOL[k] || PCOL.other}"></i></span>` : ''}</a>`; }).join('')}</div>`;
     let h = `<div class="h"><h2>Trip map</h2><button class="btn sm a" id="ap">+ Save a place</button></div>
       <div class="card"><div class="trow"><div class="em" style="background:var(--a)">&#127968;</div><div style="flex:1;min-width:0"><small style="opacity:.6;font-weight:600">Where you're staying</small><br><b class="f">${esc(t.stay || 'Add where you\'re staying')}</b>${t.stayAddr ? `<small style="display:block;opacity:.65">${esc(t.stayAddr)}</small>` : ''}</div>${t.stay || t.stayAddr ? '' : '<button class="btn sm ghost" id="es">Add</button>'}</div>
       ${home ? `<div class="acts"><a class="cpy go" href="${mapsA(home)}" target="_blank" rel="noopener">Apple Maps</a><a class="cpy" href="${mapsG(home)}" target="_blank" rel="noopener">Google Maps</a>${t.stayAddr ? `<button class="cpy" data-cp="${esc(t.stayAddr)}">Copy address</button>` : ''}</div>` : ''}</div>`;

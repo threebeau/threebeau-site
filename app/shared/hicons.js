@@ -1,6 +1,7 @@
 // heaps: shared emoji -> drawn icon map for every app (runs after each app's own icons.js).
 (function () {
   var MAP = {
+    '⚙': 'gear',
     '☄': 'star',
     '♡': 'heart',
     '❤': 'heart',
