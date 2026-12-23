@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ask check · heaps Kitchen</title>
+<style>
+body{font:16px/1.45 system-ui,-apple-system,sans-serif;margin:0;background:#FFF4E3;color:#3A2A1E}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}
+p.note{margin:0 0 16px;opacity:.75}
+button{font:700 16px system-ui;background:#E8573F;color:#fff;border:0;border-radius:99px;padding:12px 22px;cursor:pointer}
+button:disabled{opacity:.5}
+#sum{margin:16px 0;font-weight:700;font-size:18px}
+.c{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid #eee}
+.c.ok{border-color:#8BBE8F}.c.bad{border-color:#E8573F}
+.c b{display:block}.c small{display:block;opacity:.7;margin-top:4px}
+.c .a{margin-top:8px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Ask check</h1>
+<p class="note">Asks Kitchen's recipe helper a set of everyday cooking questions with known right answers, exactly the way the recipe "Ask" box does, and shows which answers pass. Open it on a phone that's already connected to your family. It uses quick answers, which don't count toward your 100 photo and lookup uses.</p>
+<button id="go">Run the check</button>
+<div id="sum"></div>
+<div id="out"></div>
+</main>
+<script src="../shared/sync.js?v=1797923000"></script>
+<script src="../shared/smart.js?v=1797620000"></script>
+<script>
+(async function () {
+  const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function prompt() {
+    // Use the exact words the live recipe Ask uses, so this checks the real thing.
+    const html = await fetch('index.html?ck=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = html.match(/const text = '(Question about this recipe[^']*)'/);
+    if (!m) throw new Error("Couldn't find the recipe Ask wording in the app.");
+    return m[1].replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16)));
+  }
+  $('#go').onclick = async () => {
+    const btn = $('#go'); btn.disabled = true; $('#out').innerHTML = ''; $('#sum').textContent = 'Getting ready…';
+    let pre, data;
+    try { pre = await prompt(); data = await fetch('ask-cases.json?ck=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); }
+    catch (e) { $('#sum').textContent = e.message; btn.disabled = false; return; }
+    try { if (window.Heaps && !Heaps.ready) await Heaps.start({}); } catch (e) { }
+    if (!window.HSmart || !window.Heaps || !Heaps.vid) { $('#sum').textContent = 'Open this on a phone that is connected to your family first.'; btn.disabled = false; return; }
+    let pass = 0, n = 0;
+    for (const c of data.cases) {
+      n++; $('#sum').textContent = `Asking ${n} of ${data.cases.length}…`;
+      const r = data.recipes[c.r];
+      const text = pre + r.name + '. Ingredients: ' + r.ingredients.join('; ') + '. Steps: ' + r.steps.join(' ') + ' QUESTION: ' + c.q;
+      let ans = '', err = '';
+      try { const res = await HSmart.run('ask_kitchen', { text, context: { recipe: r.name } }, 'Checking…'); ans = String((res.result || {}).reply || ''); }
+      catch (e) { err = e.message || 'failed'; }
+      const miss = err ? ['no answer: ' + err] : c.must.filter(p => !new RegExp(p, 'i').test(ans)).map(p => 'missing: ' + p);
+      const bad = err ? [] : c.not.filter(p => new RegExp(p, 'i').test(ans)).map(p => 'should not say: ' + p);
+      const ok = !miss.length && !bad.length; if (ok) pass++;
+      $('#out').insertAdjacentHTML('beforeend', `<div class="c ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓' : '✗'} ${esc(r.name)}: ${esc(c.q)}</b>${ok ? '' : `<small>${esc(miss.concat(bad).join(' · '))}</small>`}<div class="a">${esc(ans || err)}</div></div>`);
+    }
+    $('#sum').textContent = `${pass} of ${data.cases.length} answers passed` + (pass === data.cases.length ? '. All good!' : '. The ones marked ✗ need a look.');
+    btn.disabled = false;
+  };
+})();
+</script>
+</body>
+</html>

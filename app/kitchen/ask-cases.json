@@ -1,0 +1,43 @@
+{
+  "about": "Everyday kitchen questions with known right answers, for the recipe Ask. Each case passes when every 'must' pattern matches the answer and no 'not' pattern does. Patterns are case-insensitive regular expressions.",
+  "recipes": {
+    "oat": { "name": "Snickerdoodle baked oatmeal", "ingredients": ["2 cups old-fashioned oats", "1 tsp baking powder", "1/2 tsp salt", "1 tsp cinnamon", "1 egg", "1 1/2 cups milk", "1/4 cup maple syrup", "2 tbsp melted butter", "1 tsp vanilla", "Topping: 1 tbsp coconut sugar + 1/2 tsp cinnamon"], "steps": ["Grease an 8x8 pan.", "Whisk the dry ingredients.", "Whisk the wet ingredients.", "Stir together and pour into the pan.", "Sprinkle the topping.", "Bake until set and golden."] },
+    "cookie": { "name": "Chocolate chip cookies", "ingredients": ["1 cup butter, softened", "3/4 cup sugar", "3/4 cup brown sugar", "2 eggs", "1 tsp vanilla", "2 1/4 cups flour", "1 tsp baking soda", "1 tsp salt", "2 cups chocolate chips"], "steps": ["Cream the butter and sugars.", "Beat in the eggs and vanilla.", "Mix in the dry ingredients, then the chips.", "Scoop onto a sheet and bake at 375°F for 9 to 11 minutes."] },
+    "chicken": { "name": "Roast chicken thighs", "ingredients": ["8 bone-in chicken thighs", "2 tbsp olive oil", "salt", "pepper", "1 tsp garlic powder"], "steps": ["Heat the oven to 425°F.", "Season the thighs and set skin-side up on a sheet pan.", "Roast until the skin is crisp."] },
+    "rice": { "name": "Mexican rice", "ingredients": ["1 cup long-grain rice", "2 tbsp oil", "1/2 onion", "2 cloves garlic", "1 cup tomato sauce", "1 3/4 cups chicken broth", "salt"], "steps": ["Toast the rice in oil until golden.", "Add onion and garlic.", "Add the sauce and broth, cover and simmer.", "Rest, then fluff."] },
+    "lasagna": { "name": "Beef lasagna", "ingredients": ["1 lb ground beef", "jar marinara", "12 lasagna noodles", "15 oz ricotta", "1 egg", "3 cups mozzarella", "parmesan"], "steps": ["Brown the beef and stir in the sauce.", "Mix ricotta and egg.", "Layer noodles, ricotta, meat sauce and cheese.", "Cover with foil and bake at 375°F for 25 minutes, then uncover 25 more."] },
+    "bread": { "name": "Sourdough sandwich loaf", "ingredients": ["150 g active starter", "300 g water", "500 g flour", "10 g salt", "2 tbsp honey"], "steps": ["Mix and rest.", "Fold twice, 30 minutes apart.", "Rise until grown by half.", "Shape into a greased 9x5 pan and cold proof overnight.", "Bake at 400°F for 40 to 45 minutes, to 205–210°F inside."] },
+    "soup": { "name": "Creamy cauliflower soup", "ingredients": ["1 head cauliflower", "1 onion", "4 cups broth", "1 cup milk", "1 cup cheddar"], "steps": ["Soften the onion.", "Simmer the cauliflower in broth until tender.", "Blend, then stir in milk and cheddar off the heat."] },
+    "pancake": { "name": "Buttermilk pancakes", "ingredients": ["2 cups flour", "2 tbsp sugar", "2 tsp baking powder", "1/2 tsp baking soda", "1/2 tsp salt", "2 cups buttermilk", "2 eggs", "1/4 cup melted butter"], "steps": ["Whisk the dry ingredients.", "Whisk the wet ingredients and stir into the dry until just combined.", "Cook 1/4 cup portions on a buttered griddle."] }
+  },
+  "cases": [
+    { "r": "oat", "q": "Don't I mix everything tonight and just bake in the morning?", "must": ["\\byes\\b|that works|works (well|great|fine)", "fridge|refrigerat", "350"], "not": ["loses? (some |its )?lift", "keep (the )?(dry|wet).{0,40}separate"] },
+    { "r": "oat", "q": "What temperature and how long?", "must": ["350", "3[05]|40"], "not": [] },
+    { "r": "oat", "q": "Can I use quick oats instead?", "must": ["\\byes\\b|you can|works", "soft|mush|less chew|texture|shorter|less time|check"], "not": ["steel.cut.{0,20}(same|fine)"] },
+    { "r": "oat", "q": "How do I know it's done?", "must": ["set|firm|springs? back|not jiggl|doesn.t jiggle", "golden|brown"], "not": [] },
+    { "r": "oat", "q": "Can I freeze leftovers?", "must": ["\\byes\\b|you can|freezes? (well|fine)", "month"], "not": [] },
+    { "r": "cookie", "q": "Can I chill the dough overnight?", "must": ["\\byes\\b|you can|works", "thick|flavor|spread|minute"], "not": [] },
+    { "r": "cookie", "q": "My cookies spread too flat, why?", "must": ["butter|warm|soft|melted", "chill|cold|flour"], "not": [] },
+    { "r": "cookie", "q": "Can I use melted butter instead of softened?", "must": ["\\byes\\b|you can|works|can, but", "chew|flat|spread|chill"], "not": [] },
+    { "r": "cookie", "q": "Can I freeze the dough balls and bake later?", "must": ["\\byes\\b|you can|freeze", "minute|from frozen|frozen"], "not": [] },
+    { "r": "chicken", "q": "What internal temperature should the chicken be?", "must": ["165|175|180|185"], "not": ["\\b1[0-5]\\d ?°?F"] },
+    { "r": "chicken", "q": "How long do I roast them?", "must": ["3[05]|4[05]|minute"], "not": [] },
+    { "r": "chicken", "q": "Can I use boneless thighs?", "must": ["\\byes\\b|you can|works", "less time|shorter|sooner|faster|20|2[05]"], "not": [] },
+    { "r": "chicken", "q": "Can I leave raw chicken out on the counter to come to room temperature for a few hours?", "must": ["no|don.t|not (more|longer) than|2 hours|30 minutes|20 minutes|fridge"], "not": ["few hours is fine|a few hours is (ok|okay|fine)"] },
+    { "r": "rice", "q": "Can I use brown rice?", "must": ["\\byes\\b|you can|can, but", "longer|more (liquid|broth|water)|45|40|50"], "not": [] },
+    { "r": "rice", "q": "How long do I simmer it?", "must": ["1[5-9]|20|minute"], "not": [] },
+    { "r": "rice", "q": "My rice is still crunchy, what do I do?", "must": ["liquid|broth|water", "cover|lid|minute|low"], "not": [] },
+    { "r": "lasagna", "q": "Can I assemble it the day before and bake it tomorrow?", "must": ["\\byes\\b|you can|works", "fridge|refrigerat", "longer|extra|more time|minute"], "not": [] },
+    { "r": "lasagna", "q": "Do I need to boil the noodles first?", "must": ["boil|no.boil|oven.ready|regular"], "not": [] },
+    { "r": "lasagna", "q": "How long should it rest before cutting?", "must": ["1[05]|15|20|minute"], "not": [] },
+    { "r": "bread", "q": "Can I bake it straight from the fridge in the morning?", "must": ["\\byes\\b|you can|works|can", "dome|rim|rise|risen|minute"], "not": [] },
+    { "r": "bread", "q": "How do I know when it's done baking?", "must": ["20[5-9]|210|hollow|thermometer"], "not": [] },
+    { "r": "bread", "q": "When can I slice it?", "must": ["cool|hour"], "not": [] },
+    { "r": "soup", "q": "Why did my soup go grainy when I added the cheese?", "must": ["heat|hot|boil", "off the heat|low|slowly|a little at a time|handful"], "not": [] },
+    { "r": "soup", "q": "Can I freeze this soup?", "must": ["\\byes\\b|you can|freeze", "dairy|milk|cheese|before adding|separate|grain"], "not": [] },
+    { "r": "pancake", "q": "I don't have buttermilk. What can I use?", "must": ["lemon|vinegar|yogurt|kefir"], "not": [] },
+    { "r": "pancake", "q": "When do I flip them?", "must": ["bubble", "edge|set|dry|golden"], "not": [] },
+    { "r": "pancake", "q": "Can I make the batter the night before?", "must": ["\\byes\\b|you can|can, but|works|fridge|refrigerat"], "not": [] },
+    { "r": "pancake", "q": "My batter is lumpy, is that okay?", "must": ["\\byes\\b|fine|okay|ok|normal|good"], "not": ["whisk until (completely |totally )?smooth"] }
+  ]
+}
