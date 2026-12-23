@@ -1844,9 +1844,7 @@ r.addEventListener('click',function(e){if(e.target.closest('[data-start]')){set(
 var k=document.getElementById('hc2k'),seen=false;function bar(){var n=on().length;k.hidden=!n||seen;k.innerHTML='<span>'+n+(n===1?' app':' apps')+' \u00B7 $'+(n?54+39*(n-1):0)+'</span><span>See my apps</span>'}
 k.addEventListener('click',function(){r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});r.style.scrollMarginTop='120px';
 if(window.IntersectionObserver)new IntersectionObserver(function(e){seen=e[0].isIntersecting;bar()},{rootMargin:'0px 0px -90px 0px'}).observe(r);
-var d0=draw;draw=function(){d0();bar()};draw()})();</script><style id="calm">/* pills are only for things you can tap; labels are plain words */
-nav.hznav .nl a,nav.hznav .nl a:nth-child(n){background:none!important;transform:none!important;box-shadow:none!important;border:0!important;color:#FFF6E5!important;padding:9px 11px!important}nav.hznav .nl a:hover,nav.hznav .nl a:focus-visible{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:6px}
-@media(max-width:900px){nav.hznav .nl{gap:0!important;justify-content:flex-start}nav.hznav .nl a,nav.hznav .nl a:nth-child(n){font-size:15.5px!important;padding:9px 8px!important}}
+var d0=draw;draw=function(){d0();bar()};draw()})();</script><style id="calm">
 .lvb,.dz-k,.tp-k,.lu-soon,.tag,.gr-k,.mf-st,.wd-sb,.fp-tag,.pf-tag{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;transform:none!important;border-radius:0!important;color:inherit!important;font-weight:700!important;letter-spacing:0!important}
 .ap-pill{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .tp-chips{display:grid!important;gap:4px!important}.tp-chips span{background:none!important;border:0!important;box-shadow:none!important;padding:3px 0!important;transform:none!important;justify-content:flex-start!important;font-size:17px!important}
