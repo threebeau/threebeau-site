@@ -936,7 +936,11 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
           }
           case 'add_prep': {
             const td = String(a.date || ''), tx = String(a.task || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !tx) break;
-            const item = { time: String(a.time || '').slice(0, 12), task: tx.slice(0, 160) }; const rr = a.recipe_id && rec(a.recipe_id); if (rr) { item.r = rr.id; item.recipe = rr.name; }
+            let tx2 = tx; if (tx2.length > 100 && tx2.indexOf(':') > 8 && tx2.indexOf(':') < 90) tx2 = tx2.slice(0, tx2.indexOf(':'));
+            const item = { time: String(a.time || '').slice(0, 12), task: tx2.slice(0, 160) }; let rr = a.recipe_id && rec(a.recipe_id);
+            if (!rr) { const low = tx2.toLowerCase(); rr = H.list('k.recipes').filter(x => x.name && x.name.length > 3 && low.includes(String(x.name).toLowerCase().replace(/\s*\(.*$/, ''))).sort((x, y) => y.name.length - x.name.length || ((y.steps || []).length - (x.steps || []).length))[0]; }
+            if (rr) { item.r = rr.id; item.recipe = rr.name; }
+            const dupT = H.list('k.days').filter(x => x.date === td).some(x => (x.timeline || []).some(t => (rr && t.r === rr.id) || String(t.task || '').toLowerCase() === item.task.toLowerCase())); if (dupT) { done.push(`\u201C${item.task}\u201D is already on that day`); break; }
             const tgt = H.list('k.days').find(x => x.date === td && /prep|bak/i.test(x.title || '')) || H.list('k.days').find(x => x.date === td);
             if (tgt) { const was = (tgt.timeline || []).slice(); H.put('k.days', { id: tgt.id, timeline: was.concat([item]) }); undo.push(() => H.put('k.days', { id: tgt.id, timeline: was })); }
             else { const nw = H.put('k.days', { date: td, title: 'Prep and baking', timeline: [item], done: [] }); if (nw && nw.id) made('k.days', nw); }
@@ -975,7 +979,12 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
             done.push(`${dn(a.date)}: ${nmOf(was)} \u2192 ${rr.name}`); break;
           }
           case 'add_store': { const nm = String(a.name || a.store || '').trim(); const ss = stores(); if (!nm || ss.some(x => x.toLowerCase() === nm.toLowerCase())) break; H.setting('k.settings', { stores: ss.concat(nm) }); undo.push(() => H.setting('k.settings', { stores: stores().filter(x => x !== nm) })); done.push(`Added ${nm} to your stores`); break; }
-          case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break; made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
+          case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break;
+            const same = H.list('k.recipes').find(x => String(x.name || '').trim().toLowerCase() === nm.toLowerCase());
+            if (same) { const was = JSON.parse(JSON.stringify(same)), ing = strs(a.ingredients), st = strs(a.steps), up = { id: same.id };
+              if (ing.length && !(same.ingredients || []).length) up.ingredients = ing.map(t => ({ t })); if (st.length && !(same.steps || []).length) up.steps = st;
+              if (up.ingredients || up.steps) { H.put('k.recipes', up); undo.push(() => H.put('k.recipes', was)); done.push(`Filled in your ${nm} recipe`); } else done.push(`You already have ${nm} in Recipes`); break; }
+            made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
           case 'edit_ingredient': {
             const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); const q = String(a.find || '').toLowerCase().trim(), nt = String(a.text || '').trim(); if (!rr || !nt) break;
             const ings = (rr.ingredients || []).map(g => typeof g === 'string' ? { t: g } : Object.assign({}, g)); const was = JSON.parse(JSON.stringify(rr.ingredients || []));
