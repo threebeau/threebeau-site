@@ -64,8 +64,18 @@
   const light = c => { const v = parseInt(c.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) > 160; };
   const key = (n, d, k, who) => n + d + '_' + who + '_' + k;
   const isOff = (n, d) => { const r = H.get('h.off', iso(dateOf(n, d))); return !!r; };
-  const isDone = (n, d, k, who) => { const r = H.get('h.done', key(n, d, k, who)); return !!(r && r.v); };
-  const baseFor = (n, d, who) => { const day = (W(n).days || {})[d] || {}; if (day.k) return blend(day.k[who] || [], subjFor(n, d, who)); return blend(legacyFor(day, who), subjFor(n, d, who)); };
+  // Weekly pages in heaps Music (m.book) are the music lesson here too: same pieces, same days, and practice checked off there counts here.
+  const isMk = k => k === 'music' || k === 'k-music';
+  const mPlayer = who => { const k = KID.find(z => z.id === who), pl = k && k.pid && H.list('m.players').find(p => p.pid === k.pid); if (pl) return pl.id; const mk = (H.get('m.plan', 'main') || {}).kids || {}; return k && k.pid ? Object.keys(mk).find(x => mk[x] === k.pid) : ''; };
+  const mBook = (n, who) => { const p = mPlayer(who); return p ? H.get('m.book', p + '_' + meta.weeks[n - 1]) : null; };
+  const mDone = (n, d, who) => { const k = KID.find(z => z.id === who), t = iso(dateOf(n, d)); return !!(k && k.pid && mBook(n, who) && H.list('m.done').some(r => r.v && r.pid === k.pid && r.date === t && /_day$/.test(r.id))); };
+  function withMusic(rows, n, d, who) {
+    const W0 = mBook(n, who); if (!W0) return rows; const L = W0.days[d], i = rows.findIndex(x => isMk(x.k) && !x.own); if (!L) return i < 0 ? rows : rows.filter((x, j) => j !== i);
+    const t = {}; L.forEach(x => { t[x.i] = (t[x.i] || 0) + x.m; }); const it = Object.assign({ k: 'music' }, rows[i] || {}, { l: 'Music · ' + L.reduce((a, x) => a + x.m, 0) + ' min', d: 'Week ' + W0.n + ': ' + W0.t + '. ' + Object.entries(t).map(([k, m]) => (k === 'Both' ? 'Together' : k) + ' ' + m).join(', ') + '.', go: 1 });
+    return i < 0 ? rows.concat(it) : rows.map((x, j) => j === i ? it : x);
+  }
+  const isDone = (n, d, k, who) => { const r = H.get('h.done', key(n, d, k, who)); return !!(r && r.v) || (isMk(k) && mDone(n, d, who)); };
+  const baseFor = (n, d, who) => { const day = (W(n).days || {})[d] || {}; return blend(withMusic(day.k ? day.k[who] || [] : legacyFor(day, who), n, d, who), subjFor(n, d, who)); };
   const tmin = t => { const m = /^(\d+):(\d\d)/.exec(t || ''); if (!m) return 1e4; const h = +m[1]; return (h < 7 ? h + 12 : h) * 60 + +m[2]; };
   const blend = (a, b) => b.length ? a.concat(b).map((x, i) => [x, i]).sort((p, q) => tmin(p[0].t) - tmin(q[0].t) || p[1] - q[1]).map(p => p[0]) : a;
   const legacyFor = (day, who) => { if (!['her', 'kid', 'two'].includes(who)) return []; if (who === 'her') return day.her || []; const kid = day.kid || []; return who === 'two' ? kid.filter(x => x.two) : kid.filter(x => !x.two); };
@@ -124,7 +134,7 @@
     if (isOff(n, d)) { const o = H.get('h.off', iso(dateOf(n, d))); return `<div class="card hoff"><h3>${E(o.why || 'Day off')}</h3><p>No school today. Lessons pick up right where they left off next time.</p><button class="hsb alt" data-x="off">Have school after all</button></div>`; }
     if (!rows.length) h += subs(who).length || !made ? '<p class="note">Nothing planned for this day.</p>' : `<p>Add ${E(K.n)}’s subjects and books once, and every day fills itself in.</p><button class="hsb" data-x="subj">+ Add a subject</button>`;
     if (cu.length) h += `<div class="cu"><b>Catch up, if you want to</b>${cu.map(({ x, n: a, d: b }) => { const on = isDone(a, b, x.k, who); return `<button class="${on ? 'on' : ''}" data-cu="${a}|${b}|${E(x.k)}">${on ? '✓ ' : ''}${E(x.l)}</button>`; }).join('')}</div>`;
-    rows.forEach(r => { const on = !r.nock && isDone(n, d, r.k, who); h += `<div class="row${r.nock ? ' nock' : ''}" ${r.nock ? '' : `data-fck="${E(r.k)}"`}><span class="ri" style="--k:${K.c}">${I(r.ic || r.k)}</span><div class="tx">${r.t ? `<span class="tm">${E(r.t)}</span>` : ''}<b>${E(r.l)}</b>${r.d ? `<p>${E(r.d)}</p>` : ''}</div>${r.nock ? '' : `<span class="ck${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span>`}</div>`; });
+    rows.forEach(r => { const on = !r.nock && isDone(n, d, r.k, who); h += `<div class="row${r.nock ? ' nock' : ''}" ${r.nock ? '' : `data-fck="${E(r.k)}"`}><span class="ri" style="--k:${K.c}">${I(r.ic || r.k)}</span><div class="tx">${r.t ? `<span class="tm">${E(r.t)}</span>` : ''}<b>${E(r.l)}</b>${r.d ? `<p>${E(r.d)}</p>` : ''}${r.go ? `<button class="mgo2" data-href="../music/${location.search}">Open heaps Music</button>` : ''}</div>${r.nock ? '' : `<span class="ck${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span>`}</div>`; });
     return h + '</div>';
   }
   function vToday() {
