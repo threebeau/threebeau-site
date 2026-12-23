@@ -55,7 +55,7 @@
     '🪙': 'coins',
     '🐾': 'feet'
   };
-  var base = (document.currentScript && document.currentScript.src || '').replace(/hicons\.js.*$/, '') + 'icons/';
+  var base = (document.currentScript && document.currentScript.src || '').replace(/hicons\.js.*$/, '') + '../../shared/icons/';
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
   var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')️?', 'gu');
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1 };
