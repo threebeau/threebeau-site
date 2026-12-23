@@ -63,8 +63,10 @@
 
   // a week that came with full pages: its own day list runs the practice
   const book = (d, p) => p ? H.get('m.book', p.id + '_' + iso(monday(d))) : null;
+  const nextWeek = (d, p) => { const t = iso(monday(d)); return H.list('m.book').filter(r => r.who === p.id && r.w > t).sort((a, b) => a.w.localeCompare(b.w))[0]; };
   function blocks(d, p) {
     const W = book(d, p); if (W) { const L = W.days[dow(d)]; return L ? [{ k: 'day', n: 'Practice', min: L.reduce((a, x) => a + x.m, 0), L }] : []; }
+    if (!pw(d) && nextWeek(d, p)) return []; // a break between written weeks
     const w = dow(d); if (!(p.days || []).includes(w)) return [];
     if (p.sched) return (p.sched[w] || []).map(([k, min]) => { const x = (p.inst || []).find(i => i.k === k) || { k, n: k }; return { k, n: x.n, min }; });
     return (p.inst || []).filter(i => !(i.days && i.days.length) || i.days.includes(w)).map(i => ({ k: i.k, n: i.n, min: +i.min || 15 }));
@@ -137,8 +139,9 @@
     let h = `<div class="mday"><div><h2>${isT ? 'Today' : DL[dow(d)]}</h2><small>${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${bk ? ' · week ' + bk.n : w ? ' · week ' + w.n + ' of ' + P.weeks.length : ''}</small></div><div class="mnav"><button data-day="-1" aria-label="Day before">‹</button>${isT ? '' : '<button data-day="0">Today</button>'}<button data-day="1" aria-label="Day after">›</button></div></div>`;
     h += kids();
     h += `<div class="mhero" style="--c:${p.c}"><div class="mimg"><img src="img/hero.webp" alt="">${sk ? `<span class="mstreak">${I('fire')}${sk} day${sk > 1 ? 's' : ''}</span>` : ''}${big ? `<span class="mcd">${esc(big.con ? 'Concert' : big.e.name).slice(0, 18)}<b>${Math.round((big.d - U.today()) / 864e5) || 'Today'}</b>${Math.round((big.d - U.today()) / 864e5) ? 'days' : ''}</span>` : ''}</div>
-      <div class="mhb"><div class="mht"><small>${esc(p.name)}’s practice</small><h1>${B.length ? total + ' minutes' : 'Rest day'}</h1><p>${B.length ? B.map(b => b.L ? byInst(b.L) : esc(b.n) + ' ' + b.min).join(' · ') : 'Nothing planned. Play for fun if you feel like it.'}${wkT ? '<br>' + esc(wkT) : ''}</p></div>${B.length ? `<button class="mgo" id="mgo">${run && run.key === iso(d) + p.id ? (run.on ? 'Pause' : 'Go on') : 'Start'}</button>` : `<button class="mgo" data-extra>Log it</button>`}</div>
+      <div class="mhb"><div class="mht"><small>${esc(p.name)}’s practice</small><h1>${B.length ? total + ' minutes' : 'Rest day'}</h1><p>${B.length ? B.map(b => b.L ? byInst(b.L) : esc(b.n) + ' ' + b.min).join(' · ') : nextWeek(d, p) && !bk ? 'On a break. Play for fun if you feel like it.' : 'Nothing planned. Play for fun if you feel like it.'}${wkT ? '<br>' + esc(wkT) : ''}</p></div>${B.length ? `<button class="mgo" id="mgo">${run && run.key === iso(d) + p.id ? (run.on ? 'Pause' : 'Go on') : 'Start'}</button>` : `<button class="mgo" data-extra>Log it</button>`}</div>
       ${B.length ? `<div class="mrun" id="mrun">${runBar(SS, d, p)}</div>` : ''}</div>`;
+    const nx = !bk && !B.length && nextWeek(d, p); if (nx) h += `<div class="card"><small style="display:block;opacity:.7">Starts ${fmt(pd(nx.w), { weekday: 'long', month: 'long', day: 'numeric' })}</small><b class="f" style="font-size:19px">Week ${nx.n}: ${esc(nx.t)}</b><button class="mshb" data-nx="${esc(nx.w)}">${I('note')}<span>Look at the pages</span><i>Open ›</i></button></div>`;
     if (les) h += `<div class="card soft mles">${I('users')}<div><b class="f">Lesson today${p.ltime ? ' at ' + clock(p.ltime) : ''}</b><small>${esc([p.teacher, p.bring && 'Bring: ' + p.bring].filter(Boolean).join(' · '))}</small></div><button class="btn sm" data-note>Add notes</button></div>`;
     SS.forEach(({ b, s }) => {
       const on = blockDone(d, p, b);
@@ -177,6 +180,7 @@
       if (ds.who) { st.who = ds.who; return HAPP.rerender(); }
       if ('day' in ds) { st.date = +ds.day ? add(d, +ds.day) : U.today(); return HAPP.rerender(); }
       if ('skip' in ds && run) { let acc = 0; for (const x of run.steps) { acc += x.m * 60; if (acc > run.el) { run.el = acc; break; } } return tick(); }
+      if (ds.nx) return PG.open(PG.find(p.id, ds.nx), 1);
       if (ds.pages) return PG.open(book(d, p), +ds.pages);
       if (ds.ck) { const b = B.find(x => x.k === ds.ck), on = blockDone(d, p, b); if (on) session(d, p, b).steps.forEach(x => done(d, p.id, b.k + '.' + x.id) && setDone(d, p.id, b.k + '.' + x.id, false)); setDone(d, p.id, b.k, !on); if (!on) { if (dayDone(d, p)) party(); else U.toast('Nice. On to the next one.'); } return; }
       if (ds.st) { const [k, i] = ds.st.split('|'), b = B.find(x => x.k === k), all = blockDone(d, p, b), on = all || done(d, p.id, k + '.' + i); if (all) { session(d, p, b).steps.forEach(x => setDone(d, p.id, k + '.' + x.id, x.id !== i)); setDone(d, p.id, k, false); } else { setDone(d, p.id, k + '.' + i, !on); if (!on) roll(d, p, k); } return; }
