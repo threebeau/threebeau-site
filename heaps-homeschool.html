@@ -1710,5 +1710,5 @@ nav.hznav .nl a,nav.hznav .nl a:nth-child(n){background:none!important;transform
 #what .wd-more{display:none}
 @media(max-width:640px){#what .wd-g{row-gap:40px!important}#what .wd-g.cut>:nth-child(n+7){display:none}#what .wd-more{display:block;width:100%;margin-top:30px;border:3px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:14px 18px;min-height:52px;font:700 17px Fredoka,sans-serif;cursor:pointer}}
 </style><script id="wdmore">(function(){var g=document.querySelector('#what .wd-g');if(!g||g.children.length<8)return;g.classList.add('cut');var b=document.createElement('button');b.type='button';b.className='wd-more';b.setAttribute('aria-expanded','false');b.textContent='Show all '+g.children.length;b.onclick=function(){var c=g.classList.toggle('cut');b.setAttribute('aria-expanded',!c);b.textContent=c?'Show all '+g.children.length:'Show less'};g.after(b);
-/* a link to something inside still works */})();</script></body>
+/* a link to something inside still works */})();</script><script id="goto">(function(){var m=location.search.match(/[?&]go=([\w-]+)/),id=m?m[1]:'';if(!id)return;function go(){var e=document.getElementById(id);if(e)e.scrollIntoView({block:'start'})}if(document.readyState==='complete')go();else addEventListener('load',go)})();</script></body>
 </html>
