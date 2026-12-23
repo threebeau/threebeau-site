@@ -103,7 +103,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 .htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797933000"></script><script src="../shared/receipt.js?v=1797626000"></script>
+<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797933000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
@@ -349,7 +349,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       const used = new Set(made.filter(m => m.sl === 'd').map(m => m.r)), busy = U.pd(di).getDay() >= 1 && U.pd(di).getDay() <= 4;
       const opts = forSlot('d').slice().sort((a, b) => (budget.on ? cheap(a) - cheap(b) : 0) || ((used.has(a.id) ? 3 : 0) + (recent.has(a.id) ? 1 : 0)) - ((used.has(b.id) ? 3 : 0) + (recent.has(b.id) ? 1 : 0)) || ((busy && (b.tags || []).includes('easy')) - (busy && (a.tags || []).includes('easy'))) || a.name.localeCompare(b.name)).slice(0, 5);
       el.innerHTML = `<p class="jq">Dinner ${fmt(di) === 'tonight' ? 'tonight' : 'on ' + fmt(di)}?</p><p class="jsub">Night ${k + 1} of ${arr.length}${busy ? ' · a weeknight, so the easy ones are first' : ''}</p>
-        <div class="jpick">${opts.map(r => `<button data-r="${r.id}">${esc(r.name)}<small>${esc([(r.tags || []).includes('easy') ? 'Easy' : '', recent.has(r.id) ? 'Had it lately' : '', used.has(r.id) ? 'Already this week' : ''].filter(Boolean).join(' · ') || 'Your recipe')}</small></button>`).join('')}
+        <div class="jpick">${opts.map(r => `<button data-r="${r.id}">${esc(r.name)}<small>${esc([(r.tags || []).includes('easy') ? 'Easy' : '', recent.has(r.id) ? 'Had it lately' : '', used.has(r.id) ? 'Already this week' : ''].filter(Boolean).join(' · ') || 'Your recipe')}</small>${algTag(r)}</button>`).join('')}
         ${budget.on ? ['Rice and bean burritos', 'Breakfast for dinner', 'Pasta with garlic and veggies'].map(t => `<button class="jsm" data-t="${t}">${t}<small>Budget idea</small></button>`).join('') : ''}        ${(() => { const lo = dinnerBefore(di); return lo ? `<button class="jsm" data-t="Leftover ${esc(lo.toLowerCase())}">Leftovers<small>From ${esc(lo.toLowerCase())} the night before</small></button>` : ''; })()}<button class="jsm" data-t="Eating out">Eating out</button><button class="jsm" data-skip="1">Leave ${fmt(di)} open</button></div>
         <div class="jnav"><button data-back="1">‹ Back</button><span></span></div>`;
       el.onclick = e => {
@@ -667,7 +667,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     else if (wkOff === 0 && tdi > 0) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">‹ Hide earlier days</button>`;
     for (let i = fold ? tdi : 0; i < 7; i++) {
       const d = new Date(mon); d.setDate(mon.getDate() + i); const di = U.iso(d), isT = di === U.iso(t);
-      const nm = x => esc(x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text), din = mealsOn(di).filter(x => x.slot === 'd'), past = d < t;
+      const nm = x => esc(x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text) + (x.recipe && rec(x.recipe) ? algTag(rec(x.recipe)).replace('<span', ' <span') : algTag({ name: x.text })), din = mealsOn(di).filter(x => x.slot === 'd'), past = d < t;
       const side = x => x.side || /-side$/.test(x.id || ''), sideTx = x => x.text ? esc(String(x.text).replace(/^side:\s*/i, '')) : nm(x);
       const meal = (sl, n) => { const ms = sl === 'd' ? din : mealsOn(di).filter(x => x.slot === sl); return `<div class="kd-r kr-${sl}"><span class="kd-l">${n}</span><div class="kd-c">${ms.map(x => side(x) ? `<button data-meal="${x.id}" class="kd-side">with ${sideTx(x)}</button>` : `<button data-meal="${x.id}">${nm(x)}</button>`).join('') || `<button class="kd-plus" data-plan="${di}|${sl}">+ Add ${n === 'Snack' ? 'a snack' : n.toLowerCase()}</button>`}</div></div>`; };
       const preps = H.list('k.days').filter(pl => pl.date === di && (pl.timeline || []).length);
@@ -730,7 +730,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     const fresh = plan.filter(x => !taken.has(x.date + '|' + x.slot));
     const dn0 = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     U.sheet(`<h2>&#10024; Your week</h2>${r.note ? `<p class="note" style="margin-bottom:10px">${esc(r.note)}</p>` : ''}
-      <div class="card soft">${plan.length ? plan.map(x => { const busy = taken.has(x.date + '|' + x.slot); return `<div class="row ${busy ? 'done' : ''}"><div class="gr"><small>${dn0(x.date)}${x.slot !== 'd' ? ' · ' + SLOTS.find(s => s[0] === x.slot)[1] : ''}</small><b class="f">${esc(rec(x.rid).name)}</b>${busy ? '<small>Already planned, we\'ll skip it</small>' : ''}</div></div>`; }).join('') : '<p class="empty">No plan came back this time. Try again in a minute.</p>'}</div>
+      <div class="card soft">${plan.length ? plan.map(x => { const busy = taken.has(x.date + '|' + x.slot); return `<div class="row ${busy ? 'done' : ''}"><div class="gr"><small>${dn0(x.date)}${x.slot !== 'd' ? ' · ' + SLOTS.find(s => s[0] === x.slot)[1] : ''}</small><b class="f">${esc(rec(x.rid).name)}</b>${algTag(rec(x.rid))}${busy ? '<small>Already planned, we\'ll skip it</small>' : ''}</div></div>`; }).join('') : '<p class="empty">No plan came back this time. Try again in a minute.</p>'}</div>
       ${fresh.length ? `<button class="btn w a" id="use">Use this plan (${fresh.length} dinner${fresh.length === 1 ? '' : 's'})</button>` : ''}${smartFoot(res)}`, (s, close) => {
       const u = s.querySelector('#use'); if (u) u.onclick = () => {
         const now = new Set(H.list('k.meals').map(x => x.date + '|' + x.slot)); let n = 0;
@@ -754,7 +754,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     for (let i = -4; i <= 4; i++) mealsOn(U.iso(addDays(d0, i))).forEach(x => x.recipe && near.add(x.recipe));
     const fit = x => ml.slot === 'b' ? (x.tags || []).some(t => /breakfast/i.test(t)) : ml.slot === 's' ? (x.tags || []).some(t => /snack/i.test(t)) : !(x.tags || []).some(t => /breakfast|snack|bread|dressing|sauce/i.test(t));
     const all = H.list('k.recipes').filter(x => x.id !== ml.recipe && x.name), list = (all.some(fit) ? all.filter(fit) : all).sort((a, b) => (near.has(a.id) - near.has(b.id)) || a.name.localeCompare(b.name));
-    const rows = q => list.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 60).map(x => `<button data-r="${x.id}">${esc(x.name)}${near.has(x.id) ? '<small>Already planned this week</small>' : ''}</button>`).join('') || '<p class="note">No match. Try another word.</p>';
+    const rows = q => list.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 60).map(x => `<button data-r="${x.id}">${esc(x.name)}${near.has(x.id) ? '<small>Already planned this week</small>' : ''}${algTag(x)}</button>`).join('') || '<p class="note">No match. Try another word.</p>';
     U.sheet(`<h2 style="margin-top:0">Swap ${esc(name)}</h2><p class="note" style="margin-bottom:10px">${esc(DAYS[d0.getDay()])} ${esc((SLOTS.find(x => x[0] === ml.slot) || [, ''])[1].toLowerCase())}. Tap a recipe to put it in its place.</p>
       <div class="card sm" style="margin-bottom:12px"><b class="f">\u2728 Make me something new</b><div class="add" style="margin-top:8px"><input id="mk" placeholder="What sounds good? (optional)" autocomplete="off"><button class="btn smb" id="mkgo">Go</button></div><p class="note" style="font-size:12.5px;margin:6px 2px 0">A new recipe that isn\u2019t like the meals around it. You see it before it goes in.</p></div>
       <p class="lbl2">Or pick one of your recipes</p><div class="add" style="margin-bottom:10px"><input id="sq" placeholder="Search your recipes" autocomplete="off"></div><div class="jpick" id="sl2">${rows('')}</div>`, (s, close) => {
@@ -1483,7 +1483,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       <button data-nr="type"><span aria-hidden="true">✏️</span><b>Type it in</b><small>If you’d rather</small></button></div>${trial()}</section>
 
       <div class="add" style="margin-top:14px"><input id="qs" placeholder="Search your ${H.list('k.recipes').length} recipes" value="${esc(q)}" autocomplete="off"></div>
-      <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc([r.time, ...(r.tags || [])].filter(Boolean).join(' · '))}</small></div><span>&#8250;</span></div>`).join('') || '<p class="empty">No recipes match that.</p>'}</div>`;
+      <div class="card soft">${rs.map(r => `<div class="row" data-r="${r.id}" style="cursor:pointer"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc([r.time, ...(r.tags || [])].filter(Boolean).join(' · '))}</small>${algTag(r)}</div><span>&#8250;</span></div>`).join('') || '<p class="empty">No recipes match that.</p>'}</div>`;
     const qs = m.querySelector('#qs'); qs.oninput = () => { q = qs.value; const p = qs.selectionStart; app.rerender(); const n = document.querySelector('#qs'); n.focus(); n.setSelectionRange(p, p); };
     m.onclick = e => { const tl = e.target.closest('[data-tl]'); if (tl) return applianceAsk(tl.dataset.tl === 'new' ? null : H.get('k.tools', tl.dataset.tl)); const r = e.target.closest('[data-r]'); if (r) return recipeSheet(rec(r.dataset.r)); const n = e.target.closest('[data-nr]'); if (n) { HJoy.tick(n); return n.dataset.nr === 'type' ? editRecipe({}) : newRecipe(n.dataset.nr); } };
   }
@@ -1658,7 +1658,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   }
   function previewRecipe(r, again, res, use, useFor) {
     const ings = strs(r.ingredients), steps = strs(r.steps); if (!r.name || !ings.length) { U.toast('That one didn’t come out right. Try again?'); return again(); }
-    U.sheet(`<p class="note" style="margin:0 0 4px">${esc([r.time, r.serves ? 'Serves ' + r.serves : ''].filter(Boolean).join(' · '))}</p><h2 style="margin-top:0">${esc(r.name)}</h2>${r.source ? `<p class="note" style="margin-top:-4px">From ${esc(String(r.source).slice(0, 80))}</p>` : ''}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+    U.sheet(`<p class="note" style="margin:0 0 4px">${esc([r.time, r.serves ? 'Serves ' + r.serves : ''].filter(Boolean).join(' · '))}</p><h2 style="margin-top:0">${esc(r.name)}</h2>${r.source ? `<p class="note" style="margin-top:-4px">From ${esc(String(r.source).slice(0, 80))}</p>` : ''}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}${algBox({ name: r.name, ingredients: ings, steps })}
       <div class="card soft"><b class="f">Ingredients</b>${ings.map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>
       <div class="card soft"><b class="f">Steps</b><ol class="stps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       ${use ? `<button class="btn w a" id="use">Use it for ${esc(useFor || 'this meal')}</button><div class="grid2" style="margin-top:8px"><button class="btn ghost" id="ag">Try again</button><button class="btn ghost" id="bk">Back to my recipes</button></div>` : `<button class="btn w a" id="sv">Save to my recipes</button><div class="grid2" style="margin-top:8px"><button class="btn ghost" id="pl">Save and plan it</button><button class="btn ghost" id="ag">Try again</button></div>`}${smartFoot(res)}`, (s, close) => {
@@ -1704,8 +1704,12 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   const stepsList = (steps, ings, name) => { const us = L.stepUses({ ingredients: ings, steps }); return steps.map((st, i) => `<section class="rst"><h3>Step ${i + 1}</h3>${stepH(st, us[i], name + ': step ' + (i + 1))}</section>`).join('') || '<p class="empty">No steps yet</p>'; };
   const ingH = (g, i, extra) => { const p = L.ingParts(g); return `<button class="ringr" data-ing="${i}" aria-pressed="false"><i aria-hidden="true"></i><span>${p.amt ? `<b>${esc(p.amt)}</b> ` : ''}${esc(p.rest)}${p.grp ? ` <em>${esc(p.grp.toLowerCase())}</em>` : ''}</span>${extra || ''}</button>`; };
   let cooking = {};
+  // Allergy warnings: a box on the recipe, the ingredient marked, and a tag in lists.
+  const algBox = r => HAllergy.box(r, U.people()), algTag = r => HAllergy.tag(r, U.people());
+  const algMark = (html, r, i, rows) => rows[i] ? html.replace('class="ringr"', 'class="ringr algr"').replace('</span></button>', ` <em class="algn">${esc(rows[i].join(', '))}</em></span></button>`) : html;
+  const algRows = r => HAllergy.check(r, U.people()).rows;
   function cookMode(r, steps) {
-    const ings = r.ingredients || [], us = L.stepUses({ ingredients: ings, steps }), last = steps.length, k = r.id + '|' + steps.length;
+    const ings = r.ingredients || [], us = L.stepUses({ ingredients: ings, steps }), aRows = algRows(r), last = steps.length, k = r.id + '|' + steps.length;
     if (cooking.k !== k) cooking = { k, i: 0, got: new Set() };
     U.sheet('<div class="ckb"></div>', (s, close) => {
       s.classList.add('cook'); s.setAttribute('aria-label', 'Cooking ' + r.name);
@@ -1714,7 +1718,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       const iv = setInterval(() => { if (s.isConnected) return; clearInterval(iv); document.removeEventListener('visibilitychange', wake); try { lock && lock.release(); } catch (_) { } }, 1000);
       const draw = () => { const i = cooking.i, b = s.querySelector('.ckb');
         b.innerHTML = `<p class="ckn">${esc(r.name)}</p><div class="ckp" role="progressbar" aria-valuemin="0" aria-valuemax="${last}" aria-valuenow="${i}">${steps.map((_, j) => `<i class="${j < i ? 'on' : ''}"></i>`).join('')}</div>
-          <div class="ckm">${i === 0 ? `<h2>Get everything out</h2><div>${ings.map((g, j) => ingH(g, j)).join('')}</div>` : `<h2>Step ${i} <small>of ${last}</small></h2>${stepH(steps[i - 1], us[i - 1], r.name + ': step ' + i)}${i === last && us.left.length ? `<div class="ckl"><b>Also on your ingredient list</b><p>${us.left.map(esc).join('<br>')}</p></div>` : ''}${i < last ? `<p class="cknx"><b>Up next</b> ${esc(L.lines(steps[i])[0] || '')}</p>` : ''}`}</div>
+          <div class="ckm">${i === 0 ? `<h2>Get everything out</h2>${algBox(r)}<div>${ings.map((g, j) => algMark(ingH(g, j), r, j, aRows)).join('')}</div>` : `<h2>Step ${i} <small>of ${last}</small></h2>${stepH(steps[i - 1], us[i - 1], r.name + ': step ' + i)}${i === last && us.left.length ? `<div class="ckl"><b>Also on your ingredient list</b><p>${us.left.map(esc).join('<br>')}</p></div>` : ''}${i < last ? `<p class="cknx"><b>Up next</b> ${esc(L.lines(steps[i])[0] || '')}</p>` : ''}`}</div>
           <div class="ckf">${i ? '<button class="btn ghost" data-go="-1">Back</button>' : ''}<button class="btn a" data-go="1">${i === 0 ? 'Start step 1' : i === last ? 'All done' : 'Next step'}</button></div>`;
         b.querySelectorAll('.ringr').forEach(x => { const on = cooking.got.has(x.dataset.ing); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
         s.scrollTop = 0; };
@@ -1734,11 +1738,11 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     const stepsHTML = stepsList(curSteps, r.ingredients || [], r.name) + (v ? `${(v.settings || []).length ? `<p class="lbl2">Settings on your ${esc(vt.nickname || vt.type)}</p><div class="card soft">${v.settings.map(x => `<div class="row"><div class="gr"><b>${esc(String(x.name || ''))}</b><small>${esc(String(x.what || ''))}</small></div></div>`).join('')}</div>` : ''}${strs(v.tips).length ? `<div class="card soft" style="margin-top:8px">${strs(v.tips).map(x => `<div class="row"><div class="gr">${esc(x)}</div></div>`).join('')}</div>` : ''}<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apdef" ${def === view ? 'checked' : ''}> Always open recipes on my ${esc(vt.nickname || vt.type)} when there's a version</label>` : '');
     const apChips = tools.length ? `<div class="chips" style="margin:-4px 0 10px"><button class="pill ${view ? '' : 'on'}" data-vw="">Original</button>${tools.map(t => `<button class="pill ${view === t.id ? 'on' : ''}" data-vw="${t.id}">${vers[t.id] ? '' : '\u2728 '}On my ${esc(t.nickname || t.type)}</button>`).join('')}</div>` : '';
     const fold = (t, sub, body, id) => `<details class="rfold"${id ? ` id="${id}"` : ''}><summary><b>${t}</b><small>${sub}</small></summary><div>${body}</div></details>`;
-    U.sheet(`<h2>${esc(r.name)}</h2>${r.serves || r.time ? `<p class="note">${[r.serves ? 'Serves ' + esc(r.serves) : '', r.time ? esc(r.time) : ''].filter(Boolean).join(' \u00B7 ')}</p>` : ''}
+    U.sheet(`<h2>${esc(r.name)}</h2>${r.serves || r.time ? `<p class="note">${[r.serves ? 'Serves ' + esc(r.serves) : '', r.time ? esc(r.time) : ''].filter(Boolean).join(' \u00B7 ')}</p>` : ''}${algBox(r)}
       ${curSteps.length ? `<button class="btn w a rgo" id="ckgo">${cooking.k === r.id + '|' + curSteps.length && cooking.i ? 'Keep cooking (step ' + cooking.i + ')' : 'Start cooking'}</button><p class="note" style="text-align:center;margin:6px 0 4px">One step at a time, in big print. Your screen stays on.</p>` : ''}
       <div class="h"><h2 style="font-size:22px">Ingredients</h2>${(r.ingredients || []).length ? '<button class="lk" id="swm" aria-pressed="false">Out of something?</button>' : ''}</div>
       <p class="note" id="swn" hidden style="margin:-4px 0 6px">Tap what you\u2019re out of to see a swap.</p>
-      <div class="rings">${(r.ingredients || []).map((g, i) => ingH(g, i) + '<p class="sw" hidden></p>').join('')}</div>
+      <div class="rings">${(aR => (r.ingredients || []).map((g, i) => algMark(ingH(g, i), r, i, aR) + '<p class="sw" hidden></p>').join(''))(algRows(r))}</div>
       <div class="h"><h2 style="font-size:22px">Steps</h2></div>${apChips}${stepsHTML}
       ${(r.tips || []).length ? `<div class="rtips"><b>Good to know</b>${r.tips.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
       ${r.source ? `<p class="note" style="margin-top:10px">From ${esc(r.source)}</p>` : ''}
@@ -1801,7 +1805,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     let savedId = '';
     const saveNew = () => { if (savedId) return savedId; const nr = H.put('k.recipes', { name, serves, tags: (r.tags || []).filter(t => t !== 'your way').concat('your way'), ingredients: ings.map(t => ({ t })), steps, from: r.id }); savedId = nr && nr.id || ''; return savedId; };
     const sec = (t, body) => `<div class="h"><h2 style="font-size:20px">${t}</h2></div><div class="card soft">${body}</div>`;
-    U.sheet(`<h2>${esc(name)}</h2><p class="note">${serves ? 'Serves ' + esc(serves) + ' · ' : ''}Asked for: ${esc(ask)}</p>
+    U.sheet(`<h2>${esc(name)}</h2><p class="note">${serves ? 'Serves ' + esc(serves) + ' · ' : ''}Asked for: ${esc(ask)}</p>${algBox({ name, ingredients: ings, steps })}
       ${changes.length ? sec('What changed', changes.map(c => `<div class="row"><span class="tag">changed</span><div class="gr">${esc(c)}</div></div>`).join('')) : ''}
       ${sec('Ingredients', ings.map(g => `<div class="row"><div class="gr">${esc(g)}</div></div>`).join('') || '<p class="empty">None listed</p>')}
       ${sec('Steps', stepsList(steps, ings, name))}

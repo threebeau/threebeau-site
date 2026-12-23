@@ -116,7 +116,7 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/color.js?v=1796961755"></script>
 <script>window.HCOLOR_PAGES = [{f:'color/people-campsite.png',t:'At the campsite',wide:true},{f:'color/people-smores.png',t:'S’mores night',wide:false},{f:'color/people-backyard.png',t:'Backyard campout',wide:false},{f:'color/scene-alpine.png',t:'Alpine meadow',wide:true},{f:'color/scene-coast.png',t:'Camping by the ocean',wide:true},{f:'color/scene-desert.png',t:'Desert camp',wide:true},{f:'color/scene-forest.png',t:'Forest camp',wide:true},{f:'color/scene-lake.png',t:'Lakeside camp',wide:true},{f:'color/scene-river.png',t:'River camp',wide:true},{f:'color/scene-stars.png',t:'Under the stars',wide:true},{f:'color/scene-trailer.png',t:'Camper by the lake',wide:true},{f:'color/icons-1.png',t:'Camp gear',wide:false},{f:'color/icons-2.png',t:'Forest friends',wide:false},{f:'color/icons-3.png',t:'More camp things',wide:false}];</script>
-<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script>
+<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc;
@@ -597,6 +597,9 @@ a.btn{text-decoration:none;display:inline-block}
     fridge: { b: ['r-eggs', 'r-pancakes', 'r-burritos'], l: ['r-sandwich'], d: ['r-burgers', 'r-chili', 'r-hotdogs', 'r-foil'] }
   };
   const rec = id => id && H.get('c.recipes', id);
+  // Who to check for: the crew on this trip, or everyone at home if nobody's picked yet.
+  const algWho = t => { const c = crew(t || curTrip()); return c.length ? c : U.people(); };
+  const algBox = (r, t) => HAllergy.box(r, algWho(t)), algTag = (r, t) => HAllergy.tag(r, algWho(t));
   const tripMeals = t => H.list('c.meals').filter(x => x.trip === t.id);
   function meals(m) {
     const t = curTrip(); if (!t) return noTrip(m, 'Camp meals for your crew');
@@ -633,7 +636,7 @@ a.btn{text-decoration:none;display:inline-block}
       h += `<div class="card soft"><b class="f">${fd(di, { weekday: 'long' })} <small style="opacity:.55;font-weight:500">${fd(di, { month: 'short', day: 'numeric' })} · ${i === 0 ? 'arrival day' : i === days - 1 ? 'pack-up day' : 'day ' + (i + 1)}</small></b>`;
       SLOTS.forEach(([s, nm]) => {
         const xs = ms.filter(x => x.date === di && x.slot === s); if (!xs.length) empty++;
-        h += `<div class="row"><span class="slot">${nm}</span><div class="gr">${xs.length ? xs.map(x => { const r = rec(x.recipe); const nn = +x.n || n; return `<div class="mrow" data-meal="${x.id}"><b>${esc(r ? r.name : x.text)}</b> ${r && factor(r, nn) !== 1 ? `<span class="x2">&times;${+factor(r, nn).toFixed(2)} for ${nn}</span>` : ''}</div>`; }).join('') : '<span style="opacity:.35">Nothing planned</span>'}</div><button class="ib" data-plan="${di}|${s}" aria-label="Add a meal">+</button></div>`;
+        h += `<div class="row"><span class="slot">${nm}</span><div class="gr">${xs.length ? xs.map(x => { const r = rec(x.recipe); const nn = +x.n || n; return `<div class="mrow" data-meal="${x.id}"><b>${esc(r ? r.name : x.text)}</b> ${r && factor(r, nn) !== 1 ? `<span class="x2">&times;${+factor(r, nn).toFixed(2)} for ${nn}</span>` : ''} ${algTag(r || { name: x.text, ing: x.ing }, t)}</div>`; }).join('') : '<span style="opacity:.35">Nothing planned</span>'}</div><button class="ib" data-plan="${di}|${s}" aria-label="Add a meal">+</button></div>`;
       });
       h += `</div>`;
     }
@@ -659,7 +662,7 @@ a.btn{text-decoration:none;display:inline-block}
   function pickMeal(t, date, slot) {
     const k = kind(t.setup), rs = H.list('c.recipes').sort((a, b) => ((b.fits || []).includes(k) - (a.fits || []).includes(k)) || a.name.localeCompare(b.name));
     const fit = rs.filter(r => (r.fits || []).includes(k)), other = rs.filter(r => !(r.fits || []).includes(k));
-    const row = r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${(r.ing || []).length} ingredients · serves ${esc(r.serves || 4)}</small></div><span>+</span></div>`;
+    const row = r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${(r.ing || []).length} ingredients · serves ${esc(r.serves || 4)}</small>${algTag(r, t)}</div><span>+</span></div>`;
     U.sheet(`<h2>${SLOTS.find(s => s[0] === slot)[1]}, ${fd(date, { weekday: 'long' })}</h2>
       <div class="card sm" style="margin-bottom:12px"><div class="smh"><b class="f">&#10024; Make something new</b><span class="smt">Smart feature</span></div><p class="note" style="margin:4px 0 8px">Describe it and get a camp recipe for your crew, saved to your recipes.</p><div class="add" style="margin:0"><input id="nr" placeholder="${slot === 'b' ? 'Warm, no dishes' : slot === 'l' ? 'No-cook, packs easy' : 'Dutch oven, big crew'}"><button class="btn smb" id="nrg">Make it &#10024;</button></div></div>
       <div class="add"><input id="tx" placeholder="Or type one, like leftovers"><button class="btn" id="ad">Add</button></div>
@@ -682,7 +685,7 @@ a.btn{text-decoration:none;display:inline-block}
   function mealSheet(x, t) {
     const r = rec(x.recipe), base = headcount(t);
     let nOv = +x.n || null; const draw = (s) => { const n = nOv || base; s.querySelector('#hc').textContent = n; if (r) { s.querySelector('#il').innerHTML = ingList(r, n); s.querySelector('#fx').textContent = factor(r, n) === 1 ? 'Recipe size' : '×' + +factor(r, n).toFixed(2) + ' of the recipe (serves ' + (r.serves || 4) + ')'; } };
-    U.sheet(`<h2>${esc(r ? r.name : x.text)}</h2><p class="note">${SLOTS.find(s => s[0] === x.slot)[1]}, ${fd(x.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
+    U.sheet(`<h2>${esc(r ? r.name : x.text)}</h2><p class="note">${SLOTS.find(s => s[0] === x.slot)[1]}, ${fd(x.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p>${algBox(r || { name: x.text, ing: x.ing }, t)}
       <div class="card soft" style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="gr" style="flex:1"><b class="f">Feeding</b><small id="fx" style="display:block;opacity:.6"></small></div><div class="qty"><button data-n="-1" aria-label="Fewer">&minus;</button><b id="hc"></b><button data-n="1" aria-label="More">+</button></div></div>
       ${r ? `<div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl" id="il"></div><div class="h"><h2 style="font-size:19px">At camp</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:20px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="note">No steps.</p>'}</div>` : ''}
       ${!r && (x.ing || []).length ? `<div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl">${x.ing.map(g => `<div class="row"><div class="gr">${esc(g)}</div>${!x.nc && isCold(g) ? '<span class="tag">cooler</span>' : ''}</div>`).join('')}</div>${x.prep ? `<div class="bt">At home: ${esc(x.prep)}</div>` : ''}` : ''}
@@ -756,12 +759,12 @@ a.btn{text-decoration:none;display:inline-block}
     const rs = H.list('c.recipes').sort((a, b) => a.name.localeCompare(b.name));
     const tag = r => (r.fits || []).map(f => ({ cooler: 'Campfire', pack: 'Backpacking', fridge: 'Camper' }[f])).filter(Boolean).join(' · ');
     return `<div class="h" style="margin-top:4px"><h2 style="font-size:20px">Camp recipes</h2><button class="btn a sm" id="nr">+ Recipe</button></div>
-      <div class="card soft">${rs.length ? rs.map(r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc(tag(r))} · serves ${esc(r.serves || 4)}</small></div>${(r.fits || []).includes(k) ? '<span class="tag">fits this trip</span>' : ''}<span>&#8250;</span></div>`).join('') : '<p class="empty">No camp recipes yet. Add your family\'s favorites.</p>'}</div>
+      <div class="card soft">${rs.length ? rs.map(r => `<div class="row mrow" data-r="${r.id}"><div class="gr"><b class="f">${esc(r.name)}</b><small>${esc(tag(r))} · serves ${esc(r.serves || 4)}</small>${algTag(r, t)}</div>${(r.fits || []).includes(k) ? '<span class="tag">fits this trip</span>' : ''}<span>&#8250;</span></div>`).join('') : '<p class="empty">No camp recipes yet. Add your family\'s favorites.</p>'}</div>
       <div class="card sm" style="margin-top:12px"><b class="f">&#10024; Make it camp-friendly</b><p class="note">A smart feature: turns a home recipe into a one-pot, cooler-friendly or backpacking version. Comes with your smart features trial.</p></div>`;
   }
   function recipeSheet(r, n) {
     if (!r) return;
-    U.sheet(`<h2>${esc(r.name)}</h2><p class="note">Recipe serves ${esc(r.serves || 4)}. Shown for ${plural(n, 'person')}${factor(r, n) !== 1 ? ' (×' + +factor(r, n).toFixed(2) + ')' : ''}.</p>
+    U.sheet(`<h2>${esc(r.name)}</h2><p class="note">Recipe serves ${esc(r.serves || 4)}. Shown for ${plural(n, 'person')}${factor(r, n) !== 1 ? ' (×' + +factor(r, n).toFixed(2) + ')' : ''}.</p>${algBox(r)}
       <div class="h"><h2 style="font-size:19px">Ingredients</h2></div><div class="card soft ingl">${ingList(r, n)}</div>
       <div class="h"><h2 style="font-size:19px">At camp</h2></div><div class="card soft">${(r.steps || []).map((s, i) => `<div class="row"><b class="f" style="width:20px">${i + 1}</b><div class="gr">${esc(s)}</div></div>`).join('') || '<p class="note">No steps yet.</p>'}</div>
       <button class="btn w ghost" id="ed">Edit recipe</button>`, (s, close) => { s.querySelector('#ed').onclick = () => { close(); editRecipe(r); }; });
