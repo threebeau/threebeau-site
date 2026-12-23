@@ -37,6 +37,7 @@ Both apps are shared by every family. Never write a kid's name, an instrument, a
 
 - **Music:** `m.players` (one per player: name, color, `days`, `inst: [{k, n, min, days}]`, teacher, lesson day/time, what to bring), `m.songs` (`st` 0 learning, 1 polishing, 2 mastered), `m.events` for recitals. Level Up goes in `m.plan` `main`: `{v: 2, weeks: ['YYYY-MM-DD' Mondays], wk: {'1': {title, concert, p: {<player id>: {<inst k>: {t, s, what, steps: [], got, tip}}}}}}`.
 - **Homeschool:** `h.kids` (name, `grade`, color), `h.setup` (`days`, `start`, `weeks`, `state`, `needDays`, `needHours`), `h.subj` for a family's own books (`from`, `to`, `per`, `unit`, `days`, `time`, `min`). Level Up goes in `h.plan`: `meta` `{weeks, days, state, kids: [{id, pid, name, c, grade}]}`, `w<n>` `{info: {theme, tw}, days: {Mon: {k: {<kid id>: [{k, t, l, d}]}}}}`, `t<n>` themes.
+- **Homeschool lesson extras:** an item can carry `how: [[title, text]]` (`- item`, `1. step`, `**bold**`, `[label](https://link)`; hidden in kid view because it holds answers). A week can carry `pages: [{id, t, who, on: [[day, item key]]}]`; each page is an image saved with `H.putPhoto` under that id. When a page changes, give it a new id, because phones keep the old one. A day missing from a week's `days` is skipped, not counted as missed. `hide: [...]` on a theme retires printable sets that no longer match it.
 - The first plans (`kids: {her, his}` / `{her, kid, two}`) still open. Don't remove that support while a family uses it.
 - Everything on the intake form has to have a place in the app.
 

@@ -78,7 +78,7 @@ html.hp-on{overflow:hidden}
 
   function cover(T) {
     const ses = T.sessions || [], wks = weeksOf(T.num), books = ((T.holds || {}).books || []);
-    return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</div><h1>${esc(T.name)}</h1><div class="hp-sub">Everything you'll explore, make and show off in this theme.</div></div>${nameBox()}</div>
+    return pg(T, `<div class="hp-top"><div><div class="hp-eb">Theme ${T.num} · weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.last ? C.last(wks.at(-1)) : C.DZ || 'Thu'))}</div><h1>${esc(T.name)}</h1><div class="hp-sub">Everything you'll explore, make and show off in this theme.</div></div>${nameBox()}</div>
       ${T.big ? `<div class="hp-big"><small>The big question</small><p>${esc(T.big)}</p></div>` : ''}
       <h2><i>★</i>Your mission, lesson by lesson</h2>
       <div class="hp-grid">${ses.map(s => `<div class="hp-ses"><i></i><small>Week ${s.w} · ${esc(s.d)}${s.lab ? ' · Lab' : ''}</small><b>${esc(s.title)}</b><span>${esc(s.make || '')}</span></div>`).join('')}</div>
@@ -125,7 +125,7 @@ html.hp-on{overflow:hidden}
   function brief(T) {
     const B = C.H.get('h.br', 't' + T.num), wks = weeksOf(T.num), ses = T.sessions || [], sup = T.sup || {};
     if (!B) return [];
-    const p1 = pg(T, `<div class="hp-top"><div><div class="hp-eb">Parent brief · Theme ${T.num} · a 20-minute read</div><h1>${esc(T.name)}</h1><div class="hp-sub">Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</div></div></div>
+    const p1 = pg(T, `<div class="hp-top"><div><div class="hp-eb">Parent brief · Theme ${T.num} · a 20-minute read</div><h1>${esc(T.name)}</h1><div class="hp-sub">Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.last ? C.last(wks.at(-1)) : C.DZ || 'Thu'))}</div></div></div>
       ${T.big ? `<div class="hp-big"><small>The big question</small><p>${esc(T.big)}</p></div>` : ''}
       <div class="hp-br" style="margin-top:10px"><h2><i>1</i>The story in a nutshell</h2>${(B.story || []).map(x => `<p>${esc(x)}</p>`).join('')}
       <h2><i>2</i>Five things worth knowing</h2><ul>${(B.know || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -172,8 +172,13 @@ html.hp-on{overflow:hidden}
       brief: { ic: window.HSIco('cup'), t: 'Parent brief', d: 'Background, talking points and the shopping list', pages: () => brief(T), hide: !C.H.get('h.br', 't' + T.num) },
       keys: { ic: window.HSIco('key'), t: 'Answer keys', d: 'Daily guide answers, math, ELA and spelling keys, kindergarten lesson cards', pages: () => keysPages(T) }
     };
+    // a theme can retire sets that no longer match its plan (T.hide), and show finished week pages instead
+    const ws = weeksOf(T.num).filter(n => (C.W(n).pages || []).length);
+    if (T.hide) Object.keys(P).forEach(k => { if (T.hide.includes(k)) P[k].hide = true; });
+    P._weeks = ws;
     return P;
   }
+  const weekPages = n => (C.W(n).pages || []).map(p => imgPg(p.id, p.t));
   const count = P => { try { return P.pages().length; } catch (e) { return 0; } };
 
   // ---------- preview + print ----------
@@ -191,8 +196,9 @@ html.hp-on{overflow:hidden}
   }
   function close() { const o = document.getElementById('hsprt'); if (o) o.hidden = true; document.documentElement.classList.remove('hp-on'); }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-hpgo],[data-hpx],[data-hpo],[data-hpall]'); if (!b) return; e.stopImmediatePropagation();
+    const b = e.target.closest('[data-hpgo],[data-hpx],[data-hpo],[data-hpall],[data-hpw]'); if (!b) return; e.stopImmediatePropagation();
     if (b.dataset.hpx) return close();
+    if (b.dataset.hpw) return openPages(`Week ${b.dataset.hpw} pages`, weekPages(+b.dataset.hpw));
     if (b.dataset.hpgo) { const n = document.querySelectorAll('#hsprt [data-hpph]').length; if (n) b.textContent = 'Getting pages ready…'; (window.__hpLoadAll ? window.__hpLoadAll() : Promise.resolve()).then(() => { b.textContent = 'Print'; window.print(); }); return; }
     if (b.dataset.hpall != null) { const x = (window.__hpAll || [])[+b.dataset.hpall]; if (x) openPages(x.t, x.ids.map(id => imgPg(id, x.t))); return; }
     if (b.dataset.hpo) { const [t, w] = b.dataset.hpo.split('|'); const T = themes().find(x => String(x.num) === t); if (T) open(T, w); }
@@ -211,12 +217,13 @@ html.hp-on{overflow:hidden}
     }
     themes().forEach(T => {
       const P = packs(T), wks = weeksOf(T.num), due = T.printDate ? C.parse(T.printDate) : null;
-      h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.DZ || 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
-        <button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>
+      h += `<details class="hpl-th" style="--c:${C.col(T.num)}"${T.num === curT || T.num === curT + 1 ? ' open' : ''}><summary><i>${T.num}</i><span><b>${esc(T.name)}</b><small>Weeks ${wks[0]}–${wks.at(-1)} · ${dshort(C.dateOf(wks[0], C.D0 || 'Mon'))} to ${dshort(C.dateOf(wks.at(-1), C.last ? C.last(wks.at(-1)) : C.DZ || 'Thu'))}</small>${due && T.num >= curT ? `<span class="hpl-due">Print by ${dshort(due)}</span>` : ''}</span></summary><div class="hpl-b">
+        ${P._weeks.map(n => `<button class="hpl-all" data-hpw="${n}"><span>${window.HSIco('page')} Week ${n} pages<br><small>Everything for the week, in order</small></span><small>${C.W(n).pages.length} pages ›</small></button>`).join('')}${P.binder.hide ? (P._weeks.length < wks.length ? `<p class="hpl-tip" style="margin:8px 4px">New pages for ${P._weeks.length ? 'the other weeks' : 'this theme'} are on the way.</p>` : '') : ''}
+        ${P.binder.hide ? '' : `<button class="hpl-all" data-hpo="${T.num}|binder"><span>${P.binder.ic} ${P.binder.t}<br><small>${P.binder.d}</small></span><small>${count(P.binder)} pages ›</small></button>`}
         ${['guides', 'labs', 'addons', 'concept', 'math', 'ela', 'spell', 'kweek', 'kcards', 'final', 'brief', 'keys', 'nmath', 'nspell'].filter(k => !P[k].hide).map(k => `<button class="hpl-row" data-hpo="${T.num}|${k}"><i>${P[k].ic}</i><span><b>${esc(P[k].t)}</b><small>${esc(P[k].d)}</small></span><em>${count(P[k])} pg ›</em></button>`).join('')}
       </div></details>`;
     });
     return h;
   }
-  window.HSPrint = { view, open: (ctx, t, w) => { C = ctx; const T = themes().find(x => x.num === t); if (T) open(T, w); } };
+  window.HSPrint = { view, week: (ctx, n) => { C = ctx; openPages(`Week ${n} pages`, weekPages(n)); }, open: (ctx, t, w) => { C = ctx; const T = themes().find(x => x.num === t); if (T) open(T, w); } };
 })();

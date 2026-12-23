@@ -54,11 +54,15 @@
   // the school day for a date: same week (Mon..Thu), else the next school day
   function find(date) {
     const t = iso(date);
-    for (let n = 1; n <= meta.weeks.length; n++) for (const d of DAYS) if (iso(dateOf(n, d)) === t) return { n, d, exact: true };
-    for (let n = 1; n <= meta.weeks.length; n++) for (const d of DAYS) if (dateOf(n, d) > date) return { n, d, exact: false };
-    return { n: meta.weeks.length, d: DZ, exact: false, over: true };
+    for (let n = 1; n <= meta.weeks.length; n++) for (const d of dIn(n)) if (iso(dateOf(n, d)) === t) return { n, d, exact: true };
+    for (let n = 1; n <= meta.weeks.length; n++) for (const d of dIn(n)) if (dateOf(n, d) > date) return { n, d, exact: false };
+    return { n: meta.weeks.length, d: last(meta.weeks.length), exact: false, over: true };
   }
   const W = n => P('w' + n) || { days: {}, info: {} };
+  // A written plan can leave a day out of a week (a holiday, a trip, a four-day stretch). That day is skipped, not counted as missed.
+  let hasM = {};
+  const has = (n, d) => { const k = n + d; if (k in hasM) return hasM[k]; const D = W(n).days || {}; return hasM[k] = !Object.keys(D).length || d in D || H.list('h.subj').some(x => !x.stop && (x.days && x.days.length ? x.days : DAYS).includes(d)); };
+  const dIn = n => { const a = DAYS.filter(d => has(n, d)); return a.length ? a : DAYS; }, first = n => dIn(n)[0], last = n => dIn(n).at(-1);
   const TH = t => P('t' + t) || {};
   const col = t => PAL[(t - 1) % PAL.length];
   const light = c => { const v = parseInt(c.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) > 160; };
@@ -118,8 +122,8 @@
   const hd = document.querySelector('.hd b'); if (hd) hd.textContent = info.name || 'Our school';
 
   function dayNav() {
-    const i = (fs.n - 1) * ND + DAYS.indexOf(fs.d), mx = meta.weeks.length * ND - 1;
-    return `<div class="fnav"><button data-fd="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Previous school day">‹</button><button data-fd="0">Today</button><button data-fd="1" ${i >= mx ? 'disabled' : ''} aria-label="Next school day">›</button></div>`;
+    const at = k => { const q = step(fs.n, fs.d, k); return q.n === fs.n && q.d === fs.d; };
+    return `<div class="fnav"><button data-fd="-1" ${at(-1) ? 'disabled' : ''} aria-label="Previous school day">‹</button><button data-fd="0">Today</button><button data-fd="1" ${at(1) ? 'disabled' : ''} aria-label="Next school day">›</button></div>`;
   }
   function hero(n, d) {
     const w = W(n), t = (w.info || {}).theme; if (!t) return ''; const T = TH(t), day = (w.days || {})[d] || {}, tb = day.tb || {}, s = tb.s;
@@ -128,13 +132,41 @@
     const j = ((w.info || {}).joke || {})[d]; if (j) h += `<details><summary>Joke of the day</summary><p>${E(j[0])}</p><p><b>${E(j[1])}</b></p></details>`;
     return h + '</div>';
   }
+  // ---------- how-tos and printable pages on a lesson ----------
+  // how: [[title, text]] with simple marks: "- item", "1. step", **bold**, [label](https://link). Kid view leaves them out: they hold answers.
+  const inl = t => E(t).replace(/\*\*(.+?)\*\*/g, '<b class="hb">$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  function lines(t) { let h = '', o = ''; const end = x => { if (o && o !== x) { h += `</${o}>`; o = ''; } }; String(t || '').split('\n').forEach(l => { const m = /^(-|\d+\.) (.*)$/.exec(l); if (m) { const k = m[1] === '-' ? 'ul' : 'ol'; end(k); if (!o) { h += `<${k}>`; o = k; } h += `<li>${inl(m[2])}</li>`; } else if (l.trim()) { end(''); h += `<p>${inl(l)}</p>`; } }); end(''); return h; }
+  const howOpen = new Set();
+  const howRow = (n, d, who, r) => klock() ? '' : (r.how || []).map(([t, x], i) => { const id = [n, d, who, r.k, i].join('|'); return `<details class="how" data-how="${E(id)}"${howOpen.has(id) ? ' open' : ''}><summary>${E(t)}</summary><div>${lines(x)}</div></details>`; }).join('');
+  // pages: [{id, t, who, on: [[day, item]]}] on a week. The page itself is saved like a photo, under its id. A changed page gets a new id.
+  const PH = {};
+  const pgImg = p => `<img ${PH[p.id] ? `src="${PH[p.id]}"` : `data-ph="${E(p.id)}"`} alt="">`;
+  const pgBtn = (n, p) => `<button class="pgt" data-pgo="${n}|${E(p.id)}" aria-label="Open page: ${E(p.t)}">${pgImg(p)}<span>${E(p.t)}</span></button>`;
+  const pgRow = (n, d, who, r) => { const L = (W(n).pages || []).filter(p => p.who === who && (p.on || []).some(o => o[0] === d && o[1] === r.k)); return L.length ? `<div class="pgs">${L.map(p => pgBtn(n, p)).join('')}</div>` : ''; };
+  let pgAll = false;
+  function pgWeek(n) { const A = W(n).pages || []; if (!A.length) return ''; const mine = A.filter(p => pgAll || p.who === fs.kid); return `<div class="card"><h3>Week ${n} pages</h3><p class="note">Tap a page to see it big.</p><div class="pgs grid">${mine.map(p => pgBtn(n, p)).join('')}</div><div class="pfbtns"><button class="go" data-pgp="${n}">See + print all ${A.length}</button>${KID.length > 1 ? `<button data-pga="1">${pgAll ? 'Just ' + E((KID.find(k => k.id === fs.kid) || {}).n) : 'Show everyone’s'}</button>` : ''}</div></div>`; }
+  function pgView(n, id) {
+    const A = W(n).pages || []; let i = Math.max(0, A.findIndex(p => p.id === id)), x0 = null;
+    const o = document.createElement('div'); o.className = 'pfov pgv'; o.setAttribute('role', 'dialog');
+    const show = () => { const p = A[i], K = KID.find(k => k.id === p.who); o.classList.remove('big'); o.innerHTML = `<div class="pfovt"><b>${E(p.t)}</b><span>${K ? E(K.n) + ' · ' : ''}${i + 1} of ${A.length}</span><button data-x="1" aria-label="Close">✕</button></div><div class="pgi"><p class="pgw">Getting this page…</p></div><div class="pgn"><button data-s="-1" ${i ? '' : 'disabled'}>‹ Back</button><button data-z="1">Zoom</button><button data-s="1" ${i < A.length - 1 ? '' : 'disabled'}>Next ›</button></div>`; const at = i; H.getPhoto(p.id).then(u => { if (at !== i) return; const b = o.querySelector('.pgi'); if (u) { PH[p.id] = u; b.innerHTML = `<img src="${u}" alt="${E(p.t)}">`; } else b.innerHTML = '<p class="pgw">This page needs signal the first time you open it. Try again in a bit.</p>'; }); };
+    o.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (e.target.tagName === 'IMG') o.classList.toggle('big'); return; } if (b.dataset.x) o.remove(); else if (b.dataset.z) o.classList.toggle('big'); else { i = Math.max(0, Math.min(A.length - 1, i + +b.dataset.s)); show(); } });
+    o.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    o.addEventListener('touchend', e => { if (!x0 || o.classList.contains('big')) return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { const j = i + (dx < 0 ? 1 : -1); if (A[j]) { i = j; show(); } } }, { passive: true });
+    document.body.appendChild(o); show();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-pgo],[data-pga],[data-pgp]');
+    if (t) { e.stopImmediatePropagation(); if (t.dataset.pgo) { const [n, id] = t.dataset.pgo.split('|'); pgView(+n, id); } else if (t.dataset.pga) { pgAll = !pgAll; draw(); } else window.HSPrint.week(pctx(), +t.dataset.pgp); return; }
+    if (e.target.closest('details.how')) e.stopImmediatePropagation(); // opening a how-to never checks off the lesson
+  }, true);
+  document.addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.how; if (id) e.target.open ? howOpen.add(id) : howOpen.delete(id); }, true);
   function kidRows(n, d, who) {
     const K = KID.find(k => k.id === who), rows = itemsFor(n, d, who), cu = isOff(n, d) ? [] : catchUp(n, d, who), ck = rows.filter(x => !x.nock), dn = ck.filter(x => isDone(n, d, x.k, who)).length;
     let h = `<div class="card kplan" style="--k:${K.c}"><div class="who"><h3>${E(K.n)}’s day</h3><small>${dn} of ${ck.length} done</small></div><div class="bar"><i style="width:${ck.length ? Math.round(dn / ck.length * 100) : 0}%"></i></div>`;
     if (isOff(n, d)) { const o = H.get('h.off', iso(dateOf(n, d))); return `<div class="card hoff"><h3>${E(o.why || 'Day off')}</h3><p>No school today. Lessons pick up right where they left off next time.</p><button class="hsb alt" data-x="off">Have school after all</button></div>`; }
     if (!rows.length) h += subs(who).length || !made ? '<p class="note">Nothing planned for this day.</p>' : `<p>Add ${E(K.n)}’s subjects and books once, and every day fills itself in.</p><button class="hsb" data-x="subj">+ Add a subject</button>`;
     if (cu.length) h += `<div class="cu"><b>Catch up, if you want to</b>${cu.map(({ x, n: a, d: b }) => { const on = isDone(a, b, x.k, who); return `<button class="${on ? 'on' : ''}" data-cu="${a}|${b}|${E(x.k)}">${on ? '✓ ' : ''}${E(x.l)}</button>`; }).join('')}</div>`;
-    rows.forEach(r => { const on = !r.nock && isDone(n, d, r.k, who); h += `<div class="row${r.nock ? ' nock' : ''}" ${r.nock ? '' : `data-fck="${E(r.k)}"`}><span class="ri" style="--k:${K.c}">${I(r.ic || r.k)}</span><div class="tx">${r.t ? `<span class="tm">${E(r.t)}</span>` : ''}<b>${E(r.l)}</b>${r.d ? `<p>${E(r.d)}</p>` : ''}${r.go ? `<button class="mgo2" data-href="../music/${location.search}">Open heaps Music</button>` : ''}</div>${r.nock ? '' : `<span class="ck${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span>`}</div>`; });
+    rows.forEach(r => { const on = !r.nock && isDone(n, d, r.k, who); h += `<div class="row${r.nock ? ' nock' : ''}" ${r.nock ? '' : `data-fck="${E(r.k)}"`}><span class="ri" style="--k:${K.c}">${I(r.ic || r.k)}</span><div class="tx">${r.t ? `<span class="tm">${E(r.t)}</span>` : ''}<b>${E(r.l)}</b>${r.d ? `<p>${E(r.d)}</p>` : ''}${pgRow(n, d, who, r)}${howRow(n, d, who, r)}${r.go ? `<button class="mgo2" data-href="../music/${location.search}">Open heaps Music</button>` : ''}</div>${r.nock ? '' : `<span class="ck${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span>`}</div>`; });
     return h + '</div>';
   }
   function vToday() {
@@ -146,20 +178,21 @@
     return h + todayMore(n, d);
   }
   function vWeek() {
-    const n = fs.n, who = fs.kid, K = KID.find(k => k.id === who);
-    const ks = []; const lab = {}; DAYS.forEach(d => (wEdit ? baseFor : itemsFor)(n, d, who).concat(itemsFor(n, d, who)).forEach(x => { if (x.nock) return; if (!ks.includes(x.k)) { ks.push(x.k); lab[x.k] = x.l.split(' · ')[0]; } }));
+    const n = fs.n, who = fs.kid, K = KID.find(k => k.id === who), DW = dIn(n);
+    const ks = []; const lab = {}; DW.forEach(d => (wEdit ? baseFor : itemsFor)(n, d, who).concat(itemsFor(n, d, who)).forEach(x => { if (x.nock) return; if (!ks.includes(x.k)) { ks.push(x.k); lab[x.k] = x.l.split(' · ')[0]; } }));
     const moved = Object.keys(OV(n, who)).length;
-    let h = `<div class="day"><div><h2>Week ${n}</h2><small>${fmt(dateOf(n, D0), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, DZ), { month: 'short', day: 'numeric' })}${made ? '' : ' · ' + E(TH((W(n).info || {}).theme).name || '')}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''}>‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''}>›</button></div></div>`;
+    let h = `<div class="day"><div><h2>Week ${n}</h2><small>${fmt(dateOf(n, DW[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, DW.at(-1)), { month: 'short', day: 'numeric' })}${made ? '' : ' · ' + E(TH((W(n).info || {}).theme).name || '')}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''}>‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''}>›</button></div></div>`;
     h += `<div class="kids kn">${KID.map(k => `<button data-kid="${k.id}" class="${k.id === who ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span>${E(k.n)}</button>`).join('')}</div>`;
     h += `<div class="wed${wEdit ? ' on' : ''}"><button data-wedit="1">${wEdit ? 'Done editing' : 'Edit days'}</button>${moved && !wEdit ? `<small>${E(K.n)}’s week has changes</small>` : ''}${wEdit && moved ? `<button class="wrs" data-wreset="1">Undo all changes</button>` : ''}</div>`;
+    h += pgWeek(n);
     if (wEdit) h += `<p class="note" style="margin:0 2px 10px">Tap a day to add or remove that activity for ${E(K.n)}. To move something, tap its old day to take it off, then the new day to add it.</p>`;
-    h += `<div class="card"><table class="fwk${wEdit ? ' ed' : ''}"><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr>${ks.map(k => `<tr><td><b>${E(lab[k])}</b></td>${DAYS.map(d => { const it = itemsFor(n, d, who).find(x => x.k === k); if (wEdit) return `<td><span class="wc${it ? ' in' : ''}" data-wcell="${d}|${E(k)}" style="--k:${K.c}">${it ? '✓' : '+'}</span></td>`; if (!it) return '<td></td>'; const on = isDone(n, d, k, who); return `<td><span class="ck${on ? ' on' : ''}" data-fwk="${d}|${E(k)}" style="--k:${K.c}"></span></td>`; }).join('')}</tr>`).join('')}</table></div>`;
+    h += `<div class="card"><table class="fwk${wEdit ? ' ed' : ''}"><tr><th></th>${DW.map(d => `<th>${d}</th>`).join('')}</tr>${ks.map(k => `<tr><td><b>${E(lab[k])}</b></td>${DW.map(d => { const it = itemsFor(n, d, who).find(x => x.k === k); if (wEdit) return `<td><span class="wc${it ? ' in' : ''}" data-wcell="${d}|${E(k)}" style="--k:${K.c}">${it ? '✓' : '+'}</span></td>`; if (!it) return '<td></td>'; const on = isDone(n, d, k, who); return `<td><span class="ck${on ? ' on' : ''}" data-fwk="${d}|${E(k)}" style="--k:${K.c}"></span></td>`; }).join('')}</tr>`).join('')}</table></div>`;
     return h;
   }
   function vYear() {
-    let done = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) DAYS.forEach(d => { tot++; if (ratio(n, d) >= 1) done++; });
-    let h = `<div class="day"><div><h2>Our school year</h2><small>${meta.weeks.length} weeks · ${fmt(parse(meta.weeks[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, DZ), { month: 'short', day: 'numeric', year: 'numeric' })}</small></div></div>`;
-    h += reqCard(done) + `<div class="card"><div class="rib">${meta.weeks.map((_, i) => { const n = i + 1, t = (W(n).info || {}).theme; return `<div class="rw" title="Week ${n}">${DAYS.map(d => { const r = ratio(n, d); return `<button class="rc${isOff(n, d) ? ' off' : ''}${r >= 1 ? ' full' : r > 0 ? ' part' : ''}${n === cur.n && d === cur.d ? ' now' : ''}" style="--c:${col(t || 4)}" data-go="${n}|${d}" aria-label="Week ${n} ${d}"></button>`; }).join('')}</div>`; }).join('')}</div><small class="note">Each column is a week, each square a school day. Tap one to open it.</small></div>`;
+    let done = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) dIn(n).forEach(d => { tot++; if (ratio(n, d) >= 1) done++; });
+    let h = `<div class="day"><div><h2>Our school year</h2><small>${meta.weeks.length} weeks · ${fmt(parse(meta.weeks[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, last(meta.weeks.length)), { month: 'short', day: 'numeric', year: 'numeric' })}</small></div></div>`;
+    h += reqCard(done) + `<div class="card"><div class="rib">${meta.weeks.map((_, i) => { const n = i + 1, t = (W(n).info || {}).theme; return `<div class="rw" title="Week ${n}">${DAYS.map(d => { if (!dIn(n).includes(d)) return '<i class="rc" style="visibility:hidden"></i>'; const r = ratio(n, d); return `<button class="rc${isOff(n, d) ? ' off' : ''}${r >= 1 ? ' full' : r > 0 ? ' part' : ''}${n === cur.n && d === cur.d ? ' now' : ''}" style="--c:${col(t || 4)}" data-go="${n}|${d}" aria-label="Week ${n} ${d}"></button>`; }).join('')}</div>`; }).join('')}</div><small class="note">Each column is a week, each square a school day. Tap one to open it.</small></div>`;
     const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num);
     if (ths.length) h += `<div class="sec">Themes</div>` + ths.map(T => { const wks = meta.weeks.map((_, i) => i + 1).filter(n => (W(n).info || {}).theme === T.num); return `<div class="card fth" style="--c:${col(T.num)}"><small>Theme ${T.num}${wks.length ? ' · weeks ' + wks[0] + (wks.length > 1 ? '–' + wks[wks.length - 1] : '') : ''}${wks.includes(cur.n) ? ' · now' : ''}</small><h3>${E(T.name)}</h3>${T.big ? `<p class="fbig">${E(T.big)}</p>` : ''}${T.final ? `<p><b>Final project:</b> ${E(T.final)}</p>` : ''}${T.trip && T.trip[0] ? `<p><b>Field trip:</b> ${E(T.trip.filter(Boolean).join(' · '))}</p>` : ''}</div>`; }).join('');
     return h;
@@ -240,14 +273,14 @@
   function vTrips() {
     const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num), port = H.list('h.port'), ct = (W(cur.n).info || {}).theme;
     let h = `<div class="day"><div><h2>Field trips</h2><small>One for each theme</small></div><div class="fnav"><button data-ftab="more">‹ Back</button></div></div>`;
-    h += ths.filter(T => T.trip && T.trip[0]).map(T => { const done = port.some(p => p.ref === 'trip:' + T.num); const wks = meta.weeks.map((_, i) => i + 1).filter(n => (W(n).info || {}).theme === T.num); return `<div class="card fth" style="--c:${col(T.num)}"><small>Theme ${T.num}: ${E(T.name)}${wks.length ? ' · ' + fmt(dateOf(wks[0], D0), { month: 'short', day: 'numeric' }) + ' to ' + fmt(dateOf(wks[wks.length - 1], DZ), { month: 'short', day: 'numeric' }) : ''}${T.num === ct ? ' · now' : ''}</small><h3>${done ? '✓ ' : ''}${E(T.trip[0])}</h3><p class="gsup">${T.trip.slice(1).filter(Boolean).map(E).join(' · ')}</p>${done ? '<p class="note">Photos are in the portfolio.</p>' : `<button class="mini gtcap" data-pfcap="trip:${T.num}">+ Add trip photos to portfolio</button>`}</div>`; }).join('');
+    h += ths.filter(T => T.trip && T.trip[0]).map(T => { const done = port.some(p => p.ref === 'trip:' + T.num); const wks = meta.weeks.map((_, i) => i + 1).filter(n => (W(n).info || {}).theme === T.num); return `<div class="card fth" style="--c:${col(T.num)}"><small>Theme ${T.num}: ${E(T.name)}${wks.length ? ' · ' + fmt(dateOf(wks[0], D0), { month: 'short', day: 'numeric' }) + ' to ' + fmt(dateOf(wks[wks.length - 1], last(wks[wks.length - 1])), { month: 'short', day: 'numeric' }) : ''}${T.num === ct ? ' · now' : ''}</small><h3>${done ? '✓ ' : ''}${E(T.trip[0])}</h3><p class="gsup">${T.trip.slice(1).filter(Boolean).map(E).join(' · ')}</p>${done ? '<p class="note">Photos are in the portfolio.</p>' : `<button class="mini gtcap" data-pfcap="trip:${T.num}">+ Add trip photos to portfolio</button>`}</div>`; }).join('');
     if (owns('trips', 't.trips')) h += `<div class="hub"><button data-href="../trips/${location.search}">${icon('out')}<b>Bigger trips</b><small>Plan travel in heaps Trips</small></button></div>`;
     return h;
   }
   function vMore() {
     const port = H.list('h.port'), pk = KID.find(k => k.id === fs.kid) || KID[0], nph = port.reduce((a, p) => a + (p.photos || []).length, 0);
     const cover = (port.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).find(p => (p.photos || []).length) || {}).photos;
-    let dn = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) DAYS.forEach(d => { tot++; if (ratio(n, d) >= 1) dn++; });
+    let dn = 0, tot = 0; for (let n = 1; n <= meta.weeks.length; n++) dIn(n).forEach(d => { tot++; if (ratio(n, d) >= 1) dn++; });
     const w = W(cur.n), T = TH((w.info || {}).theme), ses = (T.sessions || []).filter(x => x.w === (w.info || {}).tw);
     const nextBreak = (meta.breaks || []).map(parse).filter(b => b >= now).sort((a, b) => a - b)[0];
     // Oregon counts the first school year as the one where the child is 7 on Sept 1 (OAR 581-021-0026).
@@ -285,15 +318,15 @@
       ${KID.map(k => ({ k, g: gradeOf(k) })).filter(x => x.g != null && STD[x.g]).map(({ k, g }) => `<h4>${E(k.n)} · ${g === 0 ? 'kindergarten' : 'grade ' + g}</h4>${Object.entries(STD[g]).map(([sub, items]) => `<div class="gstd"><b>${E(sub)}</b><ul>${items.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>`).join('')}`).join('')}
       ${ST === 'OR' ? `<p class="glinks"><a href="https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx" target="_blank" rel="noopener">All Oregon standards</a></p>` : ''}
       <p class="note">Summaries in plain words. ${ST ? E(STN) + ' may not require homeschoolers to follow them, but state tests are built on them.' : 'Most states don\u2019t require homeschoolers to follow them, but state tests are built on them.'}</p></div></details>
-    <details class="gd"><summary>${icon('cal')}<span><b>School calendar</b><small>${meta.weeks.length} weeks · ${fmt(parse(meta.weeks[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, DZ), { month: 'short', day: 'numeric' })}</small></span></summary><div class="gdb">${meta.weeks.map((wk, i) => `<div class="li${i + 1 === cur.n ? ' gnow' : ''}"><div class="tx"><b>Week ${i + 1}</b> · ${fmt(parse(wk), { month: 'short', day: 'numeric' })} · ${E(TH((W(i + 1).info || {}).theme).name || '')}</div></div>`).join('')}${(meta.breaks || []).length ? `<p class="note">Break weeks: ${meta.breaks.map(b => fmt(parse(b), { month: 'short', day: 'numeric' })).join(', ')}</p>` : ''}</div></details>`;
+    <details class="gd"><summary>${icon('cal')}<span><b>School calendar</b><small>${meta.weeks.length} weeks · ${fmt(parse(meta.weeks[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, last(meta.weeks.length)), { month: 'short', day: 'numeric' })}</small></span></summary><div class="gdb">${meta.weeks.map((wk, i) => `<div class="li${i + 1 === cur.n ? ' gnow' : ''}"><div class="tx"><b>Week ${i + 1}</b> · ${fmt(parse(wk), { month: 'short', day: 'numeric' })} · ${E(TH((W(i + 1).info || {}).theme).name || '')}</div></div>`).join('')}${(meta.breaks || []).length ? `<p class="note">Break weeks: ${meta.breaks.map(b => fmt(parse(b), { month: 'short', day: 'numeric' })).join(', ')}</p>` : ''}</div></details>`;
     return h;
   }
   function yearRecord() {
-    let dn = 0, off = 0, past = 0; for (let n = 1; n <= meta.weeks.length; n++) DAYS.forEach(d => { if (dateOf(n, d) > now) return; past++; if (isOff(n, d)) off++; else if (ratio(n, d) > 0) dn++; });
+    let dn = 0, off = 0, past = 0; for (let n = 1; n <= meta.weeks.length; n++) dIn(n).forEach(d => { if (dateOf(n, d) > now) return; past++; if (isOff(n, d)) off++; else if (ratio(n, d) > 0) dn++; });
     const ths = H.list('h.plan').filter(r => r.id[0] === 't' && r.num).sort((a, b) => a.num - b.num);
     const body = KID.map(K => {
       const port = H.list('h.port').filter(p => (p.who || KID[0].id) === K.id).sort((a, b) => (a.date || '').localeCompare(b.date || '')), S = H.list('h.subj').filter(x => x.who === K.id), g = gradeOf(K), life = H.list('h.life').filter(l => (l.who || []).includes(K.id)), wl = H.list('h.wlog').filter(l => (l.who || KID[0].id) === K.id);
-      return `<section><h1>${E(K.n)}’s school year</h1><p>${E(info.name || '')}${g != null ? ' · ' + (g === 0 ? 'Kindergarten' : 'Grade ' + g) : ''} · ${fmt(parse(meta.weeks[0]), { month: 'long', day: 'numeric', year: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, DZ), { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+      return `<section><h1>${E(K.n)}’s school year</h1><p>${E(info.name || '')}${g != null ? ' · ' + (g === 0 ? 'Kindergarten' : 'Grade ' + g) : ''} · ${fmt(parse(meta.weeks[0]), { month: 'long', day: 'numeric', year: 'numeric' })} to ${fmt(dateOf(meta.weeks.length, last(meta.weeks.length)), { month: 'long', day: 'numeric', year: 'numeric' })}</p>
       <h2>Attendance and hours</h2><p>${dn} school days so far${off ? ', ' + off + ' days off' : ''}. About ${Math.round(mins(K.id) / 60)} hours logged.</p>
       ${S.length ? `<h2>Courses</h2><table><tr><th>Course</th><th>Materials</th><th>Progress</th><th>Hours</th><th>Credit</th><th>Grade</th></tr>${S.map(x => { const c = sdone(x), hr = H.list('h.done').filter(r => r.v && r.id.endsWith('_' + x.who + '_s-' + x.id)).reduce((t, r) => t + (+r.m || +x.min || 0), 0) / 60; return `<tr><td><b>${E(x.name)}</b></td><td>${E(x.book || '')}</td><td>${x.unit && x.unit !== 'none' ? `${E(x.unit)} ${(+x.from || 1) + c * (+x.per || 1) - 1}${x.to ? ' of ' + x.to : ''}` : c + ' sessions'}</td><td>${hr.toFixed(1)}</td><td>${E(x.credit || '')}</td><td>${E(x.mark || '')}</td></tr>`; }).join('')}</table>` : ''}
       ${music(K.id) ? `<h2>Music</h2><p>${(music(K.id) / 60).toFixed(1)} hours of practice in heaps Music.${H.list('m.players').filter(p => p.pid === K.pid).map(p => ' ' + E(p.inst.map(i => i.n).join(', ')) + '.').join('')}</p>` : ''}
@@ -337,7 +370,7 @@
     });
     return h;
   }
-  async function loadThumbs() { for (const im of document.querySelectorAll('img[data-ph]:not([src])')) { const id = im.dataset.ph; H.getPhoto(id).then(u => { if (u) im.src = u; else im.closest('button') && im.closest('button').classList.add('miss'); }); } }
+  async function loadThumbs() { for (const im of document.querySelectorAll('img[data-ph]:not([src])')) { const id = im.dataset.ph; H.getPhoto(id).then(u => { if (u) { im.src = u; if (im.closest('.pgt')) PH[id] = u; } else im.closest('button') && im.closest('button').classList.add('miss'); }); } }
   const shrink = file => new Promise((ok, no) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); }; img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url; });
   const pfRead = () => { if (!pf) return; const g = id => document.getElementById(id); if (g('pft')) Object.assign(pf, { title: g('pft').value, theme: g('pfth') ? +g('pfth').value : 0, kind: g('pfk').value, date: g('pfd').value, note: g('pfn').value }); };
   async function pfSave() {
@@ -497,17 +530,19 @@
     const go = () => { m.innerHTML = `<div class="hero" style="--c:#2E8C7A"><div class="hsc"><img src="img/t9.webp" alt=""></div><div class="hpn"><h3>Let’s set up your school</h3><div>Add your kids and your school days. Then add each kid’s books, and every day plans itself.</div></div></div><div class="card"><h3>Who’s doing school?</h3>${K().map(k => `<div class="li"><span class="av" style="--k:${k.c}">${E(k.name[0])}</span><div class="tx"><b>${E(k.name)}</b><small>${k.grade ? (k.grade === 'K' ? 'Kindergarten' : 'Grade ' + k.grade) : ''}</small></div></div>`).join('')}<button class="hsb${K().length ? ' alt' : ''}" id="wk" style="margin-top:8px">+ Add a kid</button></div>${K().length ? '<button class="hsb" id="wy" style="width:100%">Next: school days</button>' : ''}<p class="note" style="text-align:center">Ordered a plan from us? It shows up here as soon as it’s ready.</p>`; document.getElementById('wk').onclick = () => { KID.length = K().length; kidSheet(null, go); }; const y = document.getElementById('wy'); if (y) y.onclick = () => yearSheet(1); };
     go(); H.on(w => { if (w === 'remote' && P('meta')) location.reload(); });
   }
-  const vPrints = () => window.HSPrint ? window.HSPrint.view({ D0, DZ, H, meta, W, TH, KID, col, dateOf, fmt, parse, cur }) : '<div class="card">Loading printables…</div>';
+  const pctx = () => ({ D0, DZ, first, last, H, meta, W, TH, KID, col, dateOf, fmt, parse, cur });
+  const vPrints = () => window.HSPrint ? window.HSPrint.view(pctx()) : '<div class="card">Loading printables…</div>';
   const V = { prints: vPrints, today: vToday, week: vWeek, port: vPort, trips: vTrips, keys: vKeys, briefs: vBriefs, work: vWork, year: vYear, prep: vPrep, more: vMore, subj: vSubj, kids: vKids, wonder: vWonder };
   const FT = [['today', 'sun', 'Today'], ['week', 'cal', 'Week'], ['year', 'grow', 'Year'], ['prep', 'printer', 'Prep'], ['more', 'users', 'Grown-ups']];
   function draw() {
-    if (klock()) return kidMode();
+    hasM = {};
+    if (klock()) { kidMode(); return loadThumbs(); }
     document.getElementById('main').innerHTML = (V[fs.tab] || vToday)();
-    if (['port', 'more', 'keys', 'briefs'].includes(fs.tab)) loadThumbs();
+    loadThumbs();
     document.getElementById('tabs').innerHTML = FT.map(t => `<button data-ftab="${t[0]}" class="${t[0] === (['port', 'trips', 'keys', 'briefs', 'work', 'prints', 'subj', 'kids', 'wonder'].includes(fs.tab) ? 'more' : fs.tab) ? 'on' : ''}">${icon(t[1])}${t[2]}</button>`).join('');
     fsave();
   }
-  const step = (n, d, k) => { let i = (n - 1) * ND + DAYS.indexOf(d) + k; i = Math.max(0, Math.min(meta.weeks.length * ND - 1, i)); return { n: Math.floor(i / ND) + 1, d: DAYS[i % ND] }; };
+  function step(n, d, k) { const z = meta.weeks.length * ND - 1; let i = (n - 1) * ND + DAYS.indexOf(d); for (let j = i + k; j >= 0 && j <= z; j += k) { const a = Math.floor(j / ND) + 1, b = DAYS[j % ND]; if (dIn(a).includes(b)) return { n: a, d: b }; } return { n, d }; }
   // take over clicks before the demo's handler
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-wedit],[data-wcell],[data-wreset],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
@@ -521,8 +556,8 @@
     if (ds.wreset) { const R = H.get('h.mov', 'w' + fs.n); if (R) { const o = JSON.parse(JSON.stringify(R)); delete o[fs.kid]; H.put('h.mov', o); } draw(); return; }
     if (ds.fwk) { const [d, kk] = ds.fwk.split('|'), on = isDone(fs.n, d, kk, fs.kid); setDone(fs.n, d, kk, fs.kid, !on); draw(); return; }
     if (ds.fd) { const v = +ds.fd; if (!v) { fs.n = cur.n; fs.d = cur.d; } else Object.assign(fs, step(fs.n, fs.d, v)); draw(); return; }
-    if (ds.fw) { fs.n = Math.max(1, Math.min(meta.weeks.length, fs.n + +ds.fw)); draw(); return; }
-    if (ds.ft) { const t0 = (W(fs.n).info || {}).theme + +ds.ft; const n = meta.weeks.findIndex((_, i) => (W(i + 1).info || {}).theme === t0); if (n >= 0) { fs.n = n + 1; fs.d = D0; } draw(); return; }
+    if (ds.fw) { fs.n = Math.max(1, Math.min(meta.weeks.length, fs.n + +ds.fw)); if (!dIn(fs.n).includes(fs.d)) fs.d = first(fs.n); draw(); return; }
+    if (ds.ft) { const t0 = (W(fs.n).info || {}).theme + +ds.ft; const n = meta.weeks.findIndex((_, i) => (W(i + 1).info || {}).theme === t0); if (n >= 0) { fs.n = n + 1; fs.d = first(n + 1); } draw(); return; }
     if (ds.go) { const [n, d] = ds.go.split('|'); fs.n = +n; fs.d = d; fs.tab = 'today'; draw(); scrollTo({ top: 0 }); return; }
     if (ds.href) { location.href = ds.href; return; }
     if (ds.grec) { yearRecord(); return; }
@@ -535,6 +570,9 @@
   .fwk{width:100%;border-collapse:collapse;font-size:13.5px}.fwk th{font:700 12px Fredoka,sans-serif;color:var(--mute);padding:4px}.fwk td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}.fwk td:first-child{text-align:left}.fwk .ck{width:26px;height:26px;border-radius:8px;display:inline-grid;cursor:pointer}.wed{display:flex;align-items:center;gap:10px;margin:0 2px 10px;flex-wrap:wrap}.wed button{font:700 14px Fredoka,sans-serif;border:2px solid var(--ink,#1d1b2e);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}.wed.on button[data-wedit]{background:var(--ink,#1d1b2e);color:#fff}.wed .wrs{border-color:#ccc;color:#8a8696}.wed small{color:var(--mute)}.fwk .wc{width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;cursor:pointer;border:2px dashed #c9c4d4;color:#b4aec2;font:700 15px Fredoka,sans-serif}.fwk .wc.in{border:2px solid var(--k);background:var(--k);color:#fff}
   .rib{display:flex;gap:3px;overflow-x:auto;padding:2px 0 8px}.rw{display:grid;gap:3px}.rc{width:14px;height:14px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--c) 18%,#fff)}.rc.part{background:color-mix(in srgb,var(--c) 55%,#fff)}.rc.full{background:var(--c)}.rc.now{outline:2px solid var(--ink);outline-offset:1px}
   .hub button[data-href]{cursor:pointer}
+  .how{margin-top:8px;font-size:15px}.how summary{display:inline-block;font:700 14px Fredoka,sans-serif;border:2px solid var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer;list-style:none;background:#fff}.how summary::-webkit-details-marker{display:none}.how[open] summary{background:#FFF1CF}.how div{padding:6px 0 4px;line-height:1.5}.how ul,.how ol{margin:4px 0 8px;padding-left:22px}.how li{margin:4px 0}.row .tx .how p{font-size:15px;margin:6px 0}.how .hb{display:inline;font:700 15px inherit;font-family:inherit}.how a{text-decoration:underline;color:inherit;font-weight:700}
+  .pgs{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin:8px 0 2px}.pgs .pgt{width:84px}.pgs.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-items:start}.pgs.grid .pgt{width:100%}.pgt{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}.pgt img{display:block;width:100%;aspect-ratio:8.5/11;object-fit:cover;background:#fff;border:1.5px solid #bdb6a8;border-radius:7px}.pgt span{display:block;font:600 13px/1.25 Fredoka,sans-serif;margin-top:4px}
+  .pgv{display:flex!important;flex-direction:column;background:#f3efe6!important}.pgv .pfovt{color:#222;background:#fff}.pgv .pgi{flex:1;min-height:0;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch}.pgv .pgi img{display:block;margin:0 auto;width:100%;max-width:820px;height:auto;max-height:none;background:#fff}.pgv.big .pgi img{width:230%;max-width:1900px;margin:0}.pgw{text-align:center;padding:40px 20px;color:#222}.pgn{display:flex;justify-content:space-between;gap:10px;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:#fff}.pgn button{font:700 16px Fredoka,sans-serif;min-height:44px;padding:0 16px;border:2px solid #222;border-radius:12px;background:#fff;color:#222}.pgn button:disabled{opacity:.3}
 
   .pfadd{border:2px solid var(--ink);border-radius:12px;background:#F2C94C;font:700 15px Fredoka,sans-serif;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
   .pff label{display:block;font:600 13px Fredoka,sans-serif;margin-top:10px}.pff input,.pff select,.pff textarea{display:block;width:100%;margin-top:4px;border:2px solid var(--line);border-radius:10px;padding:9px;font-size:15px;font-family:inherit;box-sizing:border-box}
