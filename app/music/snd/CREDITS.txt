@@ -2,3 +2,8 @@ piano.mp3 is made from the Salamander Grand Piano V3 by Alexander Holm (a Yamaha
 https://archive.org/details/SalamanderGrandPianoV3, licensed CC BY 3.0
 (https://creativecommons.org/licenses/by/3.0/). Changes: selected notes, trimmed, evened out, mixed to mono, joined in one file.
 22 notes, A1 to C7, a minor third apart, 4.2 seconds each.
+
+guitar.mp3 is made from the acoustic guitar samples in tonejs-instruments
+(https://github.com/Makefully-Studios/tonejs-instruments, after Nicholaus P. Brosowsky), licensed CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/). Changes: selected notes, tuned, trimmed, evened out, mixed to mono, joined in one file.
+35 notes, E2 to D5, every half step, 3.6 seconds each.
