@@ -200,7 +200,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
       const hide = t => (app.hideTab && app.hideTab(t)) || !optOn(app, t);
       document.querySelectorAll('.tabs button').forEach(b => { b.hidden = !!hide(b.dataset.t); }); document.querySelector('.tabs').style.setProperty('--n', app.tabs.filter(t => !hide(t[0])).length);
       if (hide(cur)) { cur = app.tabs.find(t => !hide(t[0]))[0]; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); }
-      $('#m').innerHTML = ''; app.render(cur, $('#m')); const tc = cur === app.tabs[0][0] ? tourCard(app.key) : ''; if (!tc) { if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); } else $('#m').insertAdjacentHTML('afterbegin', tc); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
+      $('#m').innerHTML = ''; app.render(cur, $('#m')); const tc = cur === app.tabs[0][0] ? tourCard(app.key) : ''; if (!tc) { if (!H.code && !H.demo) { $('#m').insertAdjacentHTML('afterbegin', codeBanner()); $('#ncb').onclick = codeSheet; } if (!exampleInfo(app.key)) backupNudge(app.key); exampleBar(app); } else $('#m').insertAdjacentHTML('afterbegin', tc); if (cur === app.tabs[0][0]) allergyCard(app.key); $('#m').querySelectorAll('.smtl, .sm-tl').forEach((e, i) => { if (i) e.remove(); }); if (window.HWonder && cur === app.tabs[0][0]) HWonder.card(app, $('#m')); window.HJoy && HJoy.fill($('#m'), !$('#m').classList.contains('jenter')); };
     document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
     $('#st').onclick = () => settingsSheet(app.key);
     $('#syncdot').onclick = () => toast({ synced: 'Saved and synced to everyone in your house', saving: 'Saving your changes…', offline: 'Offline. Changes are saved on this phone and sync when you are back online', local: 'Not connected to your family yet. Saved on this phone only.', wrongcode: 'This code was not recognized. Open your invite link again.', full: 'This phone is out of storage. Free up some space so changes can save.' }[H.status] || 'Saved');
@@ -208,7 +208,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
     let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
     noteOwned(app.key);
-    window.HAPP = app; app.go = go; app.rerender = render; go(cur);
+    window.HAPP = app; app.go = go; app.rerender = render; go(cur); if (['kitchen', 'budget', 'trips', 'camp'].includes(app.key)) firstSetup(app.key);
   }
 
 
@@ -511,5 +511,56 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
   }
   function hasApp(k) { try { if (!H.code) return true; return owned().includes(k); } catch (e) { return false; } }
   async function shareText(title, text) { try { if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your notes or a text'); } catch (e) { toast('Could not copy on this phone'); } }
-  window.HUI = { photoSync, addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO, needCode, codeSheet, codeBanner };
+  // ---------- FIRST SETUP (a family whose list is still empty) + ALLERGY CHECK ----------
+  const STORES_ = ['Fred Meyer', 'Safeway', 'Costco', 'Walmart', 'Target', 'Trader Joe’s'];
+  const FOOD_ = ['kitchen', 'camp'];
+  // Only when we're sure: a phone that hasn't heard from the family's vault yet must not think the family is empty.
+  const sure = () => !H.demo && (!H.code || H.status === 'synced');
+  function needSetup() { return sure() && !H.list('fam.people').length && !(H.setting('fam.info') || {}).setup; }
+  function firstSetup(key, extra) {
+    if (!needSetup() || document.querySelector('.fsx')) return false;
+    const food = FOOD_.includes(key), kit = key === 'kitchen', nm = (H.setting('fam.info') || {}).name || '';
+    const row = () => `<div class="fsr"><div class="grid2"><label class="fld"><span>First name</span><input data-n autocomplete="off"></label><label class="fld"><span>Birthday (optional)</span><input type="date" data-b max="${iso(today())}"></label></div>${food ? '<label class="fld"><span>Food allergies, if any</span><input data-a autocomplete="off" placeholder="Peanuts, dairy"></label>' : ''}</div>`;
+    const bg = sheet(`<h2>Make it yours</h2><p class="note" style="margin-bottom:14px">Takes about a minute. You can change all of it later.</p>
+      <label class="fld"><span>Your last name</span><input id="fsN" value="${esc(nm)}" autocomplete="family-name"></label>
+      <h3 class="fsh">Who’s at your house?</h3><div id="fsP">${row()}</div><button type="button" class="btn sm ghost" id="fsM">+ Add another person</button>
+      ${food ? '<label class="fld ck" style="margin-top:14px"><input type="checkbox" id="fsNo"><span>No food allergies at our house</span></label>' : ''}
+      ${kit ? `<h3 class="fsh">Where do you shop?</h3><div class="fsc">${STORES_.map(s => `<button type="button" class="pill" aria-pressed="false" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div><label class="fld"><span>Somewhere else</span><input id="fsS" autocomplete="off" placeholder="Newport Market"></label>` : ''}
+      ${(extra && extra.html) || ''}
+      <p class="fse" id="fsE" role="alert" hidden></p><button class="btn w a" id="fsOk">Save and start</button><button class="btn w ghost" id="fsSkip" style="margin-top:8px">Skip for now</button>`, (s, close) => {
+      const $s = q => s.querySelector(q), err = $s('#fsE'); let warned = false;
+      const say = t => { err.textContent = t; err.hidden = false; err.scrollIntoView({ block: 'center' }); };
+      $s('#fsM').onclick = () => { $s('#fsP').insertAdjacentHTML('beforeend', row()); $s('#fsP').lastElementChild.querySelector('[data-n]').focus(); };
+      s.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); });
+      $s('#fsSkip').onclick = () => { H.setting('fam.info', { setup: 'skipped', askAllergy: true }); close(); };
+      $s('#fsOk').onclick = () => {
+        const ps = [...s.querySelectorAll('.fsr')].map(r => ({ name: r.querySelector('[data-n]').value.trim(), bday: r.querySelector('[data-b]').value || '', note: r.querySelector('[data-a]') ? r.querySelector('[data-a]').value.trim() : '' }));
+        if (ps.some(p => !p.name && (p.bday || p.note))) return say('Add a first name so we know who that’s for.');
+        const people = ps.filter(p => p.name), none = !!($s('#fsNo') && $s('#fsNo').checked), some = people.some(p => p.note);
+        if (none && some) return say('You ticked “No food allergies” but also typed one. Which is right?');
+        if (food && !none && !some && !warned) { warned = true; return say('Any food allergies? Type them next to the person’s name, or tick the box if there are none. Not sure? Tap Save again and we’ll ask later.'); }
+        people.forEach(p => H.put('fam.people', p));
+        const info = { setup: 'done', askAllergy: !(none || some) }, name = $s('#fsN').value.trim().replace(/^the\s+/i, ''); if (name) info.name = name; if (none) info.noAllergies = true;
+        H.setting('fam.info', info);
+        if (kit) { const st = [...s.querySelectorAll('[data-s].on')].map(b => b.dataset.s).concat($s('#fsS').value.split(',').map(x => x.trim()).filter(Boolean)); if (st.length) H.setting('k.settings', { stores: [...new Set(st)] }); }
+        if (extra && extra.save) extra.save(s);
+        close(); toast(name ? 'All set. Welcome, ' + name + ' house!' : 'All set. It’s yours now.');
+      };
+    });
+    bg.classList.add('fsx');
+    return true;
+  }
+  // Allergies we were never told about: ask, never assume there are none.
+  function allergyCard(key) {
+    const m = $('#m'), f = H.setting('fam.info') || {}; if (!m || H.demo || !FOOD_.includes(key) || !f.askAllergy) return;
+    const d = document.createElement('div'); d.className = 'exbar algc';
+    d.innerHTML = '<div><b>Any food allergies at your house?</b><span>We don’t have an answer yet. Check every recipe until you’ve added them.</span></div><div class="exb"><button class="btn sm a" data-al="y">Yes, add them</button><button class="btn sm ghost" data-al="n">No allergies</button></div>';
+    m.prepend(d);
+    d.onclick = e => { const b = e.target.closest('[data-al]'); if (!b) return; if (b.dataset.al === 'n') { H.setting('fam.info', { askAllergy: false, noAllergies: true }); return toast('Got it. No food allergies.'); } familySheet(key); };
+  }
+  // Adding a food note to anyone answers the question.
+  H.on(() => { try { const f = H.setting('fam.info') || {}; if (f.askAllergy && !H.demo && H.list('fam.people').some(p => p.note)) H.setting('fam.info', { askAllergy: false }); } catch (e) { } });
+  (function () { const c = document.createElement('style'); c.textContent = '.fsh{font:600 18px/1.25 Fredoka,sans-serif;margin:20px 0 10px}.fsr+.fsr{border-top:2px solid color-mix(in srgb,var(--ink) 12%,transparent);padding-top:12px;margin-top:4px}.fsr .fld,.fsx .grid2{margin-bottom:0}.fsr .fld{margin-bottom:10px}.fsc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.fsc .pill{min-height:42px;padding:8px 14px}.fse{background:#FFE9E2;color:#8A2A12;border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.45}#fsOk{margin-top:18px}'; document.head.appendChild(c); })();
+
+  window.HUI = { firstSetup, needSetup,  photoSync, addApp: addSheet, hasApp, shareText, tour, tourCard, saveBackup, photoBackup, tapped, own, trackSeed, clearExamples, exampleInfo, startCard, startWire, optOn, esc, $, today, iso, pd, money, age, people, toast, sheet, form, familySheet, quickFam, hasKids, pets, seedPets, petPack, fixWords: fixStr, settingsSheet, shell, lockScreen, LOGO, needCode, codeSheet, codeBanner };
 })();

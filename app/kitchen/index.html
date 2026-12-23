@@ -103,7 +103,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 .htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1797923000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797933000"></script><script src="../shared/receipt.js?v=1797626000"></script>
+<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797933000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
@@ -129,15 +129,16 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     optional: [['sour', 'Sourdough', 'Starter log, feeding reminders and discard recipes']], exWhat: 'meals, recipes and pantry items',
     optHas: t => t === 'sour' && H.list('k.sourlog').length > 0 };
   const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
-  const has = await H.start({ seed: async h => { if (!h.list('k.recipes').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) U.trackSeed('kitchen', seed, await r.json()); } catch (e) { } } } });
-  if (!has) { try { const r = await fetch('seed.json'); if (r.ok && !H.list('k.recipes').length) U.trackSeed('kitchen', seed, await r.json()); } catch (e) { } }
+  const has = await H.start({ seed: async h => { if (!h.list('k.recipes').length) { try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) begin(await r.json()); } catch (e) { } } } });
+  if (!has) { try { const r = await fetch('seed.json'); if (r.ok && !H.list('k.recipes').length) begin(await r.json()); } catch (e) { } }
   if (H.status === 'wrongcode') return U.lockScreen(app);
   try { const r = await fetch('seed.json', { cache: 'no-store' }); if (r.ok) { const d = await r.json(), v = (H.setting('k.seedv') || {}).v || 1; if ((d.recipeVersion || 1) > v) { (d.recipes || []).forEach(x => { const cur = H.get('k.recipes', x.id); if (cur && !cur.edited) H.put('k.recipes', { id: x.id, name: x.name, serves: x.serves, time: x.time, tags: x.tags, ingredients: x.ingredients, steps: x.steps, tips: x.tips, jobs: x.jobs || cur.jobs }); }); H.setting('k.seedv', { v: d.recipeVersion }); } } } catch (e) { }
 
+  function begin(d) { return (d.week || []).length ? U.trackSeed('kitchen', seed, d) : seed(d); }
   function seed(d) {
     if (!H.list('fam.people').length) (d.people || []).forEach(p => H.put('fam.people', p));
     U.seedPets(d);
-    H.setting('k.settings', { stores: d.stores || ['Groceries'] });
+    if (!(H.setting('k.settings') || {}).stores) H.setting('k.settings', { stores: d.stores || ['Groceries'] });
     (d.recipes || []).forEach(r => H.put('k.recipes', r));
     (d.pantry || []).forEach(p => H.put('k.pantry', p));
     (d.tools || []).forEach(t => H.put('k.tools', { type: t.type || '', brand: t.brand || '', model: t.model || '', nickname: t.nickname || t.type || 'Appliance', controls: t.controls || [] }));

@@ -201,7 +201,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     <input type="hidden" name="baby_theme">
     <textarea hidden name="baby_helpers"></textarea>
     <textarea hidden name="notes"></textarea>
-    <input type="hidden" name="apps_arrive_by">
+    <input type="hidden" name="apps_arrive_by"><input type="hidden" name="allergies">
 
     <div id="wzBody">
       <div class="wz-head">
@@ -243,7 +243,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
   var PLUM='#3A2140';
 
   var RP=[],AP={};
-  var S={apps:[],fromUrl:false,order:'',family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],pets:[{n:'',t:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
+  var S={allerg:'',apps:[],fromUrl:false,order:'',family:'',me:'',people:[{n:'',b:'',x:''},{n:'',b:'',x:''}],guests:[{n:'',x:''}],pets:[{n:'',t:'',x:''}],appl:[{n:'',x:''}],rlinks:'',stockF:[],stockZ:[],stockP:[],stockS:[],
     stores:[],meals:'',avoid:'',sour:'',cats:{},catOrder:[],goals:[{n:'',a:''}],kids:'',biz:'',
     tNext:'',tWhen:'',tAir:'',forget:[],forgetX:'',setup:[],campFav:'',campDream:'',
     due:'',partner:'',kLU:'',kWeek:'',kWkend:'',kPrep:'',kPrepDay:[],theme:'',helpers:[{n:'',x:''}],school:[{n:'',g:'',x:''}],hState:'',hDays:[],hStart:'',hBooks:'',hLU:'',hTopics:'',hTrips:'',players:[{n:'',i:'',l:'',t:''}],mDays:[],mMin:'',mLU:'',mSongs:'',mGoal:'',email:'',notes:''};
@@ -306,7 +306,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     {id:'family',sec:'About you',h:'First up: who are we building for?',sub:'This name shows up at the top of every app. Your last name, your household&rsquo;s name or just your own all work.',
       body:function(){return fld('f_family','Name for your apps',S.family,{ph:'The Riveras, or just Jess',ac:'family-name'})+fld('f_me','Your first name',S.me,{ph:'Jess',ac:'given-name',hint:'so we know who to say hi to'})}},
     {id:'people',sec:'About you',h:'Who&rsquo;s at your house?',sub:'Start with yourself. Just you? Perfect. Live with others? Add them too. Birthdays give us ages and birthday reminders, and allergies and notes follow each person into every app.',
-      body:function(){return '<div class="qs" style="margin-top:0">'+rows('people',[{f:'n',l:'First name',ph:'Maya'},{f:'b',l:'Birthday',type:'date'},{f:'x',l:'Allergies or notes',ph:'Peanut allergy, hates mushrooms',wide:1}])+more('people','Add a person')+'</div>'},
+      body:function(){return '<div class="qs" style="margin-top:0">'+rows('people',[{f:'n',l:'First name',ph:'Maya'},{f:'b',l:'Birthday',type:'date'},{f:'x',l:'Allergies or notes',ph:'Peanut allergy, hates mushrooms',wide:1}])+more('people','Add a person')+'</div>'+(has('kitchen')||has('camp')?'<p style="margin:20px 0 6px;font-weight:800">Any food allergies at your house?</p>'+tiles('allerg',[{v:'Yes',em:ic('eat'),s:'Type them next to each name above'},{v:'No allergies',em:ic('no')}],false):'')},
       ok:function(){var good=true;S.people.forEach(function(p,i){var e=$('err_people_'+i);if(!e)return;e.hidden=true;var inp=document.querySelector('[data-rk=people][data-i="'+i+'"][data-f=b]');inp&&inp.classList.remove('err-on');
         if(p.b&&p.b>todayIso()){e.textContent='That birthday is in the future. Expecting? Add baby in heaps Baby instead, or leave this blank.';if(!has('baby'))e.textContent='That birthday is in the future. Double-check the year, or leave it blank.';e.hidden=false;inp&&inp.classList.add('err-on');good=false}
         else if(p.b&&p.b<'1900-01-01'){e.textContent='Double-check that year.';e.hidden=false;inp&&inp.classList.add('err-on');good=false}});return good}},
@@ -443,7 +443,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     try{sessionStorage.setItem(KEY+'.at',at)}catch(e){}
   }
   function filled(st){switch(st.id){
-    case 'family':return S.family||S.me;case 'people':return cnt(S.people);case 'guests':return cnt(S.guests);case 'pets':return cnt(S.pets);
+    case 'family':return S.family||S.me;case 'people':return cnt(S.people)||S.allerg;case 'guests':return cnt(S.guests);case 'pets':return cnt(S.pets);
     case 'k_stores':return S.stores.length;case 'k_meals':return S.meals;case 'k_avoid':return S.avoid;case 'k_appl':return cnt(S.appl)||S.appl.some(function(p){return p.pid&&AP[p.pid]});case 'k_recipes':return S.rlinks||RP.length;case 'k_stock':return S.stockF.length+S.stockZ.length+S.stockP.length+S.stockS.length;case 'k_sour':return S.sour;
     case 'b_cats':return S.catOrder.length;case 'b_goals':return cnt(S.goals);case 'b_kids':return S.kids;case 'b_biz':return S.biz;
     case 't_next':return S.tNext||S.tWhen||S.tAir;case 't_forget':return S.forget.length;
@@ -507,7 +507,7 @@ svg.li{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;str
     var H=has('homeschool'),M=has('music');set('kitchen_level_up',has('kitchen')?S.kLU:'');set('kitchen_prep',has('kitchen')&&/^Yes/.test(S.kLU)&&(S.kPrep||S.kPrepDay.length)?(S.kPrep||'not set')+(S.kPrepDay.length?' · Prep day: '+S.kPrepDay.join(', '):''):'');set('kitchen_cooking_level',has('kitchen')&&/^Yes/.test(S.kLU)&&(S.kWeek||S.kWkend)?'Weeknights: '+(S.kWeek||'not set')+' · Weekends: '+(S.kWkend||'not set'):'');
     set('homeschool_kids',H?lines(S.school,function(p){return p.n.trim()+(p.g.trim()?' · '+p.g.trim():'')+(p.x.trim()?' · loves '+p.x.trim():'')}):'');set('homeschool_state',H?S.hState:'');set('homeschool_days',H?S.hDays.join(', '):'');set('homeschool_start',H?S.hStart:'');set('homeschool_curriculum',H?S.hBooks:'');set('homeschool_level_up',H?S.hLU:'');set('homeschool_topics',H&&/^Yes/.test(S.hLU)?S.hTopics:'');set('homeschool_field_trips',H&&/^Yes/.test(S.hLU)?S.hTrips:'');
     set('music_players',M?lines(S.players,function(p){return p.n.trim()+(p.i.trim()?' · '+p.i.trim():'')+(p.l.trim()?' · '+p.l.trim():'')+(p.t.trim()?' · teacher: '+p.t.trim():'')}):'');set('music_days',M?S.mDays.join(', ')+(S.mMin?' · '+S.mMin:''):'');set('music_level_up',M?S.mLU:'');set('music_current_books',M&&/^Yes/.test(S.mLU)?lines(S.players.filter(function(p){return (p.b||'').trim()}),function(p){return (p.n.trim()||'Player')+(p.i.trim()?' ('+p.i.trim()+')':'')+': '+(p.b||'').trim()+((p.bp||'').trim()?' · at: '+p.bp.trim():'')}):'');set('music_songs',M&&/^Yes/.test(S.mLU)?S.mSongs:'');set('music_goal',M&&/^Yes/.test(S.mLU)?S.mGoal:'');
-    set('notes',S.notes);set('apps_arrive_by',arrive);
+    set('allergies',S.allerg);set('notes',S.notes);set('apps_arrive_by',arrive);
     return new URLSearchParams(new FormData(f)).toString()}
   var sending=false;
   function send(){if(sending)return;sending=true;var b=$('wzNext'),fb=$('failBox');b.disabled=true;b.innerHTML='Sending&hellip;';if(fb)fb.hidden=true;
