@@ -104,7 +104,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
 <script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798060000"></script>
-<script src="../shared/lib.js?v=1797933000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
+<script src="../shared/lib.js?v=1798070000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
@@ -1713,7 +1713,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   const tmBtn = (txt, label) => { const dm = HT.dur(txt); return dm && dm >= 2 ? `<button class="rtm" data-htm="${dm}" data-htl="${esc(label)}">\u23F1\uFE0F Start a ${dm >= 60 ? (dm / 60 % 1 ? (dm / 60).toFixed(1) : dm / 60) + '-hour' : dm + '-minute'} timer</button>` : ''; };
   const usesH = u => u && u.length ? `<ul class="ruse">${u.map(([a, n]) => `<li>${a ? `<b>${esc(a)}</b> ` : ''}${esc(n)}</li>`).join('')}</ul>` : '';
   const stepH = (st, u, label) => `${usesH(u)}<div class="rln">${L.lines(st).map(x => `<p>${boldNums(x)}</p>${tmBtn(x, label)}`).join('')}</div>`;
-  const stepsList = (steps, ings, name) => { const us = L.stepUses({ ingredients: ings, steps }); return steps.map((st, i) => `<section class="rst"><h3>Step ${i + 1}</h3>${stepH(st, us[i], name + ': step ' + (i + 1))}</section>`).join('') || '<p class="empty">No steps yet</p>'; };
+  const stepsList = (steps, ings, name) => { const us = L.stepUses({ ingredients: ings, steps }); const left = (us.left || []).filter(t => !/^[\u2014-]|^\s*$/.test(t)); return (steps.length && left.length ? `<section class="rst rleft"><h3>Also in this recipe</h3><p class="note" style="margin:0 0 6px">These aren\u2019t named in a step, so add them where they fit.</p><div class="ings">${left.map(t => `<div>${esc(t)}</div>`).join('')}</div></section>` : '') + (steps.map((st, i) => `<section class="rst"><h3>Step ${i + 1}</h3>${stepH(st, us[i], name + ': step ' + (i + 1))}</section>`).join('') || '<p class="empty">No steps yet</p>'); };
   const ingH = (g, i, extra) => { const p = L.ingParts(g); return `<button class="ringr" data-ing="${i}" aria-pressed="false"><i aria-hidden="true"></i><span>${p.amt ? `<b>${esc(p.amt)}</b> ` : ''}${esc(p.rest)}${p.grp ? ` <em>${esc(p.grp.toLowerCase())}</em>` : ''}</span>${extra || ''}</button>`; };
   let cooking = {};
   // Allergy warnings: a box on the recipe, the ingredient marked, and a tag in lists.

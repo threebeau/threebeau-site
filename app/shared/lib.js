@@ -107,6 +107,9 @@ window.HLIB = {
     if (/rosemary|thyme|oregano|parsley|basil|cilantro/.test(r)) add('herb', 1);
     if (/cheddar|mozzarella|provolone|jack|gouda|swiss|feta/.test(r)) add('cheese', 1);
     if (/maple syrup/.test(r)) add('syrup', 1);
+    // A flour named by its grain ("all-purpose einkorn", "spelt") is still the flour a step asks for.
+    if (/\bmaple syrup\b/i.test(b)) add('maple', 1);
+    if (!out.some(o => o[0] === 'flour') && /\b(einkorn|spelt|kamut|rye|all-purpose|whole wheat|whole-wheat|bread|cake|pastry|semolina|00)\b/i.test(b) && !/\b(crumbs?|cubes?|bowl|loaf|rolls?)\b/i.test(b)) add('flour', 1);
     return out;
   },
   // For each step: what goes in now, with amounts. Only the first time an ingredient is used, so nobody adds it twice.
