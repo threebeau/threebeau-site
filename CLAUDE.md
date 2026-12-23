@@ -31,6 +31,13 @@ Before any app launches, check all of these:
 - New recipes, rewritten recipes ("Make it my way"), recipes added by Ask and Level Up plans all go through the same builder. Don't hard-code a list of jobs into recipe data. A recipe's own `jobs` are only used when a person wrote them (`jobsMine`).
 - `.github/sitecheck/kid_jobs_test.js` runs before every publish and fails the build if any job names something missing from its recipe. When you add a kind of recipe or a new job rule, add a sample recipe to that test.
 
+## Prep days in heaps Kitchen must read cleanly
+
+- Every prep day (`k.days` `timeline`) is saved through `HPlan.fix` in `app/shared/plancheck.js` (the Kitchen app wraps `H.put` for `k.days`). It splits a task holding two jobs ("Morning: … Night: …"), moves a time written in the words into `time`, keeps the task line short and moves the rest into `detail`, drops exact repeats and summary tasks that only repeat other tasks, relinks a recipe that doesn't match its task, and keeps a fully timed day in time order. Nothing a person wrote is thrown away.
+- Write prep the clean way to begin with: one job per task, a short task line, extra words in `detail`, a `time` (Morning, Midday, Afternoon, Once cool, Night) on every task of a busy day, the oven only cooling down through the day, and `r` pointing at the recipe the task names.
+- Before loading any Kitchen plan for a family, run `node .github/sitecheck/plancheck_cli.js plan.json` and fix everything it lists.
+- `.github/sitecheck/plan_check_test.js` runs before every publish. When you find a new kind of messy task, add it there.
+
 ## heaps Music and heaps Homeschool: plans are data, not code
 
 Both apps are shared by every family. Never write a kid's name, an instrument, a school day or a number of kids into the code. A custom order is content saved under the family's code:

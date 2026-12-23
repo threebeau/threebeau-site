@@ -100,13 +100,25 @@ details.later{margin-top:10px}details.later>summary{cursor:pointer;list-style:no
 .ckm{flex:1}.ckm h2{font-size:30px;margin:0 0 14px}.ckm h2 small{font:500 18px "Hanken Grotesk",sans-serif;opacity:.7}.ckm .ruse{font-size:20px;padding:14px 16px;margin-bottom:20px}.ckm .rln p{font-size:23px;line-height:1.42;margin-bottom:16px}.ckm .rtm{font-size:18px;min-height:50px;margin-bottom:20px}.ckl{background:#E6F1E2;border-radius:16px;padding:12px 16px;margin-top:18px;font-size:17px}.ckl p{margin:4px 0 0}.cknx{margin:22px 0 0;padding-top:14px;border-top:2px dashed color-mix(in srgb,var(--ink) 16%,transparent);font-size:16px;line-height:1.4;opacity:.8}.cknx b{display:block;font:600 14px Fredoka,sans-serif}
 .ckf{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:14px 0 calc(16px + env(safe-area-inset-bottom));margin-top:18px}.ckf .btn{flex:1;min-height:60px;font-size:20px}.ckf .ghost{flex:0 0 100px}
 body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
-.htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style></head><body>
+.htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style><style id="kdwhen">.kd-when{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:16px 0 4px 2px}.kd-tasks>.kd-when:first-child{margin-top:4px}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/lib.js?v=1797933000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
+<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798060000"></script>
+<script src="../shared/lib.js?v=1797933000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, L = HLIB, esc = U.esc;
+  // Every prep day goes through the prep-list checker before it's saved (app/shared/plancheck.js):
+  // one job per task, short lines, no repeats, the right recipe link, tasks in time order.
+  if (window.HPlan && !Heaps.__planHook) { const _put = Heaps.put.bind(Heaps); Heaps.__planHook = true;
+    Heaps.put = function (c, o) {
+      if (c === 'k.days' && o && Array.isArray(o.timeline)) { try {
+        const was = o.id ? Heaps.get('k.days', o.id) : null, done = o.done !== undefined ? o.done : (was && was.done) || [];
+        const f = HPlan.fix(o.timeline, { done, recipes: Heaps.list('k.recipes').map(r => ({ id: r.id, name: r.name })) });
+        if (f.changes.length) o = Object.assign({}, o, { timeline: f.timeline, done: f.done });
+      } catch (e) { console.warn('prep check', e); } }
+      return _put(c, o);
+    }; }
   setTimeout(() => { try { askFab(); } catch (e) { console.warn('askfab', e); } }, 0);
   // "add these to my list" links: ?add=<base64 JSON {s: store, f: label, i: [items]}>. Always asks before adding.
   (function addLink() {
@@ -675,7 +687,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
         ${evOn(di).map(ev => `<button class="kd-ev" data-ev="${ev.id}">${ev.icon || '\u2728'} ${esc(ev.title)}${ev.every != null ? '<small>weekly</small>' : ''}</button>`).join('')}
         <div class="kd-card">${meal('b', 'Breakfast')}${meal('l', 'Lunch')}${meal('d', 'Dinner')}${meal('s', 'Snack')}
         <div class="kd-r kr-p"><span class="kd-l">Prep</span><div class="kd-c">${preps.map(pl => { const left = pl.timeline.filter((_, j) => !(pl.done || []).includes(j)).length; return `<button data-dayplan="${pl.id}" class="kd-ph">${pl.title && !/^prep$/i.test(pl.title) ? esc(pl.title) + ': ' : ''}${left ? left + ' to do' : 'All done \u2713'}</button>`; }).join('') || `<button class="kd-plus" data-addprep="${di}">+ Add prep</button>`}</div></div>
-        ${preps.map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline; return `<div class="kd-tasks">${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); return `<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pt="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">See the recipe \u203A</small>` : ''}${x.act === 'pcheck' ? `<small class="kd-rl" data-pact="pcheck">\u{1F96B} Quick pantry check \u203A</small>` : ''}</span></button><button class="kd-mo" data-pe="${pl.id}|${j}" aria-label="Change this task">\u22EF</button></div>`; }).join('')}</div>`; }).join('')}${preps.length ? `<button class="kd-plus kd-morep" data-addprep="${di}">+ Add more prep</button>` : ''}
+        ${preps.map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline; const grp = tl.length >= 4 && tl.every(x => String(x.time || '').trim()); let lastW = ''; return `<div class="kd-tasks">${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); const wh = grp && String(x.time).trim() !== lastW ? `<div class="kd-when">${esc(lastW = String(x.time).trim())}</div>` : ''; return `${wh}<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pt="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time && !grp ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">See the recipe \u203A</small>` : ''}${x.act === 'pcheck' ? `<small class="kd-rl" data-pact="pcheck">\u{1F96B} Quick pantry check \u203A</small>` : ''}</span></button><button class="kd-mo" data-pe="${pl.id}|${j}" aria-label="Change this task">\u22EF</button></div>`; }).join('')}</div>`; }).join('')}${preps.length ? `<button class="kd-plus kd-morep" data-addprep="${di}">+ Add more prep</button>` : ''}
         </div></section>`;
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
