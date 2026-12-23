@@ -39,3 +39,4 @@
 .cpi{display:block;position:relative;padding-bottom:84px}.cpt{position:absolute;left:0;right:0;bottom:26px;padding:0!important;margin:0!important}
 @media print{html.mprt,html.mprt body{background:#fff!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;overflow:visible!important}.cpi{height:9.3in;min-height:0}}
 .cpk{display:block;padding-top:4px}
+.mprb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 2px;min-height:44px;font:600 15px Fredoka,sans-serif;text-decoration:underline;text-underline-offset:3px}.mprb .mi{width:20px;height:20px}
