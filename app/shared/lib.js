@@ -113,7 +113,32 @@ window.HLIB = {
     return out;
   },
   // For each step: what goes in now, with amounts. Only the first time an ingredient is used, so nobody adds it twice.
+  // Recipes with sections ("— Cheddar dip —") match each step only against its own section:
+  // a step that starts "Cheddar dip:" uses the dip's butter, flour and milk, never the dough's.
+  // Section headings are never shown as ingredients.
   stepUses(r) {
+    const HEAD = /^\s*[\u2014\u2013-]{1,2}\s*(.+?)\s*[\u2014\u2013-]{1,2}\s*$/, raw = r.ingredients || [], txt = g => String(g && g.t !== undefined ? g.t : g);
+    if (!raw.some(g => HEAD.test(txt(g)))) return this._stepUses(r);
+    const groups = [{ name: '', ings: [] }];
+    raw.forEach(g => { const m = txt(g).match(HEAD); if (m) groups.push({ name: m[1], ings: [] }); else groups[groups.length - 1].ings.push(g); });
+    const W = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(the|and|with|for|dip|sauce|batch|double|extra)$/.test(w));
+    const steps = r.steps || [], at = steps.map(st => {
+      const m = String(st).match(/^\s*([^:]{2,40}):/); if (!m || /\d/.test(m[1])) return 0;
+      const pw = W(m[1]); let best = 0, bs = 0;
+      groups.forEach((g, i) => { if (!i) return; const gw = W(g.name), sc = pw.filter(w => gw.includes(w)).length; if (sc > bs) { bs = sc; best = i; } });
+      return best;
+    });
+    const out = steps.map(() => []); let left = [];
+    groups.forEach((g, i) => {
+      const idx = steps.map((_, j) => j).filter(j => at[j] === i);
+      if (!g.ings.length) return;
+      if (!idx.length) { left = left.concat(g.ings.map(txt)); return; }
+      const u = this._stepUses({ ingredients: g.ings, steps: idx.map(j => steps[j]) });
+      idx.forEach((j, k) => { out[j] = u[k]; }); left = left.concat(u.left || []);
+    });
+    out.left = left; return out;
+  },
+  _stepUses(r) {
     const ings = (r.ingredients || []).map(g => ({ g, p: this.ingParts(g), k: this.ingKeys(g), used: false })), steps = r.steps || [];
     const cnt = {}; ings.forEach(x => x.k.forEach(k => { cnt[k[0]] = (cnt[k[0]] || 0) + 1; }));
     const NOT = '(?<!pasta |pan |cooking |boiling |peanut |almond |cookie |rice |ice |flaky )', OWN = /(?:handful|pinch|splash|drizzle|dash|sprinkle|spoonful|bit|pot|bowl|cup|little|more)(?: of)?\s+(?:the |a )?$/i;
