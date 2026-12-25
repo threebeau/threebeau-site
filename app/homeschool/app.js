@@ -582,6 +582,7 @@
   .pfrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.pfpick{display:block!important;text-align:center;border:2px dashed var(--ink)!important;border-radius:14px;padding:16px;font:700 16px Fredoka,sans-serif!important;cursor:pointer;background:#FFF8E5}
   .pfprev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pfprev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--ink)}
   .pfbtns{display:flex;gap:8px;margin-top:12px}.pfbtns button{border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 15px Fredoka,sans-serif;padding:9px 16px}.pfbtns .go{background:var(--ink);color:#fff}.pfbtns .warn{border-color:#C0392B;color:#C0392B}.pferr{color:#C0392B;font-weight:600}
+  .pftodo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pftodo button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:600 12.5px inherit;font-family:inherit;text-align:left}.pftodo button.got{background:color-mix(in srgb,var(--c) 22%,#fff);border-color:var(--c)}
   .pft{margin:0 0 12px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--c);overflow:hidden}
   .pft button{font-family:inherit;color:inherit;text-align:left}.pfthd{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:12px 14px;min-height:84px}
   .pfcv{width:60px;height:60px;flex:none;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 45%,#fff)}.pfcv img{width:100%;height:100%;object-fit:cover;display:block}
