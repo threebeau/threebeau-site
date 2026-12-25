@@ -342,11 +342,11 @@
   const PKINDS = ['Project', 'Lab report', 'Art', 'Writing', 'Worksheet', 'Math', 'Field trip', 'Final project'];
   const kindOf = m => /lab|test|experiment/i.test(m) ? 'Lab report' : /paint|draw|portrait|art|mosaic|mask/i.test(m) ? 'Art' : /story|speech|front page|write|poem|letter/i.test(m) ? 'Writing' : /map|chart|worksheet/i.test(m) ? 'Worksheet' : 'Project';
   const caps = t => { const T = TH(t); const out = (T.sessions || []).map(s => ({ ref: `s:${t}:${s.w}:${s.d}`, label: `Wk${s.w} ${s.d}: ${s.make || s.title}`, title: s.title, kind: kindOf(s.make || '') })); if (T.final) out.push({ ref: 'final:' + t, label: 'Final project: ' + T.final, title: T.final, kind: 'Final project' }); if (T.trip && T.trip[0]) out.push({ ref: 'trip:' + t, label: 'Field trip: ' + T.trip[0], title: T.trip[0], kind: 'Field trip' }); return out; };
-  let pf = null, pfDel = null, pfBusy = '';
+  let pf = null, pfDel = null, pfBusy = '', pfItem = null; const pfOpen = new Set();
   const thumb = id => `<img data-ph="${E(id)}" alt="" loading="lazy">`;
   function vPort() {
     const PK = KID.find(k => k.id === fs.kid) || KID[0], all = H.list('h.port').filter(p => (p.who || KID[0].id) === PK.id), ct = (W(cur.n).info || {}).theme;
-    let h = `<div class="day"><div><h2>${E(PK.n)}’s portfolio</h2><small>${all.length} ${all.length === 1 ? 'entry' : 'entries'} · ${all.reduce((a, p) => a + (p.photos || []).length, 0)} photos · projects, labs, art and writing</small></div><div class="fnav"><button data-ftab="more">‹ Back</button><button class="pfadd" data-pf="new">+ Add</button></div></div>`;
+    let h = `<div class="day"><div><h2>${E(PK.n)}’s portfolio</h2><small>${all.length} ${all.length === 1 ? 'entry' : 'entries'} · ${all.reduce((a, p) => a + (p.photos || []).length, 0)} photos</small></div><div class="fnav"><button data-ftab="more">‹ Back</button><button class="pfadd" data-pf="new">+ Add</button></div></div>`;
     h += kidBar(PK.id);
     if (pf) {
       const f = pf;
@@ -363,10 +363,11 @@
     }
     const ths = [...new Set(H.list('h.plan').filter(r => r.id[0] === 't' && r.num).map(r => r.num))].sort((a, b) => a - b).filter(t => t <= ct || all.some(p => +p.theme === t)); if (made || all.some(p => !+p.theme)) ths.unshift(0);
     ths.reverse().forEach(t => {
-      const T = TH(t), items = all.filter(p => (+p.theme || 0) === t).sort((a, b) => (b.date || '').localeCompare(a.date || '')), cs = caps(t), got = new Set(items.map(p => p.ref).filter(Boolean));
-      h += `<div class="pfth" style="--c:${col(t || 1)}"><h3>${t ? 'Theme ' + t + ': ' + E(T.name || '') : 'This year’s work'}</h3>
-      <details${cs.length ? '' : ' hidden'}${t === ct ? ' open' : ''}><summary>${cs.filter(c => got.has(c.ref)).length} of ${cs.length} projects captured · tap one to add it</summary><div class="pftodo">${cs.map(c => `<button class="${got.has(c.ref) ? 'got' : ''}" data-pfcap="${E(c.ref)}">${got.has(c.ref) ? '✓ ' : ''}${E(c.label)}</button>`).join('')}</div></details>
-      ${items.length ? `<div class="pgrid">${items.map(p => { const ph = p.photos || []; return `<div class="pcard">${ph.length ? `<div class="ph n${Math.min(ph.length, 4)}">${ph.slice(0, 4).map(id => `<button data-pfv="${E(p.id)}|${E(id)}">${thumb(id)}</button>`).join('')}${ph.length > 4 ? `<span class="more">+${ph.length - 4}</span>` : ''}</div>` : ''}<div class="bd"><b>${E(p.title || 'Untitled')}</b><small>${E(p.kind || '')}${p.date ? ' · ' + fmt(parse(p.date), { month: 'short', day: 'numeric', year: 'numeric' }) : ''}${ph.length ? ' · ' + ph.length + ' photo' + (ph.length > 1 ? 's' : '') : ''}</small>${p.note ? `<p>${E(p.note)}</p>` : ''}${pfDel === p.id ? `<div class="pfbtns"><button class="warn" data-pfdel2="${E(p.id)}">Delete for good</button><button data-pfdel0="1">Keep</button></div>` : `<button class="mini" data-pfdel="${E(p.id)}">Delete</button>`}</div></div>`; }).join('')}</div>` : '<p class="note">No photos yet.</p>'}</div>`;
+      const T = TH(t), items = all.filter(p => (+p.theme || 0) === t).sort((a, b) => (b.date || '').localeCompare(a.date || '')), cs = caps(t), got = new Set(items.map(p => p.ref).filter(Boolean)), todo = cs.filter(c => !got.has(c.ref));
+      const op = pfOpen.has(PK.id + t), cv = (items.find(p => p.kind === 'Final project' && (p.photos || []).length) || items.find(p => (p.photos || []).length) || {}).photos;
+      h += `<div class="pft" style="--c:${col(t || 1)}"><button class="pfthd" data-pfth="${PK.id + t}" aria-expanded="${op}">${cv ? `<span class="pfcv">${thumb(cv[0])}</span>` : '<span class="pfcv"></span>'}<span class="pfnm">${t ? `<small>Theme ${t}</small>` : ''}<b>${t ? E(T.name || '') : 'This year’s work'}</b><small>${items.length ? items.length + (items.length === 1 ? ' piece' : ' pieces') : 'Nothing yet'}</small></span><i class="pfch">›</i></button>${op ? `<div class="pfin">
+      ${items.map(p => { const ph = p.photos || [], o = pfItem === p.id; return `<div class="pfit"><button class="pfrw" data-pfit="${E(p.id)}" aria-expanded="${o}">${ph.length ? thumb(ph[0]) : '<span class="pfno"></span>'}<span><b>${E(p.title || 'Untitled')}</b><small>${E(p.kind || '')}${p.date ? ' · ' + fmt(parse(p.date), { month: 'short', day: 'numeric' }) : ''}</small></span><i class="pfch">›</i></button>${o ? `<div class="pfmore">${p.note ? `<p>${E(p.note)}</p>` : ''}${ph.length ? `<div class="pfphs">${ph.map(id => `<button data-pfv="${E(p.id)}|${E(id)}">${thumb(id)}</button>`).join('')}</div>` : ''}${pfDel === p.id ? `<div class="pfbtns"><button class="warn" data-pfdel2="${E(p.id)}">Delete for good</button><button data-pfdel0="1">Keep</button></div>` : `<button class="mini" data-pfdel="${E(p.id)}">Delete</button>`}</div>` : ''}</div>`; }).join('')}
+      ${todo.length ? `<div class="pfadds"><small>Still to add. Tap one.</small>${todo.map(c => `<button data-pfcap="${E(c.ref)}">+ ${E(c.title)}</button>`).join('')}</div>` : ''}</div>` : ''}</div>`;
     });
     return h;
   }
@@ -380,7 +381,7 @@
     try { for (let i = 0; i < (f.photos || []).length; i++) { pfBusy = `Saving ${i + 1} of ${f.photos.length}…`; draw(); ids.push(await H.putPhoto(f.photos[i])); } }
     catch (e) { pfBusy = ''; f.err = 'Could not save the photos. Check your connection and try again.'; draw(); return; }
     H.put('h.port', { title: (f.title || '').trim() || 'Untitled', theme: +f.theme, kind: f.kind, date: f.date || iso(now), note: (f.note || '').trim(), ref: f.ref || '', photos: ids, who: fs.kid });
-    pf = null; pfBusy = ''; draw(); toast('Added to the portfolio');
+    pfOpen.add(fs.kid + (+f.theme || 0)); pf = null; pfBusy = ''; draw(); toast('Added to the portfolio');
   }
   function pfView(pid, id) {
     const p = H.get('h.port', pid); if (!p) return; const ph = p.photos || []; let i = Math.max(0, ph.indexOf(id));
@@ -390,7 +391,9 @@
     document.body.appendChild(o); show();
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-pf],[data-pfcap],[data-pfdel],[data-pfdel0],[data-pfdel2],[data-pfv]'); if (!t) return; e.stopImmediatePropagation(); const ds = t.dataset;
+    const t = e.target.closest('[data-pfth],[data-pfit],[data-pf],[data-pfcap],[data-pfdel],[data-pfdel0],[data-pfdel2],[data-pfv]'); if (!t) return; e.stopImmediatePropagation(); const ds = t.dataset;
+    if (ds.pfth) { pfOpen.has(ds.pfth) ? pfOpen.delete(ds.pfth) : pfOpen.add(ds.pfth); pfDel = null; draw(); return; }
+    if (ds.pfit) { pfItem = pfItem === ds.pfit ? null : ds.pfit; pfDel = null; const y = t.getBoundingClientRect().top; draw(); const n = [...document.querySelectorAll('[data-pfit]')].find(b => b.dataset.pfit === ds.pfit); if (n) scrollBy(0, n.getBoundingClientRect().top - y); return; }
     if (ds.pf === 'new') { pf = { theme: (W(cur.n).info || {}).theme, kind: 'Project', date: iso(now), photos: [] }; draw(); scrollTo({ top: 0 }); return; }
     if (ds.pf === 'cancel') { pf = null; draw(); return; }
     if (ds.pf === 'save') { pfSave(); return; }
@@ -579,13 +582,16 @@
   .pfrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.pfpick{display:block!important;text-align:center;border:2px dashed var(--ink)!important;border-radius:14px;padding:16px;font:700 16px Fredoka,sans-serif!important;cursor:pointer;background:#FFF8E5}
   .pfprev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pfprev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--ink)}
   .pfbtns{display:flex;gap:8px;margin-top:12px}.pfbtns button{border:2px solid var(--ink);border-radius:12px;background:#fff;font:700 15px Fredoka,sans-serif;padding:9px 16px}.pfbtns .go{background:var(--ink);color:#fff}.pfbtns .warn{border-color:#C0392B;color:#C0392B}.pferr{color:#C0392B;font-weight:600}
-  .pfth{margin:18px 0 8px}.pfth h3{border-left:8px solid var(--c);padding-left:10px;margin:0 0 6px}.pfth summary{font-size:13.5px;font-weight:600;opacity:.75;cursor:pointer;margin-bottom:6px}
-  .pftodo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pftodo button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:600 12.5px inherit;font-family:inherit;text-align:left}.pftodo button.got{background:color-mix(in srgb,var(--c) 22%,#fff);border-color:var(--c)}
-  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.pcard{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 color-mix(in srgb,var(--c) 70%,#fff)}
-  .ph{display:grid;gap:2px;background:var(--ink);position:relative}.ph.n1{grid-template-columns:1fr}.ph.n2,.ph.n4{grid-template-columns:1fr 1fr}.ph.n3{grid-template-columns:2fr 1fr}.ph.n3 button:first-child{grid-row:span 2}
-  .ph button{border:0;padding:0;background:#ddd;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in}.ph.n1 button{aspect-ratio:4/3}.ph.n3 button:first-child{aspect-ratio:auto}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button.miss{background:#eee}
-  .ph .more{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:2px 9px;font:700 13px Fredoka,sans-serif}
-  .pcard .bd{padding:10px 12px 12px}.pcard b{font:700 16px Fredoka,sans-serif;display:block}.pcard small{opacity:.65;font-size:12.5px}.pcard p{margin:6px 0 0;font-size:14px}.pcard .mini{margin-top:8px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;font-family:inherit;opacity:.7}
+  .pft{margin:0 0 12px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--c);overflow:hidden}
+  .pft button{font-family:inherit;color:inherit;text-align:left}.pfthd{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:12px 14px;min-height:84px}
+  .pfcv{width:60px;height:60px;flex:none;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 45%,#fff)}.pfcv img{width:100%;height:100%;object-fit:cover;display:block}
+  .pfnm{flex:1;min-width:0}.pfnm b{display:block;font:700 19px/1.2 Fredoka,sans-serif}.pfnm small{display:block;font-size:13.5px;opacity:.7}
+  .pfch{font:700 24px/1 Fredoka,sans-serif;opacity:.5;transition:transform .15s}[aria-expanded="true"]>.pfch{transform:rotate(90deg)}
+  .pfin{border-top:2px solid var(--line)}.pfit+.pfit{border-top:1.5px solid var(--line)}.pfrw{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 14px;min-height:64px}
+  .pfrw>span:not(.pfno){flex:1;min-width:0}.pfrw img,.pfno{width:44px;height:44px;flex:none;border-radius:10px;object-fit:cover;background:color-mix(in srgb,var(--c) 28%,#fff)}.pfrw b{display:block;font-weight:700;font-size:15.5px;line-height:1.25}.pfrw small{font-size:13px;opacity:.7}
+  .pfmore{padding:0 14px 16px}.pfmore p{margin:0 0 12px;font-size:15.5px;line-height:1.5}.pfphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.pfphs button{border:0;padding:0;background:var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1}.pfphs img{width:100%;height:100%;object-fit:cover;display:block}
+  .pfmore .mini{margin-top:12px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}
+  .pfadds{border-top:1.5px solid var(--line);padding:12px 14px 14px}.pfadds small{display:block;font-size:13.5px;opacity:.7;margin-bottom:8px}.pfadds button{display:block;width:100%;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:10px 12px;margin-top:6px;font-weight:600;font-size:14.5px}
   .pfov{position:fixed;inset:0;z-index:60;background:rgba(15,12,20,.94);display:flex;flex-direction:column}.pfovt{display:flex;align-items:center;gap:10px;color:#fff;padding:12px 14px;font:15px Fredoka,sans-serif}.pfovt span{opacity:.7;flex:1}.pfovt button{background:#fff;border:0;border-radius:99px;width:36px;height:36px;font-size:17px}
   .pfovi{flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px 20px;min-height:0}.pfovi img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
   .pfnav{position:absolute;top:50%;width:44px;height:60px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:32px}.pfnav.l{left:8px}.pfnav.r{right:8px}
