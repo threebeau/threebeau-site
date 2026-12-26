@@ -110,31 +110,36 @@
   // A shopping-list line written as one sentence ("Sliced black olives, 1 small can (Greek pizza) ~$2")
   // becomes its parts: the name, a count in qty, a price in price, and the meal in from.
   // Only fills a field that is empty (or qty 1); never changes what a person set.
-  const COUNT = 'packs?|packages?|pkgs?|cans?|bags?|boxes|box|jars?|bottles?|cartons?|bunch(?:es)?|heads?|loaves|loaf|containers?|tubs?|blocks?|bars?|rolls?|dozen|pints?|quarts?|gallons?';
+  const COUNT = 'packs?|packages?|pkgs?|cans?|bags?|boxes|box|jars?|bottles?|cartons?|bunch(?:es)?|heads?|loaves|loaf|containers?|tubs?|blocks?|bricks?|bars?|rolls?|dozen|pints?|quarts?|gallons?';
   function item(o, opts) {
     if (!o || typeof o.text !== 'string') return o;
-    opts = opts || {}; let t = o.text.trim(), price = null, qty = null, from = '', size = '';
-    let m = t.match(/\s*[,;\-\u2013]?\s*[~\u2248]?\s*\$\s?(\d{1,4}(?:\.\d{1,2})?)\s*(?:each|ea\.?|apiece)?\s*$/i);
+    opts = opts || {}; let t = o.text.trim(), price = null, qty = null, from = '', size = '', note = '', m;
+    m = t.match(/\s*[,;\-\u2013]?\s*[~\u2248]?\s*\$\s?(\d{1,4}(?:\.\d{1,2})?)\s*(?:each|ea\.?|apiece)?\s*$/i);
     if (m) { price = +m[1]; t = t.slice(0, m.index).trim(); }
-    m = t.match(/\s*\(([^()]{2,40})\)\s*$/);
-    if (m) { const inner = m[1].trim(), nm = inner.replace(/^for\s+(the\s+)?/i, ''), rec = (opts.recipes || []).find(r => r.name && r.name.toLowerCase().includes(nm.toLowerCase()));
-      if (/^for\s/i.test(inner) || rec) { from = rec ? rec.name : nm; t = t.slice(0, m.index).trim(); } }
+    m = t.match(/\s*:\s*([^:()]{3,60})$/);
+    if (m && t.indexOf(':') > 3) { note = m[1].trim(); t = t.slice(0, m.index).trim(); }
+    m = t.match(/\s*\(([^()]{2,200})\)\s*$/);
+    if (m) { const inner = m[1].trim(), nm = inner.replace(/^for\s+(the\s+)?/i, ''), rec = (opts.recipes || []).find(r => r.name && nm.length > 3 && r.name.toLowerCase().includes(nm.toLowerCase()));
+      if ((/^for\s/i.test(inner) || rec) && !o.from) { from = rec ? rec.name : nm; t = t.slice(0, m.index).trim(); }
+      else if (!/^\d/.test(inner) && (o.from || inner.length > 18 || /[,;]| and /.test(inner))) { note = inner + (note ? '; ' + note : ''); t = t.slice(0, m.index).trim(); } }
     m = t.match(/\s*(?:[x\u00D7]\s?(\d{1,2})|(\d{1,2})\s?[x\u00D7])\s*$/i);
     if (m) { qty = +(m[1] || m[2]); t = t.slice(0, m.index).trim(); }
-    else { m = t.match(new RegExp('\\s*[,;\\-\u2013]?\\s*(\\d{1,2})\\s+((?:small|medium|large|big|mini|family-size|\\d+(?:\\.\\d+)?\\s?(?:oz|lb|g|ml|l)\\.?)\\s+)?(' + COUNT + ')\\s*$', 'i'));
-      if (m) { qty = +m[1]; size = (m[2] ? m[2].trim() + ' ' : '') + m[3].replace(/s$/, '').replace(/^bunche$/, 'bunch').replace(/^loave$/, 'loaf').replace(/^boxe$/, 'box'); t = t.slice(0, m.index).trim();
-        if (!m[2]) size = ''; } }
+    else { m = t.match(new RegExp('\\s*[,;\\-\u2013]?\\s*(\\d{1,2})\\s+((?:small|medium|large|big|mini|half|family-size|\\d+(?:\\.\\d+)?\\s?(?:oz|lb|g|ml|l)\\.?)\\s+)?(' + COUNT + ')\\s*$', 'i'));
+      if (m) { qty = +m[1]; size = m[2] || /^(dozen|pints?|quarts?|gallons?)$/i.test(m[3]) ? ((m[2] || '').trim() + ' ' + m[3]).trim().replace(/s$/, '').replace(/^bunche$/, 'bunch').replace(/^loave$/, 'loaf').replace(/^boxe$/, 'box') : ''; t = t.slice(0, m.index).trim(); }
+      else { m = t.match(/,\s*(\d{1,2})(?:\s+(small|medium|large|big))?\s*$/i); if (m) { qty = +m[1]; size = m[2] || ''; t = t.slice(0, m.index).trim(); } } }
     if (!qty) { m = t.match(new RegExp('^(\\d{1,2})\\s+(' + COUNT + ')\\s+(?:of\\s+)?(.+)$', 'i')); if (m) { qty = +m[1]; t = m[3].trim(); } }
     t = t.replace(/[,;\-\u2013\s]+$/, '');
     if (size) t = t + ', ' + size;
-    if (!t || t === o.text.trim()) return o;
+    if (!t || (t === o.text.trim() && !note)) return o;
     const out = Object.assign({}, o, { text: t });
     if (qty && qty > 0 && (!(+o.qty) || +o.qty === 1)) out.qty = qty;
     // A price written on the line is for the whole line; the app stores the price of one.
     if (price != null && (o.price == null || o.price === '')) out.price = qty > 1 ? Math.round(price / qty * 100) / 100 : price;
     if (from && !o.from) out.from = from;
+    if (note && !o.note) out.note = note;
     return out;
   }
+
 
   const api = { fix, check, rank, MAXT, item };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HPlan = api;
