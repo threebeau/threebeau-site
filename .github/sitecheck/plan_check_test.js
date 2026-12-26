@@ -56,5 +56,15 @@ const clean = [{ time: 'Morning', task: 'Bake the bagels', r: 'bagel' }, { time:
 ok(JSON.stringify(P.fix(clean, { recipes }).timeline) === JSON.stringify(clean), 'leaves a clean day alone');
 ok(P.check(clean, { recipes }).length === 0, 'a clean day has nothing to fix');
 
+// Shopping-list lines: count, price and meal go in their own boxes, not the name.
+const it = x => P.item({ text: x, qty: 1 }, { recipes: [{ name: 'Greek pizza' }] });
+let a = it('Sliced black olives, 1 small can (Greek pizza) ~$2');
+ok(a.text === 'Sliced black olives, small can' && a.price === 2 && a.from === 'Greek pizza', 'list line: price and meal move out of the name');
+a = it('Shelf-stable gnocchi 2 packs'); ok(a.text === 'Shelf-stable gnocchi' && a.qty === 2, 'list line: "2 packs" becomes the count');
+a = it('Gnocchi 2 packs ~$6'); ok(a.qty === 2 && a.price === 3, 'list line: a price for the whole line is split per item');
+a = it('2 cans black beans'); ok(a.text === 'black beans' && a.qty === 2, 'list line: a leading count becomes the count');
+a = it('Kombucha (your usual)'); ok(a.text === 'Kombucha (your usual)', 'list line: a note that isn\u2019t a meal stays in the name');
+a = P.item({ text: 'Milk ~$4', qty: 3, price: 5 }); ok(a.qty === 3 && a.price === 5, 'list line: never overwrites a count or price a person set');
+
 if (bad) { console.log(bad + ' prep-list check(s) failed'); process.exit(1); }
 console.log('Prep-list checker: all good');

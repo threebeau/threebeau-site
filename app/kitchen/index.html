@@ -103,7 +103,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 .htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style><style id="kdwhen">.kd-when{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:16px 0 4px 2px}.kd-tasks>.kd-when:first-child{margin-top:4px}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script src="../shared/sync.js?v=1797923000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798060000"></script>
+<script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798330000"></script>
 <script src="../shared/lib.js?v=1798160000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
@@ -112,6 +112,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   // one job per task, short lines, no repeats, the right recipe link, tasks in time order.
   if (window.HPlan && !Heaps.__planHook) { const _put = Heaps.put.bind(Heaps); Heaps.__planHook = true;
     Heaps.put = function (c, o) {
+      if (c === 'k.items' && o && typeof o.text === 'string' && HPlan.item) { try { o = HPlan.item(o, { recipes: Heaps.list('k.recipes').map(r => ({ id: r.id, name: r.name })) }); } catch (e) { console.warn('item check', e); } }
       if (c === 'k.days' && o && Array.isArray(o.timeline)) { try {
         const was = o.id ? Heaps.get('k.days', o.id) : null, done = o.done !== undefined ? o.done : (was && was.done) || [];
         const f = HPlan.fix(o.timeline, { done, recipes: Heaps.list('k.recipes').map(r => ({ id: r.id, name: r.name })) });
