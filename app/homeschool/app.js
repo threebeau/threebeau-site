@@ -116,7 +116,7 @@
   const fs = { tab: 'today', kid: KID[0].id, n: cur.n, d: cur.d };
   try { Object.assign(fs, JSON.parse(sessionStorage.getItem('hhsf') || '{}')); } catch (e) { }
   if (!KID.some(k => k.id === fs.kid)) fs.kid = KID[0].id;
-  const fsave = () => { try { sessionStorage.setItem('hhsf', JSON.stringify({ tab: fs.tab, kid: fs.kid })); } catch (e) { } };
+  const fsave = () => { try { sessionStorage.setItem('hhsf', JSON.stringify({ tab: fs.tab, kid: fs.kid, all: !!fs.all })); } catch (e) { } };
   const I = k => icon(!k ? 'book' : IC[k] ? k : (k && k.startsWith('k-') ? 'k-read' : 'theme'));
   const info = H.setting('fam.info');
   const hd = document.querySelector('.hd b'); if (hd) hd.textContent = info.name || 'Our school';
@@ -169,20 +169,41 @@
     rows.forEach(r => { const on = !r.nock && isDone(n, d, r.k, who); h += `<div class="row${r.nock ? ' nock' : ''}" ${r.nock ? '' : `data-fck="${E(r.k)}"`}><span class="ri" style="--k:${K.c}">${I(r.ic || r.k)}</span><div class="tx">${r.t ? `<span class="tm">${E(r.t)}</span>` : ''}<b>${E(r.l)}</b>${r.d ? `<p>${E(r.d)}</p>` : ''}${pgRow(n, d, who, r)}${howRow(n, d, who, r)}${r.go ? `<button class="mgo2" data-href="../music/${location.search}">Open heaps Music</button>` : ''}</div>${r.nock ? '' : `<span class="ck${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span>`}</div>`; });
     return h + '</div>';
   }
+  // ---------- everyone's week on one page (the All pill) ----------
+  const allOn = () => !!fs.all && KID.length > 1;
+  const kidPills = () => `<div class="kids kn${KID.length > 1 ? ' ka' : ''}">${KID.map(k => `<button data-kid="${k.id}" class="${!allOn() && k.id === fs.kid ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span><span class="kl">${E(k.n)}</span></button>`).join('')}${KID.length > 1 ? `<button data-kid="*" class="kall${allOn() ? ' on' : ''}" style="--k:var(--ink)">All</button>` : ''}</div>`;
+  function allDay(n, d) {
+    const dt = dateOf(n, d), head = `<button class="alh" data-ago="${n}|${d}|"><b>${fmt(dt, { weekday: 'long' })}</b><small>${fmt(dt, { month: 'short', day: 'numeric' })}${iso(dt) === iso(now) ? ' · today' : ''}</small></button>`;
+    if (isOff(n, d)) return `<div class="card alc">${head}<p class="note">${E((H.get('h.off', iso(dt)) || {}).why || 'Day off')}</p></div>`;
+    const at = new Map(), put = (t, id, x) => { const m = tmin(t), k = m < 1e4 ? m : m + (t || ''); if (!at.has(k)) at.set(k, { m, t: m < 1e4 ? /^\d+:\d\d/.exec(t)[0] : (t && !/^\d+ min/.test(t) ? t : 'Any time'), by: {} }); const R = at.get(k); (R.by[id] = R.by[id] || []).push(x); };
+    KID.forEach(({ id }) => itemsFor(n, d, id).forEach(x => put(x.t, id, x)));
+    const rows = [...at.values()].map((x, i) => [x, i]).sort((a, b) => a[0].m - b[0].m || a[1] - b[1]).map(x => x[0]);
+    const say = x => { const [a, ...b] = String(x.l).split(' · '); const m = b.filter(y => !/^\d+ (min|hours?)$/.test(y)).join(' · '); return `<b>${E(a)}</b>${m ? `<i>${E(m)}</i>` : ''}`; };
+    const cell = (id, L) => L.map(x => `<button class="alx${!x.nock && isDone(n, d, x.k, id) ? ' dn' : ''}" data-ago="${n}|${d}|${id}">${say(x)}</button>`).join('');
+    // one line across when it's the whole family
+    const fam = R => { const L = Object.entries(R.by).flatMap(([id, a]) => a.map(x => [id, x])); return L.length && L.every(([, x]) => x.l === L[0][1].l) && (L.length === KID.length || /\beveryone\b/i.test(L[0][1].l) || /^(everyone|the whole family)\b/i.test(L[0][1].d || '')) ? L[0] : null; };
+    return `<div class="card alc">${head}${rows.length ? `<div class="alw"><table class="alt" style="min-width:${54 + KID.length * 82}px"><tr><th></th>${KID.map(k => `<th style="--k:${k.c}">${E(k.n)}</th>`).join('')}</tr>${rows.map(R => { const f = fam(R); return `<tr><td class="alm">${E(R.t)}</td>${f ? `<td class="alf" colspan="${KID.length}">${cell(f[0], [f[1]])}</td>` : KID.map(k => `<td style="--k:${k.c}"${R.by[k.id] ? ' class="has"' : ''}>${cell(k.id, R.by[k.id] || [])}</td>`).join('')}</tr>`; }).join('')}</table></div>` : '<p class="note">Nothing planned for this day.</p>'}</div>`;
+  }
+  function vAll() {
+    const n = fs.n, DW = dIn(n);
+    return `<div class="day"><div><h2>Everyone’s week</h2><small>Week ${n} of ${meta.weeks.length} · ${fmt(dateOf(n, DW[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, DW.at(-1)), { month: 'short', day: 'numeric' })}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''} aria-label="Previous week">‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''} aria-label="Next week">›</button></div></div>${kidPills()}${DW.map(d => allDay(n, d)).join('')}`;
+  }
   function vToday() {
+    if (allOn()) return vAll();
     const n = fs.n, d = fs.d, dt = dateOf(n, d);
     let h = `<div class="day"><div><h2>${fmt(dt, { weekday: 'long', month: 'short', day: 'numeric' })}</h2><small>Week ${n} of ${meta.weeks.length}${iso(dt) !== iso(now) && fs.n === cur.n && fs.d === cur.d && !cur.exact ? ' · next school day' : ''}</small></div>${dayNav()}</div>`;
     h += hero(n, d);
-    h += `<div class="kids kn">${KID.map(k => `<button data-kid="${k.id}" class="${k.id === fs.kid ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span>${E(k.n)}</button>`).join('')}</div>`;
+    h += kidPills();
     h += kidRows(n, d, fs.kid);
     return h + todayMore(n, d);
   }
   function vWeek() {
+    if (allOn()) return vAll();
     const n = fs.n, who = fs.kid, K = KID.find(k => k.id === who), DW = dIn(n);
     const ks = []; const lab = {}; DW.forEach(d => (wEdit ? baseFor : itemsFor)(n, d, who).concat(itemsFor(n, d, who)).forEach(x => { if (x.nock) return; if (!ks.includes(x.k)) { ks.push(x.k); lab[x.k] = x.l.split(' · ')[0]; } }));
     const moved = Object.keys(OV(n, who)).length;
     let h = `<div class="day"><div><h2>Week ${n}</h2><small>${fmt(dateOf(n, DW[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, DW.at(-1)), { month: 'short', day: 'numeric' })}${made ? '' : ' · ' + E(TH((W(n).info || {}).theme).name || '')}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''}>‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''}>›</button></div></div>`;
-    h += `<div class="kids kn">${KID.map(k => `<button data-kid="${k.id}" class="${k.id === who ? 'on' : ''}" style="--k:${k.c}"><span class="av">${E(k.n[0])}</span>${E(k.n)}</button>`).join('')}</div>`;
+    h += kidPills();
     h += `<div class="wed${wEdit ? ' on' : ''}"><button data-wedit="1">${wEdit ? 'Done editing' : 'Edit days'}</button>${moved && !wEdit ? `<small>${E(K.n)}’s week has changes</small>` : ''}${wEdit && moved ? `<button class="wrs" data-wreset="1">Undo all changes</button>` : ''}</div>`;
     h += pgWeek(n);
     if (wEdit) h += `<p class="note" style="margin:0 2px 10px">Tap a day to add or remove that activity for ${E(K.n)}. To move something, tap its old day to take it off, then the new day to add it.</p>`;
@@ -558,11 +579,12 @@
   function step(n, d, k) { const z = meta.weeks.length * ND - 1; let i = (n - 1) * ND + DAYS.indexOf(d); for (let j = i + k; j >= 0 && j <= z; j += k) { const a = Math.floor(j / ND) + 1, b = DAYS[j % ND]; if (dIn(a).includes(b)) return { n: a, d: b }; } return { n, d }; }
   // take over clicks before the demo's handler
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ftab],[data-kid],[data-fck],[data-fwk],[data-wedit],[data-wcell],[data-wreset],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
+    const t = e.target.closest('[data-ftab],[data-kid],[data-ago],[data-fck],[data-fwk],[data-wedit],[data-wcell],[data-wreset],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
     e.stopImmediatePropagation();
     const ds = t.dataset;
     if (ds.ftab || ds.tab) { fs.tab = ds.ftab || ds.tab; draw(); scrollTo({ top: 0 }); return; }
-    if (ds.kid) { fs.kid = ds.kid; draw(); return; }
+    if (ds.ago) { const [n, d, k] = ds.ago.split('|'); fs.n = +n; fs.d = d; if (k) fs.kid = k; fs.all = false; fs.tab = 'today'; fsave(); draw(); scrollTo({ top: 0 }); return; }
+    if (ds.kid) { fs.all = ds.kid === '*'; if (!fs.all) fs.kid = ds.kid; draw(); if (fs.all) scrollTo({ top: 0 }); return; }
     if (ds.fck) { const k = key(fs.n, fs.d, ds.fck, fs.kid), on = isDone(fs.n, fs.d, ds.fck, fs.kid); setDone(fs.n, fs.d, ds.fck, fs.kid, !on); draw(); if (!on) cheer(); return; }
     if (ds.wedit) { wEdit = !wEdit; draw(); return; }
     if (ds.wcell) { const [d, kk] = ds.wcell.split('|'), on = itemsFor(fs.n, d, fs.kid).some(x => x.k === kk); setDay(fs.n, fs.kid, kk, d, !on); draw(); return; }
@@ -571,7 +593,7 @@
     if (ds.fd) { const v = +ds.fd; if (!v) { fs.n = cur.n; fs.d = cur.d; } else Object.assign(fs, step(fs.n, fs.d, v)); draw(); return; }
     if (ds.fw) { fs.n = Math.max(1, Math.min(meta.weeks.length, fs.n + +ds.fw)); if (!dIn(fs.n).includes(fs.d)) fs.d = first(fs.n); draw(); return; }
     if (ds.ft) { const t0 = (W(fs.n).info || {}).theme + +ds.ft; const n = meta.weeks.findIndex((_, i) => (W(i + 1).info || {}).theme === t0); if (n >= 0) { fs.n = n + 1; fs.d = first(n + 1); } draw(); return; }
-    if (ds.go) { const [n, d] = ds.go.split('|'); fs.n = +n; fs.d = d; fs.tab = 'today'; draw(); scrollTo({ top: 0 }); return; }
+    if (ds.go) { fs.all = false; const [n, d] = ds.go.split('|'); fs.n = +n; fs.d = d; fs.tab = 'today'; draw(); scrollTo({ top: 0 }); return; }
     if (ds.href) { location.href = ds.href; return; }
     if (ds.grec) { yearRecord(); return; }
   }, true);
