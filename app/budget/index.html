@@ -67,10 +67,17 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   const ym = d => String(d).slice(0, 7);
   // Fresh start: b.settings.budgetStart (YYYY-MM-DD). Anything dated on or after it counts in the first budget month;
   // when it isn't the 1st, that's the next month (Dec 27 start = January). Before the first budget month, the app opens on it.
+  // Budget months can run from any day (b.settings.cycleDay, e.g. 26 = the 26th to the 25th). A budget month is keyed by
+  // the calendar month it ends in, so Dec 26 – Jan 25 is '2027-01'.
+  const cDay = () => Math.min(28, Math.max(1, +(H.setting('b.settings') || {}).cycleDay || 1));
+  const nextYM = d => ym(U.iso(new Date(+d.slice(0, 4), +d.slice(5, 7), 1, 12)));
+  const keyOf = d => { d = String(d || ''); const c = cDay(); return c > 1 && +d.slice(8, 10) >= c ? nextYM(d) : ym(d); };
+  const pRange = m => { const c = cDay(), y = +m.slice(0, 4), mo = +m.slice(5, 7); return c > 1 ? [new Date(y, mo - 2, c, 12), new Date(y, mo - 1, c - 1, 12)] : [new Date(y, mo - 1, 1, 12), new Date(y, mo, 0, 12)]; };
+  const cycleName = m => { if (cDay() === 1) return monthName(m); const [a, b] = pRange(m), f = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); return f(a) + ' \u2013 ' + f(b) + (a.getFullYear() !== b.getFullYear() || b.getFullYear() !== U.today().getFullYear() ? ', ' + b.getFullYear() : ''); };
   const bStart = () => (H.setting('b.settings') || {}).budgetStart || '';
-  const bMonth = () => { const s = bStart(); if (!s) return ''; return s.slice(8) === '01' ? ym(s) : ym(U.iso(new Date(+s.slice(0, 4), +s.slice(5, 7), 1, 12))); };
-  const nowM = () => { const r = ym(U.iso(U.today())), b = bMonth(); return b && b > r ? b : r; };
-  const inM = (d, m) => { d = String(d || ''); const s = bStart(), b = bMonth(); if (s && b) { if (d >= s && ym(d) < b) return m === b; if (d < s && m >= b) return false; } return ym(d) === m; };
+  const bMonth = () => { const s = bStart(); if (!s) return ''; return cDay() > 1 ? keyOf(s) : (s.slice(8) === '01' ? ym(s) : nextYM(s)); };
+  const nowM = () => { const r = keyOf(U.iso(U.today())), b = bMonth(); return b && b > r ? b : r; };
+  const inM = (d, m) => { d = String(d || ''); const s = bStart(), b = bMonth(); if (s && b) { if (d >= s && keyOf(d) < b) return m === b; if (d < s && m >= b) return false; } return keyOf(d) === m; };
   let curM = nowM();
   const monthName = m => new Date(m + '-01T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const tx = m => H.list('b.tx').filter(t => inM(t.date, m) && !t.biz);
@@ -133,7 +140,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   }
   // ---------- SAFE TO SPEND ----------
   function safeToSpend() {
-    const t = U.today(), m = nowM(), end = new Date(+m.slice(0, 4), +m.slice(5, 7), 0), daysLeft = Math.round((end - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5) + 1;
+    const t = U.today(), m = nowM(), end = pRange(m)[1], daysLeft = Math.round((end - new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)) / 864e5) + 1;
     const cs = cats().filter(c => c.target && !/bill|util|rent|mortgage|insur|saving/i.test(c.name)), spent = tx(m).filter(x => cs.some(c => c.name === x.cat)).reduce((a, x) => a + (+x.amount || 0), 0);
     const target = cs.reduce((a, c) => a + (+c.target || 0), 0); if (!target) return null;
     const left = target - spent, perDay = left / daysLeft, week = Math.max(0, Math.round(perDay * Math.min(7, daysLeft)));
@@ -203,9 +210,9 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const ts = tx(mo), byC = {}; ts.forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const rec = {}; H.list('b.tx').filter(x => x.note).forEach(x => { const k = x.note.toLowerCase(); rec[k] = rec[k] || new Set(); rec[k].add(ym(x.date)); });
     const recurring = Object.entries(rec).filter(([, ms]) => ms.size >= 2).map(([k]) => k).slice(0, 15).concat(bills().map(b => b.name + ' ' + $$(b.amt)));
-    let res; try { res = await HSmart.run('budget_checkin', { month: monthName(mo), cats: cats().map(c => ({ name: c.name, target: +c.target || 0, spent: Math.round(byC[c.name] || 0) })), top: ts.slice().sort((a, b) => b.amount - a.amount).slice(0, 12).map(x => ({ note: x.note || x.cat, amount: x.amount, cat: x.cat })), recurring, goals: H.list('b.goals').map(g => ({ name: g.name, target: g.target, saved: g.saved })) }, 'Looking at your month\u2026'); } catch (e) { return; }
+    let res; try { res = await HSmart.run('budget_checkin', { month: cycleName(mo), cats: cats().map(c => ({ name: c.name, target: +c.target || 0, spent: Math.round(byC[c.name] || 0) })), top: ts.slice().sort((a, b) => b.amount - a.amount).slice(0, 12).map(x => ({ note: x.note || x.cat, amount: x.amount, cat: x.cat })), recurring, goals: H.list('b.goals').map(g => ({ name: g.name, target: g.target, saved: g.saved })) }, 'Looking at your month\u2026'); } catch (e) { return; }
     const r = res.result || {}, L = (t, xs) => strs(xs).length ? `<p class="lbl2">${t}</p><ul style="margin:0 0 6px 18px;padding:0">${strs(xs).map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>` : '';
-    U.sheet(`<p class="note" style="margin:0">${esc(monthName(mo))}</p><h2 style="margin-top:2px">${esc(r.headline || 'Your month')}</h2>${L('\u{1F389} Wins', r.wins)}${L('\u{1F440} Keep an eye on', r.watch)}${L('\u{1F4A1} Small ideas', r.ideas)}${L('\u{1F501} Repeat charges worth a look', r.subscriptions)}<p class="sm-dis">${esc(HSmart.DISCLAIM)} Not financial advice.</p>`);
+    U.sheet(`<p class="note" style="margin:0">${esc(cycleName(mo))}</p><h2 style="margin-top:2px">${esc(r.headline || 'Your month')}</h2>${L('\u{1F389} Wins', r.wins)}${L('\u{1F440} Keep an eye on', r.watch)}${L('\u{1F4A1} Small ideas', r.ideas)}${L('\u{1F501} Repeat charges worth a look', r.subscriptions)}<p class="sm-dis">${esc(HSmart.DISCLAIM)} Not financial advice.</p>`);
   }
   const strs = x => (Array.isArray(x) ? x : x ? [x] : []).map(v => typeof v === 'string' || typeof v === 'number' ? String(v) : v && (v.t || v.text || v.name) || '').map(v => String(v).trim()).filter(Boolean);
 
@@ -223,14 +230,14 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     ['Log something you bought', () => txSheet({ cat: (cats()[0] || {}).name }), () => H.list('b.tx').length > 0]];
   function month(m) {
     const ts = tx(curM), cs = cats(), tot = ts.reduce((a, t) => a + (+t.amount || 0), 0), target = cs.reduce((a, c) => a + (+c.target || 0), 0);
-    const t = U.today(), endC = new Date(+curM.slice(0, 4), +curM.slice(5, 7), 0), left = curM === nowM() ? Math.round((endC - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5) : 0;
+    const t = U.today(), endC = pRange(curM)[1], left = curM === nowM() ? Math.round((endC - new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)) / 864e5) : 0;
     const byC = {}; ts.forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const last = new Date(curM + '-01T12:00'); last.setMonth(last.getMonth() - 1); const lastM = ym(U.iso(last));
     const isNow = curM === nowM(), sfx = isNow ? safeToSpend() : null;
     let h = `<button class="snapbig" id="snap"><span class="sb-ic" aria-hidden="true">\u{1F4F7}</span><span class="sb-t"><b>Snap a receipt</b><small>Every line filed for you \u2728</small></span><span aria-hidden="true" class="sb-go">\u203A</span></button>
       <div class="quick"><button class="btn ghost" id="ax">+ Add spending</button><button class="btn ghost" id="more">More ways</button></div>
       <div class="moreways" id="mw" hidden><button class="btn a sm" id="rc">+ Type a receipt (many items)</button><button class="btn smb sm" id="stm">&#128241; Snap a bank statement &#10024;</button><button class="btn smb sm" id="tellb">&#10024; Tell your budget</button></div>
-      <div class="h"><h2>${monthName(curM)}</h2><span><button class="ib" data-m="-1">&#8249;</button><button class="ib" data-m="1">&#8250;</button></span></div>
+      <div class="h"><h2>${cycleName(curM)}</h2><span><button class="ib" data-m="-1">&#8249;</button><button class="ib" data-m="1">&#8250;</button></span></div>
       <div class="card hero"><small style="opacity:.85;font-weight:600">Spent so far</small><h1>${$$(tot)} ${target ? `<small style="font-size:16px;opacity:.85">of ${$$(target)}</small>` : ''}</h1>
       <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${Math.min(100, target ? tot / target * 100 : 0)}%;background:#E8B64C"></i></div>
       <small>${!target ? 'Set your monthly amounts to see what\u2019s left' : target - tot >= 0 ? $$(target - tot) + ' left' : $$(tot - target) + ' over'}${left ? ' · ' + left + ' days to go' : ''}</small>${sfx ? `<div class="h-sts"><span>${sfx.left >= 0 ? 'Safe to spend this week' : 'Everyday spending is over'}</span><b>${$$(sfx.left >= 0 ? sfx.week : -sfx.left)}</b></div>` : ''}</div><div id="jslot"></div>
@@ -566,6 +573,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const S = H.setting('b.settings'), ps = H.list('b.paychecks');
     return `<div class="card soft"><b class="f">\u{1F4B5} Cash check</b><p class="note" style="margin:4px 0 8px">Your Plan uses these to show how checking looks after each step. Private to your family.</p>
       <div class="grid2"><label class="fld"><span>Checking right now</span><input id="mcs" inputmode="decimal" value="${S.checkStart === undefined || S.checkStart === '' ? '' : esc(S.checkStart)}" placeholder="$"></label><label class="fld"><span>Lowest I’m OK with</span><input id="mcl" inputmode="decimal" value="${S.checkLow ? esc(S.checkLow) : ''}" placeholder="$500"></label></div>
+      <label class="fld" style="margin-top:6px"><span>Budget month starts on day</span><select id="mcd">${Array.from({ length: 28 }, (_, i) => i + 1).map(d => `<option value="${d}" ${(+S.cycleDay || 1) === d ? 'selected' : ''}>${d === 1 ? '1st (calendar months)' : d + (d === 2 || d === 22 ? 'nd' : d === 3 || d === 23 ? 'rd' : d === 21 ? 'st' : 'th') + ' to the ' + (d - 1) + (d - 1 === 1 || d - 1 === 21 ? 'st' : d - 1 === 2 || d - 1 === 22 ? 'nd' : d - 1 === 3 || d - 1 === 23 ? 'rd' : 'th')}</option>`).join('')}</select></label>
       <label class="fld" style="margin-top:6px"><span>Fresh start on (optional)</span><input id="mbs" type="date" value="${esc(S.budgetStart || '')}"></label><small style="opacity:.65;display:block;margin:-6px 0 6px">Spending from this day on counts toward your first budget month. Leave it blank to go by calendar months.</small>
       ${S.checkAsOf ? `<small style="opacity:.65;display:block;margin-top:-4px">Balance last updated ${sd(S.checkAsOf)}. Update it anytime.</small>` : ''}
       <p class="lbl2" style="margin-top:12px">Paychecks</p>${ps.map(p => `<div class="row" data-pce="${p.id}" style="cursor:pointer"><div class="gr">${esc(p.name || 'Paycheck')}<small>${esc(payTxt(p))}</small></div><b>${$$(p.amt || 0)}</b></div>`).join('') || '<p class="note" style="margin:0">None yet. Add each one so money coming in counts.</p>'}
@@ -575,6 +583,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const cs = s.querySelector('#mcs'), cl = s.querySelector('#mcl'); if (!cs) return;
     cs.onchange = () => H.setting('b.settings', { checkStart: cs.value.trim() === '' ? '' : num(cs.value), checkAsOf: U.iso(U.today()) });
     cl.onchange = () => H.setting('b.settings', { checkLow: num(cl.value) });
+    const cd = s.querySelector('#mcd'); if (cd) cd.onchange = () => { H.setting('b.settings', { cycleDay: +cd.value }); curM = nowM(); app.rerender && app.rerender(); };
     const bs = s.querySelector('#mbs'); if (bs) bs.onchange = () => { H.setting('b.settings', { budgetStart: bs.value || '' }); curM = nowM(); app.rerender && app.rerender(); };
     s.querySelector('#mpa').onclick = () => { close(); setTimeout(() => paySheet({}), 60); };
     s.querySelectorAll('[data-pce]').forEach(r => r.onclick = () => { close(); setTimeout(() => paySheet(H.get('b.paychecks', r.dataset.pce)), 60); });
