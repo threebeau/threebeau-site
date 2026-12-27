@@ -2,7 +2,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget"><meta name="theme-color" content="#EEF6F1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=2"><title>heaps Budget</title>
 <link rel="stylesheet" href="../shared/ui.css?v=1797923000">
-<style>.fmd{margin:14px 0}.fmd>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;background:#FFF1C9;border:2.5px solid var(--b);border-radius:20px;padding:14px 16px}.fmd>summary::-webkit-details-marker{display:none}.fmd summary .gr{flex:1}.fmd summary b{font-size:19px;display:block}.fmd summary small{opacity:.7}.fmd summary i{font:700 24px Fredoka,sans-serif;transition:transform .2s}.fmd[open] summary i{transform:rotate(90deg)}.fmd[open]>summary{margin-bottom:10px}#snap{margin-top:8px}.rl{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;padding:5px 0}
+<style>.fmd.fmh>summary{position:relative;overflow:hidden;align-items:flex-start;background:linear-gradient(135deg,#FFD66B 0%,#F5B04C 45%,#E8957F 100%);border:2.5px solid var(--b);border-radius:24px;padding:20px 18px;box-shadow:0 6px 0 var(--b);color:#1d2b28}.fmd.fmh>summary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-100%);animation:fmhs 4.5s ease-in-out 1s infinite;pointer-events:none}@keyframes fmhs{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}@media (prefers-reduced-motion:reduce){.fmd.fmh>summary::after{animation:none;display:none}}.fmh .fmh-coin{font-size:44px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}.fmh summary .fmh-k{display:block;font:700 13px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.fmh summary b.fmh-n{font:700 32px/1.1 Fredoka,sans-serif;margin:2px 0}.fmh .fmh-n span{font-size:17px;opacity:.75}.fmh summary small.fmh-s{display:block;opacity:.85;font-size:15px}.fmh .fmh-tip{display:block;margin-top:10px;background:rgba(255,255,255,.7);border-radius:14px;padding:8px 10px;font-size:14.5px;line-height:1.35}.fmh .fmh-go{display:inline-block;margin-top:10px;background:#123D3A;color:#fff;border-radius:99px;padding:7px 16px;font:700 14px Fredoka,sans-serif}.fmh[open] .fmh-go{display:none}.fmh summary i{align-self:center}.fmd{margin:14px 0}.fmd>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;background:#FFF1C9;border:2.5px solid var(--b);border-radius:20px;padding:14px 16px}.fmd>summary::-webkit-details-marker{display:none}.fmd summary .gr{flex:1}.fmd summary b{font-size:19px;display:block}.fmd summary small{opacity:.7}.fmd summary i{font:700 24px Fredoka,sans-serif;transition:transform .2s}.fmd[open] summary i{transform:rotate(90deg)}.fmd[open]>summary{margin-bottom:10px}#snap{margin-top:8px}.rl{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;padding:5px 0}
 .rl input{min-width:0;border:2.5px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:12px;padding:9px 10px;background:#fff;font:inherit;color:inherit;outline:none}
 .rl input:focus{border-color:var(--a)}.rl input[data-k=price]{text-align:right}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 14px;text-align:center}.cal b{font:700 12px Fredoka,sans-serif;opacity:.55}.cal span{min-height:44px;border-radius:12px;background:#fff;border:2px solid color-mix(in srgb,var(--ink) 10%,transparent);font:600 13px Fredoka,sans-serif;padding:4px 2px;display:flex;flex-direction:column;align-items:center}.cal span:empty{background:none;border:0}.cal span i{font:700 10px "Hanken Grotesk",sans-serif;font-style:normal;margin-top:2px}.cal .due{border-color:var(--b);background:color-mix(in srgb,var(--b) 18%,#fff)}.cal .pd{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,#fff);opacity:.75}.cal .td{outline:3px solid var(--ink);outline-offset:-1px}.tool{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2.5px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:20px;padding:14px 16px;margin:12px 0 26px;color:var(--ink);font:inherit;cursor:pointer}.tool>span:first-child{font-size:26px;flex:none}.tool b{display:block;font:600 17px Fredoka,sans-serif}.tool small{display:block;opacity:.7;font-size:14px;line-height:1.35;margin-top:2px}.seg{display:inline-flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:99px;padding:3px}.seg button{border:0;background:none;font:600 13px Fredoka,sans-serif;padding:6px 11px;border-radius:99px;color:var(--ink)}.seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -33,7 +33,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.quick .btn{padding:10px}
 .h-sts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-weight:600}.h-sts b{font:700 22px Fredoka,sans-serif;color:#FFE9A8}
 #jslot:not(:empty){margin-top:12px}</style><style id="spxcss">.spx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.spx>summary::-webkit-details-marker{display:none}.spx-ch{font-size:28px;opacity:.45;transition:transform .2s;padding:0 4px}.spx[open] .spx-ch{transform:rotate(90deg)}.spx-b{margin-top:10px;border-top:1px solid rgba(0,0,0,.08)}.fmc{background:#FFF1CC;border:2px solid #E8B64C;border-radius:26px;padding:16px 14px 6px;margin:18px 0}.fmc .h{margin-top:0}.fmc .card.soft{background:#fff}.fmc .tag{background:#FFE3A0}</style><script>document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='spx'){try{sessionStorage.setItem('b.spOpen',e.target.open?'1':'0')}catch(x){}}},true)</script></head><body>
-<script src="../shared/sync.js?v=1797923000"></script><script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1797932000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/receipt.js?v=1797626000"></script><script src="../shared/joy.js"></script>
+<script src="../shared/sync.js?v=1797923000"></script><script src="../shared/ui.js?v=1798020000"></script><script src="../shared/wonder.js?v=1798360000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/receipt.js?v=1797626000"></script><script src="../shared/joy.js"></script>
 <script>
 (async function () {
   const H = Heaps, U = HUI, esc = U.esc, $$ = U.money;
@@ -65,9 +65,15 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   if (H.status === 'wrongcode') return U.lockScreen(app);
 
   const ym = d => String(d).slice(0, 7);
-  let curM = ym(U.iso(U.today()));
+  // Fresh start: b.settings.budgetStart (YYYY-MM-DD). Anything dated on or after it counts in the first budget month;
+  // when it isn't the 1st, that's the next month (Dec 27 start = January). Before the first budget month, the app opens on it.
+  const bStart = () => (H.setting('b.settings') || {}).budgetStart || '';
+  const bMonth = () => { const s = bStart(); if (!s) return ''; return s.slice(8) === '01' ? ym(s) : ym(U.iso(new Date(+s.slice(0, 4), +s.slice(5, 7), 1, 12))); };
+  const nowM = () => { const r = ym(U.iso(U.today())), b = bMonth(); return b && b > r ? b : r; };
+  const inM = (d, m) => { d = String(d || ''); const s = bStart(), b = bMonth(); if (s && b) { if (d >= s && ym(d) < b) return m === b; if (d < s && m >= b) return false; } return ym(d) === m; };
+  let curM = nowM();
   const monthName = m => new Date(m + '-01T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const tx = m => H.list('b.tx').filter(t => ym(t.date) === m && !t.biz);
+  const tx = m => H.list('b.tx').filter(t => inM(t.date, m) && !t.biz);
   const cats = () => H.list('b.cats');
 
 
@@ -96,12 +102,12 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     if (SAMPLE) return sampleFlow(mo);
     const add = (o, k, v) => { if (v) o[k] = (o[k] || 0) + v; };
     const sp = {}, bl = {}, sv = {}, db = {}, iv = {}, gv = {};
-    H.list('b.inv').forEach(a => (a.log || []).forEach(l => { if (ym(l.d) === mo) add(iv, a.name, +l.amt || 0); }));
-    H.list('b.give').forEach(g => { if (ym(g.date) === mo) add(gv, g.org || g.type || 'Gift', +g.amt || 0); });
+    H.list('b.inv').forEach(a => (a.log || []).forEach(l => { if (inM(l.d, mo)) add(iv, a.name, +l.amt || 0); }));
+    H.list('b.give').forEach(g => { if (inM(g.date, mo)) add(gv, g.org || g.type || 'Gift', +g.amt || 0); });
     tx(mo).filter(x => !x.bill).forEach(x => add(sp, x.cat || 'Other', +x.amount || 0));
-    bills().forEach(b => { if (b._c && mo < ym(U.iso(new Date(b._c)))) return; if (isPaid(b, mo)) add(bl, billKind(b) || 'Other', +b.amt || 0); });
-    H.list('b.goals').forEach(g => (g.log || []).forEach(l => { if (ym(l.d) === mo) add(sv, g.name, +l.amt || 0); }));
-    H.list('b.debts').forEach(d => (d.log || []).forEach(l => { if (ym(l.d) === mo) add(db, d.name, +l.amt || 0); }));
+    bills().forEach(b => { if (b._c && mo < ym(U.iso(new Date(b._c)))) return; if (bMonth() && mo === bMonth() && mo > ym(U.iso(U.today()))) return; if (isPaid(b, mo)) add(bl, billKind(b) || 'Other', +b.amt || 0); });
+    H.list('b.goals').forEach(g => (g.log || []).forEach(l => { if (inM(l.d, mo)) add(sv, g.name, +l.amt || 0); }));
+    H.list('b.debts').forEach(d => (d.log || []).forEach(l => { if (inM(l.d, mo)) add(db, d.name, +l.amt || 0); }));
     const mk = (k, o) => { const items = Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]); return { k, name: FC[k][0], color: FC[k][1], items, total: items.reduce((a, [, v]) => a + v, 0) }; };
     const gs = [mk('spend', sp), mk('bills', bl), mk('save', sv), mk('inv', iv), mk('give', gv), mk('debt', db)];
     return { gs, total: gs.reduce((a, g) => a + g.total, 0) };
@@ -127,7 +133,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   }
   // ---------- SAFE TO SPEND ----------
   function safeToSpend() {
-    const t = U.today(), m = ym(U.iso(t)), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), daysLeft = dim - t.getDate() + 1;
+    const t = U.today(), m = nowM(), end = new Date(+m.slice(0, 4), +m.slice(5, 7), 0), daysLeft = Math.round((end - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5) + 1;
     const cs = cats().filter(c => c.target && !/bill|util|rent|mortgage|insur|saving/i.test(c.name)), spent = tx(m).filter(x => cs.some(c => c.name === x.cat)).reduce((a, x) => a + (+x.amount || 0), 0);
     const target = cs.reduce((a, c) => a + (+c.target || 0), 0); if (!target) return null;
     const left = target - spent, perDay = left / daysLeft, week = Math.max(0, Math.round(perDay * Math.min(7, daysLeft)));
@@ -217,10 +223,10 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     ['Log something you bought', () => txSheet({ cat: (cats()[0] || {}).name }), () => H.list('b.tx').length > 0]];
   function month(m) {
     const ts = tx(curM), cs = cats(), tot = ts.reduce((a, t) => a + (+t.amount || 0), 0), target = cs.reduce((a, c) => a + (+c.target || 0), 0);
-    const t = U.today(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), left = curM === ym(U.iso(t)) ? dim - t.getDate() : 0;
+    const t = U.today(), endC = new Date(+curM.slice(0, 4), +curM.slice(5, 7), 0), left = curM === nowM() ? Math.round((endC - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5) : 0;
     const byC = {}; ts.forEach(x => { byC[x.cat] = (byC[x.cat] || 0) + (+x.amount || 0); });
     const last = new Date(curM + '-01T12:00'); last.setMonth(last.getMonth() - 1); const lastM = ym(U.iso(last));
-    const isNow = curM === ym(U.iso(t)), sfx = isNow ? safeToSpend() : null;
+    const isNow = curM === nowM(), sfx = isNow ? safeToSpend() : null;
     let h = `<button class="snapbig" id="snap"><span class="sb-ic" aria-hidden="true">\u{1F4F7}</span><span class="sb-t"><b>Snap a receipt</b><small>Every line filed for you \u2728</small></span><span aria-hidden="true" class="sb-go">\u203A</span></button>
       <div class="quick"><button class="btn ghost" id="ax">+ Add spending</button><button class="btn ghost" id="more">More ways</button></div>
       <div class="moreways" id="mw" hidden><button class="btn a sm" id="rc">+ Type a receipt (many items)</button><button class="btn smb sm" id="stm">&#128241; Snap a bank statement &#10024;</button><button class="btn smb sm" id="tellb">&#10024; Tell your budget</button></div>
@@ -228,8 +234,8 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
       <div class="card hero"><small style="opacity:.85;font-weight:600">Spent so far</small><h1>${$$(tot)} ${target ? `<small style="font-size:16px;opacity:.85">of ${$$(target)}</small>` : ''}</h1>
       <div class="bar" style="background:rgba(255,255,255,.25);margin:10px 0 6px"><i style="width:${Math.min(100, target ? tot / target * 100 : 0)}%;background:#E8B64C"></i></div>
       <small>${!target ? 'Set your monthly amounts to see what\u2019s left' : target - tot >= 0 ? $$(target - tot) + ' left' : $$(tot - target) + ' over'}${left ? ' · ' + left + ' days to go' : ''}</small>${sfx ? `<div class="h-sts"><span>${sfx.left >= 0 ? 'Safe to spend this week' : 'Everyday spending is over'}</span><b>${$$(sfx.left >= 0 ? sfx.week : -sfx.left)}</b></div>` : ''}</div><div id="jslot"></div>
-      ${(() => { if (curM !== ym(U.iso(t))) { const top = Object.entries(byC).sort((a, b) => b[1] - a[1]).slice(0, 3); const under = cs.filter(c => c.target && (byC[c.name] || 0) <= c.target).length, over = cs.filter(c => c.target && (byC[c.name] || 0) > c.target); return `<div class="card soft"><b class="f">Month recap</b><p style="margin:6px 0">${target ? (tot <= target ? '\u{1F389} ' + $$(target - tot) + ' under your plan.' : $$(tot - target) + ' over your plan.') : $$(tot) + ' spent.'} ${under} categor${under === 1 ? 'y' : 'ies'} on track${over.length ? ', ' + over.map(c => esc(c.name)).join(' and ') + ' over' : ''}.</p>${top.length ? `<small>Biggest: ${top.map(([c, v]) => esc(c) + ' ' + $$(v)).join(' \u00B7 ')}</small>` : ''}<button class="btn smb w" id="ci" style="margin-top:10px">Money check-in for ${esc(monthName(curM).split(' ')[0])} \u2728</button></div>`; } return ''; })()}
-      ${curM === ym(U.iso(t)) ? nextUp() : ''}
+      ${(() => { if (curM !== nowM()) { const top = Object.entries(byC).sort((a, b) => b[1] - a[1]).slice(0, 3); const under = cs.filter(c => c.target && (byC[c.name] || 0) <= c.target).length, over = cs.filter(c => c.target && (byC[c.name] || 0) > c.target); return `<div class="card soft"><b class="f">Month recap</b><p style="margin:6px 0">${target ? (tot <= target ? '\u{1F389} ' + $$(target - tot) + ' under your plan.' : $$(tot - target) + ' over your plan.') : $$(tot) + ' spent.'} ${under} categor${under === 1 ? 'y' : 'ies'} on track${over.length ? ', ' + over.map(c => esc(c.name)).join(' and ') + ' over' : ''}.</p>${top.length ? `<small>Biggest: ${top.map(([c, v]) => esc(c) + ' ' + $$(v)).join(' \u00B7 ')}</small>` : ''}<button class="btn smb w" id="ci" style="margin-top:10px">Money check-in for ${esc(monthName(curM).split(' ')[0])} \u2728</button></div>`; } return ''; })()}
+      ${curM === nowM() ? nextUp() : ''}
       <section class="card sm" id="tellsec" style="margin-top:12px"><b class="f">&#10024; Tell your budget</b><p class="note" style="margin:4px 0 0">Type it like a text. One line can log spending, add or pay a bill, move money into a goal, or plan a money step.</p><div class="add" style="margin-top:8px"><input id="askt" placeholder="Spent $42 at Target on school stuff" autocomplete="off"><button class="btn smb" id="askgo">Go</button></div>
         <div class="chips" style="margin:8px 0 0">${['Paid the electric bill', 'Put $50 in the trip fund', 'Remind me to pay the Visa on the 22nd'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>
         <p class="note" style="font-size:12.5px;margin:6px 2px 0">${esc(HSmart.trialLine())}</p></section>
@@ -240,14 +246,15 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     if (hot.length && left > 3) h += `<div class="bt">Heads-up: ${hot.map(c => esc(c.name)).join(' and ')} ${hot.length > 1 ? 'are' : 'is'} close to the limit with ${left} days to go.</div>`;
     { let _st = 0; try { _st = sessionStorage.getItem('b.spOpen') === '1'; } catch (e) { } const _tot = ts.reduce((q, x) => q + (+x.amount || 0), 0);
     h += `<details class="card soft spx" id="spx"${_st ? ' open' : ''}><summary><div class="gr"><b class="f" style="font-size:19px">Spending this month</b><small style="display:block;margin-top:2px">${ts.length ? ts.length + ' purchase' + (ts.length === 1 ? '' : 's') + ' \u00B7 ' + $$(_tot) : 'Nothing yet'}</small></div><span class="spx-ch" aria-hidden="true">&#8250;</span></summary><div class="spx-b">${ts.sort((a, b) => b.date.localeCompare(a.date) || (b._c - a._c)).slice(0, 25).map(x => `<div class="row" data-tx="${x.id}" style="cursor:pointer"><div class="gr">${esc(x.note || x.cat)}<small>${esc(x.cat)} · ${U.pd(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${x.receipt ? ' · receipt' : ''}</small></div><b>${$$(x.amount)}</b></div>`).join('') || '<p class="empty">Nothing logged yet. Add spending, snap a receipt, or tell your budget, and it shows up here.</p>'}</div></details>`; }
-    if (curM === ym(U.iso(t))) h += `<button class="tool" id="ci"><span aria-hidden="true">\u2728</span><span><b>Money check-in</b><small>A friendly look at your month so far: wins, what to watch, small ideas.</small></span></button>`;
+    if (curM === nowM()) h += `<button class="tool" id="ci"><span aria-hidden="true">\u2728</span><span><b>Money check-in</b><small>A friendly look at your month so far: wins, what to watch, small ideas.</small></span></button>`;
     if (ts.length || H.list('b.goals').length || H.setting('b.settings').flowView === 'trend') h += flowSection(curM);
-    { let fo = 0; try { fo = sessionStorage.getItem('b.fmOpen') === '1'; } catch (e) { } h += `<details class="fmd" id="fmd"${fo ? ' open' : ''}><summary><span aria-hidden="true">&#128176;</span><span class="gr"><b class="f">Found money</b><small>Small ways to free up cash each month</small></span><i aria-hidden="true">&#8250;</i></summary>${foundMoney()}</details>`; }
+    { let fo = 0; try { fo = sessionStorage.getItem('b.fmOpen') === '1'; } catch (e) { } const fst = H.col('b.found'), fop = TIPS.filter(x => !fst[x.id] || fst[x.id]._del), could = fop.reduce((a, x) => a + (+x.save || 0), 0), got = Object.values(fst).filter(x => x.state === 'try' && !x._del).reduce((a, x) => a + (+x.save || 0), 0), top = fop.slice().sort((a, b) => (+b.save || 0) - (+a.save || 0))[0];
+      h += `<details class="fmd fmh" id="fmd"${fo ? ' open' : ''}><summary><span class="fmh-coin" aria-hidden="true">&#128176;</span><span class="gr"><small class="fmh-k">Found money</small><b class="fmh-n">${could ? 'Up to ' + $$(Math.round(could)) + '<span>/mo</span>' : (got ? $$(Math.round(got)) + '<span>/mo found</span>' : 'Free up cash')}</b><small class="fmh-s">${could ? 'you could free up \u00B7 ' + fop.length + ' idea' + (fop.length === 1 ? '' : 's') : 'small ways to free up cash each month'}${got && could ? ' \u00B7 ' + $$(Math.round(got)) + '/mo found so far' : ''}</small>${top ? `<span class="fmh-tip">\u2728 ${top.t}${top.save ? ' \u00B7 about ' + $$(top.save) + '/mo' : ''}</span>` : ''}<span class="fmh-go">See ideas</span></span><i aria-hidden="true">&#8250;</i></summary>${foundMoney()}</details>`; }
     m.innerHTML = h;
     { const ts0 = m.querySelector('#tellsec'), sp = m.querySelector('#spx'); if (ts0 && sp) sp.before(ts0); const fd = m.querySelector('#fmd'); if (fd) fd.ontoggle = () => { try { sessionStorage.setItem('b.fmOpen', fd.open ? '1' : ''); } catch (e) { } }; }
     const fv = m.querySelector('#fv'); if (fv) fv.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; H.setting('b.settings', Object.assign({}, H.setting('b.settings'), { flowView: b.dataset.v })); app.rerender(); };
     m.querySelectorAll('[data-flm]').forEach(b => b.onclick = () => { curM = b.dataset.flm; H.setting('b.settings', Object.assign({}, H.setting('b.settings'), { flowView: 'month' })); app.rerender(); });
-    if (curM === ym(U.iso(t))) guide(m.querySelector('#jslot') || m);
+    if (curM === nowM()) guide(m.querySelector('#jslot') || m);
     const at = m.querySelector('#askt'); if (at) at.onkeydown = e => { if (e.key === 'Enter') askBudget(at.value.trim()); };
     m.onclick = e => {
       const mm = e.target.closest('[data-m]'); if (mm) { const d = new Date(curM + '-01T12:00'); d.setMonth(d.getMonth() + +mm.dataset.m); curM = ym(U.iso(d)); return app.rerender(); }
@@ -559,6 +566,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const S = H.setting('b.settings'), ps = H.list('b.paychecks');
     return `<div class="card soft"><b class="f">\u{1F4B5} Cash check</b><p class="note" style="margin:4px 0 8px">Your Plan uses these to show how checking looks after each step. Private to your family.</p>
       <div class="grid2"><label class="fld"><span>Checking right now</span><input id="mcs" inputmode="decimal" value="${S.checkStart === undefined || S.checkStart === '' ? '' : esc(S.checkStart)}" placeholder="$"></label><label class="fld"><span>Lowest I’m OK with</span><input id="mcl" inputmode="decimal" value="${S.checkLow ? esc(S.checkLow) : ''}" placeholder="$500"></label></div>
+      <label class="fld" style="margin-top:6px"><span>Fresh start on (optional)</span><input id="mbs" type="date" value="${esc(S.budgetStart || '')}"></label><small style="opacity:.65;display:block;margin:-6px 0 6px">Spending from this day on counts toward your first budget month. Leave it blank to go by calendar months.</small>
       ${S.checkAsOf ? `<small style="opacity:.65;display:block;margin-top:-4px">Balance last updated ${sd(S.checkAsOf)}. Update it anytime.</small>` : ''}
       <p class="lbl2" style="margin-top:12px">Paychecks</p>${ps.map(p => `<div class="row" data-pce="${p.id}" style="cursor:pointer"><div class="gr">${esc(p.name || 'Paycheck')}<small>${esc(payTxt(p))}</small></div><b>${$$(p.amt || 0)}</b></div>`).join('') || '<p class="note" style="margin:0">None yet. Add each one so money coming in counts.</p>'}
       <button class="btn sm ghost" id="mpa" style="margin-top:8px">+ Add a paycheck</button></div>`;
@@ -567,6 +575,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const cs = s.querySelector('#mcs'), cl = s.querySelector('#mcl'); if (!cs) return;
     cs.onchange = () => H.setting('b.settings', { checkStart: cs.value.trim() === '' ? '' : num(cs.value), checkAsOf: U.iso(U.today()) });
     cl.onchange = () => H.setting('b.settings', { checkLow: num(cl.value) });
+    const bs = s.querySelector('#mbs'); if (bs) bs.onchange = () => { H.setting('b.settings', { budgetStart: bs.value || '' }); curM = nowM(); app.rerender && app.rerender(); };
     s.querySelector('#mpa').onclick = () => { close(); setTimeout(() => paySheet({}), 60); };
     s.querySelectorAll('[data-pce]').forEach(r => r.onclick = () => { close(); setTimeout(() => paySheet(H.get('b.paychecks', r.dataset.pce)), 60); });
   }

@@ -168,7 +168,7 @@
   }
   const TOOLS = {
     kitchen: [['\u{1F30E}', 'Taste passport', tasteSheet], ['\u{1F339}', 'Around the table', dinnerSheet], ['\u{1F50E}', 'Store hunt', huntSheet], ['\u{1F9EE}', 'Guess the total', guessSheet]],
-    budget: [['❤️', 'Worth it', worthSheet], ['\u{1F308}', 'So we can…', possibleSheet], ['\u{1F49B}', 'Giving stories', givingSheet]],
+    budget: [], // Budget's "why behind it" row is retired; the sheets stay for anything that still opens them.
     trips: [['\u{1F440}', 'Notice 3 things', noticeSheet], ['\u{1F50E}', 'Store hunt', huntSheet]],
     camp: [['✨', 'Stars tonight', skySheet], ['\u{1F525}', 'Campfire round', fireSheet], ['\u{1F33F}', 'Leave it better', cleanSheet], ['\u{1F440}', 'Notice 3 things', noticeSheet]],
     baby: [['\u{1F48C}', 'Letters to baby', lettersSheet], ['\u{1F31F}', 'Small wonders', firstsSheet], ['\u{1F64F}', 'Thank-you list', thanksSheet]]
