@@ -66,5 +66,8 @@ a = it('2 cans black beans'); ok(a.text === 'black beans' && a.qty === 2, 'list 
 a = it('Kombucha (your usual)'); ok(a.text === 'Kombucha (your usual)', 'list line: a note that isn\u2019t a meal stays in the name');
 a = P.item({ text: 'Milk ~$4', qty: 3, price: 5 }); ok(a.qty === 3 && a.price === 5, 'list line: never overwrites a count or price a person set');
 
+a = it('Birthday: Organic uncured beef hot dogs'); ok(a.text === 'Birthday: Organic uncured beef hot dogs', 'list line: a label before a colon never cuts the name');
+a = it('Crushed tomatoes, 1 can (28 oz): Thursday spaghetti ~$3'); ok(/^Crushed tomatoes/.test(a.text) && a.note === 'Thursday spaghetti', 'list line: a use after the amount becomes the note');
+
 if (bad) { console.log(bad + ' prep-list check(s) failed'); process.exit(1); }
 console.log('Prep-list checker: all good');

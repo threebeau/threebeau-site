@@ -117,7 +117,8 @@
     m = t.match(/\s*[,;\-\u2013]?\s*[~\u2248]?\s*\$\s?(\d{1,4}(?:\.\d{1,2})?)\s*(?:each|ea\.?|apiece)?\s*$/i);
     if (m) { price = +m[1]; t = t.slice(0, m.index).trim(); }
     m = t.match(/\s*:\s*([^:()]{3,60})$/);
-    if (m && t.indexOf(':') > 3) { note = m[1].trim(); t = t.slice(0, m.index).trim(); }
+    // Only "Crushed tomatoes, 1 can (28 oz): Thursday spaghetti" style; a label like "Birthday: Hot dogs" stays whole.
+    if (m && /[,)]/.test(t.slice(0, m.index))) { note = m[1].trim(); t = t.slice(0, m.index).trim(); }
     m = t.match(/\s*\(([^()]{2,200})\)\s*$/);
     if (m) { const inner = m[1].trim(), nm = inner.replace(/^for\s+(the\s+)?/i, ''), rec = (opts.recipes || []).find(r => r.name && nm.length > 3 && r.name.toLowerCase().includes(nm.toLowerCase()));
       if ((/^for\s/i.test(inner) || rec) && !o.from) { from = rec ? rec.name : nm; t = t.slice(0, m.index).trim(); }
