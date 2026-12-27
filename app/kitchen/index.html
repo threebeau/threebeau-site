@@ -1342,6 +1342,8 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 
   // ---------- LIST: AISLES AND WHAT THE PANTRY ALREADY COVERS ----------
   const AISLES = [
+    ['Personal care', /cleanser|serum|face ?wash|facial|moisturi[sz]er|skin ?care|sunscreen|\blotion\b|shampoo|conditioner|deodorant|toothpaste|mouthwash|floss|razor|tampon|\bpads?\b|makeup|mascara|lip balm|chapstick|body wash/i],
+    ['Supplements', /protein powder|\bwhey\b|vitamin|supplement|fish oil|probiotic|collagen|magnesium|electrolyte|elderberry/i],
     ['Pantry', /baking (soda|powder)|\b(peanut|almond|cashew|sunflower) butter|coconut (milk|cream)|\bchips?\b|crackers?|cereal|granola|\bcans?\b|canned|\bjars?\b/],
     ['Frozen', /\bfrozen\b|ice cream|popsicle/],
     ['Meat and seafood', /chicken|\bbeef\b|\bpork\b|turkey|bacon|sausage|hot ?dogs?|\bham\b|salmon|\bfish\b|shrimp|steak|meatball|ground (beef|turkey|chicken|pork)|prosciutto|pepperoni/],
@@ -1353,8 +1355,8 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     ['Baby', /\bbaby\b|diaper|wipes|formula|chompling|pouch/],
     ['Pantry', /rice|pasta|noodle|spaghetti|lasagna|flour|einkorn|sugar|\boats?\b|salsa|sauce|marinara|beans?\b|broth|stock|\boil\b|vinegar|spice|\bsalt\b|honey|syrup|\bjam\b|\bnuts?\b|olives?|yeast|baking|chocolate|vanilla|coconut|seeds|popcorn|lentil|paste|cocoa|raisins?|cranberr|dates|nutritional yeast|tortellini|ketchup|mustard|mayo|pickles?|snack|tamari|soy sauce|sesame|worcestershire|cinnamon|nutmeg|cumin|paprika|oregano|pepper flakes|seasoning|extract|molasses|sprinkles|pretzel/]
   ];
-  const AISLE_COL = { 'Produce': '#BFE3B4', 'Bakery and bread': '#F3D9A9', 'Meat and seafood': '#F7B39F', 'Dairy and eggs': '#BFD8F5', 'Frozen': '#CFEFF2', 'Pantry': '#F6DF8A', 'Drinks': '#B9E3D6', 'Household': '#DCCDF0', 'Baby': '#F8C9DA', 'Other': '#E6DCCB' };
-  const AISLE_ORDER = ['Produce', 'Bakery and bread', 'Meat and seafood', 'Dairy and eggs', 'Frozen', 'Pantry', 'Drinks', 'Household', 'Baby', 'Other'];
+  const AISLE_COL = { 'Produce': '#BFE3B4', 'Bakery and bread': '#F3D9A9', 'Meat and seafood': '#F7B39F', 'Dairy and eggs': '#BFD8F5', 'Frozen': '#CFEFF2', 'Pantry': '#F6DF8A', 'Drinks': '#B9E3D6', 'Household': '#DCCDF0', 'Baby': '#F8C9DA', 'Personal care': '#F2D4E8', 'Supplements': '#D6E8C8', 'Other': '#E6DCCB' };
+  const AISLE_ORDER = ['Produce', 'Bakery and bread', 'Meat and seafood', 'Dairy and eggs', 'Frozen', 'Pantry', 'Drinks', 'Household', 'Personal care', 'Supplements', 'Baby', 'Other'];
   const aisleOf = t => { const x = firstSeg(t); const hit = AISLES.find(a => a[1].test(x)); return hit ? hit[0] : 'Other'; };
   // which list lines the pantry already covers, nearest shop first. Map of item id -> {p, have}
   const RESTOCK = /running low|needed sooner|buying it this time|staples check|asked|weekly repeat|until the/i;
