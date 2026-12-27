@@ -95,7 +95,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
   const dueDate = (b, m) => { const [y, mo] = m.split('-').map(Number), dim = new Date(y, mo, 0).getDate(); return U.iso(new Date(y, mo - 1, Math.min(+b.day || 1, dim))); };
   const daysTo = iso => Math.round((U.pd(iso) - U.today()) / 864e5);
   function markPaid(b, m, on) {
-    if (on) { const s2 = H.setting('b.settings'); H.put('b.paid', { id: paidKey(b, m), at: U.iso(U.today()) }); if (s2.billsAsSpend !== false && !b.auto) { const c = cats().find(x => /bill|util|house|home/i.test(x.name)); if (c) H.put('b.tx', { amount: +b.amt || 0, cat: c.name, date: U.iso(U.today()), note: b.name, bill: b.id }); } }
+    if (on) { const s2 = H.setting('b.settings'); H.put('b.paid', { id: paidKey(b, m), at: U.iso(U.today()) }); if (s2.billsAsSpend !== false && !b.auto) { const c = cats().find(x => /bill|util/i.test(x.name)); // only a real Bills/Utilities category, never Household if (c) H.put('b.tx', { amount: +b.amt || 0, cat: c.name, date: U.iso(U.today()), note: b.name, bill: b.id }); } }
     else { H.del('b.paid', paidKey(b, m)); const t = H.list('b.tx').find(x => x.bill === b.id && ym(x.date) === m); if (t) H.del('b.tx', t.id); }
   }
   // ---------- WHERE IT WENT ----------
