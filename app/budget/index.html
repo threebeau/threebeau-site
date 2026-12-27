@@ -445,11 +445,12 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const ev = []; let np = 0, nb = 0;
     H.list('b.paychecks').forEach(p => payDays(p, inDays(from, 1), to).forEach(d => { np++; ev.push({ d, o: 0, v: +p.amt || 0 }); }));
     const m = U.pd(from); m.setDate(1); while (U.iso(m) <= to) { const mo = ym(U.iso(m)); bills().forEach(b => { const d = dueDate(b, mo); if (d > from && d <= to && !isPaid(b, mo)) { nb++; ev.push({ d, o: 1, v: -(+b.amt || 0) }); } }); m.setMonth(m.getMonth() + 1); }
-    up.forEach((s, i) => { const a = +s.amt || 0, inn = (s.kind === 'move' || s.kind === 'other') && s.dir === 'in'; ev.push({ d: s.date < from ? from : s.date, o: 2, i, v: inn ? a : -a, s: s.id }); });
+    up.forEach((s, i) => { const a = (s.src === 'savings' || s.src === 'card') ? 0 : +s.amt || 0, inn = (s.kind === 'move' || s.kind === 'other') && s.dir === 'in'; ev.push({ d: s.date < from ? from : s.date, o: 2, i, v: inn ? a : -a, s: s.id }); });
+    { const P = H.setting('b.plan') || {}, ed = +P.everyday || cats().filter(c => !/bill|util|rent|mortgage|insur|saving/i.test(c.name)).reduce((q, c) => q + (+c.target || 0), 0); if (ed > 0) { const wk = Math.round(ed * 12 / 52 * 100) / 100; for (let d = inDays(from, 7); d <= to; d = inDays(d, 7)) ev.push({ d, o: 1, v: -wk, ed: 1 }); } }
     ev.sort((a, b) => a.d.localeCompare(b.d) || a.o - b.o || (a.i || 0) - (b.i || 0));
     let bal = +S.checkStart || 0, minBal = bal, minD = from; const after = {}, pts = [{ d: from, bal }];
     ev.forEach(e => { bal = Math.round((bal + e.v) * 100) / 100; if (e.s) after[e.s] = bal; pts.push({ d: e.d, bal, s: e.s }); if (bal < minBal) { minBal = bal; minD = e.d; } });
-    return { after, low: +S.checkLow || 0, start: +S.checkStart || 0, from, to, pts, minBal, minD, np, nb };
+    return { after, low: +S.checkLow || 0, start: +S.checkStart || 0, from, to, pts, minBal, minD, np, nb, ed: (ev.find(e => e.ed) || {}).v ? -ev.find(e => e.ed).v : 0 };
   }
   function cashSvg(C) {
     const W = 320, Hh = 86, P = 6, t0 = +U.pd(C.from), t1 = Math.max(+U.pd(C.to), t0 + 864e5), vals = C.pts.map(p => p.bal).concat([C.low]);
@@ -466,7 +467,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const bad = C.minBal < C.low;
     return `<div class="card soft cashc" id="cash" style="cursor:pointer;margin-bottom:22px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="f">\u{1F4B5} Cash check</b><small style="opacity:.7">${$$(C.start)} on ${sd(C.from)} · <u>Edit</u></small></div>${C.pts.some(x => x.s) ? cashSvg(C) : '<p class="note" style="margin:6px 0">Add a step and you\u2019ll see checking after each one.</p>'}
       <small style="display:block;${bad ? 'color:#B23A17;font-weight:600' : ''}">${bad ? '⚠️ ' : ''}Lowest point: ${$$(C.minBal)} on ${sd(C.minD)}${C.low ? (bad ? ', under your ' + $$(C.low) + '.' : '. Stays above your ' + $$(C.low) + '.') : '.'}</small>
-      <small style="display:block;opacity:.65;margin-top:3px">Counts ${C.np} paycheck${C.np === 1 ? '' : 's'} and ${C.nb} bill${C.nb === 1 ? '' : 's'} through ${sd(C.to)}.${H.list('b.paychecks').length ? '' : ' Add your paychecks so money coming in counts too.'}</small></div>`;
+      <small style="display:block;opacity:.65;margin-top:3px">Counts ${C.np} paycheck${C.np === 1 ? '' : 's'}, ${C.nb} bill${C.nb === 1 ? '' : 's'}${C.ed ? ' and about ' + $$(Math.round(C.ed)) + ' a week of everyday spending' : ''} through ${sd(C.to)}.${H.list('b.paychecks').length ? '' : ' Add your paychecks so money coming in counts too.'}</small></div>`;
   }
   // Checking a step off does the real thing: a payment on the debt, or money into the goal.
   function applyStep(s) {
@@ -503,6 +504,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     U.sheet(`<h2>${s.id ? 'Edit step' : 'New money step'}</h2>
       <div class="chips" id="skd" style="margin-bottom:12px">${Object.entries(STK).map(([k, v]) => `<button type="button" class="pill${kind === k ? ' on' : ''}" data-k="${k}">${v[1]} ${v[0]}</button>`).join('')}</div>
       <div class="grid2"><label class="fld"><span>Date</span><input type="date" name="date" value="${esc(s.date)}"></label><label class="fld"><span>Amount</span><input name="amt" inputmode="decimal" value="${esc(s.amt == null ? '' : s.amt)}" placeholder="$" ${isDone ? 'disabled' : ''}></label></div>
+      <label class="fld"><span>Comes out of</span><select name="src"><option value="">Checking</option><option value="savings" ${s.src === 'savings' ? 'selected' : ''}>Savings</option><option value="card" ${s.src === 'card' ? 'selected' : ''}>A credit card</option></select></label>
       <div id="slk">${lk(kind)}</div>
       <label class="fld"><span id="snl">${kind === 'other' ? 'What is it?' : 'Note (optional)'}</span><input name="note" value="${esc(s.note || '')}" placeholder="${kind === 'other' ? 'Cancel the gym before it renews' : 'After the Dec 25 paycheck'}" maxlength="80"></label>
       ${isDone ? `<p class="note">Done ${s.doneAt ? sd(s.doneAt) : ''}. To change the amount, mark it not done first.</p>` : ''}
@@ -516,7 +518,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
         if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || '')) return U.toast('Pick a date');
         if (!a && kind !== 'other') return U.toast('Add an amount');
         if (kind === 'other' && !(f.note || '').trim()) return U.toast('Say what it is in the note');
-        const rec = { id: s.id, date: f.date, kind, amt: a, debt: kind === 'pay' ? f.debt || '' : '', goal: kind === 'save' ? f.goal || '' : '', dir: kind === 'move' || kind === 'other' ? dir : '', note: (f.note || '').trim(), status: sta, doneAt: s.doneAt || '' };
+        const rec = { id: s.id, date: f.date, kind, amt: a, debt: kind === 'pay' ? f.debt || '' : '', goal: kind === 'save' ? f.goal || '' : '', dir: kind === 'move' || kind === 'other' ? dir : '', note: (f.note || '').trim(), src: f.src || '', status: sta, doneAt: s.doneAt || '' };
         if (!s.id) rec.sort = Date.now() / 1e13; rec.what = stepWhat(rec); H.put('b.steps', rec); close(); if (!s.id) U.toast('Added to your plan'); };
       const q = id => sh.querySelector(id);
       if (q('#sund')) q('#sund').onclick = () => { unapplyStep(H.get('b.steps', s.id)); close(); U.toast('Marked not done' + ((s.applied || {}).debt || (s.applied || {}).goal ? '. The logged money was put back.' : '')); };
@@ -540,7 +542,7 @@ details.cart>summary{cursor:pointer;font:600 15px Fredoka,sans-serif;padding:10p
     const k = STK[s.kind] || STK.other, sta = stSt(s), late = sta === 'upcoming' && daysTo(s.date) < 0, aft = C && sta === 'upcoming' && C.after[s.id] != null ? C.after[s.id] : null, low = aft != null && C.low && aft < C.low;
     const lead = stEdit ? `<span class="stmv"><button class="ib" data-sup="${s.id}" aria-label="Move up">&#8593;</button><button class="ib" data-sdn="${s.id}" aria-label="Move down">&#8595;</button></span>`
       : `<button class="chk${sta === 'done' ? ' on' : ''}" data-sdone="${s.id}" aria-label="${sta === 'upcoming' ? 'Mark done: ' : 'Open: '}${esc(stepWhat(s))}"></button>`;
-    return `<div class="row stp${late ? ' late' : ''} st-${sta}" style="--sc:${k[2]}">${lead}<div class="gr" data-sed="${s.id}" style="cursor:pointer"><span class="stt">${k[1]} ${esc(stepWhat(s))}</span><small>${esc(whenTxt(s.date, sta))}${sta === 'skipped' ? ' · skipped' : ''}${sta === 'done' && s.doneAt ? ' · done' : ''}${s.note && s.kind !== 'other' ? ' · ' + esc(s.note) : ''}</small>${aft != null ? `<small class="${low ? 'stlow' : 'staft'}">${low ? '⚠️ ' : ''}Checking after: ${$$(aft)}${low ? ', below your ' + $$(C.low) : ''}</small>` : ''}</div><b class="sta">${$$(s.amt || 0)}</b></div>`;
+    return `<div class="row stp${late ? ' late' : ''} st-${sta}" style="--sc:${k[2]}">${lead}<div class="gr" data-sed="${s.id}" style="cursor:pointer"><span class="stt">${k[1]} ${esc(stepWhat(s))}</span><small>${esc(whenTxt(s.date, sta))}${sta === 'skipped' ? ' · skipped' : ''}${sta === 'done' && s.doneAt ? ' · done' : ''}${s.note && s.kind !== 'other' ? ' · ' + esc(s.note) : ''}</small>${s.src === 'savings' ? '<small class="staft">Paid from savings · checking doesn\u2019t change</small>' : s.src === 'card' ? '<small class="staft">Goes on a card · paid with that card\u2019s bill</small>' : aft != null ? `<small class="${low ? 'stlow' : 'staft'}">${low ? '⚠️ ' : ''}Checking after: ${$$(aft)}${low ? ', below your ' + $$(C.low) : ''}</small>` : ''}</div><b class="sta">${$$(s.amt || 0)}</b></div>`;
   }
   function planBlock() {
     const all = steps(), m0 = ym(U.iso(U.today())) + '-01', C = cashRun();
