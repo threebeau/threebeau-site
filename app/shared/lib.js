@@ -118,15 +118,17 @@ window.HLIB = {
   // Section headings are never shown as ingredients.
   stepUses(r) {
     const HEAD = /^\s*[\u2014\u2013-]{1,2}\s*(.+?)\s*[\u2014\u2013-]{1,2}\s*$/, raw = r.ingredients || [], txt = g => String(g && g.t !== undefined ? g.t : g);
-    if (!raw.some(g => HEAD.test(txt(g)))) return this._stepUses(r);
+    if (!raw.some(g => HEAD.test(txt(g)))) return this._placeLeft(this._stepUses(r), r.steps || []);
     const groups = [{ name: '', ings: [] }];
     raw.forEach(g => { const m = txt(g).match(HEAD); if (m) groups.push({ name: m[1], ings: [] }); else groups[groups.length - 1].ings.push(g); });
     const W = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(the|and|with|for|dip|sauce|batch|double|extra)$/.test(w));
+    // A step with no section name of its own ("Whisk the yolks…", "By 2 pm: churn…") carries on the section before it.
+    let cur = 0;
     const steps = r.steps || [], at = steps.map(st => {
-      const m = String(st).match(/^\s*([^:]{2,40}):/); if (!m || /\d/.test(m[1])) return 0;
+      const m = String(st).match(/^\s*([^:]{2,40}):/); if (!m || /\d/.test(m[1])) return cur;
       const pw = W(m[1]); let best = 0, bs = 0;
       groups.forEach((g, i) => { if (!i) return; const gw = W(g.name), sc = pw.filter(w => gw.includes(w)).length; if (sc > bs) { bs = sc; best = i; } });
-      return best;
+      if (bs) cur = best; return bs ? best : cur;
     });
     const out = steps.map(() => []); let left = [];
     groups.forEach((g, i) => {
@@ -136,7 +138,39 @@ window.HLIB = {
       const u = this._stepUses({ ingredients: g.ings, steps: idx.map(j => steps[j]) });
       idx.forEach((j, k) => { out[j] = u[k]; }); left = left.concat(u.left || []);
     });
-    out.left = left; return out;
+    // Anything its own section never names: look for it in every step before calling it left over.
+    if (left.length) { const u = this._stepUses({ ingredients: left, steps }); u.forEach((g, j) => { if (g.length) out[j] = (out[j] || []).concat(g); }); left = u.left || []; }
+    out.left = left; return this._placeLeft(out, steps);
+  },
+  // Last pass, so nothing sits in a separate "also" box. An ingredient no step names exactly goes to the step that
+  // shares the most words with it ("seasoning", "garlic", "cereal"), skipping a step that already holds one like it, so a
+  // frosting's butter lands in the frosting step, not the cake batter. "To serve" things go to the last step; anything
+  // else goes to the step that already holds the most ingredients (the main mixing step). A repeat of something a
+  // step already shows is dropped instead of shown twice.
+  _placeLeft(out, steps) {
+    const left = (out.left || []).filter(t => !/^\s*[\u2014\u2013-]|^\s*$/.test(t)); if (!left.length || !steps.length) return out;
+    const STOP = /^(about|cups?|tbsps?|tsps?|plus|more|extra|optional|small|large|medium|fresh|finely|grated|chopped|sliced|thin|with|from|into|each|half|whole|plain|cold|warm|melted|softened|serve|serving|taste|little|handful|pinch|splash|then|your|some|over|until|they|this|that|leftover|room|temperature)$/;
+    const stem = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, ''), words = t => String(t).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.test(w)).map(stem);
+    const sw = steps.map(st => String(st).toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(Boolean).map(stem)), shown = () => out.flat().map(u => (u && u[1] ? words(u[1]).join(' ') : ''));
+    let main = 0; out.forEach((g, j) => { if ((g || []).length > (out[main] || []).length) main = j; });
+    left.forEach(t => {
+      const serve = /^\s*(to serve|for serving|serve with)\b/i.test(t), opt = /optional/i.test(t), clean = String(t).replace(/^\s*(optional|to serve|for serving)\s*:\s*/i, '');
+      const p = this.ingParts(clean), name = p.rest.replace(/\([^)]*\)/g, '').replace(/\boptional\b[:,]?/gi, '').split(',')[0].replace(/\s+/g, ' ').trim(), ws = words(name);
+      if (!p.amt && ws.length && shown().includes(ws.join(' '))) return;
+      let j = -1, best = 0;
+      if (serve) j = steps.length - 1; else sw.forEach((s, k) => { const hits = ws.filter(w => s.includes(w)).length; if (!hits) return; const has = (out[k] || []).some(u => u && words(u[1]).some(w => ws.includes(w))); const sc = hits - (has ? 0.5 : 0); if (sc > best) { best = sc; j = k; } });
+      if (j < 0) j = main;
+      out[j] = (out[j] || []).concat([[serve ? 'To serve:' : p.amt, (serve ? clean : name) + (opt ? ' (optional)' : '')]]);
+    });
+    out.left = []; return this._dedupe(out);
+  },
+  // A recipe that lists the same thing twice ("3 lb russet potatoes" and "3 lb russet potatoes, scrubbed", or a bare
+  // "avocado oil" under "4 tbsp avocado oil") shows it once.
+  _dedupe(out) {
+    const words = t => String(t || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(optional|the|and)$/.test(w));
+    const all = []; out.forEach((g, j) => (g || []).forEach((u, k) => all.push({ j, k, a: String(u[0] || '').trim(), w: words(u[1]) })));
+    const drop = new Set(); all.forEach((x, i) => { if (!x.w.length) return; if (all.some((y, n) => n !== i && !drop.has(n) && x.w.every(w => y.w.includes(w)) && (!x.a ? !!y.a || n < i : x.a === y.a && y.w.length > x.w.length))) drop.add(i); });
+    if (!drop.size) return out; const left = out.left; const res = out.map((g, j) => (g || []).filter((_, k) => !drop.has(all.findIndex(x => x.j === j && x.k === k)))); res.left = left; return res;
   },
   _stepUses(r) {
     const ings = (r.ingredients || []).map(g => ({ g, p: this.ingParts(g), k: this.ingKeys(g), used: false })), steps = r.steps || [];

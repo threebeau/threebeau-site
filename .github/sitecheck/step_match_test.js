@@ -24,5 +24,13 @@ u = L.stepUses(sc);
 ok(has(u, 1, /einkorn/), 'einkorn counts as the flour');
 ok(has(u, 2, /maple syrup/), '"the maple" finds the maple syrup');
 ok((u.left || []).length === 0, 'no scone ingredient left out');
+// Sections where only the first step is named ("Tonight: …"): the steps after it belong to that section too.
+const ic = { ingredients: ["— Tonight: the base —", "2 cups cold heavy cream", "1 cup whole milk", "¾ cup maple syrup", "4 egg yolks", "⅛ tsp salt", "1 tbsp vanilla bean paste", "— Tomorrow: the swirl —", "about ½ cup leftover buttercream", "a handful of rainbow sprinkles (optional)"].map(t => ({ t })),
+  steps: ["Tonight: warm the whole milk, 1 cup of the heavy cream, the maple syrup and the salt.", "Whisk the egg yolks in a separate bowl.", "Strain into the cold heavy cream. Stir in the vanilla bean paste.", "Tomorrow: loosen the buttercream.", "By 2 pm: churn. Add the rainbow sprinkles in the last minute."] };
+u = L.stepUses(ic);
+ok(has(u, 1, /egg yolks/), 'an unnamed step after "Tonight:" still gets the egg yolks');
+ok(has(u, 2, /vanilla bean paste/), 'and the vanilla bean paste');
+ok(has(u, 4, /sprinkles/), 'a "By 2 pm:" step stays in its section and gets the sprinkles');
+ok((u.left || []).length === 0, 'no ice cream ingredient left out');
 if (bad) { console.log(bad + ' step-match check(s) failed'); process.exit(1); }
 console.log('Step ingredients: all good');
