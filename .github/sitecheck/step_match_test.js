@@ -32,5 +32,26 @@ ok(has(u, 1, /egg yolks/), 'an unnamed step after "Tonight:" still gets the egg 
 ok(has(u, 2, /vanilla bean paste/), 'and the vanilla bean paste');
 ok(has(u, 4, /sprinkles/), 'a "By 2 pm:" step stays in its section and gets the sprinkles');
 ok((u.left || []).length === 0, 'no ice cream ingredient left out');
+// "Cake: … Buttercream: … Decorating: …" prefixes work as sections; a long section name with digits still counts.
+const ck = { ingredients: ["Cake: 2 cups all-purpose einkorn", "½ tsp salt", "¾ cup butter, softened", "½ cup rainbow sprinkles", "Buttercream: 1¼ cups (2½ sticks) butter, softened", "4 cups powdered sugar", "Decorating: about 1½ containers of sprinkles"].map(t => ({ t })),
+  steps: ["Vanilla sprinkle cake (naturally sweetened): Heat the oven to 350°F.", "Whisk the einkorn and salt; toss 1 tbsp with the sprinkles.", "Beat the butter until fluffy.", "Cool completely, about 1½ hours.", "Vanilla buttercream: Beat the butter 3 minutes.", "Add the powdered sugar.", "Frost and sprinkle: Level the tops.", "Press handfuls of sprinkles onto the sides."] };
+u = L.stepUses(ck);
+ok(has(u, 2, /¾ cup butter/) && !has(u, 2, /2½ sticks/), 'cake butter in the cake step, never the frosting butter');
+ok(has(u, 4, /2½ sticks/), 'frosting butter in the buttercream step');
+ok(has(u, 7, /containers of sprinkles/) && !has(u, 3, /sprinkles/), 'decorating sprinkles where they go on, not "about 1½ hours"');
+// A dip named in its own step label: its ingredients go where they're whisked in, not on the label.
+const dp = { ingredients: ["— Fries —", "3 lb potatoes", "½ tsp garlic powder", "— Cheesy nutritional yeast dip (warm) —", "2 tbsp butter", "1¼ cups milk", "⅓ cup nutritional yeast", "½ tsp garlic powder", "1 tsp lemon juice"].map(t => ({ t })),
+  steps: ["Fries: Cut the potatoes. Toss with the garlic powder.", "Cheesy nutritional yeast dip (warm): Melt the butter.", "Whisk in the milk.", "Off the heat, whisk in the nutritional yeast, garlic and lemon.", "Cheesy nutritional yeast dip (warm) note: Make it while the fries bake; add more nutritional yeast to taste."] };
+u = L.stepUses(dp);
+ok(has(u, 3, /nutritional yeast/) && !has(u, 1, /nutritional yeast/), 'nutritional yeast goes in when it is whisked in');
+ok(has(u, 3, /garlic powder/) && !has(u, 0, /garlic powder.*garlic powder/), "the dip's garlic powder stays in the dip");
+ok(!(u[4] || []).length, 'a note line never takes an ingredient');
+// "To serve" goes last; "Toss in the rest" takes what no step names.
+const sv = { ingredients: ["3 tbsp maple syrup", "2 cups flour", "To serve: maple syrup, whipped cream, berries"].map(t => ({ t })), steps: ["Whisk the flour and maple syrup.", "Cook.", "Serve."] };
+u = L.stepUses(sv); ok(has(u, 2, /whipped cream/) && !has(u, 0, /whipped/), '"to serve" goes in the last step');
+const rest = { ingredients: ["1 bunch kale", "¼ cup vinaigrette", "2 apples, diced", "⅓ cup dried cranberries"].map(t => ({ t })), steps: ["Massage the kale with the vinaigrette.", "Toss in the rest."] };
+u = L.stepUses(rest); ok(has(u, 1, /apples/) && has(u, 1, /cranberries/), '"Toss in the rest" takes the rest');
+const bt = { ingredients: ["2 cups oats", "2 tbsp melted butter"].map(t => ({ t })), steps: ["Heat oven to 375°F and butter an 8x8 pan.", "Stir the oats with the butter."] };
+u = L.stepUses(bt); ok(has(u, 1, /melted butter/) && !has(u, 0, /butter/), '"butter an 8x8 pan" is not the butter');
 if (bad) { console.log(bad + ' step-match check(s) failed'); process.exit(1); }
 console.log('Step ingredients: all good');

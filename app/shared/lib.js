@@ -94,7 +94,7 @@ window.HLIB = {
     const GEN = /^(powder|paste|sauce|seeds?|soda|cream|water|blend|seasoning|cheese|juice|extract|vinegar|sugar|broth|stock|butter|milk|flakes|starch|pepper|chips|discard|starter|oil|flour|mix|beans?)$/, out = [], add = (k, w) => { if (k && k.length > 2 && !out.some(o => o[0] === k)) out.push([k, w]); };
     const st = w => w.replace(/ies$/, 'y').replace(/(tomato|potato)es$/, '$1').replace(/([^s])s$/, '$1');
     b.split(/\s+(?:or|and|plus)\s+/i).forEach((alt, i, all) => {
-      const w = alt.toLowerCase().replace(/[^a-z\u00C0-\u00FF\- ]/g, ' ').split(/\s+/).filter(x => x && !/^(of|the|small|medium|large|big|fresh|dried|ground|frozen|sliced|shredded|grated|chopped|diced|minced|cooked|warm|lukewarm|cold|melted|softened|fine|plain|extra|low-moisture|thick|ripe|raw|whole|sweet|smoked|regular|active|instant|old-fashioned|rolled|baby|boneless|skinless|skin-on|deli|canned|unsalted|salted)$/.test(x) || /^sweet$/.test(x) && /potato/.test(alt)); if (!w.length) return;
+      const w = alt.toLowerCase().replace(/[^a-z\u00C0-\u00FF\- ]/g, ' ').split(/\s+/).filter(x => x && !/^(of|the|about|containers?|small|medium|large|big|fresh|dried|ground|frozen|sliced|shredded|grated|chopped|diced|minced|cooked|warm|lukewarm|cold|melted|softened|fine|plain|extra|low-moisture|thick|ripe|raw|whole|sweet|smoked|regular|active|instant|old-fashioned|rolled|baby|boneless|skinless|skin-on|deli|canned|unsalted|salted)$/.test(x) || /^sweet$/.test(x) && /potato/.test(alt)); if (!w.length) return;
       const last = st(w[w.length - 1]), two = w.length > 1 ? w.slice(-2, -1)[0] + ' ' + last : '';
       if (i < all.length - 1 && w.length === 1 && /^(flour|corn)$/.test(last) && /tortilla/i.test(b)) return;
       if (two) add(two, 2); if (!two || !GEN.test(last)) add(last, 1); else if (/^(flour|oil|broth|stock|water|milk|sugar|cheese|butter|discard|starter|bean|vinegar|pepper|sauce)$/.test(last) && !/cream|peanut|almond|coconut (oil|milk)|baking|soy|hot sauce|fish/.test(two)) add(last, 1);
@@ -118,51 +118,85 @@ window.HLIB = {
   // Section headings are never shown as ingredients.
   stepUses(r) {
     const HEAD = /^\s*[\u2014\u2013-]{1,2}\s*(.+?)\s*[\u2014\u2013-]{1,2}\s*$/, raw = r.ingredients || [], txt = g => String(g && g.t !== undefined ? g.t : g);
-    if (!raw.some(g => HEAD.test(txt(g)))) return this._placeLeft(this._stepUses(r), r.steps || []);
+    // "Cake: 2¾ cups einkorn … Buttercream: 1¼ cups butter …" works like section headings.
+    // "Graham crunch topping: 2 tbsp einkorn" inside a section starts a smaller section of its own.
+    const isG = q => q && !/^(to serve|for serving|optional)$/i.test(q);
+    if (!r._g && raw.some(g => !HEAD.test(txt(g)) && isG(this.ingParts(g).grp))) {
+      const rr = []; let last = ''; raw.forEach(g => { if (HEAD.test(txt(g))) { last = ''; rr.push(g); return; } const q = this.ingParts(g).grp; if (isG(q) && q !== last) { rr.push('\u2014 ' + q + ' \u2014'); last = q; } rr.push(isG(q) ? txt(g).replace(/^[^:]+:\s+/, '') : g); });
+      return this.stepUses({ ingredients: rr, steps: r.steps, _g: 1 });
+    }
+    if (!raw.some(g => HEAD.test(txt(g)))) { const st = (r.steps || []).map(x => String(x).replace(/^\s*(?![^:]*\d)(?![^:]*\bnote:)(?!\s*tips?:)[^:]{2,60}:\s*(?=\S)/i, '')); return this._dedupe(this._placeLeft(this._stepUses({ ingredients: raw, steps: st }), st)); }
     const groups = [{ name: '', ings: [] }];
     raw.forEach(g => { const m = txt(g).match(HEAD); if (m) groups.push({ name: m[1], ings: [] }); else groups[groups.length - 1].ings.push(g); });
-    const W = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(the|and|with|for|dip|sauce|batch|double|extra)$/.test(w));
+    const W = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => (w.length > 2 || /^\d+$/.test(w)) && !/^(the|and|with|for|dip|sauce|batch|double|extra)$/.test(w));
     // A step with no section name of its own ("Whisk the yolks…", "By 2 pm: churn…") carries on the section before it.
-    let cur = 0;
-    const steps = r.steps || [], at = steps.map(st => {
-      const m = String(st).match(/^\s*([^:]{2,40}):/); if (!m || /\d/.test(m[1])) return cur;
+    // A step's own section name ("Cheesy nutritional yeast dip: melt the butter…") is not matched as an ingredient.
+    let cur = 0; const lab = [];
+    const steps = r.steps || [], at = steps.map((st, j) => {
+      const m = String(st).match(/^\s*([^:]{2,120}):/); if (!m || /^\s*(~|by |at |around )?\d|\b\d{1,2}(:\d\d)?\s*(am|pm)\b/i.test(m[1])) return cur;
       const pw = W(m[1]); let best = 0, bs = 0;
       groups.forEach((g, i) => { if (!i) return; const gw = W(g.name), sc = pw.filter(w => gw.includes(w)).length; if (sc > bs) { bs = sc; best = i; } });
-      if (bs) cur = best; return bs ? best : cur;
-    });
+      if (bs) { cur = best; lab[j] = true; } return bs ? best : cur;
+    }), ms = steps.map(st => String(st).replace(/^\s*(?![^:]*\d)(?![^:]*\bnote:)(?!\s*tips?:)[^:]{2,60}:\s*(?=\S)/i, ''));
     const out = steps.map(() => []); let left = [];
     groups.forEach((g, i) => {
       const idx = steps.map((_, j) => j).filter(j => at[j] === i);
       if (!g.ings.length) return;
-      if (!idx.length) { left = left.concat(g.ings.map(txt)); return; }
-      const u = this._stepUses({ ingredients: g.ings, steps: idx.map(j => steps[j]) });
-      idx.forEach((j, k) => { out[j] = u[k]; }); left = left.concat(u.left || []);
+      // A section no step names ("Decorating") belongs after the sections before it: place it among those later steps.
+      if (!idx.length) {
+        if (!i) { left = left.concat(g.ings.map(txt)); return; }
+        // A section no step is labeled with ("Dough:", "Glaze:"): a step that says "the dough ingredients" takes all of it;
+        // otherwise each item goes where a step names it, then by a shared word, then to the first step that names the section.
+        const gw = W(g.name).filter(w => w.length > 3), all = steps.map((_, j) => j), named = all.filter(j => gw.some(w => new RegExp('\\b' + w.slice(0, 4)).test(String(steps[j]).toLowerCase())));
+        const whole = named.filter(j => /\bingredients\b/i.test(String(steps[j]))), after = all.filter(j => !at[j] || at[j] >= i - 1), pool = whole.length ? whole : after.length ? after : all;
+        if (named.length && !whole.length) named.slice().reverse().forEach(n => { const f = pool.indexOf(n); if (f > 0) pool.unshift(pool.splice(f, 1)[0]); });
+        // A one-line mix ("3 tbsp einkorn, 3 tbsp maple sugar, ¾ tsp cinnamon…") goes where the section is named.
+        const multi = g.ings.filter(x => named.length && (txt(x).match(/\d[\d\s\/.\u00BC-\u00BE\u2150-\u215E]*\s*(?:cups?|tbsps?|tsps?|g|oz)\b/gi) || []).length > 1);
+        if (multi.length) { const j = named[0]; out[j] = (out[j] || []).concat(multi.map(x => { const q = this.ingParts(x); return [q.amt, q.rest]; })); }
+        const ex = this._stepUses({ ingredients: g.ings.filter(x => !multi.includes(x)), steps: pool.map(j => ms[j]) });
+        const u = this._placeLeft(ex, pool.map(j => ms[j]), true); pool.forEach((j, k) => { if (u[k] && u[k].length) out[j] = (out[j] || []).concat(u[k]); }); return;
+      }
+      // Its own section first: named outright, then by a shared word ("garlic" for the garlic powder), then the section's main step.
+      const u = this._placeLeft(this._stepUses({ ingredients: g.ings, steps: idx.map(j => ms[j]) }), idx.map(j => ms[j]), i ? true : 'own');
+      idx.forEach((j, k) => { out[j] = u[k]; });
     });
-    // Anything its own section never names: look for it in every step before calling it left over.
-    if (left.length) { const u = this._stepUses({ ingredients: left, steps }); u.forEach((g, j) => { if (g.length) out[j] = (out[j] || []).concat(g); }); left = u.left || []; }
-    out.left = left; return this._placeLeft(out, steps);
+    // Ingredients listed outside any section that has steps: look for them in every step.
+    if (left.length) { const u = this._stepUses({ ingredients: left, steps: ms }); u.forEach((g, j) => { if (g.length) out[j] = (out[j] || []).concat(g); }); left = u.left || []; }
+    out.left = left; return this._dedupe(this._placeLeft(out, ms));
   },
   // Last pass, so nothing sits in a separate "also" box. An ingredient no step names exactly goes to the step that
   // shares the most words with it ("seasoning", "garlic", "cereal"), skipping a step that already holds one like it, so a
   // frosting's butter lands in the frosting step, not the cake batter. "To serve" things go to the last step; anything
   // else goes to the step that already holds the most ingredients (the main mixing step). A repeat of something a
   // step already shows is dropped instead of shown twice.
-  _placeLeft(out, steps) {
+  _placeLeft(out, steps, keep) {
     const left = (out.left || []).filter(t => !/^\s*[\u2014\u2013-]|^\s*$/.test(t)); if (!left.length || !steps.length) return out;
-    const STOP = /^(about|cups?|tbsps?|tsps?|plus|more|extra|optional|small|large|medium|fresh|finely|grated|chopped|sliced|thin|with|from|into|each|half|whole|plain|cold|warm|melted|softened|serve|serving|taste|little|handful|pinch|splash|then|your|some|over|until|they|this|that|leftover|room|temperature)$/;
+    const STOP = /^(about|very|soft|firm|packed|ripe|cups?|tbsps?|tsps?|plus|more|extra|optional|small|large|medium|fresh|finely|grated|chopped|sliced|thin|with|from|into|each|half|whole|plain|cold|warm|melted|softened|serve|serving|taste|little|handful|pinch|splash|then|your|some|over|until|they|this|that|leftover|room|temperature)$/;
     const stem = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, ''), words = t => String(t).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.test(w)).map(stem);
     const sw = steps.map(st => String(st).toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(Boolean).map(stem)), shown = () => out.flat().map(u => (u && u[1] ? words(u[1]).join(' ') : ''));
-    let main = 0; out.forEach((g, j) => { if ((g || []).length > (out[main] || []).length) main = j; });
+    // A note or tips line never takes an ingredient. In a section, the fallback is the section's first step
+    // ("Shake everything in a jar"); otherwise it's the step that already holds the most.
+    const ok = steps.map(st => !/^\s*(tips?:|[^:]{0,60}\bnote:)/i.test(String(st)));
+    let main = ok.indexOf(true); if (main < 0) main = 0; if (keep !== true) out.forEach((g, j) => { if (ok[j] && (g || []).length > (out[main] || []).length) main = j; });
+    const rest = steps.findIndex((st, k) => ok[k] && /\b(the rest|everything else|remaining ingredients)\b(?! of)/i.test(String(st))); if (rest >= 0) main = rest;
     left.forEach(t => {
       const serve = /^\s*(to serve|for serving|serve with)\b/i.test(t), opt = /optional/i.test(t), clean = String(t).replace(/^\s*(optional|to serve|for serving)\s*:\s*/i, '');
       const p = this.ingParts(clean), name = p.rest.replace(/\([^)]*\)/g, '').replace(/\boptional\b[:,]?/gi, '').split(',')[0].replace(/\s+/g, ' ').trim(), ws = words(name);
-      if (!p.amt && ws.length && shown().includes(ws.join(' '))) return;
+      if (!serve && !p.amt && ws.length && shown().includes(ws.join(' '))) return;
       let j = -1, best = 0;
-      if (serve) j = steps.length - 1; else sw.forEach((s, k) => { const hits = ws.filter(w => s.includes(w)).length; if (!hits) return; const has = (out[k] || []).some(u => u && words(u[1]).some(w => ws.includes(w))); const sc = hits - (has ? 0.5 : 0); if (sc > best) { best = sc; j = k; } });
-      if (j < 0) j = main;
+      const sweetCue = /\b(maple syrup|honey|syrup|molasses)\b/i.test(name) ? steps.findIndex((st, k) => ok[k] && /\bsweeteners?\b/i.test(String(st))) : -1;
+      if (serve) j = steps.length - 1; else if (sweetCue >= 0) j = sweetCue; else sw.forEach((s, k) => { if (!ok[k]) return; const hits = ws.filter(w => s.includes(w)).length; if (!hits) return; const has = (out[k] || []).some(u => u && words(u[1]).some(w => ws.includes(w))); const sc = hits - (has ? 0.5 : 0); if (sc > best) { best = sc; j = k; } });
+      // No shared word: follow the step's own words. "the spices" takes the spices, "the dry ingredients" the flour,
+      // leaveners and salt, "the wet" the milk, eggs, butter and sweeteners.
+      if (j < 0) { const n = name.toLowerCase(), cue = re => steps.findIndex((st, k) => ok[k] && re.test(String(st))),
+        sp = /\b(cumin|chili powder|paprika|garlic powder|onion powder|oregano|italian seasoning|curry|turmeric|cinnamon|ginger|nutmeg|allspice|cloves|cardamom|salt|pepper)\b/.test(n) ? cue(/\b(spices|seasonings?)\b/i) : -1,
+        dry = /\b(flour|einkorn|spelt|oats|cornmeal|baking (soda|powder)|salt|cinnamon|ginger|nutmeg|allspice|cloves|cardamom|cocoa|cream of tartar)\b/.test(n) ? cue(/\b(the dry|dry ingredients|dry mix)\b/i) : -1,
+        wet = /\b(milk|yogurt|eggs?|yolks?|butter|oil|molasses|maple|honey|syrup|vanilla|discard|starter|water|cream|applesauce|bananas?)\b/.test(n) ? cue(/\b(the wet|wet ingredients)\b/i) : -1,
+        sweet = /\b(maple|honey|syrup|sugar|molasses)\b/.test(n) ? cue(/\bsweeteners?\b/i) : -1;
+        j = sweet >= 0 ? sweet : sp >= 0 ? sp : dry >= 0 ? dry : wet >= 0 ? wet : main; }
       out[j] = (out[j] || []).concat([[serve ? 'To serve:' : p.amt, (serve ? clean : name) + (opt ? ' (optional)' : '')]]);
     });
-    out.left = []; return this._dedupe(out);
+    out.left = []; return keep ? out : this._dedupe(out);
   },
   // A recipe that lists the same thing twice ("3 lb russet potatoes" and "3 lb russet potatoes, scrubbed", or a bare
   // "avocado oil" under "4 tbsp avocado oil") shows it once.
@@ -178,10 +212,12 @@ window.HLIB = {
     const NOT = '(?<!pasta |pan |cooking |boiling |peanut |almond |cookie |rice |ice |flaky )', OWN = /(?:handful|pinch|splash|drizzle|dash|sprinkle|spoonful|bit|pot|bowl|cup|little|more)(?: of)?\s+(?:the |a )?$/i;
     const uses = steps.map(s => {
       const txt = String(s).toLowerCase(), got = [];
+      if (/^\s*(tips?:|[^:]{0,60}\bnote:)/i.test(String(s))) return got;
       ings.forEach(x => {
+        if (/^\s*(to serve|for serving)\b/i.test(String(x.g && x.g.t !== undefined ? x.g.t : x.g))) return;
         const div = /\bdivided\b/i.test(x.p.raw);
         if (x.used && !(div && !x.rest)) return;
-        const hit = x.k.map(([k, w]) => { if (w === 1 && cnt[k] > 1 && ings.find(y => y.k.some(z => z[0] === k)) !== x && !/^(herb|cheese|meat|paprika)$/.test(k)) return null; const re = new RegExp((/^(salt|water|butter|cream|oil|flour|pepper)$/.test(k) ? (k === 'pepper' ? '(?<!bell |red |chili )' : NOT) : k === 'cheese' ? '(?<!cream )' : '') + '\\b' + k.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/y$/, '(?:y|ies)') + '(?:e?s)?\\b(?! (?:pan|water|juices|flakes|towel|reaches|is (?:tender|done)|powder|paste)\\b)'); const m = txt.match(re); return m && { at: m.index, k }; }).filter(Boolean).sort((a, b) => a.at - b.at)[0];
+        const hit = x.k.map(([k, w]) => { if (w === 1 && cnt[k] > 1 && ings.find(y => y.k.some(z => z[0] === k)) !== x && !/^(herb|cheese|meat|paprika)$/.test(k)) return null; const re = new RegExp((/^(salt|water|butter|cream|oil|flour|pepper)$/.test(k) ? (k === 'pepper' ? '(?<!bell |red |chili )' : NOT) : k === 'cheese' ? '(?<!cream )' : '') + '\\b' + k.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/y$/, '(?:y|ies)') + '(?:e?s)?\\b(?! (?:pan|water|juices|flakes|towel|reaches|is (?:tender|done)|powder|paste)\\b)(?! (?:an?|the) (?:\\d|8x8|9x13|pan|dish|baking|muffin|loaf|sheet)\\b)'); const m = txt.match(re); return m && { at: m.index, k }; }).filter(Boolean).sort((a, b) => a.at - b.at)[0];
         if (!hit) return; const before = txt.slice(0, hit.at), nm = x.p.rest.replace(/\([^)]*\)/g, '').split(',')[0].trim();
         if (x.used && div) { x.rest = true; if (/rest of|remaining|other/.test(before.slice(-30))) got.push(['the rest of the', nm]); return; }
         const own = before.match(/(\d[\d\s\/.\u00BC-\u00BE]*(?:cups?|tbsp|tsp|oz|lbs?|g))\s+(?:of )?(?:the )?(?:[a-z-]+ )?$/i);
@@ -193,7 +229,7 @@ window.HLIB = {
       });
       return got;
     });
-    uses.left = ings.filter(x => !x.used).map(x => x.p.raw);
+    uses.left = ings.filter(x => !x.used).map(x => { const t = String(x.g && x.g.t !== undefined ? x.g.t : x.g); return /^\s*(to serve|for serving)\b/i.test(t) ? t : x.p.raw; });
     return uses;
   },
   swap(ing) { const t = String(ing).replace(/^[A-Za-z ]+:\s*/, ''); const s = this.swaps.find(x => x[0].test(t)); return s ? s[1] : null; },
