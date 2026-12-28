@@ -188,8 +188,15 @@
     const n = fs.n, DW = dIn(n);
     return `<div class="day"><div><h2>Everyone’s week</h2><small>Week ${n} of ${meta.weeks.length} · ${fmt(dateOf(n, DW[0]), { month: 'short', day: 'numeric' })} to ${fmt(dateOf(n, DW.at(-1)), { month: 'short', day: 'numeric' })}</small></div><div class="fnav"><button data-fw="-1" ${n <= 1 ? 'disabled' : ''} aria-label="Previous week">‹</button><button data-fw="1" ${n >= meta.weeks.length ? 'disabled' : ''} aria-label="Next week">›</button></div></div>${kidPills()}${DW.map(d => allDay(n, d)).join('')}`;
   }
+  // school days skipped between two days of the plan (a break, a day off): the arrows stop here and say so, they never just jump
+  function gapOf(a, b) { const x = dateOf(a.n, a.d), y = dateOf(b.n, b.d); let k = 0; for (let t = add(x, 1); t < y; t = add(t, 1)) if (DAYS.includes(ALLD[(t.getDay() + 6) % 7])) k++; return k ? { prev: a, next: b, k, from: add(x, 1), to: add(y, -1) } : null; }
+  function vGap(G) {
+    const L = { weekday: 'long', month: 'short', day: 'numeric' }, one = iso(G.from) === iso(G.to), rg = one ? fmt(G.from, L) : fmt(G.from, L) + ' to ' + fmt(G.to, L), a = dateOf(G.prev.n, G.prev.d), b = dateOf(G.next.n, G.next.d);
+    return `<div class="day"><div><h2>${G.k >= 5 ? 'School break' : 'No school'}</h2><small>${[G.from, G.to].slice(0, one ? 1 : 2).map(x => fmt(x, { month: 'short', day: 'numeric' })).join(' to ')}</small></div>${dayNav()}</div><div class="card hoff"><h3>No school ${rg}</h3><p>${b > now ? 'School starts back' : 'School started back'} <b>${fmt(b, { weekday: 'long', month: 'long', day: 'numeric' })}</b>, week ${G.next.n}. The last school day before this was ${fmt(a, { weekday: 'long', month: 'long', day: 'numeric' })}.</p><button class="hsb" data-fd="1">Go to ${fmt(b, L)}</button></div>`;
+  }
   function vToday() {
     if (allOn()) return vAll();
+    if (fs.gap) return vGap(fs.gap);
     const n = fs.n, d = fs.d, dt = dateOf(n, d);
     let h = `<div class="day"><div><h2>${fmt(dt, { weekday: 'long', month: 'short', day: 'numeric' })}</h2><small>Week ${n} of ${meta.weeks.length}${iso(dt) !== iso(now) && fs.n === cur.n && fs.d === cur.d && !cur.exact ? ' · next school day' : ''}</small></div>${dayNav()}</div>`;
     h += hero(n, d);
@@ -582,6 +589,7 @@
     const t = e.target.closest('[data-ftab],[data-kid],[data-ago],[data-fck],[data-fwk],[data-wedit],[data-wcell],[data-wreset],[data-fd],[data-fw],[data-ft],[data-go],[data-href],[data-grec],[data-plan],[data-tab],[data-ck],[data-t]'); if (!t) return;
     e.stopImmediatePropagation();
     const ds = t.dataset;
+    if (!ds.fd) fs.gap = null;
     if (ds.ftab || ds.tab) { fs.tab = ds.ftab || ds.tab; draw(); scrollTo({ top: 0 }); return; }
     if (ds.ago) { const [n, d, k] = ds.ago.split('|'); fs.n = +n; fs.d = d; if (k) fs.kid = k; fs.all = false; fs.tab = 'today'; fsave(); draw(); scrollTo({ top: 0 }); return; }
     if (ds.kid) { fs.all = ds.kid === '*'; if (!fs.all) fs.kid = ds.kid; draw(); if (fs.all) scrollTo({ top: 0 }); return; }
@@ -590,7 +598,12 @@
     if (ds.wcell) { const [d, kk] = ds.wcell.split('|'), on = itemsFor(fs.n, d, fs.kid).some(x => x.k === kk); setDay(fs.n, fs.kid, kk, d, !on); draw(); return; }
     if (ds.wreset) { const R = H.get('h.mov', 'w' + fs.n); if (R) { const o = JSON.parse(JSON.stringify(R)); delete o[fs.kid]; H.put('h.mov', o); } draw(); return; }
     if (ds.fwk) { const [d, kk] = ds.fwk.split('|'), on = isDone(fs.n, d, kk, fs.kid); setDone(fs.n, d, kk, fs.kid, !on); draw(); return; }
-    if (ds.fd) { const v = +ds.fd; if (!v) { fs.n = cur.n; fs.d = cur.d; } else Object.assign(fs, step(fs.n, fs.d, v)); draw(); return; }
+    if (ds.fd) {
+      const v = +ds.fd, G = fs.gap; fs.gap = null;
+      if (!v) { fs.n = cur.n; fs.d = cur.d; } else if (G) Object.assign(fs, v > 0 ? G.next : G.prev);
+      else { const a = { n: fs.n, d: fs.d }, b = step(fs.n, fs.d, v), g = gapOf(v > 0 ? a : b, v > 0 ? b : a); if (g) fs.gap = g; else Object.assign(fs, b); }
+      draw(); return;
+    }
     if (ds.fw) { fs.n = Math.max(1, Math.min(meta.weeks.length, fs.n + +ds.fw)); if (!dIn(fs.n).includes(fs.d)) fs.d = first(fs.n); draw(); return; }
     if (ds.ft) { const t0 = (W(fs.n).info || {}).theme + +ds.ft; const n = meta.weeks.findIndex((_, i) => (W(i + 1).info || {}).theme === t0); if (n >= 0) { fs.n = n + 1; fs.d = first(n + 1); } draw(); return; }
     if (ds.go) { fs.all = false; const [n, d] = ds.go.split('|'); fs.n = +n; fs.d = d; fs.tab = 'today'; draw(); scrollTo({ top: 0 }); return; }
@@ -647,4 +660,7 @@
   if (EMPTY) { KID.length = 0; return welcome(); }
   noteApp();
   draw();
+  // an app left open overnight moves itself to the new day; never while someone is typing
+  const rollDay = () => { const t = new Date(); t.setHours(0, 0, 0, 0); if (+t === +now || document.visibilityState === 'hidden') return; const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; now.setTime(+t); Object.assign(cur, { over: false }, find(now)); fs.gap = null; fs.n = cur.n; fs.d = cur.d; pfRead(); draw(); };
+  document.addEventListener('visibilitychange', rollDay); addEventListener('pageshow', rollDay); addEventListener('focus', rollDay); setInterval(rollDay, 30000);
 })();

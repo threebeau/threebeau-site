@@ -347,5 +347,7 @@
   { // one time: give older check-offs their minutes
     const P = plan(); H.list('m.done').filter(r => r.v && r.m == null && !/\./.test(r.id)).forEach(r => { const m = /^(?:(\d{4}-\d\d-\d\d)|(\d+)(Mon|Tue|Wed|Thu|Fri|Sat|Sun))_(.+)_([^_]+)$/.exec(r.id); if (!m) return; const d = m[1] ? pd(m[1]) : P && P.weeks[m[2] - 1] ? add(pd(P.weeks[m[2] - 1]), DAYS.indexOf(m[3])) : null; const t = d && tagOf(d, m[4], m[5]); if (t && t.m) H.put('m.done', Object.assign({ id: r.id }, t)); });
   }
+  // a new day moves Today and the calendar along; a running practice timer finishes first
+  app.onDay = () => { if (run && run.on) return false; run = null; st.date = U.today(); st.week = monday(U.today()); };
   U.shell(app);
 })();

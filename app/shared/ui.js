@@ -207,6 +207,9 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
     let focus = null;
     let rq = 0; const soon = why => { if (rq) { if (why === 'local') soon.w = 'local'; return; } soon.w = why; rq = requestAnimationFrame(() => { rq = 0; const a = document.activeElement, inMain = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('main'); if (inMain && soon.w === 'remote') return; const key = inMain ? (a.id ? '#' + a.id : a.name ? '[name="' + a.name + '"]' : a.placeholder ? '[placeholder="' + a.placeholder.replace(/"/g, '') + '"]' : '') : ''; const y = window.scrollY; render(); window.scrollTo(0, y); if (key) { try { const n = document.querySelector('main ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) { } } }); };
     H.on(why => { if (why === 'remote' || (why === 'local' && app.live !== false)) soon(why); });
+    // left open overnight: redraw for the new day as soon as it's back on screen (never while someone is typing)
+    let day0 = +today(); const newDay = () => { if (+today() === day0 || document.visibilityState === 'hidden') return; const f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return; if (app.onDay && app.onDay() === false) return; day0 = +today(); render(); };
+    document.addEventListener('visibilitychange', newDay); addEventListener('pageshow', newDay); addEventListener('focus', newDay); setInterval(newDay, 30000);
     noteOwned(app.key);
     window.HAPP = app; app.go = go; app.rerender = render; go(cur); if (['kitchen', 'budget', 'trips', 'camp'].includes(app.key)) firstSetup(app.key);
   }
