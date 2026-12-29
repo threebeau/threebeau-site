@@ -83,7 +83,7 @@
     saveDirty() { if (DEMO || !this.vid) return; try { localStorage.setItem(LS + 'dirty.' + this.vid, JSON.stringify([...this.dirty, ...this.sending])); } catch (e) { } },
     loadDirty() { if (DEMO || !this.vid) return; try { (JSON.parse(localStorage.getItem(LS + 'dirty.' + this.vid)) || []).forEach(n => this.dirty.add(n)); } catch (e) { } },
     sending: new Set(),
-    loadLocal() { if (DEMO) { this.data = {}; return; } try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
+    loadLocal() { this.lastSig = null; if (DEMO) { this.data = {}; return; } try { this.data = JSON.parse(localStorage.getItem(LS + 'data.' + (this.vid || 'local'))) || {}; } catch (e) { this.data = {}; } },
     // Full phone? Keep the live copy in the bigger on-phone database instead, and say so. Nothing is dropped quietly.
     full: false,
     saveLocal() {
@@ -143,9 +143,21 @@
     },
     timer: null,
     schedule() { if (!this.code) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 700); },
+    // A list of what's saved and when, from the last full download. Checking it first is a few KB;
+    // the full download is megabytes, so it only runs when something on the server actually changed.
+    lastSig: null,
     async pull() {
       if (!this.code) return false;
-      const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data&vault_id=eq.' + this.vid + '&k=not.like.ph.*', { headers: this.hdr() });
+      if (this.lastSig !== null) {
+        try {
+          const c = await fetch(URL_ + '/rest/v1/hb_docs?select=k,updated_at&vault_id=eq.' + this.vid + '&k=not.like.ph.*&order=k', { headers: this.hdr() });
+          if (c.ok) {
+            const sig = (await c.json()).map(x => x.k + '@' + x.updated_at).join('|');
+            if (sig === this.lastSig) { if (this.dirty.size && !this.pushing) this.schedule(); return false; }
+          }
+        } catch (e) { }
+      }
+      const r = await fetch(URL_ + '/rest/v1/hb_docs?select=k,data,updated_at&vault_id=eq.' + this.vid + '&k=not.like.ph.*&order=k', { headers: this.hdr() });
       if (r.status === 401) { localStorage.removeItem(LS + 'sess'); await this.session(); await this.join(); return this.pull(); }
       if (!r.ok) throw new Error('pull ' + r.status);
       let changed = false; const seen = {}, rows = await r.json();
@@ -160,6 +172,7 @@
       // Anything this phone has that the server doesn't (or has an older copy of) goes back in the queue.
       if (!wiped) for (const name in this.data) { const srv = seen[name] || {}, c = this.data[name]; for (const id in c) { if (c[id] && (c[id]._t || 0) > ((srv[id] || {})._t || 0)) { this.dirty.add(name); break; } } }
       if (changed) { this.saveLocal(); this.emit('remote'); }
+      this.lastSig = rows.map(x => x.k + '@' + x.updated_at).join('|');
       if (this.dirty.size && !this.pushing) this.schedule();
       return changed;
     },
