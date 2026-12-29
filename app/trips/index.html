@@ -621,7 +621,7 @@
     const n = diff(t.from, t.to || t.from) + 1, items = H.list('t.plan').filter(p => p.trip === t.id), days = [];
     for (let i = 0; i < n; i++) days.push(addDays(t.from, i));
     const sorted = d => items.filter(p => p.date === d).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
-    const row = p => { const k = PK[p.kind] || PK.other; return `<div class="row click" data-pi="${p.id}"><span class="tm">${tm(p.time) || 'Any time'}</span><div class="em">${k[0]}</div><div class="gr">${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`; };
+    const row = p => { const k = PK[p.kind] || PK.other; return `<div class="row click" data-pi="${p.id}"><span class="tm">${tm(p.time) || 'Any time'}</span><div class="em">${k[0]}</div><div class="gr">${esc(p.text)}${p.note ? `<small>${esc(p.note)}</small>` : ''}${p.addr ? `<small><a class="cfl" href="${mapsA(p.addr)}" target="_blank" rel="noopener">&#128205; ${esc(p.addr)}</a></small>` : ''}</div></div>`; };
     let h = `<div class="h"><h2>${esc(t.name)} plan</h2><button class="btn ghost sm" id="shp">Share plan</button></div><div class="grid2" style="margin-bottom:12px"><button class="btn a" id="ap">+ Add to the plan</button><button class="btn smb" id="fd">Fill open days &#10024;</button></div>
       <div class="add" style="margin-bottom:14px"><input id="tq" placeholder="Ask about this trip"><button class="btn smb" id="tqg">Ask &#10024;</button></div>`;
     const loose = items.filter(p => !days.includes(p.date));
@@ -631,9 +631,10 @@
     m.innerHTML = h;
     m.querySelector('#tq').onkeydown = e => { if (e.key === 'Enter') m.querySelector('#tqg').click(); };
     m.onclick = e => {
+      if (e.target.closest('a[href]')) return;
       if (e.target.id === 'fd') return fillDays(t, false);
       if (e.target.id === 'tqg') { const q = m.querySelector('#tq').value.trim(); if (q) askTrip(t, q); return; }
-      if (e.target.id === 'shp') return shareText(t.name + ' plan', days.map((d, i) => 'Day ' + (i + 1) + ', ' + fmt(d) + '\n' + (sorted(d).map(p => '  ' + (p.time ? tm(p.time) + '  ' : '') + p.text + (p.note ? ' (' + p.note + ')' : '')).join('\n') || '  Free day')).join('\n\n'));
+      if (e.target.id === 'shp') return shareText(t.name + ' plan', days.map((d, i) => 'Day ' + (i + 1) + ', ' + fmt(d) + '\n' + (sorted(d).map(p => '  ' + (p.time ? tm(p.time) + '  ' : '') + p.text + (p.note ? ' (' + p.note + ')' : '') + (p.addr ? ' \u00B7 ' + p.addr : '')).join('\n') || '  Free day')).join('\n\n'));
       const rn = e.target.closest('[data-rain]'); if (rn) return fillDays(t, true, [rn.dataset.rain]);
       if (e.target.id === 'ap') return planSheet({ trip: t.id, date: t0() >= t.from && t0() <= t.to ? t0() : t.from }, t);
       const ad = e.target.closest('[data-ad]'); if (ad) return planSheet({ trip: t.id, date: ad.dataset.ad }, t);
@@ -648,12 +649,13 @@
       <div class="grid2"><label class="fld"><span>Day</span><select name="date">${ds.map(d => `<option value="${d}" ${d === p.date ? 'selected' : ''}>${ds.indexOf(d) >= 0 && d >= t.from && d <= t.to ? 'Day ' + (diff(t.from, d) + 1) + ' · ' : ''}${fmt(d)}</option>`).join('')}</select></label>
       <label class="fld"><span>Time (optional)</span><input type="time" name="time" value="${esc(p.time)}"></label></div>
       <div class="fld"><span>Kind</span><div class="pills" style="flex-wrap:wrap">${Object.entries(PK).map(([k, v]) => `<button type="button" class="pill ${k === (p.kind || 'fun') ? 'on' : ''}" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div></div>
+      <label class="fld"><span>Address (optional)</span><input name="addr" value="${esc(p.addr)}" placeholder="Street, city, or the place's name" autocomplete="street-address"></label>
       <label class="fld"><span>Note</span><input name="note" value="${esc(p.note)}" placeholder="Seat numbers, what to bring..."></label>
       <button class="btn w a" id="sv">Save</button>${p.id ? '<button class="btn w ghost" id="rm" style="margin-top:8px">Delete</button>' : ''}`, (s, close) => {
       let kind = p.kind || 'fun';
       s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; s.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); });
       if (!p.id) s.querySelector('[name=text]').focus();
-      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return s.querySelector('[name=text]').focus(); H.put('t.plan', { id: p.id, trip: p.trip, text: f.text, date: f.date, time: f.time, note: f.note, kind }); close(); };
+      s.querySelector('#sv').onclick = () => { const f = U.form(s); if (!f.text) return s.querySelector('[name=text]').focus(); H.put('t.plan', { id: p.id, trip: p.trip, text: f.text, date: f.date, time: f.time, note: f.note, addr: (f.addr || '').trim(), kind }); close(); };
       const rm = s.querySelector('#rm'); if (rm) twice(rm, 'Tap again to delete', () => { H.del('t.plan', p.id); close(); });
     });
   }
