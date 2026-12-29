@@ -80,7 +80,10 @@
     return i < 0 ? rows.concat(it) : rows.map((x, j) => j === i ? it : x);
   }
   const isDone = (n, d, k, who) => { const r = H.get('h.done', key(n, d, k, who)); return !!(r && r.v) || (isMk(k) && mDone(n, d, who)); };
-  const baseFor = (n, d, who) => { const day = (W(n).days || {})[d] || {}; return blend(withMusic(day.k ? day.k[who] || [] : legacyFor(day, who), n, d, who), subjFor(n, d, who)); };
+  // The family's dinner prep time (set once in Kitchen settings) wins over the time written in a plan.
+  const dinAt = () => { const v = String((H.setting('fam.info') || {}).dinnerPrep || ''); const m = /^(\d{1,2}):(\d\d)$/.exec(v); return m ? ((+m[1] % 12) || 12) + ':' + m[2] : ''; };
+  const dinFix = L => { const t = dinAt(); return t ? L.map(x => x && x.k === 'dinner' && x.t ? Object.assign({}, x, { t }) : x) : L; };
+  const baseFor = (n, d, who) => { const day = (W(n).days || {})[d] || {}; return dinFix(blend(withMusic(day.k ? day.k[who] || [] : legacyFor(day, who), n, d, who), subjFor(n, d, who))); };
   const tmin = t => { const m = /^(\d+):(\d\d)/.exec(t || ''); if (!m) return 1e4; const h = +m[1]; return (h < 7 ? h + 12 : h) * 60 + +m[2]; };
   const blend = (a, b) => b.length ? a.concat(b).map((x, i) => [x, i]).sort((p, q) => tmin(p[0].t) - tmin(q[0].t) || p[1] - q[1]).map(p => p[0]) : a;
   const legacyFor = (day, who) => { if (!['her', 'kid', 'two'].includes(who)) return []; if (who === 'her') return day.her || []; const kid = day.kid || []; return who === 'two' ? kid.filter(x => x.two) : kid.filter(x => !x.two); };

@@ -226,6 +226,10 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     for (let d = new Date(from); d <= to; d = addDays(d, 1)) if (!dinnerOn(U.iso(d))) out.push(U.iso(d));
     return { days: out, next: startNext };
   }
+  // When dinner prep starts for this family ("16:30"), from Kitchen settings. Shared with Homeschool through fam.info.
+  function dinPrep() { const v = String((H.setting('fam.info') || {}).dinnerPrep || ''); return /^\d{1,2}:\d\d$/.test(v) ? v : ''; }
+  function dinMin() { const v = dinPrep(); if (!v) return 15 * 60; const [h, mm] = v.split(':').map(Number); return h * 60 + mm; }
+  function dinSay() { const v = dinPrep(); if (!v) return ''; const [h, mm] = v.split(':').map(Number); return 'Dinner prep starts at ' + ((h % 12) || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM') + '. Don\u2019t put any dinner prep before that unless a dough or thaw has to start earlier. '; }
   function guide(m) {
     const now = new Date(), hr = now.getHours(), t = U.today(), td = U.iso(t), tm = U.iso(addDays(t, 1)), items = [];
     const tonight = dinnerOn(td), tmr = dinnerOn(tm), wd = DAYS[now.getDay()];
@@ -244,7 +248,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       else if (tmr && !thawM) items.push({ key: 'eve' + tm, kick: 'Tomorrow', icon: '\u{1F37D}', title: 'Tomorrow: ' + mealName(tmr), body: r2 && r2.time ? r2.time + '. Nothing to do tonight.' : 'Nothing to do tonight.', acts: r2 ? [{ t: 'Open the recipe', fn: () => recipeSheet(r2) }] : [] });
       else if (!tmr) items.push({ key: 'eve-open' + tm, kick: 'Tomorrow', icon: '\u{1F914}', title: 'Tomorrow’s dinner is open', body: 'Pick one now and it’s one less thing in the morning.', acts: [{ t: 'Pick tomorrow’s dinner', fn: () => planMyWeek([tm], ['d']) }] });
     }
-    if (hr >= 15 && !afterDinner) {
+    if (mins >= (dinPrep() ? dinMin() : 15 * 60) && !afterDinner) {
       if (tonight) { const r = rec(tonight.recipe); items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F37D}', title: 'Tonight: ' + mealName(tonight), body: r ? (r.time ? r.time + '. ' : '') + 'Everything you need is in the recipe.' : 'It’s on the plan.', acts: [r ? { t: 'Open the recipe', fn: () => recipeSheet(r) } : null, { t: 'Too much tonight?', alt: 1, fn: () => quickSwap(tonight) }].filter(Boolean) }); }
       else items.push({ key: 'tonight', kick: wd + ' evening', icon: '\u{1F914}', title: 'What sounds good tonight?', body: 'Nothing’s planned yet. Pick one of your favorites and it’s handled.', acts: [{ t: 'Pick tonight’s dinner', fn: () => planMyWeek([td]) }] });
     }
@@ -924,7 +928,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, prep, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
     { const ids = new Set(); week.forEach(w => mealsOn(w.date).forEach(x => x.recipe && ids.add(x.recipe))); const lt = text.toLowerCase(), STOPW = new Set(['with','and','the','sheet','easy','quick','homemade','recipe','night','style','pan','baked','bake']); H.list('k.recipes').forEach(r => { const ws = String(r.name || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3 && !STOPW.has(w)); if (ws.some(w => lt.includes(w) || lt.includes(w.replace(/e?s$/, '')))) ids.add(r.id); }); H.list('k.days').filter(pl => pl.date >= U.iso(addDays(t, -2)) && pl.date <= U.iso(addDays(t, 14))).forEach(pl => (pl.timeline || []).forEach(x => x.r && ids.add(x.r))); context.planned_recipes = [...ids].map(rec).filter(Boolean).slice(0, 40).map(r => ({ id: r.id, name: r.name, serves: r.serves || '', ingredients: (r.ingredients || []).map(g => g.t || g) })); }
     window.__askDraft = text;
-    const img = askImg; let res; try { res = await HSmart.run('ask_kitchen', img ? { text, context, image: { data: img, media_type: 'image/jpeg' } } : { text, context }, img ? 'Looking at your photo\u2026' : 'On it\u2026'); } catch (e) {
+    const img = askImg; if (dinSay() && context && typeof context === 'object') context.dinnerPrep = dinSay(); let res; try { res = await HSmart.run('ask_kitchen', img ? { text, context, image: { data: img, media_type: 'image/jpeg' } } : { text, context }, img ? 'Looking at your photo\u2026' : 'On it\u2026'); } catch (e) {
       // never lose what they typed: put it back in the box and offer a one-tap retry
       const ta = document.querySelector('#askt'); if (ta) ta.value = text;
       if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast(e && e.code === 'offline' ? 'You\u2019re offline. Your question is saved in the box.' : 'That didn\u2019t go through. Your question is still in the box.', { act: 'Try again', fn: () => askKitchen(text) }), 60);
@@ -1591,7 +1595,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
         const isToday = day === U.iso(U.today()), dayName = U.pd(day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
         const now = new Date(), recipes = H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: r.tags || [], time: r.time || '' }));
         const pantry = H.list('k.pantry').filter(p => (+p.qty || 0) > 0).map(p => p.name), people = U.people().map(p => ({ name: p.name, age: U.age(p), note: p.note || '' }));
-        let res; try { res = await HSmart.run('plan_day', { request: isToday ? request : request + ' (This plan is for ' + dayName + ', not today. Start the timeline in the morning. If anything should be prepped ahead, put it first with time "The night before" or "The day before". Make the morning before the main plans realistic.)', now: isToday ? t12(now) : '7:00 AM on ' + dayName, date: dayName, recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
+        let res; try { res = await HSmart.run('plan_day', { request: dinSay() + (isToday ? request : request + ' (This plan is for ' + dayName + ', not today. Start the timeline in the morning. If anything should be prepped ahead, put it first with time "The night before" or "The day before". Make the morning before the main plans realistic.)'), now: isToday ? t12(now) : '7:00 AM on ' + dayName, date: dayName, recipes, pantry, people }, 'Lining up your day…'); } catch (e) { return; }
         const r = res.result || {}, tl = (Array.isArray(r.timeline) ? r.timeline : []).filter(x => x && x.task).map(x => ({ time: String(x.time || '').slice(0, 12), task: clip(x.task, 160), detail: clip(x.detail, 700), kind: String(x.kind || 'cook'), recipe: String(x.recipe || '').slice(0, 80) }));
         if (!tl.length) return U.toast('That one didn’t come out right. Try again?');
         const plan = H.put('k.days', { date: day, request, title: String(r.title || 'Today').slice(0, 60), note: clip(r.note, 500), timeline: tl, recipes: (Array.isArray(r.recipes) ? r.recipes : []).slice(0, 8), need: strs(r.need).slice(0, 40), done: [] });
@@ -1969,6 +1973,10 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       });
     };
   }
+
+  window.HAPP_EXTRA = { key: 'kitchen', html: () => `<div class="card soft"><b class="f">Dinner prep starts at</b><p class="note" style="margin:4px 0 8px">Your day plans, tonight\u2019s reminder and Homeschool\u2019s \u201cStart dinner\u201d all follow it.</p><input type="time" id="dinp" value="${(H.setting('fam.info') || {}).dinnerPrep || ''}" style="font:inherit;padding:10px 12px;border-radius:14px;border:2px solid rgba(0,0,0,.12);width:100%"></div>`,
+
+    wire: s => { const i = s.querySelector('#dinp'); if (i) i.onchange = () => { H.setting('fam.info', { dinnerPrep: i.value }); U.toast(i.value ? 'Saved' : 'Cleared'); try { app.rerender(); } catch (e) { } }; } };
 
   app.render = (t, m) => { runRepeats(); runEvents(); ({ week, list, pantry, recipes, sour }[t] || week)(m); };
   if (H.demo && !H.list('k.days').length) { const t = U.today(), a = prepIdeas(U.iso(t)).filter(x => x.r).slice(0, 2).map(x => ({ time: '', task: x.t, r: x.r, recipe: rec(x.r).name })); H.put('k.days', { date: U.iso(t), title: 'Prep', done: [0], timeline: [{ time: 'Morning', task: 'Pack lunches' }].concat(a.length ? a : [{ time: '4:00 pm', task: 'Wash and chop the vegetables' }]) }); }
