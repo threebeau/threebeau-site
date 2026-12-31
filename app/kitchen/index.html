@@ -103,7 +103,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 .htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style><style id="kdptog">.kd-ptog{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}.kd-phl{display:block}.kd-ptog .kd-phl+.kd-phl{flex-basis:100%}.kd-chev{margin-left:auto;width:11px;height:11px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);opacity:.55;transition:transform .15s;flex:none}.kd-ptog[aria-expanded="true"] .kd-chev{transform:rotate(-135deg) translate(-3px,-3px)}</style><style id="kdwhen">.kd-when{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:16px 0 4px 2px}.kd-tasks>.kd-when:first-child{margin-top:4px}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script>function prepOpen(d, isT) { let o = window.__prepOpen; if (!o) { try { o = JSON.parse(sessionStorage.getItem('heaps.prepOpen')) || {}; } catch (e) { o = {}; } window.__prepOpen = o; } return d in o ? !!o[d] : !!isT; }</script><script src="../shared/sync.js?v=1798700000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1798421400"></script><script src="../shared/wonder.js?v=1798360000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798340000"></script>
+<script src="../shared/ui.js?v=1798760000"></script><script src="../shared/wonder.js?v=1798360000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798760000"></script>
 <script src="../shared/lib.js?v=1798440000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
@@ -112,6 +112,11 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   // one job per task, short lines, no repeats, the right recipe link, tasks in time order.
   if (window.HPlan && !Heaps.__planHook) { const _put = Heaps.put.bind(Heaps); Heaps.__planHook = true;
     Heaps.put = function (c, o) {
+      if (c === 'k.meals' && o && !o.recipe && typeof o.text === 'string' && o.text.trim()) { try { // a meal written as text that is exactly a saved recipe's name gets linked to it
+        const nm = t => String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(), head = nm(o.text.split(/[:\u00B7,]| with | and a /)[0]), full = nm(o.text);
+        const hit = Heaps.list('k.recipes').filter(r => { const n = nm(r.name); return n && (n === full || n === head); });
+        if (hit.length && hit.every(r => nm(r.name) === nm(hit[0].name))) o = Object.assign({}, o, { recipe: hit[hit.length - 1].id });
+      } catch (e) { } }
       if (c === 'k.items' && o && typeof o.text === 'string' && HPlan.item) { try { o = HPlan.item(o, { recipes: Heaps.list('k.recipes').map(r => ({ id: r.id, name: r.name })) }); } catch (e) { console.warn('item check', e); } }
       if (c === 'k.days' && o && Array.isArray(o.timeline)) { try {
         const was = o.id ? Heaps.get('k.days', o.id) : null, done = o.done !== undefined ? o.done : (was && was.done) || [];
@@ -698,7 +703,8 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   let wkOff = 0, showEarly = false;
   function week(m) {
     const t = U.today(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7) + wkOff * 7);
-    let h = (wkOff === 0 ? `<div class="h hstack"><h2>Plan something special</h2><small>Menu, shopping and timing in one tap</small></div><div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button id="pmd" class="dream"><i aria-hidden="true">\u{1F9C1}</i><b>Big cooking day</b><small>Baking, a party or a busy afternoon, in one timeline</small></button><button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>` : '');
+    const spGrid = () => `<div class="spx">${SPECIAL.map(sp => `<button data-sp="${sp.k}"><i aria-hidden="true">${sp.ic}</i><b>${esc(sp.n)}</b><small>${esc(sp.d)}</small></button>`).join('')}<button id="pmd" class="dream"><i aria-hidden="true">\u{1F9C1}</i><b>Big cooking day</b><small>Baking, a party or a busy afternoon, in one timeline</small></button><button data-sp="dream" class="dream"><i aria-hidden="true">\u2728</i><b>Something else</b><small>Tell us the occasion</small></button></div>`;
+    let h = '';
     h += `<div class="h"><h2>${wkOff === 0 ? 'This week' : wkOff === 1 ? 'Next week' : 'Week of ' + mon.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</h2><span><button class="ib" data-wk="-1">&#8249;</button> <button class="ib" data-wk="1">&#8250;</button></span></div>`;
     const tdi = (t.getDay() + 6) % 7, fold = wkOff === 0 && tdi > 0 && !showEarly;
     if (fold) h += `<button class="lk" id="early" style="margin:0 0 10px;font-weight:600;opacity:.75">Show earlier this week (${tdi} day${tdi > 1 ? 's' : ''}) ›</button>`;
@@ -718,19 +724,14 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
     const wkHasR = [0, 1, 2, 3, 4, 5, 6].some(k => mealsOn(U.iso(addDays(mon, k))).some(x => x.recipe && rec(x.recipe)));
-    h += `<section class="card sm ask" style="margin:6px 0 14px"><b class="f">\u2728 Ask your app</b><div class="add" style="margin-top:8px"><input id="askt" placeholder="Swap Sunday's ziti, we have lasagna right before" autocomplete="off" value="${esc(window.__askDraft || '')}" oninput="window.__askDraft=this.value"><label class="btn smb askcam" title="Ask about a photo" aria-label="Ask about a photo">\u{1F4F7}<input type="file" accept="image/*" class="askph" hidden></label><button class="btn smb" id="askgo">Go</button></div><div class="askimg" hidden></div>
-      <div class="chips" style="margin:8px 0 0">${['Swap Sunday dinner for something lighter', 'Move Thursday dinner to Friday'].map(a => `<button class="pill" data-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div></section>`;
-    h += `<div class="wk-go"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}`;
+    h += `<div class="wk-go"><button class="btn a" id="pmw">Plan meals</button><button class="btn ghost" id="wl">What do I need to buy?</button></div>${wkOff === 0 ? `<button class="btn w ghost" id="spOpen" style="margin-top:8px">\u2728 Plan something special</button>` : ''}${wkHasR ? `<button class="btn w ghost" id="prw" style="margin-top:8px">&#128424;&#65039; Print this week&rsquo;s recipes</button>` : ''}`;
     const dow = (t.getDay() + 6) % 7;
 
     m.innerHTML = h;
-    if (wkOff === 0) { // the week comes first; ideas for special nights sit right under it
-      const hd = m.querySelector('.hstack'), sx = m.querySelector('.spx'), ask = m.querySelector('.ask'), pg = m.querySelector('#pmw').parentNode; if (ask) ask.before(pg); if (hd && sx) { ask.before(hd); ask.before(sx); sx.style.marginBottom = '16px'; }
-    }
     if (wkOff === 0) guide(m);
-    { const at = m.querySelector('#askt'); if (at) at.onkeydown = e => { if (e.key === 'Enter') askKitchen(at.value.trim()); }; }
     m.onclick = e => {
       if (e.target.id === 'early') { showEarly = !showEarly; return app.rerender(); }
+      if (e.target.closest('#spOpen')) return U.sheet(`<h2>Plan something special</h2><p class="note" style="margin-top:0">Menu, shopping and timing in one tap.</p>${spGrid()}`, (sh, close) => sh.addEventListener('click', ev => { const b = ev.target.closest('[data-sp]'); if (b) { close(); return b.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === b.dataset.sp)); } if (ev.target.closest('#pmd')) { close(); dayPlanAsk(); } }));
       if (e.target.id === 'askgo') return askKitchen(m.querySelector('#askt').value.trim());
       const ak = e.target.closest('[data-ask]'); if (ak) { const ta = m.querySelector('#askt'); ta.value = ak.dataset.ask; ta.focus(); return; }
       const spb = e.target.closest('[data-sp]'); if (spb) { HJoy.tick(spb); return spb.dataset.sp === 'dream' ? dreamSheet() : specialSheet(SPECIAL.find(x => x.k === spb.dataset.sp)); }

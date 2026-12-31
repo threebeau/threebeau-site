@@ -65,6 +65,14 @@
       let best = null, bs = 0; recipes.forEach(z => { const s = overlap(x.task, z.name); if (s > bs) { bs = s; best = z; } });
       if (best && bs >= 2 && best.id !== x.r) { changes.push('Linked \u201C' + x.task.slice(0, 40) + '\u201D to ' + best.name); x.r = best.id; if (x.recipe) x.recipe = best.name; }
     });
+    // Link a task that names a saved recipe but has no link yet ("Make Friday's Greek lentil salad" -> that recipe).
+    // Only when one recipe clearly wins: most of its name is in the task, and no other recipe ties it.
+    if (recipes.length) out.forEach(o => {
+      const x = o.x; if (x.r || x.act) return;
+      const sc = recipes.map(z => { const zw = words(z.name), hit = overlap(x.task, z.name); return { z, hit, cov: zw.length ? hit / zw.length : 0 }; }).filter(v => v.hit >= 1 && v.cov >= 0.67 && (v.hit >= 2 || v.cov === 1)).sort((p, q) => q.cov - p.cov || q.hit - p.hit);
+      if (!sc.length || (sc[1] && sc[1].cov === sc[0].cov && sc[1].hit === sc[0].hit)) return;
+      x.r = sc[0].z.id; x.recipe = sc[0].z.name; changes.push('Linked \u201C' + x.task.slice(0, 40) + '\u201D to ' + sc[0].z.name);
+    });
     // Drop exact duplicates, and a "summary" task that only repeats two or more other tasks.
     const seen = new Set();
     out = out.filter((o, i) => {

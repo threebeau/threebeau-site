@@ -312,7 +312,7 @@ ${window.HAPP_TOUR && HAPP_TOUR.key === app ? '<button class="btn w ghost" id="t
     if (Date.now() - last < 30 * 864e5) return;
     const d = document.createElement('div'); d.className = 'exbar bknudge';
     d.innerHTML = '<div><b>Time for a monthly backup</b><span>Save a copy of everything to Files, iCloud or Google Drive. Takes five seconds.</span></div><div class="exb"><button class="btn sm a" id="bkGo">Save a backup</button><button class="btn sm ghost" id="bkNo">Not now</button></div>';
-    m.prepend(d);
+    d.style.marginTop = '24px'; m.append(d);
     d.querySelector('#bkGo').onclick = () => { saveBackup(app); d.remove(); };
     d.querySelector('#bkNo').onclick = () => { try { localStorage.setItem('heaps.bk.' + app, Date.now() - 23 * 864e5); } catch (e) { } d.remove(); };
   }
