@@ -100,9 +100,10 @@
         for (const n in d) this.merge(n, d[n]); } catch (e) { }
     },
     col(name) { return this.data[name] || (this.data[name] = {}); },
-    list(name) { return Object.values(this.col(name)).filter(r => !r._del).sort((a, b) => (a.sort ?? a._c ?? 0) - (b.sort ?? b._c ?? 0)); },
+    list(name) { return Object.values(this.col(name)).filter(r => r && typeof r === 'object' && r.id && !r._del).sort((a, b) => (a.sort ?? a._c ?? 0) - (b.sort ?? b._c ?? 0)); },
     get(name, id) { const r = this.col(name)[id]; return r && !r._del ? r : null; },
     put(name, rec) {
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) { console.warn('heaps: skipped a bad save to', name, rec); return null; }
       const c = this.col(name); rec.id = rec.id || rid();
       const old = c[rec.id] || {}; c[rec.id] = Object.assign({}, old, rec, { _t: now(), _c: old._c || now() });
       this.touch(name); return c[rec.id];
