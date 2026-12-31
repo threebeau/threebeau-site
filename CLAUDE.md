@@ -31,6 +31,12 @@ Before any app launches, check all of these:
 - New recipes, rewritten recipes ("Make it my way"), recipes added by Ask and Level Up plans all go through the same builder. Don't hard-code a list of jobs into recipe data. A recipe's own `jobs` are only used when a person wrote them (`jobsMine`).
 - `.github/sitecheck/kid_jobs_test.js` runs before every publish and fails the build if any job names something missing from its recipe. When you add a kind of recipe or a new job rule, add a sample recipe to that test.
 
+## Every meal and prep task opens its recipe
+
+- When a chat loads meals (`k.meals`) or prep (`k.days`), link each one to a saved recipe: `recipe: <id>` on a meal, `r: <id>` on a task. If the recipe isn't saved yet, save it first, then link it.
+- Plain text with no recipe is only for things that need none (cheese sticks, fruit, takeout). "Make granola" with no recipe is a bug.
+- Before adding a recipe, check the recipe box for one with the same name. Give variations their own clear names ("Pizza night: pesto and tomato"), never a second "Pizza night".
+
 ## Prep days in heaps Kitchen must read cleanly
 
 - Every prep day (`k.days` `timeline`) is saved through `HPlan.fix` in `app/shared/plancheck.js` (the Kitchen app wraps `H.put` for `k.days`). It splits a task holding two jobs ("Morning: … Night: …"), moves a time written in the words into `time`, keeps the task line short and moves the rest into `detail`, drops exact repeats and summary tasks that only repeat other tasks, relinks a recipe that doesn't match its task, and keeps a fully timed day in time order. Nothing a person wrote is thrown away.
