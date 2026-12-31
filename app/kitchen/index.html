@@ -163,6 +163,27 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   const stores = () => H.setting('k.settings').stores || ['Groceries'];
   const PLACES = () => ['Fridge', 'Freezer', 'Pantry', 'Spices'].concat(U.pets().length || H.list('k.pantry').some(p => p.place === 'Pets') ? ['Pets'] : []);
   const rec = id => H.get('k.recipes', id);
+  // Guess which saved recipes a plain-text task or meal means ("Night: make granola" -> the granola recipes).
+  const GSTOP = new Set('a an and the with of for to in on or my our your night morning midday afternoon tonight tomorrow make bake prep cook batch start finish set out do get some one two three four 1 2 3 4 5 6 7 8 9 10 12 14 18 cup cups about each it its from at by monday tuesday wednesday thursday friday saturday sunday s'.split(' '));
+  const gwords = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 1 && !GSTOP.has(w)).map(w => w.replace(/(ies)$/, 'y').replace(/([^s])s$/, '$1'));
+  function guessRecs(text, n) {
+    const tw = new Set(gwords(text)); if (!tw.size) return [];
+    const seen = new Set(), out = [];
+    H.list('k.recipes').forEach(r => { const nm = String(r.name || '').toLowerCase(); if (!nm || seen.has(nm)) return; const rw = gwords(r.name); if (!rw.length) return; const hit = rw.filter(w => tw.has(w)).length; if (!hit) return; seen.add(nm); out.push({ r, sc: hit / rw.length + hit * 0.15 }); });
+    return out.filter(x => x.sc >= 0.5).sort((a, b) => b.sc - a.sc).slice(0, n || 3).map(x => x.r);
+  }
+  // One sheet for "what is this and where's the recipe" on any task or meal that has no recipe yet.
+  function recPicker(s, text, onPick) {
+    const all = H.list('k.recipes').slice().sort((a, b) => a.name.localeCompare(b.name)), sug = guessRecs(text, 3);
+    const box = s.querySelector('.rpk'); if (!box) return;
+    box.innerHTML = `${sug.length ? `<p class="lbl2">Is it one of these?</p>${sug.map(r => `<button class="btn w ghost rpk-s" data-pick="${r.id}" style="margin-bottom:6px;text-align:left">\u{1F4D6} ${esc(r.name)}</button>`).join('')}` : ''}
+      <p class="lbl2">${sug.length ? 'Or find another recipe' : 'Link a recipe'}</p><input class="rpk-q" placeholder="Search your recipes" autocomplete="off" style="width:100%;font:inherit;border:2px solid #3B2416;border-radius:12px;padding:8px 10px"><div class="rpk-l" style="max-height:220px;overflow:auto;margin-top:6px"></div>
+      <button class="btn w ghost rpk-w" style="margin-top:8px">\u2728 Write a recipe for this</button>`;
+    const q = box.querySelector('.rpk-q'), l = box.querySelector('.rpk-l');
+    const draw = () => { const v = q.value.trim().toLowerCase(); l.innerHTML = v ? all.filter(r => r.name.toLowerCase().includes(v)).slice(0, 12).map(r => `<button class="lk" data-pick="${r.id}" style="display:block;padding:6px 0;text-align:left">${esc(r.name)}</button>`).join('') || '<p class="note">No match. Try another word, or write one below.</p>' : ''; };
+    q.oninput = draw;
+    box.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) return onPick(rec(b.dataset.pick)); if (e.target.closest('.rpk-w')) return onPick(null, true); });
+  }
   const mealsOn = d => H.list('k.meals').filter(m => m.date === d);
   const UNIT = '(cups?|c\\.|tbsps?\\.?|tsps?\\.?|tablespoons?|teaspoons?|ounces?|oz\\.?|pounds?|lbs?\\.?|g|grams?|kg|ml|l|liters?|quarts?|qts?|pints?|cans?|jars?|bottles?|bags?|boxes|box|packages?|pkgs?|sticks?|cloves?|heads?|bunch(es)?|stalks?|sprigs?|slices?|pieces?|pinch(es)?|dash(es)?|handfuls?|whole|large|small|medium|heaping|level)';
   const ingName = s => { let x = String(s).trim().replace(/^(for (the )?)?[A-Za-z][A-Za-z ]{1,18}:\s*/i, '');
@@ -238,12 +259,12 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
     const thawT = hr < 16 ? thawFor(td) : null, thawM = hr >= 14 ? thawFor(tm) : null;
     const dp = todayPlan();
     if (dp) { const nm2 = now.getHours() * 60 + now.getMinutes(), dn = new Set(dp.done || []), nx = dp.timeline.map((x, i) => [x, i]).find(([x, i]) => !dn.has(i) && x.kind !== 'away' && (toMin(x.time) == null || toMin(x.time) >= nm2 - 30));
-      if (nx) items.push({ key: 'day-' + nx[1], kick: dp.title, icon: '\u{1F5D3}\uFE0F', title: (nx[0].time ? nx[0].time + ': ' : '') + nx[0].task, body: nx[0].detail, acts: [{ t: 'Open my day', fn: () => daySheet(dp) }, { t: 'Done', fn: () => { H.put('k.days', { id: dp.id, done: [...dn, nx[1]] }); app.rerender(); } }] }); }
+      if (nx) items.push({ key: 'day-' + nx[1], kick: dp.title, icon: '\u{1F5D3}\uFE0F', title: (nx[0].time ? nx[0].time + ': ' : '') + nx[0].task, body: (String(nx[0].detail || '').length > 120 ? String(nx[0].detail).slice(0, 117).replace(/\s+\S*$/, '') + '…' : nx[0].detail), acts: [{ t: 'Open my day', fn: () => daySheet(dp) }, { t: 'Done', fn: () => { H.put('k.days', { id: dp.id, done: [...dn, nx[1]] }); app.rerender(); } }] }); }
     const mins = hr * 60 + now.getMinutes(), afterDinner = mins >= 19 * 60 + 30 || hr < 2;
     if (afterDinner) {
       const r2 = tmr && rec(tmr.recipe), sour = tmr && /sourdough|levain|starter/i.test(mealName(tmr) + ' ' + (r2 ? (r2.tags || []).join(' ') + ' ' + strs(r2.ingredients).join(' ') : ''));
       const tp = H.list('k.days').filter(d => d.date === tm).sort((a, b) => (b._t || 0) - (a._t || 0))[0];
-      if (tp) { const pre = tp.timeline.find(x => /before/i.test(x.time)) || tp.timeline[0]; items.push({ key: 'eve-plan' + tp.id, kick: 'Tomorrow', icon: '\u{1F5D3}\uFE0F', title: /before/i.test(pre.time) ? 'Tonight: ' + pre.task : 'Tomorrow starts with: ' + pre.task, body: pre.detail, acts: [{ t: 'Open tomorrow’s plan', fn: () => daySheet(tp) }] }); }
+      if (tp) { const pre = tp.timeline.find(x => /before/i.test(x.time)) || tp.timeline[0]; items.push({ key: 'eve-plan' + tp.id, kick: 'Tomorrow', icon: '\u{1F5D3}\uFE0F', title: /before/i.test(pre.time) ? 'Tonight: ' + pre.task : 'Tomorrow starts with: ' + pre.task, body: String(pre.detail || '').length > 120 ? String(pre.detail).slice(0, 117).replace(/\s+\S*$/, '') + '…' : pre.detail, acts: [{ t: 'Open tomorrow’s plan', fn: () => daySheet(tp) }] }); }
       if (sour) items.push({ key: 'eve-sour' + tm, kick: 'Before bed', icon: '\u{1FAD9}', title: 'Get the sourdough going tonight', body: 'Tomorrow is ' + mealName(tmr).toLowerCase() + '. Feed your starter (or mix the dough) before bed so it’s ready when you need it.', acts: [r2 ? { t: 'See the steps', fn: () => recipeSheet(r2) } : null, { t: 'Done', fn: () => { HJoy.hide('eve-sour' + tm); HJoy.done('Tomorrow-you says thanks.'); app.rerender(); } }].filter(Boolean) });
       else if (tmr && !thawM) items.push({ key: 'eve' + tm, kick: 'Tomorrow', icon: '\u{1F37D}', title: 'Tomorrow: ' + mealName(tmr), body: r2 && r2.time ? r2.time + '. Nothing to do tonight.' : 'Nothing to do tonight.', acts: r2 ? [{ t: 'Open the recipe', fn: () => recipeSheet(r2) }] : [] });
       else if (!tmr) items.push({ key: 'eve-open' + tm, kick: 'Tomorrow', icon: '\u{1F914}', title: 'Tomorrow’s dinner is open', body: 'Pick one now and it’s one less thing in the morning.', acts: [{ t: 'Pick tomorrow’s dinner', fn: () => planMyWeek([tm], ['d']) }] });
@@ -692,7 +713,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
         ${evOn(di).map(ev => `<button class="kd-ev" data-ev="${ev.id}">${ev.icon || '\u2728'} ${esc(ev.title)}${ev.every != null ? '<small>weekly</small>' : ''}</button>`).join('')}
         <div class="kd-card">${meal('b', 'Breakfast')}${meal('l', 'Lunch')}${meal('d', 'Dinner')}${meal('s', 'Snack')}
         ${preps.length ? (() => { const open = prepOpen(di, isT); return `<div class="kd-r kr-p"><span class="kd-l">Prep</span><div class="kd-c"><button class="kd-ph kd-ptog" data-ptog="${di}" aria-expanded="${open}">${preps.map(pl => { const left = pl.timeline.filter((_, j) => !(pl.done || []).includes(j)).length; return `<span class="kd-phl">${pl.title && !/^prep$/i.test(pl.title) ? esc(pl.title) + ': ' : ''}${left ? left + ' to do' : 'All done \u2713'}</span>`; }).join('')}<i class="kd-chev" aria-hidden="true"></i></button></div></div>`; })() : `<div class="kd-r kr-p"><span class="kd-l">Prep</span><div class="kd-c"><button class="kd-plus" data-addprep="${di}">+ Add prep</button></div></div>`}
-        ${!preps.length || !prepOpen(di, isT) ? '' : preps.map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline; const grp = tl.length >= 4 && tl.every(x => String(x.time || '').trim()); let lastW = ''; return `<div class="kd-tasks">${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); const wh = grp && String(x.time).trim() !== lastW ? `<div class="kd-when">${esc(lastW = String(x.time).trim())}</div>` : ''; return `${wh}<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pt="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time && !grp ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">See the recipe \u203A</small>` : ''}${x.act === 'pcheck' ? `<small class="kd-rl" data-pact="pcheck">\u{1F96B} Quick pantry check \u203A</small>` : ''}</span></button><button class="kd-mo" data-pe="${pl.id}|${j}" aria-label="Change this task">\u22EF</button></div>`; }).join('')}</div>`; }).join('')}${preps.length && prepOpen(di, isT) ? `<button class="kd-plus kd-morep" data-addprep="${di}">+ Add more prep</button>` : ''}
+        ${!preps.length || !prepOpen(di, isT) ? '' : preps.map(pl => { const dn = new Set(pl.done || []), tl = pl.timeline; const grp = tl.length >= 4 && tl.every(x => String(x.time || '').trim()); let lastW = ''; return `<div class="kd-tasks">${tl.map((x, j) => { const st = /^starter:\s*/i.test(x.task || ''); const rr = x.r && rec(x.r); const wh = grp && String(x.time).trim() !== lastW ? `<div class="kd-when">${esc(lastW = String(x.time).trim())}</div>` : ''; return `${wh}<div class="kd-pt${dn.has(j) ? ' done' : ''}${rr ? ' hasr' : ''}"><button class="kd-ck" data-pt="${pl.id}|${j}" aria-pressed="${dn.has(j)}" aria-label="${dn.has(j) ? 'Not done' : 'Done'}"><i aria-hidden="true"></i></button><button class="kd-tx" ${rr ? `data-prr="${x.r}"` : `data-pq="${pl.id}|${j}"`}><span>${st ? '<em class="kd-st">\u{1F35E} Starter</em> ' : ''}${x.time && !grp ? '<b>' + esc(x.time) + '</b> ' : ''}${esc(String(x.task || '').replace(/^starter:\s*/i, ''))}${x.detail ? '<small>' + esc(x.detail) + '</small>' : ''}${rr ? `<small class="kd-rl">See the recipe \u203A</small>` : (x.act || !guessRecs(x.task, 1).length ? '' : `<small class="kd-rl kd-rq">Find the recipe \u203A</small>`)}${x.act === 'pcheck' ? `<small class="kd-rl" data-pact="pcheck">\u{1F96B} Quick pantry check \u203A</small>` : ''}</span></button><button class="kd-mo" data-pe="${pl.id}|${j}" aria-label="Change this task">\u22EF</button></div>`; }).join('')}</div>`; }).join('')}${preps.length && prepOpen(di, isT) ? `<button class="kd-plus kd-morep" data-addprep="${di}">+ Add more prep</button>` : ''}
         </div></section>`;
     }
     if (wkOff === 0 && tdi >= 5) h += `<button class="btn w ghost" data-wk="1" style="margin:4px 0 12px">Plan next week ›</button>`;
@@ -724,6 +745,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       const ml = e.target.closest('[data-meal]'); if (ml) return mealSheet(H.get('k.meals', ml.dataset.meal));
       if (e.target.closest('[data-pact]')) return pantryCheck();
       const pe = e.target.closest('[data-pe]'); if (pe) { const [pid, j] = pe.dataset.pe.split('|'); return prepEdit(pid, +j); }
+      const pq = e.target.closest('[data-pq]'); if (pq && !e.target.closest('[data-pact]')) { const [pid, j] = pq.dataset.pq.split('|'); return taskSheet(pid, +j); }
       const pt = e.target.closest('[data-pt]'); if (pt) { const [pid, j] = pt.dataset.pt.split('|'), pl = H.get('k.days', pid); if (!pl) return; const dn = new Set(pl.done || []); dn.has(+j) ? dn.delete(+j) : dn.add(+j); HJoy.tick(pt); H.put('k.days', { id: pid, done: [...dn] }); return; }
       const prr = e.target.closest('[data-prr]'); if (prr) { const r = rec(prr.dataset.prr); if (r) return recipeSheet(r); }
       const ptg = e.target.closest('[data-ptog]'); if (ptg) { const k = ptg.dataset.ptog, isT = k === U.iso(new Date()); window.__prepOpen = window.__prepOpen || {}; window.__prepOpen[k] = !prepOpen(k, isT); try { sessionStorage.setItem('heaps.prepOpen', JSON.stringify(window.__prepOpen)); } catch (er) { } const y = window.scrollY; app.rerender(); window.scrollTo(0, y); return; }
@@ -790,14 +812,15 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   }
   function mealSheet(ml) {
     const r = rec(ml.recipe);
-    U.sheet(`<h2>${esc(r ? r.name : ml.text)}</h2>${r ? '<button class="btn w" id="op" style="margin-bottom:8px">Open recipe</button>' : ''}<button class="btn w ghost" id="sw" style="margin-bottom:8px">\u21C4 Swap for another recipe</button>${ml.slot === 'd' ? '<button class="btn w ghost" id="qk" style="margin-bottom:8px">Too much tonight? Quick options</button>' : ''}
+    U.sheet(`<h2>${esc(r ? r.name : (String(ml.text || '').split(/[:·(]/)[0].trim() || 'This meal'))}</h2>${r ? '<button class="btn w" id="op" style="margin-bottom:8px">Open recipe</button>' : `<label class="fld"><span>What it is</span><textarea id="mtx" rows="3" style="width:100%;font:inherit;border:2px solid #3B2416;border-radius:12px;padding:8px 10px">${esc(ml.text || '')}</textarea></label><div class="rpk" style="margin-bottom:12px"></div>`}<button class="btn w ghost" id="sw" style="margin-bottom:8px">\u21C4 Swap for another recipe</button>${ml.slot === 'd' ? '<button class="btn w ghost" id="qk" style="margin-bottom:8px">Too much tonight? Quick options</button>' : ''}
       <label class="fld"><span>Move to</span><input type="date" id="dt" value="${ml.date}"></label>
       <label class="fld"><span>Meal</span><select id="sl">${SLOTS.map(s => `<option value="${s[0]}" ${s[0] === ml.slot ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
       <button class="btn w a" id="mv">Save</button><button class="btn w ghost" id="rm" style="margin-top:8px">Remove from the plan</button>`, (s, close) => {
       const op = s.querySelector('#op'); if (op) op.onclick = () => { close(); recipeSheet(r); };
+      if (!r) recPicker(s, ml.text, (pick, write) => { if (write) { close(); return newRecipeWith(ml.text || ''); } H.put('k.meals', { id: ml.id, recipe: pick.id }); close(); app.rerender(); U.toast('Linked to ' + pick.name); setTimeout(() => recipeSheet(pick), 80); });
       const qk = s.querySelector('#qk'); if (qk) qk.onclick = () => { close(); quickSwap(ml); };
       s.querySelector('#sw').onclick = () => { close(); setTimeout(() => swapPick(ml), 60); };
-      s.querySelector('#mv').onclick = () => { H.put('k.meals', { id: ml.id, date: s.querySelector('#dt').value, slot: s.querySelector('#sl').value }); close(); U.toast('Moved. The whole house sees it.'); };
+      s.querySelector('#mv').onclick = () => { const mt = s.querySelector('#mtx'); H.put('k.meals', Object.assign({ id: ml.id, date: s.querySelector('#dt').value, slot: s.querySelector('#sl').value }, mt && mt.value.trim() ? { text: mt.value.trim() } : {})); close(); U.toast('Saved. The whole house sees it.'); };
       s.querySelector('#rm').onclick = () => { H.del('k.meals', ml.id); close(); };
     });
   }
@@ -1625,6 +1648,19 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
       s.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const x = ideas[+b.dataset.pi]; t.value = x.t; r = x.r || ''; s.querySelectorAll('[data-pi]').forEach(y => y.classList.toggle('on', y === b)); });
       s.querySelector('#paS').onclick = () => { const task = t.value.trim().slice(0, 160); if (!task) return U.toast('Type a task or tap an idea'); const item = { time: s.querySelector('#paW').value.trim().slice(0, 12), task }; if (r && rec(r)) { item.r = r; item.recipe = rec(r).name; }
         const pl = H.list('k.days').find(x => x.date === di); if (pl) H.put('k.days', { id: pl.id, timeline: (pl.timeline || []).concat([item]) }); else H.put('k.days', { date: di, title: 'Prep', timeline: [item], done: [] }); close(); U.toast('Added to your prep'); };
+    });
+  }
+  function taskSheet(pid, j) {
+    const pl = H.get('k.days', pid); if (!pl || !pl.timeline[j]) return; const x = pl.timeline[j], dn = new Set(pl.done || []);
+    U.sheet(`<p class="note" style="margin:0">${esc(U.pd(pl.date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }))}${x.time ? ' &middot; ' + esc(x.time) : ''}</p><h2 style="margin-top:2px">${esc(x.task || 'Task')}</h2>${x.detail ? `<p style="white-space:pre-wrap">${esc(x.detail)}</p>` : ''}
+      <button class="btn w a" id="tsD">${dn.has(j) ? 'Mark not done' : 'Mark done \u2713'}</button><div class="rpk"></div>
+      <button class="lk" id="tsE" style="margin-top:12px">Edit, move or delete this task</button>`, (s, close) => {
+      s.querySelector('#tsD').onclick = () => { dn.has(j) ? dn.delete(j) : dn.add(j); H.put('k.days', { id: pid, done: [...dn] }); close(); app.rerender(); };
+      s.querySelector('#tsE').onclick = () => { close(); setTimeout(() => prepEdit(pid, j), 60); };
+      recPicker(s, x.task + ' ' + (x.detail || ''), (r, write) => {
+        if (write) { close(); return newRecipeWith(x.task + (x.detail ? '. ' + x.detail : '')); }
+        const cur = H.get('k.days', pid); if (!cur || !cur.timeline[j]) return; const tl = cur.timeline.slice(); tl[j] = Object.assign({}, tl[j], { r: r.id, recipe: r.name }); H.put('k.days', { id: pid, timeline: tl }); close(); app.rerender(); U.toast('Linked to ' + r.name); setTimeout(() => recipeSheet(r), 80);
+      });
     });
   }
   function prepEdit(pid, j) {
