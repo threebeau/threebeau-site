@@ -69,3 +69,15 @@ Both apps are shared by every family. Never write a kid's name, an instrument, a
 
 - **Full weekly pages** (day list, how-tos, tab, worksheets, print) go in `m.book`, one record per player per week (`app/music/pages.js`). They load from a plan file in Grown-ups, "Add a plan file", which only adds. Never commit a family's plan file, and never use "Restore from a backup file" to add content: it clears whatever isn't in the file.
 - **Level Up goes on top of the app price**, for Kitchen, Homeschool and Music alike. The order form (`objs` script in `heaps.html`) and the `checkout` part of the `heaps-mail` Supabase function must charge the same total. Never publish one without the other.
+
+## Every instruction must stand on its own
+
+A parent or kid should never have to ask what a step means. This goes for every practice step, lesson, worksheet and printout, in every app.
+
+- Each step says **where** (the page, and which line or measures), **how** (hands alone or together, solid or broken, slow or at speed), **how many times or how long**, and **when it's done**.
+- A bare label ("shapes 5 to 8", "old favorites", "warm-up", "twice through") is never enough. In `m.book`, a day's item carries `x` (the short label) and `h` (the full directions). Both are required, in the app and on the printed page.
+- If a step uses something from another week, name the week and the page.
+- If one day splits a job into two parts, say so on every day that job continues. Don't count on them remembering yesterday.
+- Never ask for a whole piece if a line of it hasn't been practiced yet. Say which part is new and how to learn it first.
+- Before loading a plan, read each step as if you'd never seen it. If a question comes to mind, answer it in the step.
+- `.cont` marks a page that continues the one before it. It doesn't count as a page number.

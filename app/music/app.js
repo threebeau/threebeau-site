@@ -88,7 +88,7 @@
   const lastNote = who => H.list('m.notes').filter(n => n.who === who).sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
   // every block becomes a short, ordered session: from the written lesson, or built from the family's own songs
   function session(d, p, b) {
-    const W = b.k === 'day' && book(d, p); if (W) return { L: null, W, title: W.t, sub: '', steps: W.days[dow(d)].map((x, i) => ({ id: String(i), x: x.x, m: x.m, tag: x.i, pg: x.pg })) };
+    const W = b.k === 'day' && book(d, p); if (W) return { L: null, W, title: W.t, sub: '', steps: W.days[dow(d)].map((x, i) => ({ id: String(i), x: x.x, h: x.h, m: x.m, tag: x.i, pg: x.pg })) };
     const L = lesson(d, p, b.k), ix = Math.floor(d / 864e5);
     if (L && L.steps.length) { const per = Math.max(1, Math.floor(b.min / L.steps.length)); return { L, title: clean(L.t), sub: L.s, steps: L.steps.map((x, i) => ({ id: String(i), x, m: i === L.steps.length - 1 ? Math.max(1, b.min - per * (L.steps.length - 1)) : per, tag: i ? '' : 'Warm-up' })) }; }
     const F = famOf(b.n), A = songsFor(p.id, b.k), le = A.filter(x => !x.st), po = A.filter(x => x.st === 1), ms = A.filter(x => x.st === 2), pick = a => a[ix % a.length], st = [];
@@ -151,7 +151,7 @@
         ${s.L && s.L.what ? `<p class="mwhat">${esc(s.L.what)}</p>` : ''}
         ${[...new Set((s.L && s.L.sheets || []).concat(s.steps.map(x => x.song && (H.get('m.songs', x.song) || {}).sheet)).filter(Boolean))].map(id => shBtn(id)).join('')}
         ${s.W ? `<button class="mshb" data-pages="1">${I('note')}<span>This week’s pages</span><i>Open ›</i></button><button class="mprb" data-pwk>${I('print')}Print this week</button>` : ''}
-        ${s.steps.map(x => { const o = on || done(d, p.id, b.k + '.' + x.id); if (s.W) return `<div class="mstp"><button class="mst${o ? ' on' : ''}" data-st="${b.k}|${x.id}"><i></i><span><em>${esc(x.tag)} · ${x.m} min</em><b>${esc(x.x)}</b></span></button>${x.pg ? `<button class="mpgb" data-pages="${x.pg}" aria-label="Open page ${x.pg}">Page ${x.pg}</button>` : ''}</div>`; return `<button class="mst${o ? ' on' : ''}" data-st="${b.k}|${x.id}"><i></i><span>${x.tag ? `<em>${x.tag}</em>` : ''}<b>${esc(x.x)}</b>${x.p ? `<small>${esc(x.p)}</small>` : ''}</span><u>${x.m} min</u></button>`; }).join('')}
+        ${s.steps.map(x => { const o = on || done(d, p.id, b.k + '.' + x.id); if (s.W) return `<div class="mstp"><button class="mst${o ? ' on' : ''}" data-st="${b.k}|${x.id}"><i></i><span><em>${esc(x.tag)} · ${x.m} min</em><b>${esc(x.x)}</b>${x.h ? `<small>${esc(x.h)}</small>` : ''}</span></button>${x.pg ? `<button class="mpgb" data-pages="${x.pg}" aria-label="Open page ${x.pg}">Page ${x.pg}</button>` : ''}</div>`; return `<button class="mst${o ? ' on' : ''}" data-st="${b.k}|${x.id}"><i></i><span>${x.tag ? `<em>${x.tag}</em>` : ''}<b>${esc(x.x)}</b>${x.p ? `<small>${esc(x.p)}</small>` : ''}</span><u>${x.m} min</u></button>`; }).join('')}
         ${s.L && s.L.got ? `<div class="mgot">${I('star')}<span><b>You’ve got it when</b> ${esc(s.L.got)}</span></div>` : ''}${s.L && s.L.tip ? `<p class="note">${esc(s.L.tip)}</p>` : ''}</div>`;
     });
     if (B.length && !bk && !songsFor(p.id).length && !B.some(b => lesson(d, p, b.k))) h += `<button class="card mcta" data-song>${I('note')}<span><b class="f">Add what ${esc(p.name)} is working on</b><small>A piece, a page or a song. Practice builds itself around it.</small></span><i>›</i></button>`;
