@@ -103,7 +103,7 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 .htp{display:flex;flex-wrap:wrap;gap:8px}.htc{flex:none;white-space:nowrap;align-self:center}</style><style id="kdptog">.kd-ptog{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}.kd-phl{display:block}.kd-ptog .kd-phl+.kd-phl{flex-basis:100%}.kd-chev{margin-left:auto;width:11px;height:11px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);opacity:.55;transition:transform .15s;flex:none}.kd-ptog[aria-expanded="true"] .kd-chev{transform:rotate(-135deg) translate(-3px,-3px)}</style><style id="kdwhen">.kd-when{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:16px 0 4px 2px}.kd-tasks>.kd-when:first-child{margin-top:4px}</style></head><body>
 <script src="icons.js?v=1797400100"></script><script src="../shared/hicons.js?v=1797923000"></script>
 <script>function prepOpen(d, isT) { let o = window.__prepOpen; if (!o) { try { o = JSON.parse(sessionStorage.getItem('heaps.prepOpen')) || {}; } catch (e) { o = {}; } window.__prepOpen = o; } return d in o ? !!o[d] : !!isT; }</script><script src="../shared/sync.js?v=1798700000"></script><script src="../shared/pdf.js?v=1796961755"></script>
-<script src="../shared/ui.js?v=1798760000"></script><script src="../shared/wonder.js?v=1798360000"></script><script src="../shared/smart.js?v=1797620000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798760000"></script>
+<script src="../shared/ui.js?v=1798760000"></script><script src="../shared/wonder.js?v=1798360000"></script><script src="../shared/smart.js?v=1798790000"></script><script src="../shared/joy.js"></script><script src="../shared/plancheck.js?v=1798760000"></script>
 <script src="../shared/lib.js?v=1798440000"></script><script src="../shared/allergy.js?v=1798022000"></script><script src="../shared/receipt.js?v=1797626000"></script>
 <script>
 (async function () {
@@ -925,51 +925,132 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
   const dn = d => U.pd(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
   const ASKS = ['Add ice cream every Friday', 'Move dinner to Thursday, we have soccer', 'Add Costco to my stores'];
   let askImg = null;
-  function askImgShow() { document.querySelectorAll('.askimg').forEach(w => { if (!askImg) { w.hidden = true; w.innerHTML = ''; return; } w.hidden = false; w.innerHTML = `<img src="data:image/jpeg;base64,${askImg}" alt="Your photo"><span>Photo added. Now ask about it, like &ldquo;Is this 1/3 or 1 1/3 cup?&rdquo;</span><button class="x" aria-label="Remove photo">\u00D7</button>`; w.querySelector('.x').onclick = () => { askImg = null; askImgShow(); }; }); const at = document.querySelector('#askt'); if (at && askImg) { at.placeholder = 'What do you want to know about it?'; at.focus(); } }
+  function askImgShow() { document.querySelectorAll('.askimg').forEach(w => { if (!askImg) { w.hidden = true; w.innerHTML = ''; return; } w.hidden = false; w.innerHTML = `<img src="data:image/jpeg;base64,${askImg}" alt="Your photo"><span>Photo added. Tell me what to do with it, like &ldquo;save this recipe&rdquo; or &ldquo;is this 1/3 or 1 1/3 cup?&rdquo;</span><button class="x" aria-label="Remove photo">\u00D7</button>`; w.querySelector('.x').onclick = () => { askImg = null; askImgShow(); }; }); const at = document.querySelector('#fabt') || document.querySelector('#askt'); if (at && askImg) { at.placeholder = 'What should I do with it?'; at.focus(); } }
   document.addEventListener('change', async e => { if (!e.target.classList || !e.target.classList.contains('askph')) return; const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { askImg = await shrinkPhoto(f); } catch (x) { return U.toast('That photo didn\u2019t open. Try another.'); } askImgShow(); });
+  // Ask: one chat for anything in Kitchen. It talks back and forth like a person, shows exactly what
+  // it will change, and saves only when you tap Save. What you typed is never lost.
+  let chat = (() => { try { return JSON.parse(sessionStorage.getItem('hk.chat') || '[]').filter(x => x && x.who); } catch (e) { return []; } })();
+  const undos = new Map();
+  const saveChat = () => { chat = chat.slice(-24); try { sessionStorage.setItem('hk.chat', JSON.stringify(chat)); } catch (e) { } };
+  const CHAT_IDEAS = ['Save this recipe: paste a link', 'Plan dinners for next week', 'Make Thursday easier', 'Add steps to the waffle recipe', 'Add milk to my list'];
   function askFab() {
     if (window.__askfab) return; window.__askfab = 1;
-    const st = document.createElement('style'); st.textContent = '#askfab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:6px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--a);color:var(--ink);font:600 15px Fredoka,sans-serif;box-shadow:0 4px 0 var(--ink);cursor:pointer}#askfab:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}body:not(:has(.tabs)) #askfab{display:none}@media print{#askfab{display:none}}';
+    const st = document.createElement('style'); st.textContent = '#askfab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:6px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--a);color:var(--ink);font:600 15px Fredoka,sans-serif;box-shadow:0 4px 0 var(--ink);cursor:pointer}#askfab:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}body:not(:has(.tabs)) #askfab{display:none}@media print{#askfab{display:none}}'
+      + '.cth{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}.cb{max-width:88%;padding:10px 13px;border-radius:16px;border:2px solid #3B2416;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}.cb.me{align-self:flex-end;background:var(--a);border-bottom-right-radius:5px}.cb.ai{align-self:flex-start;background:var(--card,#fff);border-bottom-left-radius:5px}.cb.ai.wait{opacity:.7;font-style:italic}'
+      + '.cprop{align-self:stretch;border:2px dashed #3B2416;border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--a) 14%,#fff)}.cprop b.f{display:block;margin-bottom:6px}.cprop .row{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.cprop .row>span:first-child{flex:none}.cprop details{margin:2px 0 4px 24px;font-size:14px}.cprop details summary{cursor:pointer;opacity:.8}.cprop ol,.cprop ul{margin:6px 0;padding-left:20px}.cprop .grid2{margin-top:10px}.cprop.sv{border-style:solid;background:var(--card,#fff)}'
+      + '#fabt{width:100%;font:inherit;border:2px solid #3B2416;border-radius:12px;padding:8px 10px;resize:vertical;min-height:46px}';
     document.head.appendChild(st);
     const b = document.createElement('button'); b.id = 'askfab'; b.type = 'button'; b.setAttribute('aria-label', 'Ask your app'); b.innerHTML = '\u2728 Ask';
-    b.onclick = () => U.sheet(`<h2>\u2728 Ask your app</h2><p class="note" style="margin:0 0 10px">Ask a cooking question, change the plan, or add to your list.</p><div class="ask"><div class="add"><input id="fabt" placeholder="How do I cook the rice?" autocomplete="off" value="${esc(window.__askDraft || '')}" oninput="window.__askDraft=this.value"><label class="btn smb askcam" title="Ask about a photo" aria-label="Ask about a photo">\u{1F4F7}<input type="file" accept="image/*" class="askph" hidden></label><button class="btn smb" id="fabgo">Go</button></div><div class="askimg" hidden></div>
-      <div class="chips" style="margin:8px 0 0">${['How long do I cook the rice?', 'Add milk to my list'].map(a => `<button class="pill" data-fa="${esc(a)}">${esc(a)}</button>`).join('')}</div>${trial()}</div>`, (s, close) => {
-      const t = s.querySelector('#fabt'), go = () => { const v = t.value.trim(); if (!v && !askImg) return U.toast('Type what you need first.'); close(); askKitchen(v); };
-      setTimeout(() => t.focus(), 60); askImgShow();
-      t.onkeydown = e => { if (e.key === 'Enter') go(); };
-      s.querySelector('#fabgo').onclick = go;
-      s.querySelectorAll('[data-fa]').forEach(c => c.onclick = () => { t.value = c.dataset.fa; t.focus(); });
-    });
+    b.onclick = () => chatSheet();
     const keep = () => { if (!document.getElementById('askfab')) document.body.appendChild(b); };
     keep(); setInterval(keep, 800);
   }
-  async function askKitchen(text) {
-    if (!text && askImg) text = 'What does this say? Read it for me exactly.';
-    if (!text) return U.toast('Type what you need first.');
+  const slotName = s => (SLOTS.find(x => x[0] === s) || [, 'meal'])[1].toLowerCase();
+  const recNm = a => { const rr = rec(a.recipe_id) || recByName(a.name) || (a.recipe && recByName(a.recipe.name)); return rr ? rr.name : String((a.recipe && a.recipe.name) || a.name || '').trim(); };
+  const isNewRec = a => !(rec(a.recipe_id) || recByName(a.name) || (a.recipe && recByName(a.recipe.name)));
+  const recDetail = R => { if (!R || typeof R !== 'object') return ''; const ing = strs(R.ingredients), st = strs(R.steps); if (!ing.length && !st.length) return ''; return `<details><summary>See the recipe</summary>${ing.length ? `<ul>${ing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${st.length ? `<ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</details>`; };
+  // Plain words for what an action will do, so you can check it before anything saves.
+  function describe(a) {
+    const tx = String(a.text || a.name || '').trim(), q = x => '\u201C' + esc(x) + '\u201D';
+    switch (a.type) {
+      case 'add_item': return tx && `Add ${esc(tx)} to ${esc(okStore(a.store))}`;
+      case 'repeat_item': { const wd = wkday(a.weekday ?? a.day); return tx && wd != null && `Add ${esc(tx)} to ${esc(okStore(a.store))} every ${DAYS[wd]}`; }
+      case 'add_meal': return isISO(a.date) && recNm(a) && `${esc(recNm(a))} for ${dn(a.date)} ${slotName(okSlot(a.slot))}${isNewRec(a) ? ' (saves it as a new recipe)' : ''}` + (isNewRec(a) ? recDetail(a.recipe) : '');
+      case 'move_meal': return isISO(a.from_date) && isISO(a.to_date) && `Move ${dn(a.from_date)} ${slotName(okSlot(a.slot))} to ${dn(a.to_date)}`;
+      case 'swap_meal': return isISO(a.date) && recNm(a) && `${dn(a.date)} ${slotName(okSlot(a.slot))}: switch${a.replace ? ' ' + q(a.replace) : ''} to ${esc(recNm(a))}${isNewRec(a) ? ' (new recipe)' : ''}` + (isNewRec(a) ? recDetail(a.recipe) : '');
+      case 'remove_meal': return isISO(a.date) && `Take ${a.replace ? q(a.replace) : slotName(okSlot(a.slot))} off ${dn(a.date)}`;
+      case 'add_prep': return isISO(a.date) && a.task && `Add ${q(a.task)} to ${dn(a.date)} prep${a.time ? ' (' + esc(a.time) + ')' : ''}${a.recipe && isNewRec(a.recipe) ? ' and save the recipe' : ''}` + (a.recipe ? recDetail(a.recipe) : '');
+      case 'remove_prep': return a.task && `Take ${q(a.task)} off ${a.date && isISO(a.date) ? dn(a.date) : 'the'} prep`;
+      case 'move_prep': return a.task && isISO(a.to_date) && `Move ${q(a.task)} to ${dn(a.to_date)}`;
+      case 'add_store': return tx && `Add ${esc(tx)} to your stores`;
+      case 'add_recipe': return a.name && (recByName(a.name) ? `Fill in your ${esc(a.name)} recipe` : `Save a new recipe: ${esc(a.name)}`) + recDetail(a);
+      case 'edit_recipe': { const rr = rec(a.recipe_id) || recByName(a.recipe); if (!rr) return ''; const ch = [a.name && a.name !== rr.name ? 'rename it to ' + q(a.name) : '', strs(a.ingredients).length ? 'new ingredients' : '', strs(a.steps).length ? 'new steps' : '', a.serves ? 'serves ' + esc(a.serves) : '', Array.isArray(a.tips) ? 'new tips' : ''].filter(Boolean); return ch.length && `Update ${esc(rr.name)}: ${ch.join(', ')}` + recDetail(a); }
+      case 'delete_recipe': { const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); return rr && `Remove the ${esc(rr.name)} recipe (it goes to Recently deleted)`; }
+      case 'edit_ingredient': { const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); return rr && a.text && `${esc(rr.name)}: ${a.find ? q(a.find) + ' \u2192 ' : 'add '}${esc(a.text)}`; }
+      case 'edit_item': return a.find && a.text && `List: ${q(a.find)} \u2192 ${esc(a.text)}`;
+      case 'remove_item': return a.find && `Take ${q(a.find)} off your list`;
+    }
+    return '';
+  }
+  function chatSheet(send) {
+    U.sheet(`<h2>\u2728 Ask</h2><p class="note" style="margin:0 0 12px">Ask anything, the way you'd text a friend who cooks. Paste a recipe link, snap a photo, plan or change the week, fix a recipe, add to your list. You'll see every change before it saves.</p>
+      <div class="cth" id="cth"></div>
+      <div class="ask"><textarea id="fabt" rows="2" placeholder="What do you need?" autocomplete="off" enterkeyhint="send"></textarea><div class="add" style="margin-top:8px"><label class="btn smb askcam" title="Add a photo" aria-label="Add a photo">\u{1F4F7}<input type="file" accept="image/*" class="askph" hidden></label><button class="btn smb" id="fabgo" style="flex:1">Send</button></div><div class="askimg" hidden></div>
+      <div class="chips" id="cideas" style="margin:8px 0 0"></div>${trial()}</div>
+      <button class="lk" id="ctnew" style="margin-top:10px">Start a new chat</button>`, (s, close) => {
+      const t = s.querySelector('#fabt'), th = s.querySelector('#cth');
+      t.value = window.__askDraft || ''; t.oninput = () => { window.__askDraft = t.value; };
+      const paint = () => {
+        th.innerHTML = chat.map((c, i) => c.who === 'me' ? `<div class="cb me">${c.img ? '\u{1F4F7} ' : ''}${esc(c.text)}</div>` : c.who === 'wait' ? `<div class="cb ai wait">Thinking\u2026</div>` : `${c.reply ? `<div class="cb ai">${esc(c.reply)}</div>` : ''}${(c.notes || []).map(n => `<div class="cb ai">${esc(n)}</div>`).join('')}${c.acts && c.acts.length ? `<div class="cprop${c.state === 'saved' ? ' sv' : ''}" data-ci="${i}">${c.state === 'saved' ? `<b class="f">\u2705 Saved</b>${c.done.map(d => `<div class="row"><span>\u2713</span><span>${esc(d)}</span></div>`).join('')}${undos.has(i) ? '<button class="btn w ghost" data-cu style="margin-top:10px">Undo</button>' : ''}` : c.state === 'skipped' ? `<b class="f">Not saved</b>${c.acts.map(a => `<div class="row"><span>\u2022</span><span>${describe(a)}</span></div>`).join('')}` : `<b class="f">Here's what I'll change</b>${c.acts.map(a => `<div class="row"><span>\u2022</span><span>${describe(a)}</span></div>`).join('')}<div class="grid2"><button class="btn ghost" data-cn>Not quite</button><button class="btn a" data-cs>Save</button></div>`}</div>` : ''}`).join('');
+        s.querySelector('#cideas').innerHTML = chat.length ? '' : CHAT_IDEAS.map(a => `<button class="pill" data-fa="${esc(a)}">${esc(a)}</button>`).join('');
+        s.querySelector('#ctnew').hidden = !chat.length;
+        th.lastElementChild && th.lastElementChild.scrollIntoView({ block: 'nearest' });
+      };
+      const go = () => { const v = t.value.trim(); if (!v && !askImg) return U.toast('Type what you need first.'); chatSend(v, paint, t); };
+      s.onclick = e => {
+        const fa = e.target.closest('[data-fa]'); if (fa) { t.value = /paste a link/.test(fa.dataset.fa) ? 'Save this recipe: ' : fa.dataset.fa; t.focus(); return; }
+        const box = e.target.closest('[data-ci]'), c = box && chat[+box.dataset.ci];
+        if (c && e.target.closest('[data-cs]')) { const r = applyActions(c.acts); c.state = 'saved'; c.done = r.done.length ? r.done : ['Nothing needed changing']; if (r.undo.length) undos.set(+box.dataset.ci, r.undo); c.notes = (c.notes || []).concat(r.notes); saveChat(); paint(); if (r.done.length) U.toast('Saved. The whole house sees it.'); return; }
+        if (c && e.target.closest('[data-cn]')) { c.state = 'skipped'; saveChat(); paint(); t.placeholder = 'What should be different?'; t.focus(); return; }
+        if (c && e.target.closest('[data-cu]')) { const u = undos.get(+box.dataset.ci) || []; u.slice().reverse().forEach(f => { try { f(); } catch (x) { } }); undos.delete(+box.dataset.ci); c.state = 'skipped'; c.notes = (c.notes || []).concat(['Undone. Nothing from this one is saved.']); saveChat(); paint(); return; }
+        if (e.target.id === 'ctnew') { chat = []; undos.clear(); saveChat(); t.placeholder = 'What do you need?'; paint(); t.focus(); return; }
+        if (e.target.id === 'fabgo') return go();
+      };
+      t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
+      paint(); askImgShow(); setTimeout(() => t.focus(), 60);
+      if (send) { t.value = send; go(); }
+    });
+  }
+  // Lists' Ask box and older buttons still call this: it opens the chat and sends.
+  function askKitchen(text) { const ta = document.querySelector('#askt'); if (ta) ta.value = ''; chatSheet(text || (askImg ? ' ' : '')); }
+  function chatContext(text) {
     const t = U.today(), mon = monOf(t), week = [];
-    for (let i = 0; i < 14; i++) { const d = addDays(mon, i), di = U.iso(d); week.push({ date: di, weekday: DAYS[d.getDay()], meals: mealsOn(di).map(x => ({ slot: x.slot, recipe: x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '' })) }); }
-    const prep = H.list('k.days').filter(pl => pl.date >= U.iso(addDays(t, -1)) && pl.date <= U.iso(addDays(t, 14)) && (pl.timeline || []).length).map(pl => ({ date: pl.date, weekday: DAYS[U.pd(pl.date).getDay()], title: pl.title || 'Prep', tasks: pl.timeline.map(x => x.task + (x.r && rec(x.r) ? ' [recipe: ' + rec(x.r).name + ']' : '')) }));
-    const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, prep, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
-    { const ids = new Set(); week.forEach(w => mealsOn(w.date).forEach(x => x.recipe && ids.add(x.recipe))); const lt = text.toLowerCase(), STOPW = new Set(['with','and','the','sheet','easy','quick','homemade','recipe','night','style','pan','baked','bake']); H.list('k.recipes').forEach(r => { const ws = String(r.name || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3 && !STOPW.has(w)); if (ws.some(w => lt.includes(w) || lt.includes(w.replace(/e?s$/, '')))) ids.add(r.id); }); H.list('k.days').filter(pl => pl.date >= U.iso(addDays(t, -2)) && pl.date <= U.iso(addDays(t, 14))).forEach(pl => (pl.timeline || []).forEach(x => x.r && ids.add(x.r))); context.planned_recipes = [...ids].map(rec).filter(Boolean).slice(0, 40).map(r => ({ id: r.id, name: r.name, serves: r.serves || '', ingredients: (r.ingredients || []).map(g => g.t || g) })); }
-    window.__askDraft = text;
-    const img = askImg; if (dinSay() && context && typeof context === 'object') context.dinnerPrep = dinSay(); let res; try { res = await HSmart.run('ask_kitchen', img ? { text, context, image: { data: img, media_type: 'image/jpeg' } } : { text, context }, img ? 'Looking at your photo\u2026' : 'On it\u2026'); } catch (e) {
+    for (let i = 0; i < 21; i++) { const d = addDays(mon, i), di = U.iso(d); week.push({ date: di, weekday: DAYS[d.getDay()], meals: mealsOn(di).map(x => ({ slot: x.slot, recipe_id: x.recipe || '', name: x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '' })) }); }
+    const prep = H.list('k.days').filter(pl => pl.date >= U.iso(addDays(t, -1)) && pl.date <= U.iso(addDays(t, 21)) && (pl.timeline || []).length).map(pl => ({ date: pl.date, weekday: DAYS[U.pd(pl.date).getDay()], title: pl.title || 'Prep', tasks: pl.timeline.map(x => (x.time ? x.time + ': ' : '') + x.task + (x.r && rec(x.r) ? ' [recipe: ' + rec(x.r).name + ']' : '')) }));
+    const context = { today: U.iso(t) + ' (' + DAYS[t.getDay()] + ')', week, prep, stores: stores(), recipes: H.list('k.recipes').map(r => ({ id: r.id, name: r.name, tags: (r.tags || []).slice(0, 3) })), list: H.list('k.items').filter(i => !i.done).map(i => i.text + ' (' + i.store + ')') };
+    try { const fam = H.list('fam.people').filter(p => !p.guest).map(p => ({ name: p.name, age: p.bday ? Math.floor((Date.now() - U.pd(p.bday)) / 315576e5) : (p.age ?? ''), note: p.note || '' })); if (fam.length) context.family = fam; } catch (e) { }
+    const ids = new Set(), lt = (text + ' ' + chat.slice(-6).map(c => c.text || c.reply || '').join(' ')).toLowerCase(), STOPW = new Set(['with', 'and', 'the', 'sheet', 'easy', 'quick', 'homemade', 'recipe', 'night', 'style', 'pan', 'baked', 'bake']);
+    week.slice(0, 14).forEach(w => mealsOn(w.date).forEach(x => x.recipe && ids.add(x.recipe)));
+    H.list('k.recipes').forEach(r => { const ws = String(r.name || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3 && !STOPW.has(w)); if (ws.some(w => lt.includes(w) || lt.includes(w.replace(/e?s$/, '')))) ids.add(r.id); });
+    H.list('k.days').filter(pl => pl.date >= U.iso(addDays(t, -2)) && pl.date <= U.iso(addDays(t, 14))).forEach(pl => (pl.timeline || []).forEach(x => x.r && ids.add(x.r)));
+    context.planned_recipes = [...ids].map(rec).filter(Boolean).slice(0, 30).map(r => ({ id: r.id, name: r.name, serves: r.serves || '', ingredients: (r.ingredients || []).map(g => g.t || g), steps: (r.steps || []).slice(0, 20) }));
+    if (dinSay()) context.dinnerPrep = dinSay();
+    return context;
+  }
+  async function chatSend(text, paint, box) {
+    const img = askImg; if (!text && img) text = 'What does this say? Read it for me exactly.';
+    const history = chat.filter(c => c.who === 'me' || c.who === 'ai').slice(-10).map(c => c.who === 'me' ? { role: 'user', text: c.text } : { role: 'assistant', text: (c.reply || '') + (c.acts && c.acts.length ? '\n[I proposed: ' + c.acts.map(a => describe(a).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/See the recipe.*$/, '').trim()).join('; ') + (c.state === 'saved' ? '. They saved it.' : c.state === 'skipped' ? '. They did not save it and want something different.' : '. Not saved yet.') + ']' : '') }).filter(h => h.text);
+    const url = (text.match(/https?:\/\/[^\s)]+/) || [])[0];
+    chat.push({ who: 'me', text, img: !!img }); chat.push({ who: 'wait' }); box.value = ''; window.__askDraft = ''; paint();
+    let res; try { res = await HSmart.run('ask_kitchen', Object.assign({ text, context: chatContext(text), history, chat: 1 }, url ? { url } : {}, img ? { image: { data: img, media_type: 'image/jpeg' } } : {}), img ? 'Looking at your photo\u2026' : url ? 'Reading that recipe\u2026' : 'On it\u2026'); } catch (e) {
       // never lose what they typed: put it back in the box and offer a one-tap retry
-      const ta = document.querySelector('#askt'); if (ta) ta.value = text;
-      if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast(e && e.code === 'offline' ? 'You\u2019re offline. Your question is saved in the box.' : 'That didn\u2019t go through. Your question is still in the box.', { act: 'Try again', fn: () => askKitchen(text) }), 60);
+      chat = chat.filter(c => c.who !== 'wait'); chat.pop(); saveChat(); paint(); box.value = text; window.__askDraft = text;
+      if (!e || !/^(trial_over|cap|budget|light_cap|local|not_member)$/.test(e.code || '')) setTimeout(() => U.toast(e && e.code === 'offline' ? 'You\u2019re offline. Your message is still in the box.' : 'That didn\u2019t go through. Your message is still in the box.', { act: 'Try again', fn: () => { box.value = ''; chatSend(text, paint, box); } }), 60);
       return; }
-    window.__askDraft = '';
     if (img) { askImg = null; askImgShow(); }
-    const r = res.result || {}, undo = [], done = [], notes = [];
-    const made = (doc, rr) => undo.push(() => H.del(doc, rr.id));
-    (Array.isArray(r.actions) ? r.actions : []).forEach(a => {
+    const r = res.result || {}, acts = (Array.isArray(r.actions) ? r.actions : []).filter(a => a && typeof a === 'object');
+    const notes = acts.filter(a => a.type === 'note' && a.text).map(a => String(a.text)), real = acts.filter(a => a.type !== 'note' && describe(a));
+    chat = chat.filter(c => c.who !== 'wait');
+    chat.push({ who: 'ai', reply: String(r.reply || (real.length ? '' : 'I didn\u2019t catch that. Can you say it another way?')), notes, acts: real, state: real.length ? 'new' : '', done: [] });
+    saveChat(); paint(); box.placeholder = 'Reply or ask something else';
+  }
+  // Makes the changes. Returns what it did, and a way to undo each one.
+  function applyActions(actions) {
+    const undo = [], done = [], notes = [];
+    const made = (doc, rr) => rr && rr.id && undo.push(() => H.del(doc, rr.id));
+    // A meal or task always opens a real recipe: use a saved one, or save the one that came with it.
+    const mkRec = (a, R) => { const hit = rec(a.recipe_id) || recByName(a.name) || (R && recByName(R.name)); if (hit) { if (R && !(hit.steps || []).length && strs(R.steps).length) { const was = JSON.parse(JSON.stringify(hit)); H.put('k.recipes', { id: hit.id, steps: strs(R.steps), ingredients: (hit.ingredients || []).length ? hit.ingredients : strs(R.ingredients).map(t => ({ t })) }); undo.push(() => H.put('k.recipes', was)); } return hit; }
+      const nm = String((R && R.name) || a.name || '').trim(); if (!nm) return null;
+      const nr = H.put('k.recipes', { name: nm, serves: String((R && R.serves) || ''), ingredients: strs(R && R.ingredients).map(t => ({ t })), steps: strs(R && R.steps), tips: strs(R && R.tips), tags: strs(R && R.tags).length ? strs(R.tags) : ['quick'], source: String((R && R.source) || '') }); made('k.recipes', nr); return nr; };
+    (actions || []).forEach(a => {
       if (!a || typeof a !== 'object') return;
       try {
         switch (a.type) {
           case 'add_item': { const tx = String(a.text || a.name || '').trim(); if (!tx) break; const st = okStore(a.store); made('k.items', H.put('k.items', { text: tx, store: st, from: 'asked' })); done.push(`Added ${tx} to ${st}`); break; }
           case 'repeat_item': { const tx = String(a.text || a.name || '').trim(), wd = wkday(a.weekday ?? a.day); if (!tx || wd == null) break; const rr = addRepeat(tx, a.store, wd), t0 = Date.now() - 1; undo.push(() => { H.del('k.repeat', rr.id); H.list('k.items').filter(i => !i.done && i.text === tx && i.from === 'the weekly repeat' && i._c >= t0).forEach(i => H.del('k.items', i.id)); }); done.push(`${tx} lands on your ${okStore(rr.store)} list every ${DAYS[wd]}`); break; }
           case 'add_meal': {
-            if (!isISO(a.date)) break; const slot = okSlot(a.slot); let rr = rec(a.recipe_id) || recByName(a.name);
-            if (!rr) { const nm = String(a.name || '').trim(); if (!nm) break; rr = H.put('k.recipes', { name: nm, tags: ['quick'], ingredients: [], steps: [] }); made('k.recipes', rr); }
+            if (!isISO(a.date)) break; const slot = okSlot(a.slot), rr = mkRec(a, a.recipe); if (!rr) break;
+            if (mealsOn(a.date).some(x => x.slot === slot && x.recipe === rr.id)) { done.push(`${rr.name} is already on ${dn(a.date)}`); break; }
             made('k.meals', H.put('k.meals', { date: a.date, slot, recipe: rr.id })); done.push(`${rr.name} on ${dn(a.date)}`); break;
           }
           case 'move_meal': {
@@ -980,22 +1061,23 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
           case 'add_prep': {
             const td = String(a.date || ''), tx = String(a.task || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !tx) break;
             let tx2 = tx; if (tx2.length > 100 && tx2.indexOf(':') > 8 && tx2.indexOf(':') < 90) tx2 = tx2.slice(0, tx2.indexOf(':'));
-            const item = { time: String(a.time || '').slice(0, 12), task: tx2.slice(0, 160) }; let rr = a.recipe_id && rec(a.recipe_id);
+            const item = { time: String(a.time || '').slice(0, 12), task: tx2.slice(0, 160) }; if (a.detail) item.detail = String(a.detail).slice(0, 600);
+            let rr = (a.recipe_id && rec(a.recipe_id)) || (a.recipe && typeof a.recipe === 'object' ? mkRec({}, a.recipe) : null);
             if (!rr) { const low = tx2.toLowerCase(); rr = H.list('k.recipes').filter(x => x.name && x.name.length > 3 && low.includes(String(x.name).toLowerCase().replace(/\s*\(.*$/, ''))).sort((x, y) => y.name.length - x.name.length || ((y.steps || []).length - (x.steps || []).length))[0]; }
             if (rr) { item.r = rr.id; item.recipe = rr.name; }
             const dupT = H.list('k.days').filter(x => x.date === td).some(x => (x.timeline || []).some(t => (rr && t.r === rr.id) || String(t.task || '').toLowerCase() === item.task.toLowerCase())); if (dupT) { done.push(`\u201C${item.task}\u201D is already on that day`); break; }
             const tgt = H.list('k.days').find(x => x.date === td && /prep|bak/i.test(x.title || '')) || H.list('k.days').find(x => x.date === td);
             if (tgt) { const was = (tgt.timeline || []).slice(); H.put('k.days', { id: tgt.id, timeline: was.concat([item]) }); undo.push(() => H.put('k.days', { id: tgt.id, timeline: was })); }
             else { const nw = H.put('k.days', { date: td, title: 'Prep and baking', timeline: [item], done: [] }); if (nw && nw.id) made('k.days', nw); }
-            done.push(`Added \u201C${item.task}\u201D to ${U.pd(td).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} prep`); break;
+            done.push(`Added \u201C${item.task}\u201D to ${dn(td)} prep`); break;
           }
           case 'remove_prep': {
             const fd = String(a.date || ''), q = String(a.task || '').toLowerCase().trim(); if (!q) break;
             const pl = H.list('k.days').find(c => (!fd || c.date === fd) && (c.timeline || []).some(x => String(x.task || '').toLowerCase().includes(q))); if (!pl) break;
             const j = pl.timeline.findIndex(x => String(x.task || '').toLowerCase().includes(q)), keep = { tl: pl.timeline.slice(), dn: (pl.done || []).slice() };
-            const tl = pl.timeline.slice(), it = tl.splice(j, 1)[0], dn = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k);
-            H.put('k.days', { id: pl.id, timeline: tl, done: dn }); undo.push(() => H.put('k.days', { id: pl.id, timeline: keep.tl, done: keep.dn }));
-            done.push(`Removed \u201C${it.task}\u201D from ${U.pd(pl.date).toLocaleDateString('en-US', { weekday: 'long' })} prep`); break;
+            const tl = pl.timeline.slice(), it = tl.splice(j, 1)[0], dd = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k);
+            H.put('k.days', { id: pl.id, timeline: tl, done: dd }); undo.push(() => H.put('k.days', { id: pl.id, timeline: keep.tl, done: keep.dn }));
+            done.push(`Took \u201C${it.task}\u201D off ${DAYS[U.pd(pl.date).getDay()]} prep`); break;
           }
           case 'move_prep': {
             const fd = String(a.from_date || ''), td = String(a.to_date || ''), q = String(a.task || '').toLowerCase().trim();
@@ -1003,31 +1085,46 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
             const pls = H.list('k.days').filter(pl => (!fd || pl.date === fd) && (pl.timeline || []).length);
             let pl = null, j = -1; for (const c of pls) { const k = c.timeline.findIndex(x => String(x.task || '').toLowerCase().includes(q) || q.includes(String(x.task || '').toLowerCase())); if (k >= 0) { pl = c; j = k; break; } }
             if (!pl || pl.date === td) break;
-            const keep = { tl: pl.timeline.slice(), dn: (pl.done || []).slice() }, tl = pl.timeline.slice(), item = tl.splice(j, 1)[0], dn = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k);
-            H.put('k.days', { id: pl.id, timeline: tl, done: dn });
+            const keep = { tl: pl.timeline.slice(), dn: (pl.done || []).slice() }, tl = pl.timeline.slice(), item = tl.splice(j, 1)[0], dd = (pl.done || []).filter(k => k !== j).map(k => k > j ? k - 1 : k);
+            H.put('k.days', { id: pl.id, timeline: tl, done: dd });
             const tgt = H.list('k.days').find(x => x.id !== pl.id && x.date === td && (x.title || '') === (pl.title || '')) || H.list('k.days').find(x => x.id !== pl.id && x.date === td);
             if (tgt) { const was = (tgt.timeline || []).slice(); H.put('k.days', { id: tgt.id, timeline: was.concat([item]) }); undo.push(() => H.put('k.days', { id: tgt.id, timeline: was })); }
             else { const nw = H.put('k.days', { date: td, title: pl.title || 'Prep and baking', timeline: [item], done: [] }); if (nw && nw.id) made('k.days', nw); }
             undo.push(() => H.put('k.days', { id: pl.id, timeline: keep.tl, done: keep.dn }));
-            done.push(`Moved \u201C${item.task}\u201D to ${U.pd(td).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}`); break;
+            done.push(`Moved \u201C${item.task}\u201D to ${dn(td)}`); break;
           }
           case 'swap_meal': case 'remove_meal': {
             if (!isISO(a.date)) break; const slot = okSlot(a.slot), on = mealsOn(a.date).filter(x => x.slot === slot), q = String(a.replace || '').toLowerCase().trim();
             const nmOf = x => (x.recipe && rec(x.recipe) ? rec(x.recipe).name : x.text || '');
             const ml = (q && on.find(x => nmOf(x).toLowerCase().includes(q))) || on[0]; if (!ml) break; const was = Object.assign({}, ml);
             if (a.type === 'remove_meal') { H.del('k.meals', ml.id); undo.push(() => H.put('k.meals', Object.assign(was, { _del: 0 }))); done.push(`Took ${nmOf(was)} off ${dn(a.date)}`); break; }
-            let rr = rec(a.recipe_id) || recByName(a.name);
-            if (!rr) { const nm = String(a.name || '').trim(); if (!nm) break; rr = H.put('k.recipes', { name: nm, tags: ['quick'], ingredients: [], steps: [] }); made('k.recipes', rr); }
+            const rr = mkRec(a, a.recipe); if (!rr) break;
             H.put('k.meals', { id: ml.id, recipe: rr.id, text: '' }); undo.push(() => H.put('k.meals', { id: was.id, recipe: was.recipe || '', text: was.text || '' }));
             done.push(`${dn(a.date)}: ${nmOf(was)} \u2192 ${rr.name}`); break;
           }
           case 'add_store': { const nm = String(a.name || a.store || '').trim(); const ss = stores(); if (!nm || ss.some(x => x.toLowerCase() === nm.toLowerCase())) break; H.setting('k.settings', { stores: ss.concat(nm) }); undo.push(() => H.setting('k.settings', { stores: stores().filter(x => x !== nm) })); done.push(`Added ${nm} to your stores`); break; }
           case 'add_recipe': { const nm = String(a.name || '').trim(); if (!nm) break;
-            const same = H.list('k.recipes').find(x => String(x.name || '').trim().toLowerCase() === nm.toLowerCase());
+            const same = recByName(nm);
             if (same) { const was = JSON.parse(JSON.stringify(same)), ing = strs(a.ingredients), st = strs(a.steps), up = { id: same.id };
               if (ing.length && !(same.ingredients || []).length) up.ingredients = ing.map(t => ({ t })); if (st.length && !(same.steps || []).length) up.steps = st;
               if (up.ingredients || up.steps) { H.put('k.recipes', up); undo.push(() => H.put('k.recipes', was)); done.push(`Filled in your ${nm} recipe`); } else done.push(`You already have ${nm} in Recipes`); break; }
-            made('k.recipes', H.put('k.recipes', { name: nm, ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tags: strs(a.tags) })); done.push(`Saved a new recipe: ${nm}`); break; }
+            made('k.recipes', H.put('k.recipes', { name: nm, serves: String(a.serves || ''), time: String(a.time || ''), ingredients: strs(a.ingredients).map(t => ({ t })), steps: strs(a.steps), tips: strs(a.tips), tags: strs(a.tags), source: String(a.source || '') })); done.push(`Saved a new recipe: ${nm}`); break; }
+          case 'edit_recipe': {
+            const rr = rec(a.recipe_id) || recByName(a.recipe); if (!rr) break; const was = JSON.parse(JSON.stringify(rr)), up = { id: rr.id };
+            const nm = String(a.name || '').trim(); if (nm && nm !== rr.name) { if (recByName(nm) && recByName(nm).id !== rr.id) { notes.push(`You already have a recipe called ${nm}, so I kept the name ${rr.name}.`); } else up.name = nm; }
+            if (strs(a.ingredients).length) up.ingredients = strs(a.ingredients).map(t => ({ t })); if (strs(a.steps).length) up.steps = strs(a.steps);
+            if (a.serves) up.serves = String(a.serves); if (Array.isArray(a.tips)) up.tips = strs(a.tips);
+            if (Object.keys(up).length < 2) break; H.put('k.recipes', up); undo.push(() => H.put('k.recipes', was));
+            // renaming never orphans: prep tasks that show the recipe's name follow it
+            if (up.name) H.list('k.days').forEach(pl => { if ((pl.timeline || []).some(x => x.r === rr.id && x.recipe)) { const tl0 = pl.timeline.slice(); H.put('k.days', { id: pl.id, timeline: tl0.map(x => x.r === rr.id && x.recipe ? Object.assign({}, x, { recipe: up.name }) : x) }); undo.push(() => H.put('k.days', { id: pl.id, timeline: tl0 })); } });
+            done.push(`Updated ${up.name || rr.name}`); break;
+          }
+          case 'delete_recipe': {
+            const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); if (!rr) break; const today = U.iso(U.today());
+            const used = H.list('k.meals').some(x => x.recipe === rr.id && x.date >= today) || H.list('k.days').some(pl => pl.date >= today && (pl.timeline || []).some(x => x.r === rr.id));
+            if (used) { notes.push(`${rr.name} is still on your plan, so I kept it. Swap it off the plan first, then I can remove it.`); break; }
+            const was = JSON.parse(JSON.stringify(rr)); H.del('k.recipes', rr.id); undo.push(() => H.put('k.recipes', Object.assign(was, { _del: 0 }))); done.push(`Removed ${rr.name} (it's in Recently deleted for 30 days)`); break;
+          }
           case 'edit_ingredient': {
             const rr = rec(a.recipe_id) || recByName(a.recipe || a.name); const q = String(a.find || '').toLowerCase().trim(), nt = String(a.text || '').trim(); if (!rr || !nt) break;
             const ings = (rr.ingredients || []).map(g => typeof g === 'string' ? { t: g } : Object.assign({}, g)); const was = JSON.parse(JSON.stringify(rr.ingredients || []));
@@ -1036,22 +1133,15 @@ body:has(.sheet.cook) #htbar{bottom:calc(98px + env(safe-area-inset-bottom))}
             H.put('k.recipes', { id: rr.id, ingredients: ings }); undo.push(() => H.put('k.recipes', { id: rr.id, ingredients: was })); break;
           }
           case 'edit_item': case 'remove_item': {
-            const q = String(a.find || '').toLowerCase().trim(); if (!q) break; const it = H.list('k.items').find(i => !i.done && i.text.toLowerCase().includes(q)); if (!it) break; const was = Object.assign({}, it);
+            const q = String(a.find || '').toLowerCase().trim(); if (!q) break; const it = H.list('k.items').find(i => !i.done && i.text.toLowerCase().includes(q)); if (!it) { notes.push(`I couldn\u2019t find ${a.find} on your list.`); break; } const was = Object.assign({}, it);
             if (a.type === 'remove_item') { H.del('k.items', it.id); undo.push(() => H.put('k.items', Object.assign(was, { _del: 0 }))); done.push(`Took ${was.text} off ${was.store}`); break; }
             const nt = String(a.text || '').trim(); if (!nt) break; const st = a.store ? okStore(a.store) : it.store;
             H.put('k.items', { id: it.id, text: nt, store: st }); undo.push(() => H.put('k.items', { id: was.id, text: was.text, store: was.store })); done.push(`${was.text} \u2192 ${nt}${st !== was.store ? ' at ' + st : ''}`); break;
           }
-          case 'note': { const tx = String(a.text || '').trim(); if (tx) notes.push(tx); break; }
         }
-      } catch (e) { console.warn('skip action', a); }
+      } catch (e) { console.warn('skip action', a, e); }
     });
-    U.sheet(`<h2>&#10024; ${img && !done.length ? 'Here\u2019s what I see' : 'Done'}</h2>${img ? `<img src="data:image/jpeg;base64,${img}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:0 0 10px">` : ''}${r.reply ? `<p style="margin:0 0 10px">${esc(r.reply)}</p>` : ''}
-      ${done.length ? `<div class="card soft">${done.map(d => `<div class="row"><span class="chk on" aria-hidden="true"></span><div class="gr">${esc(d)}</div></div>`).join('')}</div>` : (notes.length || (img && r.reply) ? '' : '<p class="note">Nothing changed this time. Try saying it a different way.</p>')}
-      ${notes.map(n => `<div class="bt" style="margin-bottom:8px">${esc(n)}</div>`).join('')}
-      ${undo.length ? '<div class="grid2"><button class="btn ghost" id="un">Undo</button><button class="btn a" data-close>Looks good</button></div>' : '<button class="btn w a" data-close>OK</button>'}${smartFoot(res)}`, (s, close) => {
-      const un = s.querySelector('#un'); if (un) un.onclick = () => { undo.reverse().forEach(f => { try { f(); } catch (e) { } }); close(); U.toast('Undone'); };
-    });
-    if (done.length || img) { const ta = document.querySelector('#askt'); if (ta) { ta.value = ''; ta.placeholder = 'Ask anything, or add a photo'; } }
+    return { done, undo, notes };
   }
   function list(m) {
     const ss = stores(); if (!curStore || !ss.includes(curStore)) curStore = ss[0];
